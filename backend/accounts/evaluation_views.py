@@ -351,6 +351,13 @@ def overview_row(item) -> dict | None:
     }
 
 
+def current_acclaim(player: Player) -> int | None:
+    try:
+        return player.evaluation.current_acclaim
+    except PlayerEvaluation.DoesNotExist:
+        return None
+
+
 def overview_data(row: EvaluationSettings) -> dict:
     return {'published_at': iso(row.overview_at) if row.overview_at else None, 'rows': row.overview}
 
@@ -362,8 +369,8 @@ def overview_data(row: EvaluationSettings) -> dict:
 def evaluation_overview(request):
     """"Požadovaný acclaim" (Gether 14. 10. 2026: a plain overview for the players, nothing to edit).
     GET – what was published, approved players only (a player who left or lost the approval drops out), with the name
-    and avatar; `you` marks the reader. The power and the recommended power as published (Gether 14. 10. 2026) – never
-    the variables, the pairs or the marches.
+    and avatar; `you` marks the reader. The power and the recommended power as published (Gether 14. 10. 2026), the acclaim
+    reached so far as it is now (30. 11. 2026) – never the variables, the pairs or the marches.
     PUT {rows: [{id, marches, missing, required, power, recommended}, …]} – an evaluator publishes what the estimate counts now (the page
     computes it, the server cannot); approved players only, each once, all or nothing; [] = nothing published."""
     row = EvaluationSettings.load()
@@ -386,7 +393,7 @@ def evaluation_overview(request):
         row.save(update_fields=['overview', 'overview_at'])
         return Response(overview_data(row))
     published = [r for r in row.overview if isinstance(r, dict) and type(r.get('id')) is int]
-    players = approved_players().select_related('user').in_bulk([r['id'] for r in published])
+    players = approved_players().select_related('user', 'evaluation').in_bulk([r['id'] for r in published])
     rows = [
         {
             # the name in the game first, Discord as the fallback (like everywhere other players are shown)
@@ -399,6 +406,9 @@ def evaluation_overview(request):
             # rows published before the power column have none
             'power': r.get('power'),
             'recommended': r.get('recommended'),
+            # the acclaim reached so far – live, not as published (Gether 30. 11. 2026, Slim: "nech sa to aj hráčom
+            # zobrazuje v požadovaný acclaim … to je motivačné"); null = not written down, 0 is shown
+            'acclaim': current_acclaim(p),
             'you': p.user_id == request.user.pk,
         }
         for r in published

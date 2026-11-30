@@ -305,9 +305,14 @@ class EvaluationApiTests(TestCase):
         data = self.nelly.get(url).json()
         self.assertEqual(
             data['rows'],
-            [{**row, 'name': 'Nelly v hre', 'avatar_url': self.player.avatar_url, 'you': True}],
+            [{**row, 'name': 'Nelly v hre', 'avatar_url': self.player.avatar_url, 'acclaim': None, 'you': True}],
         )
         self.assertFalse(self.admin.get(url).json()['rows'][0]['you'])
+        # the acclaim reached so far – as it is now, not as published; an explicit 0 shows (Slim 30. 11. 2026)
+        PlayerEvaluation.objects.update_or_create(player=self.player, defaults={'current_acclaim': 0})
+        self.assertEqual(self.nelly.get(url).json()['rows'][0]['acclaim'], 0)
+        PlayerEvaluation.objects.filter(player=self.player).update(current_acclaim=900_000)
+        self.assertEqual(self.nelly.get(url).json()['rows'][0]['acclaim'], 900_000)
         # approved players only, each once, whole numbers in range – all or nothing
         for bad in (
             {},

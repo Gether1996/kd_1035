@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../core/auth';
@@ -5,10 +6,10 @@ import { I18n } from '../../core/i18n/i18n';
 import { KINGDOM_ZONE } from '../../core/kingdom-zone';
 import { Icon } from '../../shared/icon';
 import { fold } from '../../shared/search';
-import { Overview, OverviewPlayer, overOwn } from './overview';
+import { Overview, OverviewPlayer, doneColour, donePercent, overOwn } from './overview';
 import { EvalTexts } from './texts';
 
-type SortKey = 'name' | 'marches' | 'power' | 'required';
+type SortKey = 'name' | 'marches' | 'power' | 'required' | 'acclaim' | 'done';
 
 /**
  * "Požadovaný acclaim" of /vyhodnocovanie (Gether 14. 10. 2026: "čisto výsledná tabuľka na prehľad pre hráčov, nič
@@ -19,7 +20,7 @@ type SortKey = 'name' | 'marches' | 'power' | 'required';
  */
 @Component({
   selector: 'app-eval-overview',
-  imports: [RouterLink, Icon],
+  imports: [RouterLink, Icon, NgTemplateOutlet],
   template: `
     @let x = texts().overview;
     @let o = overview();
@@ -30,6 +31,17 @@ type SortKey = 'name' | 'marches' | 'power' | 'required';
         <div class="ov-mine">
           <span class="ov-mine__label">{{ x.yours }}</span>
           <strong class="ov-mine__value">{{ int(m.required) }}</strong>
+          @if (m.acclaim != null) {
+            <!-- the acclaim reached so far and how much of the required one (Slim 30. 11. 2026: "to je motivačné") -->
+            <span class="ov-mine__done">
+              {{ x.acclaimShort }}:
+              <ng-container *ngTemplateOutlet="reached; context: { $implicit: m.acclaim }" />
+              @let mineDone = done(m);
+              @if (mineDone !== null) {
+                <span class="ov-done" [style.background]="colour(mineDone)">{{ percent(mineDone) }}</span>
+              }
+            </span>
+          }
           <span class="ov-mine__meta">
             {{ x.marches }}: {{ m.marches }}@if (m.missing) {<span class="ov-missing" [title]="x.missingTitle"> +{{ m.missing }}</span>}
             @if (m.power !== null) {
@@ -65,7 +77,7 @@ type SortKey = 'name' | 'marches' | 'power' | 'required';
           <tr>
             <th scope="col" class="ev-num ov-rank">#</th>
             @for (c of columns; track c.key) {
-              <th scope="col" [class.ev-num]="c.key !== 'name'" [class.ov-required]="c.key === 'required'" [attr.aria-sort]="ariaSort(c.key)">
+              <th scope="col" [class.ev-num]="c.key !== 'name'" [class.ov-required]="c.key === 'required'" [class.ov-reached]="c.key === 'acclaim'" [attr.aria-sort]="ariaSort(c.key)">
                 <button type="button" class="ov-sort" [class.is-active]="sort().key === c.key" (click)="sortBy(c.key)">
                   @if (c.short) {
                     <span class="ov-long">{{ x[c.label] }}</span><span class="ov-short">{{ x[c.short] }}</span>
@@ -110,16 +122,40 @@ type SortKey = 'name' | 'marches' | 'power' | 'required';
                 }
               </td>
               <td class="ev-num ov-required">{{ int(r.row.required) }}</td>
+              <td class="ev-num ov-reached"><ng-container *ngTemplateOutlet="reached; context: { $implicit: r.row.acclaim }" /></td>
+              <td class="ev-num">
+                @let rowDone = done(r.row);
+                @if (rowDone !== null) {
+                  <span class="ov-done" [style.background]="colour(rowDone)">{{ percent(rowDone) }}</span>
+                } @else {
+                  <span class="ov-power__none">–</span>
+                }
+                <!-- a phone has no room for the reached column: the acclaim under the % -->
+                @if (r.row.acclaim != null) {
+                  <small class="ov-done__sub"><ng-container *ngTemplateOutlet="reached; context: { $implicit: r.row.acclaim }" /></small>
+                }
+              </td>
             </tr>
           } @empty {
             <tr>
-              <td colspan="5" class="ov-empty">{{ x.empty }}</td>
+              <td colspan="7" class="ov-empty">{{ x.empty }}</td>
             </tr>
           }
         </tbody>
       </table>
-      <p class="ov-legend">{{ x.legend }}</p>
+      <p class="ov-legend">{{ x.legend }} {{ x.doneLegend }}</p>
     }
+
+    <!-- the acclaim reached: a thumbs-down for an explicit 0 (Slim: "tým čo majú 0 tam daj prst dole … namiesto čísla") -->
+    <ng-template #reached let-acclaim>
+      @if (acclaim === 0) {
+        <span class="ov-zero" [title]="x.zero"><svg appIcon="thumbs-down"></svg><span class="sr-only">{{ x.zero }}</span></span>
+      } @else if (acclaim != null) {
+        {{ int(acclaim) }}
+      } @else {
+        <span class="ov-power__none">–</span>
+      }
+    </ng-template>
   `,
   styleUrl: './overview-tab.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -136,13 +172,16 @@ export class EvalOverviewTab {
   /** a phone shows the short header (CSS) – the long one would push the table wider than the screen */
   protected readonly columns: {
     key: SortKey;
-    label: 'player' | 'marches' | 'power' | 'required';
-    short?: 'powerShort' | 'requiredShort';
+    label: 'player' | 'marches' | 'power' | 'required' | 'acclaim' | 'done';
+    short?: 'powerShort' | 'requiredShort' | 'acclaimShort' | 'doneShort';
   }[] = [
     { key: 'name', label: 'player' },
     { key: 'marches', label: 'marches' },
     { key: 'power', label: 'power', short: 'powerShort' },
     { key: 'required', label: 'required', short: 'requiredShort' },
+    // the acclaim reached so far and the % of the required one (Gether 30. 11. 2026, Slim)
+    { key: 'acclaim', label: 'acclaim', short: 'acclaimShort' },
+    { key: 'done', label: 'done', short: 'doneShort' },
   ];
   /** the highest required acclaim first; names A–Z, numbers from the highest when a header is clicked first */
   protected readonly sort = signal<{ key: SortKey; desc: boolean }>({ key: 'required', desc: true });
@@ -158,7 +197,17 @@ export class EvalOverviewTab {
     const query = fold(this.search());
     const { key, desc } = this.sort();
     const value = (r: OverviewPlayer): number | null =>
-      key === 'marches' ? r.marches + r.missing / 100 : key === 'power' ? r.power : key === 'required' ? r.required : null;
+      key === 'marches'
+        ? r.marches + r.missing / 100
+        : key === 'power'
+          ? r.power
+          : key === 'required'
+            ? r.required
+            : key === 'acclaim'
+              ? (r.acclaim ?? null)
+              : key === 'done'
+                ? this.done(r)
+                : null;
     const rows = query ? this.ranked().filter((r) => fold(r.row.name).includes(query)) : [...this.ranked()];
     return rows.sort((a, b) => {
       if (key === 'name') return (desc ? -1 : 1) * a.row.name.localeCompare(b.row.name);
@@ -179,6 +228,16 @@ export class EvalOverviewTab {
   protected ariaSort(key: SortKey): 'ascending' | 'descending' | null {
     const now = this.sort();
     return now.key !== key ? null : now.desc ? 'descending' : 'ascending';
+  }
+
+  protected done(r: OverviewPlayer): number | null {
+    return donePercent(r.acclaim, r.required);
+  }
+
+  protected readonly colour = doneColour;
+
+  protected percent(pct: number): string {
+    return `${this.int(Math.floor(pct))} %`;
   }
 
   protected int(n: number): string {

@@ -124,6 +124,47 @@ describe('EvaluationPage', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Požadovaný acclaim zatiaľ nie je zverejnený.');
   });
 
+  it('shows every player the acclaim reached, the % in colour and a thumbs-down for 0 (Slim 30. 11. 2026)', async () => {
+    const http = setup({ name: 'Slim', approved: true, evaluation_overview: true });
+    const fixture = TestBed.createComponent(EvaluationPage);
+    fixture.detectChanges();
+    const row = { avatar_url: '', missing: 0, you: false, power: null, recommended: null, marches: 3 };
+    http.expectOne('/api/evaluation/overview/').flush({
+      published_at: '2026-10-14T16:30:00Z',
+      rows: [
+        { ...row, id: 1, name: 'Gether', required: 4_000_000, acclaim: 6_000_000 },
+        { ...row, id: 2, name: 'Slim', required: 2_000_000, acclaim: 1_000_000, you: true },
+        { ...row, id: 3, name: 'Enko', required: 1_000_000, acclaim: 0 },
+        { ...row, id: 4, name: 'Nikto', required: 500_000, acclaim: null },
+      ],
+    });
+    await tick(fixture);
+    await tick(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    const cells = (name: string) => {
+      const tr = Array.from(el.querySelectorAll('tbody tr')).find((r) => r.querySelector('.ov-name')?.textContent?.trim() === name)!;
+      const tds = Array.from(tr.querySelectorAll('td'));
+      return tds.slice(-2);
+    };
+    const text = (e: Element) => e.textContent?.replace(/\s+/g, ' ').trim();
+    expect(text(cells('Gether')[0])).toBe('6 000 000');
+    expect(text(cells('Gether')[1].querySelector('.ov-done')!)).toBe('150 %');
+    // a phone shows the reached acclaim under the %
+    expect(text(cells('Gether')[1].querySelector('.ov-done__sub')!)).toBe('6 000 000');
+    expect(cells('Gether')[1].querySelector<HTMLElement>('.ov-done')!.style.background).toContain('green-500');
+    expect(text(cells('Slim')[1].querySelector('.ov-done')!)).toBe('50 %');
+    expect(cells('Slim')[1].querySelector<HTMLElement>('.ov-done')!.style.background).toContain('red-500');
+    // an explicit 0: a thumbs-down instead of the number, still 0 %
+    expect(cells('Enko')[0].querySelector('svg')).not.toBeNull();
+    expect(text(cells('Enko')[0])).toBe('Nula – zatiaľ nič');
+    expect(text(cells('Enko')[1].querySelector('.ov-done')!)).toBe('0 %');
+    // not written down: dashes
+    expect(text(cells('Nikto')[0])).toBe('–');
+    expect(text(cells('Nikto')[1])).toBe('–');
+    // the reader's own on top with it
+    expect(text(el.querySelector('.ov-mine__done')!)).toBe('Dosiahnutý: 1 000 000 50 %');
+  });
+
   it('shows a player with the overview switch only the published required acclaim', async () => {
     const http = setup({ name: 'Slim', approved: true, evaluation_overview: true });
     const fixture = TestBed.createComponent(EvaluationPage);

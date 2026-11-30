@@ -16,9 +16,15 @@ export interface Change {
 export const CHANGES: Change[] = [
   {
     date: '2026-11-30',
-    version: '1.70.0',
-    sk: ['Vyhodnocovanie KvK: vedenie si zapisuje aktuálny acclaim hráčov a vidí, koľko percent požadovaného majú splnených.'],
-    cs: ['Vyhodnocování KvK: vedení si zapisuje aktuální acclaim hráčů a vidí, kolik procent požadovaného mají splněno.'],
+    version: '1.70.1',
+    sk: [
+      'Vyhodnocovanie KvK: vedenie si zapisuje aktuálny acclaim hráčov a vidí, koľko percent požadovaného majú splnených.',
+      'Požadovaný acclaim: pri každom hráčovi aj dosiahnutý acclaim a koľko percent má splnených, kto má nulu, dostane palec dole.',
+    ],
+    cs: [
+      'Vyhodnocování KvK: vedení si zapisuje aktuální acclaim hráčů a vidí, kolik procent požadovaného mají splněno.',
+      'Požadovaný acclaim: u každého hráče i dosažený acclaim a kolik procent má splněno, kdo má nulu, dostane palec dolů.',
+    ],
   },
   {
     date: '2026-11-18',

@@ -1,4 +1,5 @@
 import { parseGameNumber } from '../../shared/game-number';
+import { doneColour, donePercent } from './overview';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -378,26 +379,14 @@ export class EvalResultsTab {
 
   /** how much of the required acclaim the player has, % (Slim: "koľko má kto splnené percentuálne"); null = unknown */
   protected done(r: PlayerEval): number | null {
-    const current = r.player.current_acclaim;
-    return current == null || r.acclaim.required <= 0 ? null : (current / r.acclaim.required) * 100;
+    return donePercent(r.player.current_acclaim, r.acclaim.required);
   }
 
   protected percent(pct: number): string {
     return `${new Intl.NumberFormat(this.i18n.locale(), { maximumFractionDigits: 0 }).format(Math.floor(pct))} %`;
   }
 
-  /**
-   * Slim: "farbiť na škále medzi červenou bledo tmavo a zelenou bledo tmavo", "to percento 100 %": under 100 % red –
-   * the further from it the darker, from 100 % green – light at 100 %, dark from 150 %.
-   */
-  protected doneColour(pct: number): string {
-    if (pct < 100) {
-      const strength = Math.round(20 + 60 * (1 - pct / 100));
-      return `color-mix(in srgb, var(--red-500) ${strength}%, transparent)`;
-    }
-    const strength = Math.round(25 + 55 * Math.min((pct - 100) / 50, 1));
-    return `color-mix(in srgb, var(--green-500) ${strength}%, transparent)`;
-  }
+  protected readonly doneColour = doneColour;
 
   /**
    * The leadership's flat correction of the required acclaim in millions (Gether 1. 11. 2026: "pridať flat 2 M acclaim

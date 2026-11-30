@@ -140,7 +140,7 @@
 
 .ov-name {
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .ov-you {
@@ -275,8 +275,75 @@
     flex-wrap: wrap;
     gap: 2px 6px;
   }
+}
 
-  .ov-name {
-    overflow-wrap: break-word;
+// the acclaim reached and the % of the required one (Gether 30. 11. 2026, Slim): red under 100 %, green from it
+.ov-done {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 9px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.ov-mine__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9375rem;
+  color: var(--text-dim);
+}
+
+// shown on a phone only (under the %)
+.ov-done__sub {
+  display: none;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: var(--text-mute);
+}
+
+// an explicit 0 – a thumbs-down instead of the number (Slim: "akoby opačný lajk")
+.ov-zero {
+  display: inline-flex;
+  color: var(--red-300);
+
+  .icon {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+// a phone: the reached acclaim moves under the % – seven columns do not fit 320 px
+@media (max-width: 480px) {
+  .ov-reached {
+    display: none;
+  }
+
+  .ov-done {
+    padding: 1px 6px;
+  }
+
+  .ov-done__sub {
+    display: block;
+  }
+}
+
+// the narrowest phones (320 px): tighter still
+@media (max-width: 359px) {
+  .ov-table {
+    font-size: 0.8125rem;
+
+    th,
+    td {
+      padding: 6px 2px;
+    }
+
+    thead th {
+      letter-spacing: 0;
+    }
+  }
+
+  .ov-done {
+    padding: 1px 4px;
   }
 }

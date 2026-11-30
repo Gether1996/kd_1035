@@ -24,8 +24,25 @@ export interface OverviewPlayer extends OverviewRow {
   /** the name in the game, Discord as the fallback */
   name: string;
   avatar_url: string;
+  /** the acclaim reached so far – live, written down by leadership (Gether 30. 11. 2026); null = not written down,
+   * missing in an older response */
+  acclaim?: number | null;
   /** the reader's own row */
   you: boolean;
+}
+
+/** how much of the required acclaim is done, % (Slim 30. 11. 2026: "koľko má kto splnené percentuálne"); null = unknown */
+export function donePercent(current: number | null | undefined, required: number): number | null {
+  return current == null || required <= 0 ? null : (current / required) * 100;
+}
+
+/**
+ * Slim: "farbiť na škále medzi červenou bledo tmavo a zelenou bledo tmavo", "to percento 100 %": under 100 % red – the
+ * further from it the darker, from 100 % green – light at 100 %, dark from 150 % (at most 70 % green – white text keeps 4.5 : 1).
+ */
+export function doneColour(pct: number): string {
+  if (pct < 100) return `color-mix(in srgb, var(--red-500) ${Math.round(20 + 60 * (1 - pct / 100))}%, transparent)`;
+  return `color-mix(in srgb, var(--green-500) ${Math.round(25 + 45 * Math.min((pct - 100) / 50, 1))}%, transparent)`;
 }
 
 export interface Overview<T extends OverviewRow = OverviewRow> {

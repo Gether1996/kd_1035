@@ -4,6 +4,7 @@ Udržiava ho workflow `kd-improve` (fáza Backlog). Stav k 19. 10. 2026 – v1.3
 
 ## Hotové
 
+- **30. 11. 2026 – v1.70.1:** Požadovaný acclaim ukazuje každému schválenému hráčovi dosiahnutý acclaim a % splnenia, explicitná 0 = palec dole (Slim; Ochrana údajov).
 - **30. 11. 2026 – v1.70.0:** Aktuálny acclaim vo vyhodnocovaní + % splnenia s farebnou škálou červená → zelená (`PlayerEvaluation.current_acclaim`, migrácia `accounts/0069`, Ochrana údajov).
 - **18. 11. 2026 – v1.69.0:** Priestupky ako striky (1./2./3., reset po treste, popis), záložka Prehľad pre všetkých schválených s odpočtom trestu, Správa pre vedenie (migrácia `accounts/0068`, Ochrana údajov).
 - **18. 11. 2026 – v1.68.1:** Globálny zámok power na `/hraci` (`PlayerSettings.power_locked`, migrácia `accounts/0067`); texty `/hraci` mimo slovníkov (`pages/players/texts.ts`, úvodný bundle 620 → 614 kB).
