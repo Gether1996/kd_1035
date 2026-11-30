@@ -115,6 +115,9 @@
         <th scope="col">{{ c.player }}</th>
         <th scope="col" class="ev-num">{{ c.marches }} <app-eval-tip [text]="tip('results.marches')" [label]="tipLabel(c.marches)" /></th>
         <th scope="col" class="ev-num">{{ c.required }} <app-eval-tip [text]="tip('results.required')" [label]="tipLabel(c.required)" /></th>
+        <!-- the acclaim the player has now and how much of the required one (Gether 30. 11. 2026, Slim) -->
+        <th scope="col" class="ev-col-power">{{ c.current }} <app-eval-tip [text]="tip('results.current')" [label]="tipLabel(c.current)" /></th>
+        <th scope="col" class="ev-num">{{ c.done }} <app-eval-tip [text]="tip('results.done')" [label]="tipLabel(c.done)" /></th>
         <th scope="col" class="ev-col-power">{{ c.power }} <app-eval-tip [text]="tip('results.power')" [label]="tipLabel(c.power)" /></th>
         <th scope="col" class="ev-col-rec">
           <abbr [title]="c.recommended">{{ c.recommendedShort }}</abbr>
@@ -171,6 +174,28 @@
                 </small>
               }
             </span>
+          </td>
+          <td class="ev-col-power">
+            <span class="ev-label" aria-hidden="true">{{ c.current }}</span>
+            <input
+              class="input ev-input ev-input--cell ev-input--power"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              [attr.aria-label]="c.current + ': ' + who"
+              [placeholder]="x.currentPlaceholder"
+              [value]="currentText(r.player.current_acclaim)"
+              (change)="setCurrent(r, $event)"
+            />
+          </td>
+          <td class="ev-num ev-done">
+            <span class="ev-label">{{ c.done }}</span>
+            @if (done(r); as pct) {
+              <!-- red under 100 %, green from it (Slim); the look inline – the tab's stylesheet is at its budget -->
+              <span class="ev-done__value" style="padding: 2px 8px; border-radius: 9px; font-weight: 700" [style.background]="doneColour(pct)">{{ percent(pct) }}</span>
+            } @else {
+              –
+            }
           </td>
           <td class="ev-col-power">
             <span class="ev-label" aria-hidden="true">{{ c.power }}</span>

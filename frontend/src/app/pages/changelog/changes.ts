@@ -15,6 +15,12 @@ export interface Change {
 
 export const CHANGES: Change[] = [
   {
+    date: '2026-11-30',
+    version: '1.70.0',
+    sk: ['Vyhodnocovanie KvK: vedenie si zapisuje aktuálny acclaim hráčov a vidí, koľko percent požadovaného majú splnených.'],
+    cs: ['Vyhodnocování KvK: vedení si zapisuje aktuální acclaim hráčů a vidí, kolik procent požadovaného mají splněno.'],
+  },
+  {
     date: '2026-11-18',
     version: '1.69.0',
     sk: [

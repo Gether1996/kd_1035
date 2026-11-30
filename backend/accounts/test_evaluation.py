@@ -154,7 +154,18 @@ class EvaluationApiTests(TestCase):
     def test_notes_about_a_player(self):
         url = f'/api/evaluation/players/{self.player.pk}/'
         res = self.call('patch', url, {'power': 101.5, 'acclaim': 5600000})
-        self.assertEqual(res.json(), {'id': self.player.pk, 'power': 101.5, 't4': False, 'power_bonus': 0.0, 'acclaim_bonus': 0, 'missed_last': False})
+        self.assertEqual(
+            res.json(),
+            {
+                'id': self.player.pk,
+                'power': 101.5,
+                't4': False,
+                'power_bonus': 0.0,
+                'acclaim_bonus': 0,
+                'missed_last': False,
+                'current_acclaim': None,
+            },
+        )
         res = self.call('patch', url, {'t4': True, 'power_bonus': -6})
         self.assertEqual((res.json()['power'], res.json()['t4'], res.json()['power_bonus']), (101.5, True, -6.0))
         self.assertEqual(self.call('patch', url, {'power': None}).json()['power'], None)
@@ -169,6 +180,14 @@ class EvaluationApiTests(TestCase):
         self.assertTrue(PlayerEvaluation.objects.get(player=self.player).missed_last)
         change = EvaluationChange.objects.filter(player=self.player).order_by('-pk').first()
         self.assertEqual(change.changes, [['missed_last', False, True]])
+        # the acclaim the player has now (Gether 30. 11. 2026, Slim: "koľko má kto splnené percentuálne"), in the history
+        self.assertEqual(self.call('patch', url, {'current_acclaim': 5_600_000}).json()['current_acclaim'], 5_600_000)
+        self.assertEqual(PlayerEvaluation.objects.get(player=self.player).current_acclaim, 5_600_000)
+        change = EvaluationChange.objects.filter(player=self.player).order_by('-pk').first()
+        self.assertEqual(change.changes, [['current_acclaim', None, 5_600_000]])
+        self.assertIsNone(self.call('patch', url, {'current_acclaim': None}).json()['current_acclaim'])
+        for bad in ({'current_acclaim': -1}, {'current_acclaim': 1.5}, {'current_acclaim': 10**12 + 1}):
+            self.assertEqual(self.call('patch', url, bad).status_code, 400, bad)
         for bad in (
             {}, {'power': -1}, {'power': 'x'}, {'power': 1.25}, {'acclaim': 5}, {'t4': 'yes'}, {'power_bonus': 5000},
             {'acclaim_bonus': 1.5}, {'acclaim_bonus': '2M'}, {'acclaim_bonus': 100_000_001}, {'missed_last': 1},

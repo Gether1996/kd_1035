@@ -28,6 +28,8 @@ export interface EvalPlayer {
   acclaim_bonus?: number;
   /** fell short of the required acclaim in the last KvK – a tick of the leadership (Methiu 4. 11. 2026) */
   missed_last?: boolean;
+  /** the acclaim the player has now, written down by leadership (Gether 30. 11. 2026); null = not written down */
+  current_acclaim?: number | null;
 }
 
 /** the most a correction of the required acclaim may be, up or down (backend accounts ACCLAIM_BONUS_MAX) */

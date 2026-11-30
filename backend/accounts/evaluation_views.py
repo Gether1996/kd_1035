@@ -29,6 +29,7 @@ from .kvk_views import army_data, equipment_settings, march_data
 from .models import (
     ACCLAIM_BONUS_MAX,
     APPROVED,
+    CURRENT_ACCLAIM_MAX,
     EvaluationChange,
     EvaluationSettings,
     KvkSignup,
@@ -130,6 +131,7 @@ def record_data(record: PlayerEvaluation | None) -> dict:
         'power_bonus': float(record.power_bonus) if record else 0.0,
         'acclaim_bonus': record.acclaim_bonus if record else 0,
         'missed_last': record.missed_last if record else False,
+        'current_acclaim': record.current_acclaim if record else None,
     }
 
 
@@ -248,6 +250,8 @@ class RecordSerializer(serializers.Serializer):
     acclaim_bonus = serializers.IntegerField(min_value=-ACCLAIM_BONUS_MAX, max_value=ACCLAIM_BONUS_MAX, required=False)
     # fell short of the required acclaim in the last KvK (Methiu 4. 11. 2026)
     missed_last = serializers.BooleanField(required=False)
+    # the acclaim the player has now (Gether 30. 11. 2026); null = not written down
+    current_acclaim = serializers.IntegerField(min_value=0, max_value=CURRENT_ACCLAIM_MAX, allow_null=True, required=False)
 
     def strict_bool(self, name, value):
         # a JSON boolean only, not "yes" or 1
@@ -278,7 +282,8 @@ def save_record(player: Player, values: dict, user=None) -> PlayerEvaluation:
 @permission_classes([CanEvaluate])
 @throttle_classes([WriteThrottle])
 def evaluation_player(request, player_id):
-    """PATCH {power?, t4?, power_bonus?, acclaim_bonus?, missed_last?} – what the superadmin writes down about one player."""
+    """PATCH {power?, t4?, power_bonus?, acclaim_bonus?, missed_last?, current_acclaim?} – what the superadmin writes
+    down about one player."""
     player = get_object_or_404(visible_players(request), pk=player_id)
     form = RecordSerializer(data=request.data)
     form.is_valid(raise_exception=True)

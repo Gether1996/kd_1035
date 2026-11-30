@@ -380,6 +380,44 @@ describe('EvaluationPage', () => {
     expect(http.match('/api/evaluation/players/1/')).toEqual([]);
   });
 
+  it('writes down the current acclaim and shows how much of the required one, red to green (Gether 30. 11. 2026)', async () => {
+    const march = { id: 1, position: 1, kind: 'archer', primary: 'Qin Shi Huang', secondary: 'Yi Seong-Gye' };
+    const p = { ingame_name: '', avatar_url: '', approved: true, t4: false, marches: [march], power: 60 };
+    const players = [
+      { ...p, id: 1, name: 'Anna', current_acclaim: null },
+      { ...p, id: 2, name: 'Boris', current_acclaim: 100_000_000 },
+    ];
+    const fixture = await open(SUPERUSER, undefined, players, { pairs: [['Qin Shi Huang', 'Yi Seong-Gye', 117]] });
+    const http = TestBed.inject(HttpTestingController);
+    const el = fixture.nativeElement as HTMLElement;
+    const field = (name: string) => el.querySelector<HTMLInputElement>(`input[aria-label="Aktuálny acclaim (M): ${name}"]`)!;
+    const done = (name: string) => field(name).closest('tr')!.querySelector('.ev-done')!;
+
+    expect(field('Anna').value).toBe('');
+    expect(done('Anna').textContent?.replace(/\s+/g, ' ').trim()).toBe('Splnené –');
+    expect(field('Boris').value).toBe('100');
+    // far above the required one: dark green
+    const boris = done('Boris').querySelector<HTMLElement>('.ev-done__value')!;
+    expect(boris.textContent).toMatch(/\d+ %/);
+    expect(boris.style.background).toContain('green-500');
+
+    // a whole number from the game (millions with a comma work too: "0,5")
+    field('Anna').value = '1000';
+    field('Anna').dispatchEvent(new Event('change'));
+    const req = http.expectOne('/api/evaluation/players/1/');
+    expect([req.request.method, req.request.body]).toEqual(['PATCH', { current_acclaim: 1000 }]);
+    req.flush({ id: 1, power: 60, t4: false, power_bonus: 0, acclaim_bonus: 0, missed_last: false, current_acclaim: 1000 });
+    await tick(fixture);
+    await tick(fixture);
+    const anna = done('Anna').querySelector<HTMLElement>('.ev-done__value')!;
+    expect(anna.style.background).toContain('red-500');
+    // not a number: nothing is sent, the field shows what is saved
+    field('Anna').value = 'veľa';
+    field('Anna').dispatchEvent(new Event('change'));
+    expect(http.match('/api/evaluation/players/1/')).toEqual([]);
+    expect(field('Anna').value).toBe('0,001');
+  });
+
   it('never asks on the server', () => {
     setup(SUPERUSER, 'server');
     const confirm = vi.spyOn(window, 'confirm');

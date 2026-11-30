@@ -1,3 +1,4 @@
+import { parseGameNumber } from '../../shared/game-number';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -38,7 +39,7 @@ import { EvalHistory } from './history';
 import { EvalTip } from './tip';
 
 type Show = 'marches' | 'approved' | 'all';
-type Sort = 'required' | 'name' | 'power';
+type Sort = 'required' | 'name' | 'power' | 'done';
 
 /** ?f= of the address: a quick filter, anything else = all */
 const asQuick = (query: string | undefined): QuickFilter =>
@@ -96,7 +97,7 @@ export class EvalResultsTab {
   protected readonly shows = computed<Show[]>(() =>
     this.superuser() ? ['marches', 'approved', 'all'] : ['marches', 'approved'],
   );
-  protected readonly sorts: Sort[] = ['required', 'name', 'power'];
+  protected readonly sorts: Sort[] = ['required', 'done', 'name', 'power'];
 
   /**
    * The quick filters (to-do lists before KvK): "Na opravu", "Bez power", "Nad odp. power"; the power ones only while
@@ -140,6 +141,8 @@ export class EvalResultsTab {
       if (sort === 'name') return name(a).localeCompare(name(b));
       // the most power first, the players without it last
       if (sort === 'power') return (b.player.power ?? -1) - (a.player.power ?? -1) || name(a).localeCompare(name(b));
+      // the least done first – who to chase; the players without a current acclaim last
+      if (sort === 'done') return (this.done(a) ?? Infinity) - (this.done(b) ?? Infinity) || name(a).localeCompare(name(b));
       return b.acclaim.required - a.acclaim.required;
     });
   });
@@ -356,6 +359,46 @@ export class EvalResultsTab {
     else if (value !== r.player.power) this.record.emit({ id: r.player.id, change: { power: value } });
   }
 
+  /** the current acclaim in its field: millions with a decimal comma (5 600 000 → "5,6"); '' = not written down */
+  protected currentText(n: number | null | undefined): string {
+    return n == null ? '' : String(Math.round(n / 1000) / 1000).replace('.', ',');
+  }
+
+  /**
+   * The acclaim the player has now (Gether 30. 11. 2026): millions ("5,6"), as the game shows it ("5.6M") or the whole
+   * number; empty = not written down.
+   */
+  protected setCurrent(r: PlayerEval, event: Event): void {
+    const box = event.target as HTMLInputElement;
+    const value = parseGameNumber(box.value, 1e6);
+    const current = r.player.current_acclaim ?? null;
+    if (value === undefined) box.value = this.currentText(current);
+    else if (value !== current) this.record.emit({ id: r.player.id, change: { current_acclaim: value } });
+  }
+
+  /** how much of the required acclaim the player has, % (Slim: "koľko má kto splnené percentuálne"); null = unknown */
+  protected done(r: PlayerEval): number | null {
+    const current = r.player.current_acclaim;
+    return current == null || r.acclaim.required <= 0 ? null : (current / r.acclaim.required) * 100;
+  }
+
+  protected percent(pct: number): string {
+    return `${new Intl.NumberFormat(this.i18n.locale(), { maximumFractionDigits: 0 }).format(Math.floor(pct))} %`;
+  }
+
+  /**
+   * Slim: "farbiť na škále medzi červenou bledo tmavo a zelenou bledo tmavo", "to percento 100 %": under 100 % red –
+   * the further from it the darker, from 100 % green – light at 100 %, dark from 150 %.
+   */
+  protected doneColour(pct: number): string {
+    if (pct < 100) {
+      const strength = Math.round(20 + 60 * (1 - pct / 100));
+      return `color-mix(in srgb, var(--red-500) ${strength}%, transparent)`;
+    }
+    const strength = Math.round(25 + 55 * Math.min((pct - 100) / 50, 1));
+    return `color-mix(in srgb, var(--green-500) ${strength}%, transparent)`;
+  }
+
   /**
    * The leadership's flat correction of the required acclaim in millions (Gether 1. 11. 2026: "pridať flat 2 M acclaim
    * navyše alebo menej"): "2", "-1,5", "−0,5 M"; empty = none. Saved as acclaim, rounded to thousands.
@@ -405,7 +448,7 @@ export class EvalResultsTab {
   protected download(): void {
     const c = this.texts().columns;
     // the columns of the table: no score (Slim 13. 10. 2026: "skóre by som dal z tabuľky preč")
-    const head = [c.player, 'Discord', c.marches, c.required, c.power, c.recommended, c.t4, c.missed, this.texts().detail.acclaimBonus];
+    const head = [c.player, 'Discord', c.marches, c.required, c.current, c.done, c.power, c.recommended, c.t4, c.missed, this.texts().detail.acclaimBonus];
     const cell = (v: string | number | null) => {
       const text = v === null ? '' : typeof v === 'number' ? String(Math.round(v * 100) / 100).replace('.', ',') : v;
       return /[;"\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
@@ -416,6 +459,8 @@ export class EvalResultsTab {
         r.player.name,
         r.counted + (r.missing ? ` + ${r.missing}` : ''),
         r.acclaim.required,
+        r.player.current_acclaim ?? null,
+        this.done(r) === null ? null : Math.floor(this.done(r)!),
         r.player.power,
         r.ownLimit,
         r.player.t4 ? 'T4' : '',

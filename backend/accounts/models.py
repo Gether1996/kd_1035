@@ -656,6 +656,10 @@ class EvaluationSettings(models.Model):
 ACCLAIM_BONUS_MAX = 100_000_000
 
 
+# the current acclaim of a player: far above any real one
+CURRENT_ACCLAIM_MAX = 10**12
+
+
 class PlayerEvaluation(models.Model):
     """What is written down about a player for the KvK evaluation and the game has no API for: the power in millions
     (the player on /ucet too, since 14. 10. 2026), T4 troops only, a correction of the recommended power and one of
@@ -682,6 +686,11 @@ class PlayerEvaluation(models.Model):
     # the leadership's tick: the player fell short of the required acclaim in the last KvK – the surcharges for power
     # above the recommended one count more (Methiu 4. 11. 2026)
     missed_last = models.BooleanField('minulé KvK nesplnil acclaim', default=False)
+    # the acclaim the player has in the KvK now, written down by leadership – the page shows how much of the required one
+    # it is (Gether 30. 11. 2026, Slim: "nech to ráta, koľko má kto splnené percentuálne"); null = not written down
+    current_acclaim = models.PositiveBigIntegerField(
+        'aktuálny acclaim', null=True, blank=True, validators=[MaxValueValidator(CURRENT_ACCLAIM_MAX)]
+    )
     updated_at = models.DateTimeField('upravené', auto_now=True)
 
     class Meta:
