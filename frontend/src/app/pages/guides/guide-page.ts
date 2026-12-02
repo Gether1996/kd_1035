@@ -24,13 +24,14 @@ import { Breadcrumbs } from '../../shared/breadcrumbs';
 import { CopyLinkStatus } from '../../shared/copy-link';
 import { Icon } from '../../shared/icon';
 import { NotFoundLinks, notFoundMeta } from '../../shared/not-found';
+import { CrystalTechTree } from './crystal-tech/crystal-tech';
 import { GuideEvents } from './guide-events';
 import { relatedGuides } from './related';
 
 /** /navody/:category/:slug – one guide; its HTML comes from the admin. */
 @Component({
   selector: 'app-guide-page',
-  imports: [RouterLink, Breadcrumbs, GuideEvents, Icon, NotFoundLinks],
+  imports: [RouterLink, Breadcrumbs, CrystalTechTree, GuideEvents, Icon, NotFoundLinks],
   templateUrl: './guide-page.html',
   styleUrl: './guides.scss',
   host: { '(document:keydown.escape)': 'lightbox.set(null)' },
@@ -41,6 +42,8 @@ export class GuidePage {
   readonly category = input.required<string>();
   readonly slug = input.required<string>();
 
+  /** the guide with the clickable Crystal Tech tree above its text (only the literal here: the tree is deferred) */
+  protected readonly crystalTechSlug = 'crystal-tech';
   protected readonly i18n = inject(I18n);
   protected readonly guides = inject(GuidesApi);
   private readonly sanitizer = inject(DomSanitizer);

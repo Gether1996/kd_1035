@@ -2,12 +2,13 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GuidesApi } from '../../../core/guides-api';
 import { GUIDE_CATEGORIES, GuideCategory, I18n } from '../../../core/i18n/i18n';
+import { FeaturedGuide } from '../../../shared/featured-guide';
 import { Icon, IconName } from '../../../shared/icon';
 import { Reveal } from '../../../shared/reveal';
 
 @Component({
   selector: 'app-guides',
-  imports: [RouterLink, Icon, Reveal],
+  imports: [RouterLink, FeaturedGuide, Icon, Reveal],
   template: `
     <section class="section" id="guides">
       <div class="container">
@@ -15,6 +16,8 @@ import { Reveal } from '../../../shared/reveal';
           <p class="eyebrow">{{ t().guides.eyebrow }}</p>
           <h2 class="title">{{ t().guides.title }}</h2>
         </header>
+
+        <app-featured-guide class="featured" appReveal />
 
         <div class="grid">
           @for (key of categories; track key; let i = $index) {

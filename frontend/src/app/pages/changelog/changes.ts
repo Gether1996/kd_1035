@@ -15,6 +15,18 @@ export interface Change {
 
 export const CHANGES: Change[] = [
   {
+    date: '2026-12-02',
+    version: '1.71.0',
+    sk: [
+      'Nový návod Crystal Tech na KvK: klikací strom výskumu s postupom krok za krokom pre tvoje jednotky, cenou v kryštáloch a radami pre F2P a low spenderov.',
+      'Nové návody sú zvýraznené na úvodnej stránke aj navrchu Návodov.',
+    ],
+    cs: [
+      'Nový návod Crystal Tech na KvK: klikací strom výzkumu s postupem krok za krokem pro tvoje jednotky, cenou v krystalech a radami pro F2P a low spendery.',
+      'Nové návody jsou zvýrazněné na úvodní stránce i nahoře v Návodech.',
+    ],
+  },
+  {
     date: '2026-11-30',
     version: '1.70.1',
     sk: [

@@ -34,6 +34,12 @@
           <app-guide-events [events]="events()" />
         }
       }
+      @if (slug() === crystalTechSlug) {
+        <!-- its own chunk: the tree with its data and texts (bundle budget) -->
+        @defer (on immediate) {
+          <app-crystal-tech />
+        }
+      }
       <div class="prose" [innerHTML]="content()" (click)="zoom($event)"></div>
     </div>
   }

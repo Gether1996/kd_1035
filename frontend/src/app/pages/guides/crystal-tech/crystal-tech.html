@@ -1,0 +1,164 @@
+@let t = x();
+@let c = current();
+@let s = t.plan[step()];
+
+<section class="ct" aria-labelledby="ct-title">
+  <h2 class="ct__title" id="ct-title">{{ t.title }}</h2>
+  <p class="ct__hint">{{ t.hint }}</p>
+
+  <div class="segmented ct__troops" role="group" [attr.aria-label]="t.troops.label">
+    @for (tr of troops; track tr) {
+      <button type="button" [attr.aria-pressed]="troop() === tr" (click)="pickTroop(tr)">
+        <img [src]="troopIcon(tr)" alt="" width="20" height="20" />{{ t.troops[tr] }}
+      </button>
+    }
+  </div>
+
+  <div class="ct__layout">
+    <ol class="ct__steps" [attr.aria-label]="t.steps">
+      @for (p of t.plan; track $index; let i = $index) {
+        <li>
+          <button type="button" class="ct__step" [class.is-on]="step() === i" [attr.aria-current]="step() === i ? 'step' : null" (click)="pickStep(i)">
+            <span class="ct__step-n">{{ i + 1 }}</span>
+            <span class="ct__step-title">{{ p.title }}</span>
+            @if (steps()[i].crystals) {
+              <span class="ct__step-cost">{{ compact(steps()[i].crystals) }}</span>
+            }
+          </button>
+        </li>
+      }
+    </ol>
+
+    <article class="ct__card" aria-live="polite">
+      <p class="ct__eyebrow">{{ stepLabel(step() + 1) }}</p>
+      <h3 class="ct__card-title">{{ s.title }}</h3>
+      <p class="ct__text">{{ s.text }}</p>
+
+      <h4 class="ct__sub">{{ t.changes }}</h4>
+      @if (c.changes.length) {
+        <ul class="ct__changes">
+          @for (ch of c.changes; track ch.id) {
+            @let tc = tech(ch.id);
+            <li>
+              <button type="button" class="ct__change" [class.is-selected]="selected() === ch.id" (click)="pick(ch.id)">
+                <img [src]="'/img/crystal-tech/' + tc.icon + '.webp'" alt="" width="28" height="28" />
+                <span class="ct__change-name">{{ tc.name }}</span>
+                <span class="ct__change-lvl">{{ ch.from }} → {{ ch.to }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="ct__muted">{{ t.noChanges }}</p>
+      }
+
+      <dl class="ct__sums">
+        <div>
+          <dt>{{ t.crystalsStep }}</dt>
+          <dd><img src="/img/crystal-tech/crystal.webp" alt="" width="18" height="18" />{{ whole(c.crystals) }}</dd>
+        </div>
+        <div>
+          <dt>{{ t.crystalsTotal }}</dt>
+          <dd><img src="/img/crystal-tech/crystal.webp" alt="" width="18" height="18" />{{ whole(c.total) }}</dd>
+        </div>
+        <div>
+          <dt>{{ t.coinsTotal }}</dt>
+          <dd><img src="/img/crystal-tech/season-coin.webp" alt="" width="18" height="18" />{{ whole(c.coins) }}</dd>
+        </div>
+      </dl>
+
+      <div class="ct__nav">
+        <button type="button" class="pill-btn pill-btn--quiet" [disabled]="step() === 0" (click)="pickStep(step() - 1)">
+          <svg appIcon="arrow-left"></svg>{{ t.prev }}
+        </button>
+        <button type="button" class="pill-btn" [disabled]="step() === steps().length - 1" (click)="pickStep(step() + 1)">
+          {{ t.next }}<svg appIcon="arrow-right"></svg>
+        </button>
+      </div>
+    </article>
+  </div>
+
+  <p class="ct__tree-hint">{{ t.treeHint }}</p>
+  <div #box class="ct__box" tabindex="0" role="group" [attr.aria-label]="t.tree">
+    <div class="ct__tree" [style.width.px]="width" [style.height.px]="height">
+      <svg class="ct__lines" [attr.viewBox]="'0 0 ' + width + ' ' + height" [attr.width]="width" [attr.height]="height" aria-hidden="true">
+        @for (e of edges(); track e.key) {
+          <path [attr.d]="e.d" [class.is-on]="e.on" />
+        }
+      </svg>
+      @for (n of nodes(); track n.tech.id) {
+        <button
+          type="button"
+          class="ct__node is-{{ n.state }}"
+          [class.is-selected]="selected() === n.tech.id"
+          [style.left.px]="n.left"
+          [style.top.px]="n.top"
+          [attr.aria-label]="n.tech.name + ', ' + levelText(n.level, n.tech.max)"
+          [attr.aria-pressed]="selected() === n.tech.id"
+          (click)="pick(n.tech.id)"
+        >
+          <img class="ct__icon" [src]="'/img/crystal-tech/' + n.tech.icon + '.webp'" alt="" width="52" height="52" loading="lazy" />
+          <span class="ct__lvl">{{ n.level }}/{{ n.tech.max }}</span>
+          <span class="ct__name">{{ n.tech.name }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="ct__detail-slot" aria-live="polite">
+    @if (detail(); as d) {
+      <article class="ct__detail">
+        <img class="ct__detail-icon" [src]="'/img/crystal-tech/' + d.tech.icon + '.webp'" alt="" width="64" height="64" />
+        <div class="ct__detail-body">
+          <h3 class="ct__detail-title">{{ d.tech.name }}</h3>
+          <p class="ct__muted">{{ stat(d.tech) }} · {{ levelText(d.level, d.tech.max) }}</p>
+          <dl class="ct__sums ct__sums--detail">
+            <div>
+              <dt>{{ t.detail.now }}</dt>
+              <dd>{{ d.now }}</dd>
+            </div>
+            <div>
+              <dt>{{ t.detail.max }}</dt>
+              <dd>{{ d.max }}</dd>
+            </div>
+            <div>
+              <dt>{{ t.detail.cost }}</dt>
+              <dd><img src="/img/crystal-tech/crystal.webp" alt="" width="18" height="18" />{{ whole(d.crystals) }}</dd>
+            </div>
+            @if (d.coins) {
+              <div>
+                <dt>{{ t.detail.coins }}</dt>
+                <dd><img src="/img/crystal-tech/season-coin.webp" alt="" width="18" height="18" />{{ whole(d.coins) }}</dd>
+              </div>
+            }
+          </dl>
+          <h4 class="ct__sub">{{ t.detail.needs }}</h4>
+          @if (d.tech.needs.length) {
+            <ul class="ct__needs">
+              @for (n of d.tech.needs; track $index) {
+                <li>
+                  <strong>{{ t.detail.needLevel.replace('{level}', '' + n.level) }}</strong>
+                  @if (n.one && n.of.length > 1) {
+                    {{ t.detail.oneOf }}
+                  }
+                  @for (o of n.of; track o[0]; let last = $last) {
+                    {{ tech(o[0]).name }} {{ o[1] }}{{ last ? '' : ', ' }}
+                  }
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="ct__muted">{{ t.detail.none }}</p>
+          }
+        </div>
+        <button type="button" class="ct__close" [attr.aria-label]="t.detail.close" (click)="selected.set(null)">
+          <svg appIcon="x"></svg>
+        </button>
+      </article>
+    }
+  </div>
+
+  <p class="ct__sim">
+    <a [href]="simulator" target="_blank" rel="noopener noreferrer">{{ t.simulator }}<svg appIcon="arrow-up-right"></svg></a>
+  </p>
+</section>

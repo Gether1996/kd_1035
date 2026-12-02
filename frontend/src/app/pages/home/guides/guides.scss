@@ -120,3 +120,8 @@
   color: var(--text-mute);
   background: none;
 }
+
+// the new big guide above the categories (shared/featured-guide.ts)
+.featured {
+  margin-bottom: clamp(14px, 2.4vw, 28px);
+}

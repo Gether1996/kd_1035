@@ -44,6 +44,8 @@ class Guide(models.Model):
         PEACEKEEPING = 'peacekeeping', 'Peacekeeping (barbari)'
         GATHERING = 'gathering', 'Gathering (zber)'
         BARBARIAN_FORT = 'barbarian-fort', 'Barbarský fort (tipy)'
+        # the crystal of the KvK's Crystal Tech (the simulator's icon, tools/crystal-tech/build.mjs), Gether 2. 12. 2026
+        CRYSTAL = 'crystal', 'Kryštál (Crystal Tech)'
 
     category = models.CharField('kategória', max_length=16, choices=Category.choices)
     specialty = models.CharField(

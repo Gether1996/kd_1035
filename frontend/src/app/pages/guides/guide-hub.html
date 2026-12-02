@@ -82,6 +82,8 @@
       }
     </section>
   } @else {
+    <app-featured-guide class="featured" />
+
     <p class="glossary-link">
       <svg appIcon="lightbulb"></svg>
       <a [routerLink]="i18n.path('glossary')">{{ t.glossary.link }}</a>

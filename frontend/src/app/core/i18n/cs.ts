@@ -206,6 +206,12 @@ export const cs: Dict = {
     all: 'Všechny',
     wholeCategory: 'Celá kategorie',
     count: { one: 'návod', few: 'návody', other: 'návodů' },
+    featured: {
+      eyebrow: 'Nový návod',
+      title: 'Crystal Tech na KvK',
+      text: 'Klikací strom výzkumu s postupem krok za krokem – jak z krystalů vytěžit maximum i bez velkého utrácení.',
+      cta: 'Otevřít návod',
+    },
     categories: {
       commanderi: {
         title: 'Commandeři',
@@ -253,6 +259,7 @@ export const cs: Dict = {
         peacekeeping: 'Barbaři',
         gathering: 'Sběr',
         'barbarian-fort': 'Forty',
+        crystal: 'Crystal Tech',
       },
     },
     inCalendar: {

@@ -532,4 +532,65 @@ GUIDES = [
             ]),
         ],
     },
+    {
+        # Gether 2. 12. 2026: "nový návod na crystal tech, klikací so správnymi obrázkami a postupom, odporúčania pre low
+        # spenderov a odkaz na simulátor" – the tree with the order step by step is the Angular widget above the text
+        # (frontend/src/app/pages/guides/crystal-tech, data from the simulator), here what it does not show
+        'slug': 'crystal-tech',
+        'specialty': 'crystal',
+        'title': t('Crystal Tech na KvK: postup pre F2P a low spenderov', 'Crystal Tech na KvK: postup pro F2P a low spendery'),
+        'blocks': [
+            ('p', t(
+                'Crystal Tech je výskum, ktorý platí len počas KvK. Kryštálov je málo, preto rozhoduje poradie: najprv to, čo zlacní ďalší výskum a prinesie viac kryštálov, až potom boj.',
+                'Crystal Tech je výzkum, který platí jen během KvK. Krystalů je málo, proto rozhoduje pořadí: nejdřív to, co zlevní další výzkum a přinese víc krystalů, až potom boj.',
+            )),
+            ('h2', t('Odkiaľ sú kryštály', 'Odkud jsou krystaly')),
+            ('ul', [
+                t('<strong>Crystal Mine</strong> – hlavný zdroj celého KvK. Postav ju hneď na 25, zarába celý čas a vyššie bastióny ju zrýchlia.',
+                  '<strong>Crystal Mine</strong> – hlavní zdroj celého KvK. Postav ji hned na 25, vydělává celou dobu a vyšší bastiony ji zrychlí.'),
+                t('<strong>Úlohy bastiónov</strong> – Cultural Exchange ich zdvojnásobí.',
+                  '<strong>Úkoly bastionů</strong> – Cultural Exchange je zdvojnásobí.'),
+                t('<strong>Barbari a Karuak</strong> – Barbarian Bounties a Karuak Reports pridajú až +100 %.',
+                  '<strong>Barbaři a Karuak</strong> – Barbarian Bounties a Karuak Reports přidají až +100 %.'),
+            ]),
+            ('h2', t('Zľavy na výskum', 'Slevy na výzkum')),
+            ('p', t(
+                'Research Center (až −5 %), Cutting Corners I (−5 %) a Cutting Corners II (−10 %) sa sčítajú – každý výskum potom stojí až o 20 % menej. Preto idú ako prvé: zľava platí na všetko, čo kúpiš po nich.',
+                'Research Center (až −5 %), Cutting Corners I (−5 %) a Cutting Corners II (−10 %) se sčítají – každý výzkum pak stojí až o 20 % méně. Proto jdou jako první: sleva platí na všechno, co koupíš po nich.',
+            )),
+            ('h2', t('Rady pre F2P a low spenderov', 'Rady pro F2P a low spendery')),
+            ('ul', [
+                t('<strong>Ekonomika pred bojom.</strong> Research Center, Cutting Corners I a II, Cultural Exchange – až potom útok a obrana.',
+                  '<strong>Ekonomika před bojem.</strong> Research Center, Cutting Corners I a II, Cultural Exchange – až potom útok a obrana.'),
+                t('<strong>Jeden typ jednotiek.</strong> Útok, obranu a rýchlosť pochodu kupuj len svojim hlavným jednotkám – tam, kde podmienka pýta „jeden z“, stačí ten tvoj.',
+                  '<strong>Jeden typ jednotek.</strong> Útok, obranu a rychlost pochodu kupuj jen svým hlavním jednotkám – tam, kde podmínka chce „jeden z“, stačí ten tvůj.'),
+                t('<strong>Call To Arms I a II naplno.</strong> Väčšie pochody znamenajú viac killov z každého boja.',
+                  '<strong>Call To Arms I a II naplno.</strong> Větší pochody znamenají víc killů z každého boje.'),
+                t('<strong>Lacnejšie liečenie.</strong> Special Concoctions I a II zlacnia hospital až o 40 % – pre F2P to má väčšiu cenu ako ďalšie percentá útoku.',
+                  '<strong>Levnější léčení.</strong> Special Concoctions I a II zlevní hospital až o 40 % – pro F2P to má větší cenu než další procenta útoku.'),
+                t('<strong>Neodkladaj kryštály.</strong> Výskum, ktorý kúpiš skôr, pracuje dlhšie – nič nešetri na neskôr.',
+                  '<strong>Neodkládej krystaly.</strong> Výzkum, který koupíš dřív, pracuje déle – nic nešetři na později.'),
+            ]),
+            ('h2', t('Čo vynechať', 'Co vynechat')),
+            ('ul', [
+                t('<strong>Leadership I a II</strong> – kapacita rally. Ak rally nevedieš, nepotrebuješ ich.',
+                  '<strong>Leadership I a II</strong> – kapacita rally. Pokud rally nevedeš, nepotřebuješ je.'),
+                t('<strong>Barbarian Bounties a Karuak Reports netreba hneď naplno.</strong> Na začiatok stačí 12. Na 15 ich dotiahni, až keď chceš Larger Camps 5 – ten odomkne posledný level Special Concoctions I, pochod navyše (Expanded Formations I) a Runecraft.',
+                  '<strong>Barbarian Bounties a Karuak Reports není třeba hned naplno.</strong> Na začátek stačí 12. Na 15 je dotáhni, až když chceš Larger Camps 5 – ten odemkne poslední level Special Concoctions I, pochod navíc (Expanded Formations I) a Runecraft.'),
+                t('<strong>Experti a Surprise Strike</strong> na konci stromu sú pre veľkých spenderov – F2P sa k nim počas jedného KvK zväčša nedostane.',
+                  '<strong>Experti a Surprise Strike</strong> na konci stromu jsou pro velké spendery – F2P se k nim během jednoho KvK většinou nedostane.'),
+            ]),
+            ('h2', t('Vyskúšaj si vlastný postup', 'Vyzkoušej si vlastní postup')),
+            ('p', t(
+                'Každý účet je iný. V <a href="https://rok-technology-simulator.netlify.app/" target="_blank" rel="noopener noreferrer">simulátore Crystal Tech</a> si naklikáš vlastné poradie a uvidíš, koľko kryštálov a season coins bude stáť – vrátane zliav.',
+                'Každý účet je jiný. V <a href="https://rok-technology-simulator.netlify.app/" target="_blank" rel="noopener noreferrer">simulátoru Crystal Tech</a> si naklikáš vlastní pořadí a uvidíš, kolik krystalů a season coins bude stát – včetně slev.',
+            )),
+            ('sources', [
+                ('Sttuu: How to Get the MOST Out of Crystal Tech in KvK', YT + '-q2RV0v9ODo'),
+                ('Omniarch: BEST Crystal Tech ORDER for F2P &amp; Low Spend', YT + 'lhifRjHFQdc'),
+                ('Rise of Kingdoms Technology Simulator', 'https://rok-technology-simulator.netlify.app/'),
+                (t('KD 1035 – fórum', 'KD 1035 – fórum'), ''),
+            ]),
+        ],
+    },
 ]

@@ -3,6 +3,7 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { GUIDE_SPECIALTIES, GuideSpecialty, GuideSummary, GuidesApi } from '../../core/guides-api';
 import { GUIDE_CATEGORIES, I18n } from '../../core/i18n/i18n';
 import { Seo } from '../../core/seo';
+import { FeaturedGuide } from '../../shared/featured-guide';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { Reveal } from '../../shared/reveal';
@@ -18,7 +19,7 @@ import { MyCommanders } from './my-commanders';
  */
 @Component({
   selector: 'app-guide-hub',
-  imports: [RouterLink, RouterLinkActive, Icon, PageHeader, Reveal, CommanderFinder, MyCommanders],
+  imports: [RouterLink, RouterLinkActive, FeaturedGuide, Icon, PageHeader, Reveal, CommanderFinder, MyCommanders],
   templateUrl: './guide-hub.html',
   styleUrl: './guides.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

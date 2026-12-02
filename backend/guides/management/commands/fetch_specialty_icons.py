@@ -14,7 +14,7 @@ from .fetch_gear_icons import fetch, normalise
 # rokstats.online reads the commander specialty tags from the game client (game art, used with consent, 8. 10. 2026):
 # its commander catalog lists every tag with a slug ('infantry', 'garrison', …) and the small in-game icon (diamond)
 # icons that are not commander tags – cut from Gether's screenshots, never downloaded
-OWN = {Guide.Specialty.BARBARIAN_FORT}
+OWN = {Guide.Specialty.BARBARIAN_FORT, Guide.Specialty.CRYSTAL}
 CATALOG = re.compile(r'<script type="application/json" id="commander-catalog-data">(.*?)</script>', re.S)
 
 # the troop colours of the game's Armament Info (Gether 11. 11. 2026: "červené nechaj len archer, cav zelené a inf

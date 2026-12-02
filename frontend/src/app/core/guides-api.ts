@@ -15,7 +15,8 @@ export type GuideSpecialty =
   | 'conquering'
   | 'peacekeeping'
   | 'gathering'
-  | 'barbarian-fort';
+  | 'barbarian-fort'
+  | 'crystal';
 
 export interface GuideSummary {
   slug: string;
@@ -42,6 +43,7 @@ export const GUIDE_SPECIALTIES: GuideSpecialty[] = [
   'peacekeeping',
   'gathering',
   'barbarian-fort',
+  'crystal',
 ];
 
 /** A kingdom event linked to the guide with its running or next run (the calendar's rule). */

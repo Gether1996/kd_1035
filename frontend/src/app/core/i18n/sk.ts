@@ -210,6 +210,12 @@ export const sk = {
     all: 'Všetky',
     wholeCategory: 'Celá kategória',
     count: { one: 'návod', few: 'návody', other: 'návodov' },
+    featured: {
+      eyebrow: 'Nový návod',
+      title: 'Crystal Tech na KvK',
+      text: 'Klikací strom výskumu s postupom krok za krokom – ako z kryštálov vyťažiť maximum aj bez veľkého míňania.',
+      cta: 'Otvoriť návod',
+    },
     categories: {
       commanderi: {
         title: 'Commanderi',
@@ -258,6 +264,7 @@ export const sk = {
         peacekeeping: 'Barbari',
         gathering: 'Zber',
         'barbarian-fort': 'Forty',
+        crystal: 'Crystal Tech',
       },
     },
     // the next runs of the events linked to a guide (guide-events.ts)

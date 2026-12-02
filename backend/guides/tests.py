@@ -373,6 +373,7 @@ class MetaSyncTests(TestCase):
                 'pary-na-zber-surovin': 'gathering', 'vybava-pre-jazdu': 'cavalry', 'vybava-pre-pechotu': 'infantry',
                 'vybava-pre-lukostrelcov': 'archer', 'vybava-pre-leadership': 'leadership',
                 'maximum-speedupov-z-fortov': 'barbarian-fort', 'armady-na-zber': 'gathering',
+                'crystal-tech': 'crystal',
             },
         )  # fmt: skip
 
