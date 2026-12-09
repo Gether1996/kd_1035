@@ -593,4 +593,88 @@ GUIDES = [
             ]),
         ],
     },
+    {
+        # Gether 9. 12. 2026: "nový návod na reset commandera, ktorý príde teraz alebo v januári" – from the two videos
+        # (Chadski 30. 11. 2026, Chisgule 7. 12. 2026; transcripts in tools/youtube/out) and Lilith's posts on X: the last
+        # Rites of Renewal ran 23. 1.–6. 2. 2026 in SoC kingdoms only, the return was announced at the Paris gathering.
+        # The rules are last time's (one commander, 100 gems a sculpture) – both videos assume they stay.
+        'slug': 'reset-commandera',
+        'title': t('Reset commandera: koho resetovať a kam dať zlaté hlavy',
+                   'Reset commandera: koho resetovat a kam dát zlaté hlavy'),
+        'blocks': [
+            ('p', t(
+                'Event Rites of Renewal vráti zlaté hlavy, ktoré si dal do jedného commandera. Koho resetovať, koho nechať a komu hlavy dať.',
+                'Event Rites of Renewal vrátí zlaté hlavy, které jsi dal do jednoho commandera. Koho resetovat, koho nechat a komu hlavy dát.',
+            )),
+            ('h2', t('Ako to funguje', 'Jak to funguje')),
+            ('ul', [
+                t('<strong>Jeden commander na účet.</strong> Tak to bolo minule a počítame, že pravidlá ostanú.',
+                  '<strong>Jeden commander na účet.</strong> Tak to bylo minule a počítáme, že pravidla zůstanou.'),
+                t('<strong>100 gemov za každú zlatú hlavu.</strong> 600 hláv = 60 000 gemov – šetri gemy už teraz.',
+                  '<strong>100 gemů za každou zlatou hlavu.</strong> 600 hlav = 60 000 gemů – šetři gemy už teď.'),
+                t('<strong>Vracajú sa univerzálne hlavy.</strong> Vlastné sochy commandera ostanú jeho a použiješ ich na neho znova.',
+                  '<strong>Vracejí se univerzální hlavy.</strong> Vlastní sochy commandera zůstanou jeho a použiješ je na něj znovu.'),
+                t('<strong>Koľko hláv dostaneš späť,</strong> ukáže hra priamo pri commanderovi.',
+                  '<strong>Kolik hlav dostaneš zpět,</strong> ukáže hra přímo u commandera.'),
+                t('<strong>Oplatí sa.</strong> V eventoch stojí zlatá hlava bežne okolo 1 000 gemov, tu desatinu.',
+                  '<strong>Vyplatí se.</strong> V eventech stojí zlatá hlava běžně kolem 1 000 gemů, tady desetinu.'),
+                t('<strong>Kedy:</strong> presný termín ešte nie je. Návrat ohlásili na stretnutí hráčov v Paríži, minule trval dva týždne od konca januára a bol len v kráľovstvách Season of Conquest – to je aj KD 1035.',
+                  '<strong>Kdy:</strong> přesný termín ještě není. Návrat ohlásili na setkání hráčů v Paříži, minule trval dva týdny od konce ledna a byl jen v královstvích Season of Conquest – to je i KD 1035.'),
+            ]),
+            ('h2', t('Koho resetovať', 'Koho resetovat')),
+            ('p', t(
+                'Najlepší sú commanderi zo zlatých kľúčov (Cao Cao, Charles Martel) – ich sochy získaš znova, takže nestratíš nič. Potom prekonaní, ktorých nepoužiješ v poli ani kvôli auxiliary skillom: Amanitore, Harald Sigurdsson, Jadwiga, Moctezuma I, Theodora, Jan Žižka, Dido a Lu Bu.',
+                'Nejlepší jsou commandeři ze zlatých klíčů (Cao Cao, Charles Martel) – jejich sochy získáš znovu, takže nepřijdeš o nic. Potom překonaní, které nepoužiješ v poli ani kvůli auxiliary skillům: Amanitore, Harald Sigurdsson, Jadwiga, Moctezuma I, Theodora, Jan Žižka, Dido a Lu Bu.',
+            )),
+            ('lineups', [
+                (t('Zlaté kľúče', 'Zlaté klíče'), [('Cao Cao',), ('Charles Martel',)]),
+                (t('Prekonaní', 'Překonaní'), [
+                    ('Amanitore',), ('Harald Sigurdsson',), ('Jadwiga',), ('Moctezuma I',),
+                    ('Theodora',), ('Jan Zizka',), ('Dido',), ('Lu Bu',),
+                ]),
+            ]),
+            ('ul', [
+                t('<strong>Meta commandera neresetuj,</strong> ani keď v ňom je najviac hláv.',
+                  '<strong>Meta commandera neresetuj,</strong> ani když v něm je nejvíc hlav.'),
+                t('<strong>Chceš si nechať jeden skill?</strong> Po resete vráť len toľko hláv, koľko treba – ostatné skilly zamkni a dotiahni ten, ktorý použiješ ako auxiliary.',
+                  '<strong>Chceš si nechat jeden skill?</strong> Po resetu vrať jen tolik hlav, kolik je potřeba – ostatní skilly zamkni a dotáhni ten, který použiješ jako auxiliary.'),
+                t('<strong>Váhaš medzi dvoma?</strong> Spýtaj sa vedenia na Discorde.',
+                  '<strong>Váháš mezi dvěma?</strong> Zeptej se vedení na Discordu.'),
+            ]),
+            ('h2', t('Koho nechať', 'Koho nechat')),
+            ('p', t(
+                'Commanderov so silnými auxiliary skillmi – Richard I, Alexander the Great, Edward of Woodstock, Saladin, Boudica, Ramesses II a Constantine I. V KvK s auxiliary skillmi (Heroic Anthem, Mighty Assembly, Orleans) sa ti ešte zídu, aj keď ich v poli nevedieš.',
+                'Commandery se silnými auxiliary skilly – Richard I, Alexander the Great, Edward of Woodstock, Saladin, Boudica, Ramesses II a Constantine I. V KvK s auxiliary skilly (Heroic Anthem, Mighty Assembly, Orleans) se ti ještě hodí, i když je v poli nevedeš.',
+            )),
+            ('lineups', [
+                (t('Silné auxiliary skilly', 'Silné auxiliary skilly'), [
+                    ('Richard',), ('Alexander the Great',), ('Edward of Woodstock',), ('Saladin',),
+                    ('Boudica',), ('Ramesses II',), ('Constantine I',),
+                ]),
+            ]),
+            ('h2', t('Kam hlavy dať', 'Kam hlavy dát')),
+            ('p', t(
+                'Len do commanderov, ktorí vydržia v meta roky a inde ich ľahko nezískaš: Sun Tzu Prime, Ivan IV a Qin Shi Huang, ak ich ešte nemáš na max, a nový pešiak Yi To.',
+                'Jen do commanderů, kteří vydrží v meta roky a jinde je snadno nezískáš: Sun Tzu Prime, Ivan IV a Qin Shi Huang, pokud je ještě nemáš na max, a nový pěšák Yi To.',
+            )),
+            ('lineups', [
+                (t('Ak ich nemáš na max', 'Pokud je nemáš na max'), [('Sun Tzu Prime',), ('Ivan IV',), ('Qin Shi Huang',)]),
+                (t('Nová pechota', 'Nová pěchota'), [('Yi To',)]),
+            ]),
+            ('ul', [
+                t('<strong>Julius Caesar Prime</strong> – nový commander príbehu March of the Legions (polovica decembra). Hodí sa ku každému typu jednotiek, napríklad do druhej či tretej armády, a dlho ho nebude na kolese ani v dennej ponuke. Skilly sa ešte môžu zmeniť.',
+                  '<strong>Julius Caesar Prime</strong> – nový commander příběhu March of the Legions (polovina prosince). Hodí se ke každému typu jednotek, například do druhé či třetí armády, a dlouho nebude na kole ani v denní nabídce. Skilly se ještě mohou změnit.'),
+                t('<strong>Cleopatra Prime</strong> – tiež nová. Oplatí sa, ak hráš dve armády lukostrelcov, s jednou ju netreba.',
+                  '<strong>Cleopatra Prime</strong> – také nová. Vyplatí se, pokud hraješ dvě armády lučištníků, s jednou ji není třeba.'),
+                t('<strong>Nie do starších commanderov,</strong> ktorých dostaneš v dennej ponuke – Liu Che, Bai Qi či Arthur Pendragon. Achilles a Hector sú v nej už tiež.',
+                  '<strong>Ne do starších commanderů,</strong> které dostaneš v denní nabídce – Liu Che, Bai Qi či Arthur Pendragon. Achilles a Hector jsou v ní už také.'),
+            ]),
+            ('sources', [
+                ('WarDaddyChadski: Commander Reset Guide: Save Gold Heads', YT + 'DDX28C1xo64'),
+                ('Chisgule Gaming: Commander Reset Tier List', YT + 'iVIBL4CXE7s'),
+                ('Rise of Kingdoms na X: Update 1.1.03 – Rites of Renewal', 'https://x.com/riseofkingdoms/status/2014307059773141022'),
+                ('Rise of Kingdoms na X: Paris Gathering – March of the Legions', 'https://x.com/riseofkingdoms/status/2124193627119525888'),
+            ]),
+        ],
+    },
 ]

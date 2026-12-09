@@ -77,6 +77,17 @@ MS_ELIZABETH = mr_siege('Elizabeth Exceeded Expectations: Best Pairings (06/2026
 # source) or in this set with the reason and the guide (test MentionCoverageTests; a stale entry fails it too).
 MENTION_ONLY = frozenset(
     {
+        # reset-commandera: whom to reset or keep in the commander reset event, not a field pair (Chisgule 12/2026)
+        'Amanitore',
+        'Constantine I',
+        'Dido',
+        'Harald Sigurdsson',
+        'Jadwiga',
+        'Jan Žižka',
+        'Lu Bu',
+        'Moctezuma I',
+        'Ramesses II',
+        'Theodora',
         'Archimedes',  # pary-pre-siege: a tip (worth it only with 4–5 siege marches), the sources give him no pair
         'Cheok Jun-gyeong',  # priprava-na-kvk: KvK report pair with Pyrrhus, who has no portrait and no pair source
         'Trajan',  # sunset-canyon, golden-kingdom: leadership tank of these events only, not a field pair

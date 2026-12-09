@@ -161,7 +161,9 @@ class MetaGuidesTests(TestCase):
             for lang in ('sk', 'cs'):
                 html = guide[f'html_{lang}']
                 self.assertNotIn('Stav k', html)
-                self.assertNotRegex(html, r'\(\d\d/20\d\d\)|20\d\d')
+                # the text only – a link may carry digits (an X post id: status/2014…)
+                visible = re.sub(r'href="[^"]*"', '', html)
+                self.assertNotRegex(visible, r'\(\d\d/20\d\d\)|20\d\d')
 
     def test_every_reward_item_and_figure_exists(self):
         from .meta.render import FIGURE_DIR, ITEM_DIR
