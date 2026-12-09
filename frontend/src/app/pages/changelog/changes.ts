@@ -15,6 +15,18 @@ export interface Change {
 
 export const CHANGES: Change[] = [
   {
+    date: '2026-12-09',
+    version: '1.71.1',
+    sk: [
+      'Nový návod Reset commandera: koho pred eventom Rites of Renewal resetovať, koho nechať a komu dať zlaté hlavy – aj s príkladom, koľko gemov treba.',
+      'Na úvode a navrchu Návodov sú teraz zvýraznené dva nové návody: Crystal Tech a Reset commandera.',
+    ],
+    cs: [
+      'Nový návod Reset commandera: koho před eventem Rites of Renewal resetovat, koho nechat a komu dát zlaté hlavy – i s příkladem, kolik gemů je potřeba.',
+      'Na úvodu a nahoře v Návodech jsou teď zvýrazněné dva nové návody: Crystal Tech a Reset commandera.',
+    ],
+  },
+  {
     date: '2026-12-02',
     version: '1.71.0',
     sk: [
@@ -39,6 +51,18 @@ export const CHANGES: Change[] = [
     ],
   },
   {
+    date: '2026-11-27',
+    version: '1.69.0',
+    sk: ['Kalendár: 20 GH má štvrtý typ Game of Power – na max. odmenu treba 910 000 power.'],
+    cs: ['Kalendář: 20 GH má čtvrtý typ Game of Power – na max. odměnu je potřeba 910 000 power.'],
+  },
+  {
+    date: '2026-11-24',
+    version: '1.69.0',
+    sk: ['Nový návod Ako nastaviť armády na zber od Smrťáka: páry podľa suroviny, výbava, talenty a formácia pre hlavný účet aj farmy.'],
+    cs: ['Nový návod Jak nastavit armády na těžbu od Smrťáka: páry podle suroviny, výbava, talenty a formace pro hlavní účet i farmy.'],
+  },
+  {
     date: '2026-11-18',
     version: '1.69.0',
     sk: [
@@ -52,9 +76,15 @@ export const CHANGES: Change[] = [
   },
   {
     date: '2026-11-17',
-    version: '1.67.5',
-    sk: ['Noví pešiaci Yi To a Selim I: dajú sa vybrať pri marchoch aj prihláškach na KvK a návody na páry pre pechotu a garrison s nimi už rátajú.'],
-    cs: ['Noví pěšáci Yi To a Selim I: dají se vybrat u marchů i přihlášek na KvK a návody na páry pro pěchotu a garrison s nimi už počítají.'],
+    version: '1.68.1',
+    sk: [
+      'Noví pešiaci Yi To a Selim I: dajú sa vybrať pri marchoch aj prihláškach na KvK a návody na páry pre pechotu a garrison s nimi už rátajú.',
+      'Môj účet: keď vedenie zamkne power (napríklad počas vyhodnocovania KvK), pole power sa nedá meniť a pripomienka chýbajúcej power sa neukazuje.',
+    ],
+    cs: [
+      'Noví pěšáci Yi To a Selim I: dají se vybrat u marchů i přihlášek na KvK a návody na páry pro pěchotu a garrison s nimi už počítají.',
+      'Můj účet: když vedení zamkne power (například během vyhodnocování KvK), pole power nejde měnit a připomínka chybějící power se neukazuje.',
+    ],
   },
   {
     date: '2026-11-16',

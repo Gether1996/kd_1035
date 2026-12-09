@@ -212,9 +212,15 @@ export const sk = {
     count: { one: 'návod', few: 'návody', other: 'návodov' },
     featured: {
       eyebrow: 'Nový návod',
-      title: 'Crystal Tech na KvK',
-      text: 'Klikací strom výskumu s postupom krok za krokom – ako z kryštálov vyťažiť maximum aj bez veľkého míňania.',
       cta: 'Otvoriť návod',
+      crystal: {
+        title: 'Crystal Tech na KvK',
+        text: 'Klikací strom výskumu s postupom krok za krokom – ako z kryštálov vyťažiť maximum aj bez veľkého míňania.',
+      },
+      reset: {
+        title: 'Reset commandera',
+        text: 'Event Rites of Renewal vráti zlaté hlavy – koho resetovať, koho nechať a komu ich dať. Šetri gemy už teraz.',
+      },
     },
     categories: {
       commanderi: {

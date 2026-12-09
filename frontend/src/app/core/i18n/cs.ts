@@ -208,9 +208,15 @@ export const cs: Dict = {
     count: { one: 'návod', few: 'návody', other: 'návodů' },
     featured: {
       eyebrow: 'Nový návod',
-      title: 'Crystal Tech na KvK',
-      text: 'Klikací strom výzkumu s postupem krok za krokem – jak z krystalů vytěžit maximum i bez velkého utrácení.',
       cta: 'Otevřít návod',
+      crystal: {
+        title: 'Crystal Tech na KvK',
+        text: 'Klikací strom výzkumu s postupem krok za krokem – jak z krystalů vytěžit maximum i bez velkého utrácení.',
+      },
+      reset: {
+        title: 'Reset commandera',
+        text: 'Event Rites of Renewal vrátí zlaté hlavy – koho resetovat, koho nechat a komu je dát. Šetři gemy už teď.',
+      },
     },
     categories: {
       commanderi: {

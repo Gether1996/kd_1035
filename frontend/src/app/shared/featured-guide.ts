@@ -3,29 +3,39 @@ import { RouterLink } from '@angular/router';
 import { I18n } from '../core/i18n/i18n';
 import { Icon } from './icon';
 
+/** The guides put forward, newest last (texts t.guides.featured[key]). */
+const CARDS = [
+  { key: 'crystal', slug: 'crystal-tech', img: '/img/crystal-tech/crystal.webp', width: 88, height: 96, portrait: false },
+  // Gether 9. 12. 2026: "ten návod daj potom ako druhý pod crystal návod, čiže budú dva highlighted"
+  { key: 'reset', slug: 'reset-commandera', img: '/img/guides/reset-commander.webp', width: 96, height: 96, portrait: true },
+] as const;
+
 /**
- * A big new guide put forward on the home page (Návody) and on top of /navody (Gether 2. 12. 2026: "zvýrazni ho medzi
- * návodmi ako veľmi dôležitý a veľký návod, spomeň ho aj na hlavnej stránke ako novinku"). Static – no API, so it is in
- * the prerendered HTML; the texts are t.guides.featured. Another guide later: change the link, image and texts.
+ * Big new guides put forward on the home page (Návody) and on top of /navody (Gether 2. 12. 2026: "zvýrazni ho medzi
+ * návodmi ako veľmi dôležitý a veľký návod, spomeň ho aj na hlavnej stránke ako novinku"). Static – no API, so they are
+ * in the prerendered HTML. Another guide later: a row in CARDS, its texts and image; an old one leaves the same way.
  */
 @Component({
   selector: 'app-featured-guide',
   imports: [RouterLink, Icon],
   template: `
     @let f = i18n.t().guides.featured;
-    <a class="featured" [routerLink]="i18n.guidePath('tipy', 'crystal-tech')">
-      <img class="featured__img" src="/img/crystal-tech/crystal.webp" alt="" width="88" height="96" />
-      <span class="featured__body">
-        <span class="featured__eyebrow">{{ f.eyebrow }}</span>
-        <strong class="featured__title">{{ f.title }}</strong>
-        <span class="featured__text">{{ f.text }}</span>
-      </span>
-      <span class="featured__cta">{{ f.cta }}<svg appIcon="arrow-right"></svg></span>
-    </a>
+    @for (c of cards; track c.key) {
+      <a class="featured" [routerLink]="i18n.guidePath('tipy', c.slug)">
+        <img class="featured__img" [class.is-portrait]="c.portrait" [src]="c.img" alt="" [width]="c.width" [height]="c.height" />
+        <span class="featured__body">
+          <span class="featured__eyebrow">{{ f.eyebrow }}</span>
+          <strong class="featured__title">{{ f[c.key].title }}</strong>
+          <span class="featured__text">{{ f[c.key].text }}</span>
+        </span>
+        <span class="featured__cta">{{ f.cta }}<svg appIcon="arrow-right"></svg></span>
+      </a>
+    }
   `,
   styles: `
     :host {
-      display: block;
+      display: grid;
+      gap: 12px;
     }
 
     .featured {
@@ -69,6 +79,12 @@ import { Icon } from './icon';
 
       .featured:hover & {
         transform: translateY(-3px);
+      }
+
+      // a commander portrait (square) – framed like the portraits in the guides
+      &.is-portrait {
+        border: 1px solid var(--gold-400);
+        border-radius: var(--radius-sm);
       }
     }
 
@@ -139,4 +155,5 @@ import { Icon } from './icon';
 })
 export class FeaturedGuide {
   protected readonly i18n = inject(I18n);
+  protected readonly cards = CARDS;
 }
