@@ -101,8 +101,9 @@ export function measure(page: Page, aligned = ALIGNED): Promise<LayoutReport> {
       .filter((img) => {
         const s = getComputedStyle(img);
         if (s.objectFit !== 'fill') return false;
-        const box = img.getBoundingClientRect();
-        const drawn = box.width / box.height;
+        // the layout box, not getBoundingClientRect: a rotated picture (the askew shot on the home page) has a
+        // wider bounding box than the image it draws
+        const drawn = img.clientWidth / img.clientHeight;
         const file = img.naturalWidth / img.naturalHeight;
         return Math.abs(drawn - file) / file > 0.04;
       })
