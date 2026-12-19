@@ -1,3 +1,5 @@
+import { Lang } from '../../../core/i18n/i18n';
+
 /**
  * Texts of the superadmin's event notes (event-notes.ts) – SK and CZ side by side like the evaluation's texts, out of
  * sk.ts/cs.ts: only the superadmin ever sees them, the initial bundle does not carry them.
@@ -45,4 +47,25 @@ export const NOTES_TEXTS = {
     failed: 'Nepodařilo se uložit. Zkus to znovu.',
     history: 'Historie poznámek',
   },
-} satisfies Record<'sk' | 'cs', Record<string, string>>;
+  en: {
+    title: 'Notes',
+    hint: 'Only you can see them – e.g. the player ranking after an event. Older ones stay as history.',
+    label: 'New note',
+    placeholder: '1. …\n2. …\n3. …',
+    forRun: 'For {date}',
+    general: 'No date',
+    add: 'Save note',
+    save: 'Save',
+    cancel: 'Cancel',
+    edit: 'Edit',
+    copy: 'Copy',
+    copied: 'Copied',
+    delete: 'Delete',
+    confirm: 'Really delete?',
+    edited: 'edited {date}',
+    empty: 'No notes yet.',
+    error: 'The notes could not be loaded.',
+    failed: 'Could not save. Try again.',
+    history: 'Notes history',
+  },
+} satisfies Record<Lang, Record<string, string>>;

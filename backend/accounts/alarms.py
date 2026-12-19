@@ -12,6 +12,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.utils import timezone
 
+from config import site
 from kingdom.discord_time import until, when
 
 from . import discord_bot
@@ -31,28 +32,34 @@ TEXTS = {
         'title': 'Budík',
         'at': 'Čas: {at} ({relative})',
         'manage': 'Moje budíky',
-        'footer': 'KD 1035 · budík si nastavil na webe v časti Pripomienky eventov',
+        'footer': '{site} · budík si nastavil na webe v časti Pripomienky eventov',
     },
     'cs': {
         'title': 'Budík',
         'at': 'Čas: {at} ({relative})',
         'manage': 'Moje budíky',
-        'footer': 'KD 1035 · budík sis nastavil na webu v části Připomínky eventů',
+        'footer': '{site} · budík sis nastavil na webu v části Připomínky eventů',
+    },
+    'en': {
+        'title': 'Alarm',
+        'at': 'Time: {at} ({relative})',
+        'manage': 'My alarms',
+        'footer': '{site} · you set this alarm on the website under Event reminders',
     },
 }
 
 
 def message(alarm: Alarm, lang: str) -> dict:
     """An embed like the event reminders: the player's text as the title, the time written out in their language."""
-    t = TEXTS.get(lang, TEXTS['sk'])
+    t = site.pick(TEXTS, lang)
     lines = [t['at'].format(at=when(alarm.target_at, lang), relative=until(alarm.target_at, timezone.now(), lang))]
     if settings.SITE_URL:
-        lines.append(f'[{t["manage"]}]({settings.SITE_URL}{"/cz" if lang == "cs" else ""}{REMINDERS_PAGE}#{ANCHOR})')
+        lines.append(f'[{t["manage"]}]({settings.SITE_URL}{site.prefix(lang)}{REMINDERS_PAGE}#{ANCHOR})')
     embed = {
         'title': (alarm.note or t['title'])[:256],
         'description': '\n'.join(lines),
         'color': GOLD,
-        'footer': {'text': t['footer']},
+        'footer': {'text': t['footer'].format(site=site.short_name())},
     }
     return {'embeds': [embed]}
 

@@ -67,6 +67,7 @@ class EventSerializer(serializers.ModelSerializer):
             'id',
             'name_sk',
             'name_cs',
+            'name_en',
             'icon',
             'message',
             'starts_at',
@@ -170,7 +171,7 @@ def event_list(request):
                 if slug
             ],
             'guides': [
-                {'id': g.pk, 'title_sk': g.title_sk, 'title_cs': g.title_cs, 'published': g.is_published}
+                {'id': g.pk, 'title_sk': g.title_sk, 'title_cs': g.title_cs, 'title_en': g.title_en, 'published': g.is_published}
                 for g in guides
             ],
             'reminder_choices': [minutes for minutes, _ in REMINDER_CHOICES],

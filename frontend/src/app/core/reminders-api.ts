@@ -9,6 +9,7 @@ export interface ReminderEvent {
   name_sk: string;
   /** '' = the Slovak name is shown */
   name_cs: string;
+  name_en?: string;
   /** game art (/static/kingdom/events/…), null = a monogram is shown */
   icon: string | null;
   /** next start, ISO 8601 in UTC; null = an irregular event without a next date yet */

@@ -152,7 +152,8 @@ server {
 
     # single guides are rendered in the browser from the app shell; link-preview bots get Django's
     # /api/link-preview/ page with the guide's Open Graph tags (same address, so robots.txt applies as usual)
-    location ~ ^/(cz/)?navody/[^/]+/[^/]+/?$ {
+    # the default language at the root, the others under their prefix (cz/ on KD 1035, backend config/site.py)
+    location ~ ^/([a-z]{2}/)?navody/[^/]+/[^/]+/?$ {
         if ($kd_link_bot) {
             rewrite ^/(.*)$ /api/link-preview/$1 last;
         }
@@ -185,8 +186,8 @@ server {
     }
 
     # the calendar: a copy of `location /` below, except that a preview bot asking for one event gets Django's
-    # /api/link-preview/[cz/]kalendar page (the query string stays) and the answer varies by User-Agent
-    location ~ ^/(cz/)?kalendar/?$ {
+    # /api/link-preview/[<lang>/]kalendar page (the query string stays) and the answer varies by User-Agent
+    location ~ ^/([a-z]{2}/)?kalendar/?$ {
         if ($kd_event_preview) {
             rewrite ^/(.*?)/?$ /api/link-preview/$1 last;
         }
@@ -204,11 +205,11 @@ server {
     }
 
     # unknown address → app shell with a real 404 status; the router keeps the address and shows the 404 page
-    # in the language of the URL (/cz/… Czech)
+    # in the language of the URL (/cz/… Czech on KD 1035)
     error_page 404 /index.csr.html;
 }
 
-# www.kd1035.eu → kd1035.eu: one canonical address for visitors and Google
+# www.<domain> → <domain> (www.kd1035.eu → kd1035.eu): one canonical address for visitors and Google
 server {
     listen 80;
     server_name ~^www\.(?<apex>.+)$;

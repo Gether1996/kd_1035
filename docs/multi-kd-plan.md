@@ -19,6 +19,17 @@ Stav: **schválený plán, nič z toho nie je v kóde** (19. 12. 2026, v1.71.2).
 
 Rozhodnuté Claudom (bypass, Gether skontroluje): adresy ostávajú slovenské aj na anglickom webe (`/navody`, `/kalendar`) – najjednoduchšie, preklad slugov je voliteľná neskoršia etapa. Nové KD má vlastnú Discord aplikáciu (tlačidlo Schváliť potrebuje vlastnú interactions URL). Vlajky na vežiach hradu nového KD: červené praporce, kým Gether nepovie inak.
 
+## Stav (19. 12. 2026): postavené, KD 2492 pripravené na nasadenie
+
+Oproti plánu nižšie (sekcia 3) je jednoduchšie: **v `.env` je len `KD_INSTANCE`** (+ `COMPOSE_PROJECT_NAME`, `WEB_PORT`, doména a tajomstvá). Všetko o KD – číslo, jazyky, predvolený jazyk, časové pásmo, začiatok KvK, názvy, marquee, SEO texty servera, grafika a seed – je v balíku `instances/<id>/site.json` (+ `public/`, `discord/`).
+- **Frontend:** `frontend/scripts/instance.mjs <balík>` zapíše `core/instance.ts`, `index.html`, manifest a skopíruje `public/` balíka (Docker build podľa `KD_INSTANCE`; súbory 1035 sú v gite, CI ich kontroluje `--check` a buildí aj KD 2492). Slovník sa načíta len pre jazyk stránky (úvodný bundle 619 → 562 kB), `{kd}` v `en.ts` doplní číslo KD, texty z DB cez `pick()` (jazyk → predvolený → sk → cs → en).
+- **Backend:** `config/site.py` (číta ten istý `site.json`, `INSTANCES_DIR=/instances` v compose) – sitemap, stránky a náhľady návodov a eventov, iCal, správy bota (EN texty), jazyk pri prihlásení, `Player.lang`. Kanál Discordu hovorí predvoleným jazykom KD.
+- **DB:** stĺpce `_en` (návody, eventy, typy eventov, vedenie; migrácie len pridávajú), `_sk` ostáva povinný. Meta návody sa ukladajú v EN len na anglickom webe. `Alliance.tag` môže byť prázdny (Looney Tunes ešte nemá tag – karta ukáže meno, zástava iniciály).
+- **Prvý štart iného KD:** `manage.py init_instance` (entrypoint) zmaže seed 1035 z migrácie 0002, založí alianciu zo `seed` a preloží predvolený text eventov do jazyka KD.
+- **Grafika:** `generate.py --instance instances/kd2492` (číslo, praporce namiesto vlajok SK/CZ, tagline); v balíku len súbory odlišné od 1035.
+- **Ostáva od Gethera:** tag aliancie, vedenie (mená, funkcie, Discord ID), odkazy (Discord, Facebook), dátum KvK (`kvkStart` v `site.json`), Discord aplikácia a webhooky pre kd2492.eu, DNS + Caddy, `.env` (README → Ďalšie kráľovstvo).
+- **Vedome nedotiahnuté:** zdroje v meta návodoch ostávajú „Gether, R4 KD 1035“ a veta o Season of Conquest spomína KD 1035 (fakty o pôvode rady); admin je po slovensky; Sieň slávy zapisuje dôvody len SK/CZ (na webe sa nezobrazujú).
+
 ## 1. Architektúra
 
 **Jedna inštancia = jedno KD**: vlastný Docker stack, vlastná SQLite DB, vlastný `.env`, doména a Discord aplikácia. Žiadny stĺpec `kingdom` v modeloch.
@@ -78,7 +89,7 @@ Prečo nie všetko v DB: stránky sa **prerendrujú pri builde bez API** – jaz
 - DB polia `_sk`/`_cs`: `Guide.title/html` (+ `excerpt`), `Officer.title/focus`, `KingdomEvent.name`, `EventVariant.name/max_reward`, `HallEntry.note`, `HallArchiveEntry.note`; `Player.lang` (sk/cs, jazyk správ bota).
 - Django: `STATIC_PAGES` + sitemap s hreflang, `guide_page`, `link_preview`, `og:locale`, `inLanguage` (`guides/views.py`); meta návody `t(sk, cs)` (`guides/meta/render.py`, ~250 kB textu).
 
-## 3. Konfigurácia inštancie
+## 3. Konfigurácia inštancie (pôvodný návrh – postavené inak, pozri Stav vyššie)
 
 Nové premenné v `.env` (a `.env.example`); **predvolené hodnoty = dnešné 1035**, produkčný `.env` netreba hneď meniť:
 

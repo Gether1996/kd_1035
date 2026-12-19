@@ -10,6 +10,8 @@ from datetime import timedelta
 from django.conf import settings
 from django.utils import timezone
 
+from config import site
+
 from .discord_time import until, when
 from .events import run_variant
 from .models import EventNotification
@@ -45,6 +47,18 @@ def mention_role_id(notification: EventNotification) -> str:
 
 # Discord's limit for a message's text
 MAX_CONTENT = 2000
+# the words of channel_line() in the channel's language
+CHANNEL_WORDS = {
+    'sk': {'starts': 'začína', 'max_reward': 'max. odmena', 'type': 'Typ'},
+    'cs': {'starts': 'začíná', 'max_reward': 'max. odměna', 'type': 'Typ'},
+    'en': {'starts': 'starts', 'max_reward': 'top reward', 'type': 'Type'},
+}
+
+
+def channel_text(variant, field: str, lang: str) -> str:
+    """A run type's text in the channel's language, else the Slovak column – never a Czech-only text in a Slovak
+    channel."""
+    return getattr(variant, f'{field}_{lang}', '') or getattr(variant, f'{field}_sk')
 
 
 def channel_line(notification: EventNotification) -> str:
@@ -52,18 +66,21 @@ def channel_line(notification: EventNotification) -> str:
     "veľmi krátke, ideálne na jeden riadok, nech keď budú pribúdať upozornenia do kanála, nech to nie je chaotické").
     The event's own text (rendered when the row was planned – "Karuak Boss začína … (o 15 min)."), else the same
     sentence built here; a typed run adds its type and top reward, read at send time (also one set after the row was
-    planned). The channel is Slovak."""
+    planned). The channel speaks the website's default language (Slovak on KD 1035)."""
+    lang = site.default_lang()
+    words = CHANNEL_WORDS.get(lang, CHANNEL_WORDS['sk'])
     text = notification.message.strip()
     start = notification.event_start
     if not text:
         text = f'**{notification.title}**'
         if start:
-            text += f' začína {when(start)} ({until(start, timezone.now())}).'
+            text += f' {words["starts"]} {when(start, lang)} ({until(start, timezone.now(), lang)}).'
     typed = notification.event_id and notification.occurrence_start
     variant = run_variant(notification.event, notification.occurrence_start) if typed else None
     if variant:
-        reward = f', max. odmena {variant.max_reward_sk}' if variant.max_reward_sk else ''
-        text += f' Typ: {variant.name_sk}{reward}.'
+        max_reward = channel_text(variant, 'max_reward', lang)
+        reward = f', {words["max_reward"]} {max_reward}' if max_reward else ''
+        text += f' {words["type"]}: {channel_text(variant, "name", lang)}{reward}.'
     return text
 
 
@@ -76,7 +93,7 @@ def build_payload(notification: EventNotification) -> dict:
         mention, allowed = '@everyone', {'parse': ['everyone']}
     content = f'{mention} {channel_line(notification)}'.strip()
     payload = {
-        'username': 'Kingdom 1035',
+        'username': site.site_name(),
         'content': content[:MAX_CONTENT],
         'allowed_mentions': allowed,
     }

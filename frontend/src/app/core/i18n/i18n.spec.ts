@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { cs } from './cs';
-import { I18n, parseUrl } from './i18n';
+import { en } from './en';
+import { I18n, loadDict, parseUrl } from './i18n';
+import { pick } from './pick';
 import { sk } from './sk';
 
 describe('parseUrl', () => {
@@ -47,8 +49,9 @@ describe('dictionaries', () => {
       ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shape(v)]))
       : typeof value;
 
-  it('SK and CZ have identical structure', () => {
+  it('SK, CZ and EN have identical structure', () => {
     expect(shape(cs)).toEqual(shape(sk));
+    expect(shape(en)).toEqual(shape(sk));
   });
 
   it('have no empty texts', () => {
@@ -57,5 +60,32 @@ describe('dictionaries', () => {
     for (const dict of [sk, cs]) {
       expect(texts(dict).filter((t) => !t.trim())).toEqual([]);
     }
+    // English has no koruna hint next to the € amounts of the KvK survey
+    const { czk, ...survey } = en.kvk.survey;
+    expect(Object.values(czk).every((t) => t === '')).toBe(true);
+    expect(texts({ ...en, kvk: { ...en.kvk, survey } }).filter((t) => !t.trim())).toEqual([]);
+  });
+
+  it('English names the kingdom only through {kd}', () => {
+    // the names of the browser storage and the forum cookie (privacy page) are the same on every website
+    expect(JSON.stringify(en).replace(/kd1035[._]/g, '')).not.toContain('1035');
+    expect(JSON.stringify(en)).toContain('{kd}');
+  });
+
+  it('the {kd} of a loaded dictionary is the number of this kingdom', async () => {
+    const dict = await loadDict('en');
+    expect(dict.footer.fanSite).toContain('1035');
+    expect(JSON.stringify(dict)).not.toContain('{kd}');
+  });
+});
+
+describe('pick', () => {
+  it('takes the text in the language, else the default language, else any filled in', () => {
+    const item = { name_sk: 'Ruiny', name_cs: 'Ruiny CZ', name_en: '' };
+    expect(pick(item, 'name', 'cs')).toBe('Ruiny CZ');
+    expect(pick(item, 'name', 'sk')).toBe('Ruiny');
+    expect(pick(item, 'name', 'en')).toBe('Ruiny');
+    expect(pick({ name_sk: '', name_cs: 'Jen CZ' }, 'name', 'sk')).toBe('Jen CZ');
+    expect(pick(null, 'name', 'sk')).toBe('');
   });
 });

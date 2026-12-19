@@ -188,7 +188,7 @@ PUBLIC = {
     'api/commanders/': 'content',
     'api/commanders/marches/': 'content',
     'api/armory/': 'content',
-    'api/link-preview/(?P<cz>cz/)?kalendar/?$': 'preview',
+    'api/link-preview/(?:(?P<segment>[a-z]{2})/)?kalendar/?$': 'preview',
     'api/link-preview/<path:path>': 'preview',
     'api/guide-page/<path:path>': 'seo',
     'api/auth/discord/login/': 'sign-in',

@@ -13,6 +13,7 @@ describe('Glossary', () => {
     for (const term of TERMS) {
       expect(term.sk.trim(), term.id).not.toBe('');
       expect(term.cs.trim(), term.id).not.toBe('');
+      expect(term.en.trim(), term.id).not.toBe('');
       expect(term.id).toMatch(/^[a-z0-9-]+$/);
     }
   });

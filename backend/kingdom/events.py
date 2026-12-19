@@ -9,10 +9,13 @@ from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
+from config import site
+
 from .discord_time import clock, until, when
 from .models import EVENING_BEFORE, EventNotification, EventRun, EventVariant, KingdomEvent
 
-LOCAL_TZ = ZoneInfo('Europe/Bratislava')
+# the kingdom's time zone (instances/<id>/site.json → settings.TIME_ZONE)
+LOCAL_TZ = ZoneInfo(settings.TIME_ZONE)
 # reminders are created this far ahead; the worker plans every few minutes
 HORIZON = timedelta(hours=48)
 
@@ -122,15 +125,17 @@ def run_variant(event: KingdomEvent, start: datetime) -> EventVariant | None:
 
 
 def render(event: KingdomEvent, occurrence: datetime, at: datetime | None = None) -> str:
-    """Expands {name}, {start}, {relative} and {end} in Slovak – the channel's language (Gether 13. 11. 2026; Discord's
+    """Expands {name}, {start}, {relative} and {end} in the website's default language – the channel's language
+    (Slovak on KD 1035, Gether 13. 11. 2026; Discord's
     <t:…> showed every reader the time in their app's language, English included). {relative} counts from `at`,
     when the message goes out; other braces stay as they are."""
     end = clock(occurrence + timedelta(minutes=event.duration_minutes)) if event.duration_minutes else ''
+    lang = site.default_lang()
     text = event.message
     for key, value in {
-        '{name}': event.name_sk,
-        '{start}': when(occurrence),
-        '{relative}': until(occurrence, at or timezone.now()),
+        '{name}': site.localized(event, 'name', lang),
+        '{start}': when(occurrence, lang),
+        '{relative}': until(occurrence, at or timezone.now(), lang),
         '{end}': end,
     }.items():
         text = text.replace(key, value)

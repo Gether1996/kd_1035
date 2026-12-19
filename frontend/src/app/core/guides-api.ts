@@ -2,6 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { Injectable, PLATFORM_ID, computed, inject } from '@angular/core';
 import { GuideCategory, I18n } from './i18n/i18n';
+import { pick } from './i18n/pick';
 
 /** Commander specialty a guide is about (troop type or scenario) – shown as its in-game tag in the list; for the fort
  * tips the fort emblem. */
@@ -26,8 +27,10 @@ export interface GuideSummary {
   specialty_icon: string | null;
   title_sk: string;
   title_cs: string;
+  title_en?: string;
   excerpt_sk: string;
   excerpt_cs: string;
+  excerpt_en?: string;
   updated_at: string;
 }
 
@@ -52,6 +55,7 @@ export interface GuideEvent {
   name_sk: string;
   /** '' = the Slovak name is shown */
   name_cs: string;
+  name_en?: string;
   icon: string | null;
   /** ISO 8601 in UTC; null = an irregular event whose next date is not announced yet */
   start: string | null;
@@ -64,6 +68,7 @@ export interface GuideEvent {
 export interface GuideDetail extends GuideSummary {
   html_sk: string;
   html_cs: string;
+  html_en?: string;
   /** at most 4, soonest first; missing or empty = no "V kalendári" card */
   events?: GuideEvent[];
 }
@@ -85,15 +90,15 @@ export class GuidesApi {
   }
 
   title(g: GuideSummary): string {
-    return (this.i18n.lang() === 'cs' && g.title_cs) || g.title_sk;
+    return pick(g, 'title', this.i18n.lang());
   }
 
   excerpt(g: GuideSummary): string {
-    return this.i18n.lang() === 'cs' ? g.excerpt_cs : g.excerpt_sk;
+    return pick(g, 'excerpt', this.i18n.lang());
   }
 
   html(g: GuideDetail): string {
-    return (this.i18n.lang() === 'cs' && g.html_cs) || g.html_sk;
+    return pick(g, 'html', this.i18n.lang());
   }
 
   /** "3 návody" / "5 návodov" (SK) · "5 návodů" (CZ) */

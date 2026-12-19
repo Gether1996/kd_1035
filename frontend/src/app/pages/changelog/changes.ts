@@ -11,20 +11,25 @@ export interface Change {
   version: string;
   sk: string[];
   cs: string[];
+  /** English – only on websites of other kingdoms; days before it existed have none */
+  en?: string[];
 }
 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-19',
-    version: '1.71.2',
+    version: '1.72.0',
     sk: [
       'Noví commanderi Julius Caesar Prime a Cleopatra Prime: dajú sa vybrať pri marchoch aj prihláškach na KvK a vyhodnocovanie pozná ich páry.',
       'Páry pre lukostrelcov, jazdu a pechotu sú aktualizované: Qin Shi Huang s Cleopatrou Prime je najlepšia armáda v hre, Caesar sa hodí za Achilla, Sun Tzu aj Yi To.',
+      'Web sa načíta rýchlejšie – stiahne texty len v jazyku, v ktorom ho čítaš.',
     ],
     cs: [
       'Noví commandeři Julius Caesar Prime a Cleopatra Prime: dají se vybrat u marchů i přihlášek na KvK a vyhodnocování zná jejich páry.',
       'Páry pro lučištníky, jízdu a pěchotu jsou aktualizované: Qin Shi Huang s Cleopatrou Prime je nejlepší armáda ve hře, Caesar se hodí za Achilla, Sun Tzu i Yi To.',
+      'Web se načte rychleji – stáhne texty jen v jazyce, ve kterém ho čteš.',
     ],
+    en: ['The Kingdom 2492 website: calendar, guides, KvK sign-ups and Discord reminders, all in English.'],
   },
   {
     date: '2026-12-09',

@@ -21,6 +21,7 @@ import { Scroll } from '../../core/scroll';
 import { Icon, IconName } from '../../shared/icon';
 import { Logo } from '../../shared/logo';
 import { LangSwitch } from '../lang-switch/lang-switch';
+import { INSTANCE } from '../../core/instance';
 
 interface NavItem {
   label: string;
@@ -44,6 +45,7 @@ interface NavItem {
 })
 export class Header {
   protected readonly i18n = inject(I18n);
+  protected readonly instance = INSTANCE;
   protected readonly scroll = inject(Scroll);
   protected readonly auth = inject(Auth);
   private readonly forumUnread = inject(ForumUnreadCount);

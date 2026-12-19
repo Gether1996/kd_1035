@@ -1,0 +1,46 @@
+{
+  "id": "kd1035",
+  "kd": "1035",
+  "langs": ["sk", "cs"],
+  "defaultLang": "sk",
+  "timeZone": "Europe/Bratislava",
+  "kvkStart": "2026-11-20T00:00:00Z",
+  "siteName": "Kingdom 1035",
+  "shortName": "KD 1035",
+  "alternateNames": ["KD 1035", "Rise of Kingdoms KD 1035", "CZ/SK Kingdom 1035"],
+  "orgName": "Kingdom 1035 – Rise of Kingdoms CZ/SK",
+  "marquee": ["Kingdom 1035", "CZ", "SK", "Rise of Kingdoms"],
+  "art": { "towerFlags": ["sk", "cz"] },
+  "seo": {
+    "sk": {
+      "home": [
+        "KD 1035 · Slovenské a české kráľovstvo v Rise of Kingdoms",
+        "Kingdom 1035 je jediné čisto CZ/SK kráľovstvo v Rise of Kingdoms. Hráme po slovensky a po česky – spoločné KvK, Discord a pomoc nováčikom."
+      ],
+      "calendar": [
+        "Kalendár eventov · KD 1035 Rise of Kingdoms CZ/SK",
+        "Všetky eventy slovensko-českého kráľovstva KD 1035 v Rise of Kingdoms na jednom mieste – v tvojom čase aj v hernom čase UTC."
+      ],
+      "event": [
+        "Kalendár eventov KD 1035 – termín v tvojom čase a pripomienka na Discorde.",
+        "Ďalší termín oznámime v kalendári KD 1035.",
+        "Event skončil."
+      ]
+    },
+    "cs": {
+      "home": [
+        "KD 1035 · České a slovenské království v Rise of Kingdoms",
+        "Kingdom 1035 je jediné čistě CZ/SK království v Rise of Kingdoms. Hrajeme česky a slovensky – společné KvK, Discord a pomoc nováčkům."
+      ],
+      "calendar": [
+        "Kalendář eventů · KD 1035 Rise of Kingdoms CZ/SK",
+        "Všechny eventy česko-slovenského království KD 1035 v Rise of Kingdoms na jednom místě – ve tvém čase i v herním čase UTC."
+      ],
+      "event": [
+        "Kalendář eventů KD 1035 – termín ve tvém čase a připomínka na Discordu.",
+        "Další termín oznámíme v kalendáři KD 1035.",
+        "Event skončil."
+      ]
+    }
+  }
+}

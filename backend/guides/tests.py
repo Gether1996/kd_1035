@@ -332,8 +332,10 @@ class MetaGuidesTests(TestCase):
         self.assertEqual(gear_icons('epická výbava'), [])
 
     def test_verified_note(self):
-        note = verified_note('2026-07', {'sk': 'A.', 'cs': 'B.'})
-        self.assertEqual(note, {'sk': 'Stav k júlu 2026. A.', 'cs': 'Stav k červenci 2026. B.'})
+        note = verified_note('2026-07', {'sk': 'A.', 'cs': 'B.', 'en': 'C.'})
+        self.assertEqual(note, {'sk': 'Stav k júlu 2026. A.', 'cs': 'Stav k červenci 2026. B.', 'en': 'As of July 2026. C.'})
+        # a note without English (older data) falls back to Slovak
+        self.assertEqual(verified_note('2026-07', {'sk': 'A.', 'cs': 'B.'})['en'], 'As of July 2026. A.')
 
 
 class MetaSyncTests(TestCase):
@@ -485,10 +487,12 @@ class CommanderIndexTests(TestCase):
                 'category': 'commanderi',
                 'title_sk': 'Páry commanderov pre jazdu',
                 'title_cs': 'Páry commanderů pro jízdu',
+                'title_en': 'Commander pairs for cavalry',
                 'role': 'primary',
                 'partners': [{'name': 'Achilles', 'icon': '/static/guides/commanders/achilles.webp'}],
                 'context_sk': '',
                 'context_cs': '',
+                'context_en': '',
             },
             ivan['entries'],
         )
@@ -776,6 +780,7 @@ class GuideEventsTests(TestCase):
                 'id': mge.pk,
                 'name_sk': 'MGE',
                 'name_cs': '',
+                'name_en': '',
                 'icon': '/static/kingdom/events/mge.webp',  # guessed from the name
                 'start': '2026-10-26T00:00:00Z',
                 'end': '2026-11-01T00:00:00Z',
@@ -814,8 +819,8 @@ class GuideEventsTests(TestCase):
         self.assertEqual(
             set(data[0]),
             {
-                'slug', 'category', 'specialty', 'specialty_icon', 'title_sk', 'title_cs', 'excerpt_sk', 'excerpt_cs',
-                'updated_at',
+                'slug', 'category', 'specialty', 'specialty_icon', 'title_sk', 'title_cs', 'title_en', 'excerpt_sk',
+                'excerpt_cs', 'excerpt_en', 'updated_at',
             },
         )  # fmt: skip
 

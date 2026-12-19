@@ -15,30 +15,27 @@ from rest_framework.generics import ListAPIView, RetrieveAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from config import site
+
 from . import armory, meta
 from .commander_index import commander_index
 from .models import Guide
 from .roster import march_commanders
 from .serializers import GuideDetailSerializer, GuideListSerializer
 
-# Pages of the Angular app (Slovak paths; the Czech version lives under /cz)
+# Pages of the Angular app (Slovak paths in every language; the default language at the root, the others under their
+# prefix – /cz on KD 1035, config/site.py)
 STATIC_PAGES = ['', '/o-nas', '/kalendar', '/podmienky', '/ochrana-udajov', '/navody', '/slovnik', '/novinky'] + [f'/navody/{c}' for c in Guide.Category.values]
 
-# Guide address as nginx passes it to link_preview(): [cz/]navody/<category>/<slug>
-GUIDE_PATH = re.compile(r'^(cz/)?navody/([a-z]+)/([-\w]+)/?$')
-# Home page title and description of the app (seo.home in frontend/src/app/core/i18n/sk.ts and cs.ts)
-SITE_META = {
-    'sk': (
-        'KD 1035 · Slovenské a české kráľovstvo v Rise of Kingdoms',
-        'Kingdom 1035 je jediné čisto CZ/SK kráľovstvo v Rise of Kingdoms. Hráme po slovensky a po česky – spoločné '
-        'KvK, Discord a pomoc nováčikom.',
-    ),
-    'cs': (
-        'KD 1035 · České a slovenské království v Rise of Kingdoms',
-        'Kingdom 1035 je jediné čistě CZ/SK království v Rise of Kingdoms. Hrajeme česky a slovensky – společné KvK, '
-        'Discord a pomoc nováčkům.',
-    ),
-}
+# Guide address without the language prefix (config.site.split_path): navody/<category>/<slug>
+GUIDE_PATH = re.compile(r'^navody/([a-z]+)/([-\w]+)/?$')
+
+
+def site_meta(lang):
+    """Home page title and description (seo.home of the app's dictionaries) – the kingdom's own, from its pack."""
+    return tuple(site.seo(lang)['home'])
+
+
 # What the head of a guide page needs from the app's dictionaries (sk.ts, cs.ts): the breadcrumbs (nav.home,
 # nav.guides, guides.categories.*.title) and the meta of a missing guide (notFound.title, notFound.text)
 GUIDE_PAGE_TEXT = {
@@ -60,35 +57,25 @@ GUIDE_PAGE_TEXT = {
             'Odkaz je nejspíš zastaralý nebo s překlepem – pokračuj na úvod nebo do návodů.',
         ),
     },
+    'en': {
+        'home': 'Home',
+        'guides': 'Guides',
+        'categories': {'commanderi': 'Commanders', 'vybava': 'Equipment', 'eventy': 'Events', 'tipy': 'Tips and tricks'},
+        'not_found': (
+            'This page does not exist',
+            'The link is probably outdated or has a typo – go on to the home page or the guides.',
+        ),
+    },
 }
-# Calendar page title and description (seo.calendar in sk.ts and cs.ts): the preview of an unknown or hidden event
-CALENDAR_META = {
-    'sk': (
-        'Kalendár eventov · KD 1035 Rise of Kingdoms CZ/SK',
-        'Všetky eventy slovensko-českého kráľovstva KD 1035 v Rise of Kingdoms na jednom mieste – v tvojom čase aj '
-        'v hernom čase UTC.',
-    ),
-    'cs': (
-        'Kalendář eventů · KD 1035 Rise of Kingdoms CZ/SK',
-        'Všechny eventy česko-slovenského království KD 1035 v Rise of Kingdoms na jednom místě – ve tvém čase i '
-        'v herním čase UTC.',
-    ),
-}
-# Description of an event's preview (kingdom.preview): a run with its date / an event without one / a one-off event
-# that is over. Only here – the web says the same with calendar.intro and calendar.irregularText in sk.ts and cs.ts;
-# keep the tone in sync.
-EVENT_META = {
-    'sk': (
-        'Kalendár eventov KD 1035 – termín v tvojom čase a pripomienka na Discorde.',
-        'Ďalší termín oznámime v kalendári KD 1035.',
-        'Event skončil.',
-    ),
-    'cs': (
-        'Kalendář eventů KD 1035 – termín ve tvém čase a připomínka na Discordu.',
-        'Další termín oznámíme v kalendáři KD 1035.',
-        'Event skončil.',
-    ),
-}
+# Calendar page title and description (seo.calendar of the dictionaries) and the description of an event's preview
+# (kingdom.preview: a run with its date / an event without one / a one-off event that is over) – the kingdom's own
+# texts from its pack (instances/<id>/site.json, seo), keep the tone of calendar.intro and calendar.irregularText.
+def calendar_meta(lang):
+    return tuple(site.seo(lang)['calendar'])
+
+
+def event_meta(lang):
+    return tuple(site.seo(lang)['event'])
 
 
 class GuideList(ListAPIView):
@@ -141,7 +128,7 @@ class Armory(APIView):
 
 
 def sitemap(request):
-    """sitemap.xml with every page in both languages (hreflang alternates), including published guides."""
+    """sitemap.xml with every page in every language of the website (hreflang alternates), with published guides."""
     origin = settings.SITE_URL or f'{request.scheme}://{request.get_host()}'
     entries = [(path, None) for path in STATIC_PAGES]
     entries += [(g.get_absolute_url(), g.updated_at) for g in Guide.objects.filter(is_published=True)]
@@ -149,16 +136,19 @@ def sitemap(request):
     def url(path, prefix=''):
         return escape(origin + (prefix + path or '/'))
 
+    langs = site.langs()
     rows = []
     for path, updated in entries:
+        # alternates only where the website has another language
         alternates = (
-            f'<xhtml:link rel="alternate" hreflang="sk" href="{url(path)}"/>'
-            f'<xhtml:link rel="alternate" hreflang="cs" href="{url(path, "/cz")}"/>'
-            f'<xhtml:link rel="alternate" hreflang="x-default" href="{url(path)}"/>'
+            ''.join(f'<xhtml:link rel="alternate" hreflang="{lang}" href="{url(path, site.prefix(lang))}"/>' for lang in langs)
+            + f'<xhtml:link rel="alternate" hreflang="x-default" href="{url(path)}"/>'
+            if len(langs) > 1
+            else ''
         )
         lastmod = f'<lastmod>{updated.date().isoformat()}</lastmod>' if updated else ''
-        for prefix in ('', '/cz'):
-            rows.append(f'<url><loc>{url(path, prefix)}</loc>{lastmod}{alternates}</url>')
+        for lang in langs:
+            rows.append(f'<url><loc>{url(path, site.prefix(lang))}</loc>{lastmod}{alternates}</url>')
 
     xml = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -176,20 +166,20 @@ def link_preview(request, path):
     Guide pages are rendered in the browser, so their app shell has only the generic site meta. nginx sends known
     preview bots here (frontend/nginx/default.conf.template); the page carries the same title and intro as the guide.
     """
-    match = GUIDE_PATH.match(path)
-    lang = 'cs' if path.startswith('cz/') else 'sk'
-    prefix = '/cz' if lang == 'cs' else ''
+    lang, rest = site.split_path(path)
+    match = GUIDE_PATH.match(rest)
+    prefix = site.prefix(lang)
     origin = settings.SITE_URL or f'{request.scheme}://{request.get_host()}'
-    guide = Guide.objects.filter(is_published=True, slug=match[3]).first() if match else None
+    guide = Guide.objects.filter(is_published=True, slug=match[2]).first() if match else None
 
-    site_title, site_description = SITE_META[lang]
+    site_title, site_description = site_meta(lang)
     if not guide:
         # unknown, unpublished or malformed address: nothing about the guide, only the site itself
         return preview_page(
             request, lang, origin, 404, title=site_title, description=site_description, url=origin + (prefix or '/')
         )
 
-    title = guide.title_cs if lang == 'cs' and guide.title_cs else guide.title_sk
+    title = site.localized(guide, 'title', lang)
     url = origin + prefix + guide.get_absolute_url()
     return preview_page(
         request,
@@ -197,7 +187,7 @@ def link_preview(request, path):
         origin,
         200,
         title=title,
-        page_title=f'{title} | KD 1035',
+        page_title=f'{title} | {site.short_name()}',
         description=guide.excerpt(lang) or site_description,
         url=url,
         canonical=url,
@@ -217,45 +207,43 @@ def guide_page(request, path):
     title, description, canonical, hreflang, Open Graph and JSON-LD that the app's Seo service sets in the browser.
     An unknown or hidden guide is a real 404 with noindex; a guide moved to another category redirects (301).
     """
-    match = GUIDE_PATH.match(path)
-    lang = 'cs' if path.startswith('cz/') else 'sk'
-    prefix = '/cz' if lang == 'cs' else ''
+    lang, rest = site.split_path(path)
+    match = GUIDE_PATH.match(rest)
+    prefix = site.prefix(lang)
     origin = settings.SITE_URL or f'{request.scheme}://{request.get_host()}'
-    guide = Guide.objects.filter(is_published=True, slug=match[3]).first() if match else None
+    guide = Guide.objects.filter(is_published=True, slug=match[2]).first() if match else None
     text = GUIDE_PAGE_TEXT[lang]
+    instance = site.instance()
     graph = [
         {
             '@type': 'WebSite',
             '@id': f'{origin}/#website',
-            'name': 'Kingdom 1035',
-            'alternateName': ['KD 1035', 'Rise of Kingdoms KD 1035', 'CZ/SK Kingdom 1035'],
+            'name': instance['siteName'],
+            'alternateName': instance['alternateNames'],
             'url': f'{origin}/',
-            'inLanguage': ['sk', 'cs'],
+            'inLanguage': site.langs(),
         },
         {
             '@type': 'Organization',
             '@id': f'{origin}/#kingdom',
-            'name': 'Kingdom 1035 – Rise of Kingdoms CZ/SK',
+            'name': instance['orgName'],
             'url': f'{origin}/',
             'logo': f'{origin}/icons/icon-512.png',
-            'description': SITE_META[lang][1],
+            'description': site_meta(lang)[1],
         },
     ]
-    context = {
-        'lang': lang,
-        'image': f'{origin}/og-image.jpg',
-        'locale': 'cs_CZ' if lang == 'cs' else 'sk_SK',
-        'locale_alternate': 'sk_SK' if lang == 'cs' else 'cs_CZ',
-    }
+    context = {'lang': lang, 'image': f'{origin}/og-image.jpg', **locales(lang)}
 
     if not guide:
         title, description = text['not_found']
-        context.update(title=f'{title} | KD 1035', description=description, url=f'{origin}/{path}', noindex=True)
+        context.update(
+            title=f'{title} | {site.short_name()}', description=description, url=f'{origin}/{path}', noindex=True
+        )
         status = 404
     else:
-        if match[2] != guide.category:
+        if match[1] != guide.category:
             return HttpResponsePermanentRedirect(prefix + guide.get_absolute_url())
-        title = guide.title_cs if lang == 'cs' and guide.title_cs else guide.title_sk
+        title = site.localized(guide, 'title', lang)
         guide_path = guide.get_absolute_url()
         crumbs = [
             (text['home'], prefix or '/'),
@@ -272,12 +260,14 @@ def guide_page(request, path):
                 ],
             }
         )
+        langs = site.langs()
         context.update(
-            title=f'{title} | KD 1035',
-            description=guide.excerpt(lang) or SITE_META[lang][1],
+            title=f'{title} | {site.short_name()}',
+            description=guide.excerpt(lang) or site_meta(lang)[1],
             url=origin + prefix + guide_path,
-            url_sk=origin + guide_path,
-            url_cs=origin + '/cz' + guide_path,
+            # hreflang alternates only where the website has another language
+            alternates=[(code, origin + site.prefix(code) + guide_path) for code in langs] if len(langs) > 1 else [],
+            url_default=origin + guide_path,
         )
         status = 200
 
@@ -303,8 +293,8 @@ def preview_page(request, lang: str, origin: str, status: int, **context):
         'page_title': context['title'],
         'og_type': 'website',
         'image': f'{origin}/og-image.jpg',
-        'locale': 'cs_CZ' if lang == 'cs' else 'sk_SK',
-        'locale_alternate': 'sk_SK' if lang == 'cs' else 'cs_CZ',
+        'site_name': site.site_name(),
+        **locales(lang),
         **context,
     }
     response = render(request, 'link_preview.html', context, status=status)
@@ -314,3 +304,9 @@ def preview_page(request, lang: str, origin: str, status: int, **context):
     # served under the public page address to bots only (shared caches must not hand it to browsers)
     patch_vary_headers(response, ['User-Agent'])
     return response
+
+
+def locales(lang):
+    """og:locale of the page and of the website's other language ('' on a website with one)."""
+    other = next((code for code in site.langs() if code != lang), None)
+    return {'locale': site.OG_LOCALES[lang], 'locale_alternate': site.OG_LOCALES[other] if other else ''}

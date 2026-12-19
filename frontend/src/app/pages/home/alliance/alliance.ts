@@ -4,6 +4,7 @@ import { I18n } from '../../../core/i18n/i18n';
 import { Icon } from '../../../shared/icon';
 import { Reveal } from '../../../shared/reveal';
 import { ScrollFx } from '../../../shared/scroll-fx';
+import { pick } from '../../../core/i18n/pick';
 
 @Component({
   selector: 'app-alliance',
@@ -18,13 +19,23 @@ export class AllianceSection {
   /** Discord name that was just copied (shows a short confirmation). */
   protected readonly copied = signal('');
 
+  /** the banner of an alliance whose tag is not known yet: the initials of its name ("Looney Tunes" → LT) */
+  protected initials(name: string): string {
+    return name
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((word) => word[0].toUpperCase())
+      .join('')
+      .slice(0, 4);
+  }
+
   protected title(officer: Officer): string {
-    return this.i18n.lang() === 'cs' ? officer.title_cs : officer.title_sk;
+    return pick(officer, 'title', this.i18n.lang());
   }
 
   /** What to contact the officer about (empty = no line); Czech falls back to the Slovak text. */
   protected focus(officer: Officer): string {
-    return ((this.i18n.lang() === 'cs' && officer.focus_cs) || officer.focus_sk).trim();
+    return pick(officer, 'focus', this.i18n.lang()).trim();
   }
 
   protected async copy(username: string): Promise<void> {

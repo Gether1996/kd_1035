@@ -2,6 +2,8 @@ from pathlib import Path
 
 import environ
 
+from .site import load_instance
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 env = environ.Env()
@@ -92,8 +94,11 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
+# The kingdom of this deployment (KD_INSTANCE → instances/<id>/site.json, config/site.py): number, names, languages,
+# time zone. The Django admin stays Slovak on every website (Gether 19. 12. 2026).
+INSTANCE = load_instance(BASE_DIR)
 LANGUAGE_CODE = 'sk'
-TIME_ZONE = 'Europe/Bratislava'
+TIME_ZONE = INSTANCE['timeZone']
 USE_I18N = True
 USE_TZ = True
 

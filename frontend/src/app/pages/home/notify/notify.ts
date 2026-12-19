@@ -4,6 +4,7 @@ import { I18n } from '../../../core/i18n/i18n';
 import { Icon } from '../../../shared/icon';
 import { Logo } from '../../../shared/logo';
 import { Reveal } from '../../../shared/reveal';
+import { INSTANCE } from '../../../core/instance';
 
 /** Home: event reminders as a private Discord message – a sample of the bot's message and the way to /pripomienky. */
 @Component({
@@ -52,5 +53,5 @@ export class Notify {
   protected readonly i18n = inject(I18n);
   protected readonly t = computed(() => this.i18n.t().notify);
   /** the embed's footer names the page where the reminder was set, like the real message */
-  protected readonly footer = computed(() => `KD 1035 · ${this.i18n.t().nav.reminders}`);
+  protected readonly footer = computed(() => `${INSTANCE.shortName} · ${this.i18n.t().nav.reminders}`);
 }

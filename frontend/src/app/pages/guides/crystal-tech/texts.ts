@@ -198,4 +198,100 @@ const cs: CrystalTechTexts = {
   troopOf: { Infantry: 'Pěchota', Archer: 'Lučištníci', Cavalry: 'Jízda', Siege: 'Siege' },
 };
 
-export const CRYSTAL_TECH_TEXTS = { sk, cs };
+const en: CrystalTechTexts = {
+  title: 'Step by step',
+  hint: 'Pick your main troops and click a step – the tree shows which research to do and to what level. Click a research to see its detail.',
+  troops: { label: 'Main troops', infantry: 'Infantry', archer: 'Archers', cavalry: 'Cavalry', siege: 'Siege' },
+  steps: 'Steps',
+  step: 'Step {n}',
+  prev: 'Previous step',
+  next: 'Next step',
+  changes: 'In this step',
+  noChanges: 'No fixed order – go by what your marches need.',
+  crystalsStep: 'Crystals in this step',
+  crystalsTotal: 'Total from the start',
+  coinsTotal: 'Season coins total',
+  tree: 'Crystal Tech tree',
+  treeHint: 'The tree scrolls sideways.',
+  level: 'Level {level} of {max}',
+  locked: 'Locked',
+  detail: {
+    now: 'Now',
+    max: 'Maximum',
+    cost: 'Cost to max (no discounts)',
+    coins: 'Season coins to max',
+    needs: 'Requirements',
+    needLevel: 'Level {level}:',
+    oneOf: 'one of',
+    none: 'No requirements.',
+    close: 'Close detail',
+  },
+  noBonus: '–',
+  simulator: 'Try your own order in the Crystal Tech simulator',
+  plan: [
+    {
+      title: 'Research Center to 21',
+      text: 'Before any research: Crystal Mine straight to 25 so it earns for the whole KvK. Research Center at 21 gives −3.3 % off the cost of all research, take it to 25 later.',
+    },
+    {
+      title: 'Cutting Corners I to 5',
+      text: 'First goal: −5 % off the cost of every further research. On the way you unlock attack, march speed and Call To Arms for your main troops.',
+    },
+    {
+      title: 'Cutting Corners II to 10',
+      text: 'Another −10 %. With Research Center that makes −20 % in total – roughly 17 M crystals saved over the whole KvK.',
+    },
+    {
+      title: 'Cultural Exchange to 15',
+      text: 'Double favor and crystals from bastion tasks. Higher bastions speed up the Crystal Mine – the main source of crystals for the whole KvK.',
+    },
+    {
+      title: 'Barbarian Bounties and Karuak Reports to 12',
+      text: 'More crystals from barbarians and from Karuak. For F2P and low spenders 12 is enough for now.',
+    },
+    {
+      title: 'Call To Arms I and II to 10',
+      text: 'Full march capacity. Research Center has to go to 25. More troops in battle also means a more expensive hospital.',
+    },
+    {
+      title: 'Special Concoctions I to 9',
+      text: 'Cheaper healing – for F2P and low spenders worth more than more attack. The path goes through defense and march speed of your main troops.',
+    },
+    {
+      title: 'Barbarian Bounties and Karuak Reports to 15',
+      text: 'Without them Larger Camps cannot go to 5, and so neither can the last level of Special Concoctions I.',
+    },
+    {
+      title: 'Special Concoctions II to 7',
+      text: 'Up to −40 % off healing cost in total. The path goes through health and march speed of your main troops – a regular F2P player gets here around Pass 7.',
+    },
+    {
+      title: 'Then by your marches',
+      text: 'Attack, defense and health of the other types – always what gives the most % per crystal. Archer Expert and Surprise Strike are for big spenders.',
+    },
+  ],
+  stats: {
+    'Crystal Cost': 'Research cost',
+    'Unit Capacity': 'March capacity',
+    'Favor & Crystals': 'Favor and crystals from bastions',
+    'Rally Capacity': 'Rally capacity',
+    'Barb Dmg/Crystals': 'Damage and crystals from barbarians',
+    'Karaku/Crystal Inc': 'Crystals from Karuak',
+    'Rein Capacity': 'Reinforcement capacity',
+    'Rune Summoning': 'Rune summoning',
+    'Healing Cost': 'Healing cost',
+    'Troop Dispatch': 'Number of marches',
+    'Hospital Capacity': 'Hospital capacity',
+    'Rapid Retreat': 'Rapid Retreat',
+    'Auto Help Count': 'Automatic alliance helps',
+    Damage: 'Damage against rallies and garrisons',
+    Attack: 'attack',
+    Defense: 'defense',
+    Health: 'health',
+    'March Spd': 'march speed',
+    'Dmg & Red': 'damage against them and less from them',
+  },
+  troopOf: { Infantry: 'Infantry', Archer: 'Archers', Cavalry: 'Cavalry', Siege: 'Siege' },
+};
+
+export const CRYSTAL_TECH_TEXTS = { sk, cs, en };

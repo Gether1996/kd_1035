@@ -37,6 +37,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 
+from config import site
+
 from . import views
 from .models import Player
 
@@ -154,7 +156,7 @@ def sign_up(request):
     errors = password_errors(password, User(first_name=name))
     if errors:
         return refuse('password', errors=errors)
-    lang = body.get('lang') if body.get('lang') in ('sk', 'cs') else 'sk'
+    lang = site.lang_or_default(body.get('lang'))
     if not SignupThrottle().allow_request(request, None):
         log.warning('Sign-up without Discord throttled')
         return refuse('throttled', status=429)

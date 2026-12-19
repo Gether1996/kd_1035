@@ -7,7 +7,12 @@ import type { Dict } from '../../core/i18n/sk';
  */
 export function surveyText(signup: Pick<KvkSignup, 'budget' | 'online'>, t: Dict['kvk']['survey']) {
   return {
-    budget: signup.budget ? `${t.budgets[signup.budget]} (${t.czk[signup.budget]})` : '',
+    // the koruna hint only where the language has one (English: none)
+    budget: signup.budget
+      ? t.czk[signup.budget]
+        ? `${t.budgets[signup.budget]} (${t.czk[signup.budget]})`
+        : t.budgets[signup.budget]
+      : '',
     online: KVK_ONLINE.filter((key) => signup.online?.includes(key))
       .map((key) => t.onlines[key])
       .join(', '),

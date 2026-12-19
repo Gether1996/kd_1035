@@ -12,6 +12,7 @@ import { I18n } from '../../core/i18n/i18n';
 import { MAX_MINUTES, MAX_REMINDERS, ReminderEvent, RemindersApi } from '../../core/reminders-api';
 import { Icon } from '../../shared/icon';
 import { EVENING_BEFORE, leadOrder, reminderLabel } from './format';
+import { pick } from '../../core/i18n/pick';
 
 /** Offered first when a player switches on an event that offers no times. */
 const DEFAULT_MINUTES = 10;
@@ -69,7 +70,7 @@ export class ReminderPicker {
       .filter((minutes) => !this.event().offered.includes(minutes))
       .sort((a, b) => leadOrder(a) - leadOrder(b)),
   );
-  protected readonly name = computed(() => (this.i18n.lang() === 'cs' && this.event().name_cs) || this.event().name_sk);
+  protected readonly name = computed(() => pick(this.event(), 'name', this.i18n.lang()));
   protected readonly state = signal<'saved' | 'failed' | null>(null);
   protected readonly invalid = signal(false);
 

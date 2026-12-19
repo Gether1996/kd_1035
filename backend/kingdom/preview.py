@@ -1,17 +1,19 @@
 """Open Graph page of one calendar event for link-preview bots (Discord, Facebook…), which do not run JavaScript.
 
 The calendar page is prerendered with its generic meta only. nginx sends known preview bots asking for
-/[cz/]kalendar?event=<id>[&on=<day>] here (frontend/nginx/default.conf.template), so a link posted on Discord reads
+/[<lang>/]kalendar?event=<id>[&on=<day>] here (frontend/nginx/default.conf.template), so a link posted on Discord reads
 "Ark of Osiris · 14.–18. 10. 2026" instead of the calendar's own card. Same pattern as guides.views.link_preview.
 """
 
 import re
 from datetime import UTC, date, datetime, timedelta
 
+from django.http import Http404
 from django.utils import timezone
 from django.views.decorators.http import require_GET
 
-from guides.views import CALENDAR_META, EVENT_META, preview_page
+from config import site
+from guides.views import calendar_meta, event_meta, preview_page
 
 from . import events
 from .models import KingdomEvent
@@ -64,8 +66,8 @@ def run_title(event: KingdomEvent, name: str, begin: datetime) -> str:
 
 
 @require_GET
-def event_preview(request, cz=None):
-    """GET /api/link-preview/[cz/]kalendar?event=<id>[&on=YYYY-MM-DD] – what a calendar link to one event shows.
+def event_preview(request, segment=None):
+    """GET /api/link-preview/[<lang>/]kalendar?event=<id>[&on=YYYY-MM-DD] – what a calendar link to one event shows.
 
     `on` (a day in Europe/Bratislava) picks the run like the .ics download (events.run_on()). Without it, or when the
     event has no run that day (an irregular event moved to a new date), the card shows the event's next or running
@@ -73,9 +75,11 @@ def event_preview(request, cz=None):
     without a run says that the next date will be announced. An unknown, hidden or inactive event and a malformed id or day are a 404 with the
     calendar's generic meta – the name of a hidden event never leaks.
     """
-    lang = 'cs' if cz else 'sk'
+    lang, rest = site.split_path(f'{segment}/kalendar' if segment else 'kalendar')
+    if rest != 'kalendar':  # a prefix of no language of this website
+        raise Http404
     origin = site_origin(request)
-    calendar_url = f'{origin}{"/cz" if cz else ""}/kalendar'
+    calendar_url = f'{origin}{site.prefix(lang)}/kalendar'
     raw_id, raw_day = request.GET.get('event', ''), request.GET.get('on')
     try:
         if not EVENT_ID.fullmatch(raw_id):
@@ -86,16 +90,16 @@ def event_preview(request, cz=None):
     else:
         event = KingdomEvent.objects.filter(pk=raw_id, is_active=True, show_on_web=True).first()
     if event is None:
-        title, description = CALENDAR_META[lang]
+        title, description = calendar_meta(lang)
         return preview_page(request, lang, origin, 404, title=title, description=description, url=calendar_url)
 
-    name = (cz and event.name_cs) or event.name_sk
+    name = site.localized(event, 'name', lang)
     now = timezone.now()
     begin = (day and events.run_on(event, day)) or next(events.overlapping(event, now), None)
     if not begin and not event.irregular and not event.repeat_days:
         # a one-off event has only one run: none now or ahead means it is over (an irregular one waits for a date)
         begin = event.starts_at
-    dated, undated, ended = EVENT_META[lang]
+    dated, undated, ended = event_meta(lang)
     if not begin:
         title, description, query = name, undated, f'?event={event.pk}'
     else:
@@ -109,7 +113,7 @@ def event_preview(request, cz=None):
         origin,
         200,
         title=title,
-        page_title=f'{title} | KD 1035',
+        page_title=f'{title} | {site.short_name()}',
         description=description,
         url=calendar_url + query,
     )

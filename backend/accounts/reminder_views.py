@@ -108,6 +108,7 @@ def event_data(event: KingdomEvent, offsets: list | None, start, now=None) -> di
         'id': event.pk,
         'name_sk': event.name_sk,
         'name_cs': event.name_cs,
+        'name_en': event.name_en,
         'icon': icon_url(event.icon),
         'next_start': iso(start) if start else None,
         # an irregular event without a next date that is running now: its end

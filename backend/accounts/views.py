@@ -24,6 +24,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import SAFE_METHODS
 from rest_framework.throttling import SimpleRateThrottle, UserRateThrottle
 
+from config import site
 from kingdom import overview
 
 from . import discord_oauth, guard, local_auth
@@ -37,7 +38,7 @@ STATE_KEY = 'discord_oauth_state'
 NEXT_KEY = 'discord_oauth_next'
 # a player without Discord links the account to Discord: the player's pk while the browser is on discord.com
 LINK_KEY = 'discord_oauth_link'
-# Slovak account page; the Czech app passes /cz/ucet itself
+# the account page in the default language; the app in another language passes its own (/cz/ucet) itself
 DEFAULT_NEXT = '/ucet'
 AVATAR_HASH = re.compile(r'[0-9A-Za-z_]{1,64}')
 
@@ -80,14 +81,13 @@ def back_to(next_url: str, status: str = '') -> HttpResponseRedirect:
 
 
 def lang_of(next_url: str) -> str:
-    """The language of the page the player signed in from: /cz/… Czech, else Slovak."""
-    path = urlsplit(next_url).path
-    return 'cs' if path == '/cz' or path.startswith('/cz/') else 'sk'
+    """The language of the page the player signed in from: /cz/… Czech on KD 1035, else the website's default one."""
+    return site.split_path(urlsplit(next_url).path)[0]
 
 
 def account_page(next_url: str) -> str:
     """/ucet or /cz/ucet – the account page in the language of next"""
-    return '/cz/ucet' if lang_of(next_url) == 'cs' else DEFAULT_NEXT
+    return site.prefix(lang_of(next_url)) + DEFAULT_NEXT
 
 
 def ask_for_name(next_url: str) -> str:
@@ -102,7 +102,7 @@ def ask_for_name(next_url: str) -> str:
 
 
 @transaction.atomic
-def save_player(profile: dict, lang: str = 'sk') -> User:
+def save_player(profile: dict, lang: str | None = None) -> User:
     """Creates or refreshes the user + player behind a Discord profile (see discord_oauth.fetch_user). A new player
     gets the language of the website they signed in on; later only the player changes it (/ucet)."""
     discord_id = profile['id']
@@ -123,7 +123,7 @@ def save_player(profile: dict, lang: str = 'sk') -> User:
             user.set_unusable_password()
         # a new player waits for the superadmin's approval and the worker tells the superadmin (newcomers.py) –
         # unless the superadmin lets everyone in for now (PlayerSettings.auto_approve): approved, nobody is told
-        player = Player(user=user, discord_id=discord_id, lang=lang)
+        player = Player(user=user, discord_id=discord_id, lang=site.lang_or_default(lang))
         if PlayerSettings.load().auto_approve:
             player.approved = player.announced = True
     if discord_id in settings.DISCORD_ADMIN_IDS:

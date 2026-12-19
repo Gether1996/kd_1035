@@ -4,10 +4,11 @@ import { I18n } from '../core/i18n/i18n';
 import { Dict } from '../core/i18n/sk';
 import { PageMeta } from '../core/seo';
 import { Icon } from './icon';
+import { INSTANCE } from '../core/instance';
 
 /** Meta of a missing page or guide: its own title, kept out of search results. */
 export const notFoundMeta = (t: Dict): PageMeta => ({
-  title: `${t.notFound.title} | KD 1035`,
+  title: `${t.notFound.title} | ${INSTANCE.shortName}`,
   description: t.notFound.text,
   noindex: true,
 });

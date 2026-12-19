@@ -116,7 +116,7 @@
           @for (b of budgetChoices; track b) {
             <label class="choice">
               <input type="radio" name="kvk-budget" [value]="b" [checked]="budget() === b" (change)="setBudget(b)" />
-              <span>{{ k.survey.budgets[b] }} <small>{{ k.survey.czk[b] }}</small></span>
+              <span>{{ k.survey.budgets[b] }} @if (k.survey.czk[b]) {<small>{{ k.survey.czk[b] }}</small>}</span>
             </label>
           }
         </div>

@@ -1,14 +1,15 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../core/auth';
-import { I18n, Lang } from '../../core/i18n/i18n';
+import { ENABLED_LANGS, I18n, Lang } from '../../core/i18n/i18n';
+import { LANGS } from '../../core/i18n/langs';
 
-/** SK / CZ toggle. Real links to the same page in the other language (crawlable, keeps the section and the query). */
+/** Toggle of the website's two languages (SK / CZ on KD 1035; hidden on a website with one). Real links to the same page in the other language (crawlable, keeps the section and the query). */
 @Component({
   selector: 'app-lang-switch',
   imports: [RouterLink],
   template: `
-    <div class="lang" role="group" [attr.aria-label]="i18n.t().nav.language" [class.is-cs]="i18n.lang() === 'cs'">
+    <div class="lang" role="group" [attr.aria-label]="i18n.t().nav.language" [class.is-cs]="i18n.lang() !== options[0].lang">
       <span class="lang__thumb" aria-hidden="true"></span>
       @for (option of options; track option.lang) {
         <a
@@ -29,7 +30,7 @@ import { I18n, Lang } from '../../core/i18n/i18n';
               <path d="M7.4 4.6H15v5.1c0 3.4-3.8 5.4-3.8 5.4s-3.8-2-3.8-5.4z" fill="#ee1c25" stroke="#fff" stroke-width=".9" />
               <path d="M8 12.2q1.2-1.6 2.3-.2.9-1.4 1.8 0 1.1-1.4 2.3.2c-.9 1.7-3.2 2.9-3.2 2.9S8.9 13.9 8 12.2z" fill="#0b4ea2" />
               <path d="M11.2 6.2v5.4M9.8 7.7h2.8M9.2 9.5h4" stroke="#fff" stroke-width=".95" stroke-linecap="round" />
-            } @else {
+            } @else if (option.lang === 'cs') {
               <rect width="30" height="10" fill="#fff" />
               <rect y="10" width="30" height="10" fill="#d7141a" />
               <path d="M0 0l15 10L0 20z" fill="#11457e" />
@@ -46,10 +47,10 @@ import { I18n, Lang } from '../../core/i18n/i18n';
 export class LangSwitch {
   protected readonly i18n = inject(I18n);
   private readonly auth = inject(Auth);
-  protected readonly options: { lang: Lang; label: string }[] = [
-    { lang: 'sk', label: 'SK' },
-    { lang: 'cs', label: 'CZ' },
-  ];
+  protected readonly options: { lang: Lang; label: string }[] = ENABLED_LANGS.map((lang) => ({
+    lang,
+    label: LANGS[lang].label,
+  }));
 
   /** The browser remembers the language; a signed-in player's profile follows it (the bot writes in it too). */
   protected pick(lang: Lang): void {

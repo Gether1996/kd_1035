@@ -1,11 +1,11 @@
-"""Turns the guide data of the meta modules into the HTML stored in Guide.html_sk / html_cs.
+"""Turns the guide data of the meta modules into the HTML stored in Guide.html_sk / html_cs / html_en.
 
 Blocks: ('p', text) · ('h2', text) · ('ul', [text, …]) · ('note',) · ('pairs', columns, rows)
 · ('lineups', [(label, [(primary, secondary), …]), …]) · ('table', columns, rows) · ('sources', [(label, url), …])
 – a source with url '' (e.g. confirmed in game by Gether) is plain text.
 · ('rewards', [(item, text), …]) – game items with their icons (guides/static/guides/items/<item>.webp)
 · ('figure', file, caption) – a picture from guides/static/guides/figures/ with its caption (also its alt text).
-A text is t(sk, cs) or a plain string.
+A text is t(sk, cs, en) or a plain string; a missing English text falls back to Slovak.
 """
 
 import re
@@ -43,12 +43,17 @@ def specialty_icon(specialty: str) -> str | None:
     return None
 
 
-def t(sk, cs):
-    return {'sk': sk, 'cs': cs}
+LANGS = ('sk', 'cs', 'en')
+
+
+def t(sk, cs, en=''):
+    return {'sk': sk, 'cs': cs, 'en': en}
 
 
 def text(value, lang):
-    return value[lang] if isinstance(value, dict) else value
+    if not isinstance(value, dict):
+        return value
+    return value.get(lang) or value['sk']
 
 
 LABELS = {
@@ -70,6 +75,15 @@ LABELS = {
         'events': 'Eventy', 'objective': 'Cíl', 'kind': 'Typ', 'lineup': 'Armády', 'kvk1': 'KvK1', 'kvk2': 'KvK2',
         'sources': 'Zdroje', 'state': 'Stav k',
     },
+    'en': {
+        'primary': 'Primary', 'secondary': 'Secondary', 'pair': 'Primary + secondary', 'troops': 'Troops',
+        'why': 'Why it works', 'talents': 'Talents',
+        'slot': 'Slot', 'item': 'Item', 'stats': 'Main stats', 'alt': 'Alternative', 'gear': 'Equipment',
+        'tier': 'Tier', 'accessory': 'Accessory', 'effect': 'Effect', 'what': 'What', 'detail': 'Detail',
+        'stage': 'Stage', 'points': 'Points', 'rank': 'Rank', 'reward': 'Reward', 'cadence': 'How often',
+        'events': 'Events', 'objective': 'Objective', 'kind': 'Type', 'lineup': 'Armies', 'kvk1': 'KvK1', 'kvk2': 'KvK2',
+        'sources': 'Sources', 'state': 'As of',
+    },
 }  # fmt: skip
 
 # "Stav k októbru 2026" – month in the dative
@@ -78,24 +92,27 @@ MONTHS = {
            'novembru', 'decembru'],
     'cs': ['lednu', 'únoru', 'březnu', 'dubnu', 'květnu', 'červnu', 'červenci', 'srpnu', 'září', 'říjnu',
            'listopadu', 'prosinci'],
+    'en': ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
+           'November', 'December'],
 }  # fmt: skip
 
 SLOTS = {
-    'helmet': t('Prilba', 'Helma'),
-    'weapon': t('Zbraň', 'Zbraň'),
-    'chest': t('Hruď', 'Hruď'),
-    'gloves': t('Rukavice', 'Rukavice'),
-    'legs': t('Nohavice', 'Kalhoty'),
-    'boots': t('Topánky', 'Boty'),
-    'accessories': t('Doplnky', 'Doplňky'),
+    'helmet': t('Prilba', 'Helma', 'Helmet'),
+    'weapon': t('Zbraň', 'Zbraň', 'Weapon'),
+    'chest': t('Hruď', 'Hruď', 'Chest'),
+    'gloves': t('Rukavice', 'Rukavice', 'Gloves'),
+    'legs': t('Nohavice', 'Kalhoty', 'Legs'),
+    'boots': t('Topánky', 'Boty', 'Boots'),
+    'accessories': t('Doplnky', 'Doplňky', 'Accessories'),
 }
 
-STAT = {'atk': t('útok', 'útok'), 'def': t('obrana', 'obrana'), 'hp': t('zdravie', 'zdraví')}
+STAT = {'atk': t('útok', 'útok', 'attack'), 'def': t('obrana', 'obrana', 'defense'), 'hp': t('zdravie', 'zdraví', 'health')}
+# English puts the troop first: "cavalry attack 25 %"
 TROOP = {
-    'cav': t('jazdy', 'jízdy'),
-    'inf': t('pechoty', 'pěchoty'),
-    'arch': t('lukostrelcov', 'lučištníků'),
-    'all': t('jednotiek', 'jednotek'),
+    'cav': t('jazdy', 'jízdy', 'cavalry'),
+    'inf': t('pechoty', 'pěchoty', 'infantry'),
+    'arch': t('lukostrelcov', 'lučištníků', 'archer'),
+    'all': t('jednotiek', 'jednotek', 'troop'),
 }
 
 
@@ -103,10 +120,12 @@ def st(*parts):
     """st(('atk', 'cav', 25), ('def', 'arch', 5)) → 'útok jazdy 25 %, obrana lukostrelcov 5 %'"""
 
     def one(lang, stat, troop, value):
+        if lang == 'en':
+            return f'{TROOP[troop][lang]} {STAT[stat][lang]} {value}%'
         number = f'{value}'.replace('.', ',')
         return f'{STAT[stat][lang]} {TROOP[troop][lang]} {number} %'
 
-    return {lang: ', '.join(one(lang, *part) for part in parts) for lang in ('sk', 'cs')}
+    return {lang: ', '.join(one(lang, *part) for part in parts) for lang in LANGS}
 
 
 def slug(value):
@@ -198,7 +217,7 @@ def verified_note(verified, note):
     if verified is None:
         return note
     year, month = (int(part) for part in verified.split('-'))
-    return {lang: f'{LABELS[lang]["state"]} {MONTHS[lang][month - 1]} {year}. {note[lang]}' for lang in ('sk', 'cs')}
+    return {lang: f'{LABELS[lang]["state"]} {MONTHS[lang][month - 1]} {year}. {text(note, lang)}' for lang in LANGS}
 
 
 def _pairs(columns, rows, lang):
@@ -267,7 +286,7 @@ def render(blocks, lang, note):
         if kind == 'p':
             html.append(f'<p>{text(block[1], lang)}</p>')
         elif kind == 'note':
-            html.append(f'<blockquote>{note[lang]}</blockquote>')
+            html.append(f'<blockquote>{text(note, lang)}</blockquote>')
         elif kind == 'h2':
             html.append(f'<h2>{text(block[1], lang)}</h2>')
         elif kind == 'ul':

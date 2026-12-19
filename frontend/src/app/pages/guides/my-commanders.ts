@@ -15,6 +15,7 @@ import { Icon } from '../../shared/icon';
 import { fold } from '../../shared/search';
 import { CommanderRef, IndexedCommander, Pair, commanderKey, pairsOf } from '../../core/commander-index';
 import { shownCommander } from '../../core/hidden-commanders';
+import { pick } from '../../core/i18n/pick';
 
 /** The owned commanders (their keys) – only in this browser, never sent anywhere (privacy page). */
 export const OWNED_KEY = 'kd1035.commanders';
@@ -115,11 +116,11 @@ export class MyCommanders {
   }
 
   protected title(g: Pair['guides'][number]): string {
-    return (this.i18n.lang() === 'cs' && g.title_cs) || g.title_sk;
+    return pick(g, 'title', this.i18n.lang());
   }
 
   protected context(g: Pair['guides'][number]): string {
-    return this.i18n.lang() === 'cs' ? g.context_cs : g.context_sk;
+    return pick(g, 'context', this.i18n.lang());
   }
 
   /** "1 commander", "3 commanderi"… – forms { one, few, other } with {n} */

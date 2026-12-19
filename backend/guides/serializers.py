@@ -2,6 +2,8 @@ from datetime import timedelta
 
 from rest_framework import serializers
 
+from config import site
+
 from .meta.render import specialty_icon
 from .models import Guide
 
@@ -13,12 +15,13 @@ class GuideListSerializer(serializers.ModelSerializer):
     specialty_icon = serializers.SerializerMethodField()
     excerpt_sk = serializers.SerializerMethodField()
     excerpt_cs = serializers.SerializerMethodField()
+    excerpt_en = serializers.SerializerMethodField()
 
     class Meta:
         model = Guide
         fields = [
-            'slug', 'category', 'specialty', 'specialty_icon', 'title_sk', 'title_cs', 'excerpt_sk', 'excerpt_cs',
-            'updated_at',
+            'slug', 'category', 'specialty', 'specialty_icon', 'title_sk', 'title_cs', 'title_en', 'excerpt_sk',
+            'excerpt_cs', 'excerpt_en', 'updated_at',
         ]  # fmt: skip
 
     def get_specialty_icon(self, obj):
@@ -28,14 +31,18 @@ class GuideListSerializer(serializers.ModelSerializer):
         return obj.excerpt('sk')
 
     def get_excerpt_cs(self, obj):
-        return obj.excerpt('cs')
+        return obj.excerpt('cs') if 'cs' in site.langs() else ''
+
+    def get_excerpt_en(self, obj):
+        # only an English website reads it (KD 1035 would get the Slovak text again)
+        return obj.excerpt('en') if 'en' in site.langs() else ''
 
 
 class GuideDetailSerializer(GuideListSerializer):
     events = serializers.SerializerMethodField()
 
     class Meta(GuideListSerializer.Meta):
-        fields = GuideListSerializer.Meta.fields + ['html_sk', 'html_cs', 'events']
+        fields = GuideListSerializer.Meta.fields + ['html_sk', 'html_cs', 'html_en', 'events']
 
     def get_events(self, obj):
         """Active events shown on the web that link this guide, each with its running or next run (the calendar's
@@ -59,6 +66,7 @@ class GuideDetailSerializer(GuideListSerializer):
                     'id': event.pk,
                     'name_sk': event.name_sk,
                     'name_cs': event.name_cs,
+                    'name_en': event.name_en,
                     'icon': icon_url(event.icon),
                     'start': iso(begin) if begin else None,
                     'end': iso(begin + length) if begin and length else None,

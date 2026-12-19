@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { PREFIXED_LANGS, langReady } from './core/i18n/i18n';
 import { About } from './pages/about/about';
 import { leaveEvaluation } from './pages/evaluation/leave-guard';
 import { Home } from './pages/home/home';
@@ -7,7 +8,7 @@ import { NotFound } from './pages/not-found/not-found';
 import { Privacy } from './pages/privacy/privacy';
 import { Terms } from './pages/terms/terms';
 
-// Same pages in both languages: Slovak at the root, Czech under /cz (see I18n).
+// The same pages in every language: the default one at the root, the others under their prefix – /cz on KD 1035 (I18n).
 const pages = (): Routes => [
   { path: '', component: Home },
   { path: 'o-nas', component: About },
@@ -59,8 +60,13 @@ const pages = (): Routes => [
 ];
 
 // Unknown addresses keep their URL and show the 404 page; each wildcard must stay the last route of its level.
+// A page in another language waits for that language's dictionary (langReady).
 export const routes: Routes = [
-  { path: 'cz', children: [...pages(), { path: '**', component: NotFound }] },
+  ...PREFIXED_LANGS.map(({ segment }) => ({
+    path: segment,
+    canActivateChild: [langReady],
+    children: [...pages(), { path: '**', component: NotFound }],
+  })),
   ...pages(),
   { path: '**', component: NotFound },
 ];

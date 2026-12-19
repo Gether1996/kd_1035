@@ -2,9 +2,9 @@ import { isPlatformBrowser } from '@angular/common';
 import { DOCUMENT, Injectable, PLATFORM_ID, effect, inject, signal } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { KingdomApi } from './api';
-import { I18n, Lang } from './i18n/i18n';
-
-const OG_LOCALE: Record<Lang, string> = { sk: 'sk_SK', cs: 'cs_CZ' };
+import { DEFAULT_LANG, ENABLED_LANGS, I18n, Lang } from './i18n/i18n';
+import { LANGS } from './i18n/langs';
+import { INSTANCE } from './instance';
 
 export interface Crumb {
   label: string;
@@ -60,8 +60,11 @@ export class Seo {
       meta.updateTag({ property: 'og:title', content: current.title });
       meta.updateTag({ property: 'og:description', content: current.description });
       meta.updateTag({ property: 'og:url', content: url() });
-      meta.updateTag({ property: 'og:locale', content: OG_LOCALE[lang] });
-      meta.updateTag({ property: 'og:locale:alternate', content: OG_LOCALE[lang === 'sk' ? 'cs' : 'sk'] });
+      meta.updateTag({ property: 'og:locale', content: LANGS[lang].og });
+      // the other language of the website (one is enough – a website has at most two today)
+      const other = ENABLED_LANGS.find((l) => l !== lang);
+      if (other) meta.updateTag({ property: 'og:locale:alternate', content: LANGS[other].og });
+      else meta.removeTag('property="og:locale:alternate"');
       meta.updateTag({ property: 'og:image', content: `${origin}/og-image.jpg` });
       if (current.noindex) {
         // nothing to point search engines to: the next indexable page creates the links again
@@ -72,9 +75,11 @@ export class Seo {
       } else {
         meta.removeTag('name="robots"');
         this.link('canonical', url());
-        this.link('alternate', url('sk'), 'sk');
-        this.link('alternate', url('cs'), 'cs');
-        this.link('alternate', url('sk'), 'x-default');
+        // alternates only where there is another language to point to
+        if (i18n.multilingual) {
+          ENABLED_LANGS.forEach((l) => this.link('alternate', url(l), l));
+          this.link('alternate', url(DEFAULT_LANG), 'x-default');
+        }
       }
 
       const links = Object.values(api.links()).filter(Boolean);
@@ -82,15 +87,15 @@ export class Seo {
         {
           '@type': 'WebSite',
           '@id': `${origin}/#website`,
-          name: 'Kingdom 1035',
-          alternateName: ['KD 1035', 'Rise of Kingdoms KD 1035', 'CZ/SK Kingdom 1035'],
+          name: INSTANCE.siteName,
+          alternateName: INSTANCE.alternateNames,
           url: `${origin}/`,
-          inLanguage: ['sk', 'cs'],
+          inLanguage: ENABLED_LANGS,
         },
         {
           '@type': 'Organization',
           '@id': `${origin}/#kingdom`,
-          name: 'Kingdom 1035 – Rise of Kingdoms CZ/SK',
+          name: INSTANCE.orgName,
           url: `${origin}/`,
           logo: `${origin}/icons/icon-512.png`,
           description: t.seo.home.description,

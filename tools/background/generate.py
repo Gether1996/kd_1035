@@ -1,6 +1,7 @@
-"""Generates the layered hero artwork for KD 1035.
+"""Generates the layered hero artwork for KD 1035 – or for another kingdom's pack (--instance instances/<id>).
 
-Outputs (into frontend/public):
+Outputs (into frontend/public; with --instance into <pack>/public and <pack>/discord, which scripts/instance.mjs
+copies over frontend/public when that kingdom is built):
   img/hero/{sky,clouds,far,mid,castle,near}.svg   parallax layers, 2560x1440 viewBox
   img/scenery/{far,near}.svg                         night landscape behind every page, 2560x720 viewBox
   favicon.svg                                       logo mark
@@ -15,6 +16,7 @@ Run from the repo root (Docker, no local Python needed):
 """
 
 import argparse
+import json
 import math
 import random
 import urllib.request
@@ -24,6 +26,15 @@ W, H = 2560, 1440
 CX = W / 2
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC = ROOT / 'frontend' / 'public'
+DISCORD = Path(__file__).resolve().parent / 'discord'
+# what differs between kingdoms (KD 1035 here; --instance reads site.json → "kd" and "art")
+KINGDOM = {
+    'kd': '1035',
+    # the flags on the two mid towers; none = red pennants like on the corner towers
+    'towerFlags': ['sk', 'cz'],
+    'tagline': 'CZ · SK · RISE OF KINGDOMS',
+    'discordTagline': 'SLOVENSKÉ A ČESKÉ KRÁĽOVSTVO',
+}
 CACHE = Path(__file__).resolve().parent / '.cache'
 
 # Palette – dusk over the kingdom, Rise of Kingdoms navy + gold
@@ -323,7 +334,11 @@ def layer_castle(rng):
 
     # red pennants on the corner towers, Slovakia and Czechia on the mid towers – the kingdom of both
     flags = pennant(CX + 235, g - 186) + pennant(CX - 235, g - 186)
-    flags += national_flag(CX - 130, g - 255, 'sk') + national_flag(CX + 130, g - 255, 'cz')
+    tower_flags = KINGDOM['towerFlags']
+    if len(tower_flags) == 2:
+        flags += national_flag(CX - 130, g - 255, tower_flags[0]) + national_flag(CX + 130, g - 255, tower_flags[1])
+    else:  # a kingdom without national flags (an international one): pennants like on the corner towers
+        flags += pennant(CX - 130, g - 255, length=44) + pennant(CX + 130, g - 255, length=44)
     # main banner (swallowtail) on the keep tower
     px, py = CX, g - 426
     flags += (
@@ -592,8 +607,8 @@ def write_raster(layers):
         barlow = font_file('barlow-600.woff2', 'https://cdn.jsdelivr.net/fontsource/fonts/barlow@latest/latin-600-normal.woff2')
         title = (
             f'<path d="{text_path("KINGDOM", cinzel, 74, CX, 330, tracking=26)}" fill="#ffe7ad"/>'
-            f'<path d="{text_path("1035", cinzel, 260, CX, 560, tracking=10)}" fill="url(#og-gold)"/>'
-            f'<path d="{text_path("CZ · SK · RISE OF KINGDOMS", barlow, 44, CX, 650, tracking=9)}" fill="#e9eefb" fill-opacity="0.85"/>'
+            f'<path d="{text_path(KINGDOM["kd"], cinzel, 260, CX, 560, tracking=10)}" fill="url(#og-gold)"/>'
+            f'<path d="{text_path(KINGDOM["tagline"], barlow, 44, CX, 650, tracking=9)}" fill="#e9eefb" fill-opacity="0.85"/>'
         )
     except Exception as exc:  # fonts are optional – keep the artwork without text
         print('og-image text skipped:', exc)
@@ -641,7 +656,7 @@ def write_discord(layers):
     import cairosvg
     from PIL import Image
 
-    out = Path(__file__).resolve().parent / 'discord'
+    out = DISCORD
     out.mkdir(exist_ok=True)
 
     def inner(doc):
@@ -661,8 +676,8 @@ def write_discord(layers):
     tx = x0 + 0.3 * vw  # centre of the wordmark
     title = (
         f'<path d="{text_path("KINGDOM", cinzel, 52, tx, y0 + 150, tracking=20)}" fill="#ffe7ad"/>'
-        f'<path d="{text_path("1035", cinzel, 190, tx, y0 + 322, tracking=8)}" fill="url(#dc-gold)"/>'
-        f'<path d="{text_path("SLOVENSKÉ A ČESKÉ KRÁĽOVSTVO", barlow, 34, tx, y0 + 392, tracking=5)}" fill="#e9eefb" fill-opacity="0.92"/>'
+        f'<path d="{text_path(KINGDOM["kd"], cinzel, 190, tx, y0 + 322, tracking=8)}" fill="url(#dc-gold)"/>'
+        f'<path d="{text_path(KINGDOM["discordTagline"], barlow, 34, tx, y0 + 392, tracking=5)}" fill="#e9eefb" fill-opacity="0.92"/>'
     )
     defs = (
         f'<linearGradient id="dc-gold" x1="0" y1="{y0 + 185}" x2="0" y2="{y0 + 322}" gradientUnits="userSpaceOnUse">'
@@ -685,13 +700,25 @@ def write_discord(layers):
     cairosvg.svg2png(bytestring=mark.encode(), write_to=str(out / 'avatar.png'), output_width=1024, output_height=1024)
 
 
+def use_instance(pack: Path):
+    """Draws the kingdom of instances/<id>/site.json ("kd", "art") into <pack>/public and <pack>/discord."""
+    global PUBLIC, DISCORD
+    data = json.loads((pack / 'site.json').read_text(encoding='utf-8'))
+    art = data.get('art', {})
+    KINGDOM.update(kd=data['kd'], **{key: art[key] for key in ('towerFlags', 'tagline', 'discordTagline') if key in art})
+    PUBLIC, DISCORD = pack / 'public', pack / 'discord'
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--seed', type=int, default=1035)
     parser.add_argument('--raster', action='store_true', help='also render og-image.jpg and PNG icons')
     parser.add_argument('--preview', action='store_true', help='render PNG previews of the night scenery into .cache')
     parser.add_argument('--discord', action='store_true', help='render the Discord banner and avatar into tools/background/discord')
+    parser.add_argument('--instance', help="another kingdom's pack (instances/<id>): its number and art, written into the pack")
     args = parser.parse_args()
+    if args.instance:
+        use_instance(ROOT / args.instance)
 
     out = PUBLIC / 'img' / 'hero'
     out.mkdir(parents=True, exist_ok=True)

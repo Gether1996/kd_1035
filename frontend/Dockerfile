@@ -4,6 +4,11 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
+# the kingdom (KD_INSTANCE, compose passes it from .env): its pack writes src/app/core/instance.ts, index.html, the
+# manifest and its graphics into public/ – a no-op for kd1035, whose generated files are in git
+ARG KD_INSTANCE=kd1035
+COPY --from=instances . /instances/
+RUN node scripts/instance.mjs /instances/$KD_INSTANCE
 # the split app shell for the guide pages (scripts/guide-shell.mjs, nginx SSI)
 RUN npx ng build && node scripts/guide-shell.mjs
 

@@ -27,7 +27,7 @@ def _content_edited(form) -> bool:
     def normalize(value):
         return (value or '').replace('\r\n', '\n').strip()
 
-    fields = {'title_sk', 'title_cs', 'html_sk', 'html_cs'} & set(form.changed_data)
+    fields = {'title_sk', 'title_cs', 'title_en', 'html_sk', 'html_cs', 'html_en'} & set(form.changed_data)
     return any(normalize(form.initial.get(f)) != normalize(form.cleaned_data.get(f)) for f in fields)
 
 
@@ -67,9 +67,10 @@ class GuideAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
     inlines = [GuideImageInline]
     save_on_top = True
     fieldsets = [
-        (None, {'fields': ['category', 'specialty', 'title_sk', 'title_cs', 'slug', 'is_published', 'auto_update', 'order']}),
+        (None, {'fields': ['category', 'specialty', 'title_sk', 'title_cs', 'title_en', 'slug', 'is_published', 'auto_update', 'order']}),
         ('Obsah – slovensky', {'fields': ['html_sk', 'preview']}),
         ('Obsah – česky (nepovinné)', {'fields': ['html_cs'], 'classes': ['collapse']}),
+        ('Obsah – anglicky (len anglický web iného KD)', {'fields': ['html_en'], 'classes': ['collapse']}),
     ]
     formfield_overrides = {
         models.TextField: {

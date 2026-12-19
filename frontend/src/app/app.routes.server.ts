@@ -1,15 +1,22 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
-import { GUIDE_CATEGORIES } from './core/i18n/i18n';
+import { GUIDE_CATEGORIES, PREFIXED_LANGS } from './core/i18n/i18n';
 
 const categories = async () => GUIDE_CATEGORIES.map((category) => ({ category }));
+
+// every language: the default one at the root, the others under their prefix (/cz on KD 1035)
+const prefixes = ['', ...PREFIXED_LANGS.map(({ segment }) => `${segment}/`)];
 
 export const serverRoutes: ServerRoute[] = [
   // single guides come from the database → rendered in the browser; nginx serves the app shell with the guide's
   // meta from Django (guides.views.guide_page, scripts/guide-shell.mjs)
-  { path: 'navody/:category/:slug', renderMode: RenderMode.Client },
-  { path: 'cz/navody/:category/:slug', renderMode: RenderMode.Client },
+  ...prefixes.map((prefix): ServerRoute => ({ path: `${prefix}navody/:category/:slug`, renderMode: RenderMode.Client })),
   // category pages are fixed → prerendered, their lists load in the browser
-  { path: 'navody/:category', renderMode: RenderMode.Prerender, getPrerenderParams: categories },
-  { path: 'cz/navody/:category', renderMode: RenderMode.Prerender, getPrerenderParams: categories },
+  ...prefixes.map(
+    (prefix): ServerRoute => ({
+      path: `${prefix}navody/:category`,
+      renderMode: RenderMode.Prerender,
+      getPrerenderParams: categories,
+    }),
+  ),
   { path: '**', renderMode: RenderMode.Prerender },
 ];

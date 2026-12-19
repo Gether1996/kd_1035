@@ -16,7 +16,8 @@ import {
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Auth, ProfileFields, SVIP } from '../../core/auth';
-import { I18n, Lang } from '../../core/i18n/i18n';
+import { DEFAULT_LANG, ENABLED_LANGS, I18n, Lang } from '../../core/i18n/i18n';
+import { LANGS } from '../../core/i18n/langs';
 import { marchHasProblem } from '../../core/kvk-api';
 import { MarchesApi } from '../../core/marches-api';
 import { Seo } from '../../core/seo';
@@ -70,10 +71,11 @@ export class Account {
   protected readonly changed = signal(false);
   protected readonly langState = signal<'saved' | 'failed' | null>(null);
   /** the names of the languages in their own language, like the switch in the header */
-  protected readonly langs: { lang: Lang; label: string }[] = [
-    { lang: 'sk', label: 'Slovenčina' },
-    { lang: 'cs', label: 'Čeština' },
-  ];
+  protected readonly langs: { lang: Lang; label: string }[] = ENABLED_LANGS.map((lang) => ({
+    lang,
+    label: LANGS[lang].name,
+  }));
+  protected readonly defaultLang = DEFAULT_LANG;
 
   protected readonly crumbs = computed(() => [
     { label: this.t().nav.home, link: this.i18n.path('home') },

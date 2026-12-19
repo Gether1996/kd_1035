@@ -19,6 +19,7 @@ import { I18n } from '../../../core/i18n/i18n';
 import { EventIcon } from '../../../shared/event-icon';
 import { Icon } from '../../../shared/icon';
 import { KINGDOM_ZONE, toInstant, wallClock, zoneOf } from './zone';
+import { pick } from '../../../core/i18n/pick';
 
 /**
  * The quick way to give an irregular event (Silk Road, Shadow Legion…) its next date: pick the event, the day
@@ -138,7 +139,7 @@ export class DateDialog {
   }
 
   protected name(event: ManagedEvent): string {
-    return (this.i18n.lang() === 'cs' && event.name_cs) || event.name_sk;
+    return pick(event, 'name', this.i18n.lang());
   }
 
   /** "pi 23. 10. 20:00" in the visitor's time */

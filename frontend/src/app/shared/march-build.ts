@@ -23,6 +23,7 @@ import { GearGrid } from './gear-grid';
 import { Icon } from './icon';
 import { SetBonuses } from './set-bonuses';
 import { formatBonus, overCapText, statLabel } from './stat-label';
+import { pick } from '../core/i18n/pick';
 
 let nextId = 0;
 /** "Nájdi pár pre commandera" on /navody (pages/guides/guide-hub.html) */
@@ -209,7 +210,7 @@ export class MarchBuild {
     if (link.kind === 'commander') {
       return { text: t.commander.replace('{commander}', link.name), path: this.i18n.path('guideHub'), query: { commander: link.key }, fragment: FINDER, title: null };
     }
-    const title = (this.i18n.lang() === 'cs' && link.title_cs) || link.title_sk;
+    const title = pick(link, 'title', this.i18n.lang());
     return { text: t.pair, path: this.i18n.guidePath(link.category, link.slug), query: null, fragment: undefined, title };
   });
 

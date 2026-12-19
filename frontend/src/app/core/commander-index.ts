@@ -21,6 +21,7 @@ export interface CommanderEntry {
   category: GuideCategory;
   title_sk: string;
   title_cs: string;
+  title_en?: string;
   /** solo = a single commander to focus on, no partner */
   role: 'primary' | 'secondary' | 'solo';
   /** alternatives ("Attila / Gang Gamchan"); empty with a role primary = anyone */
@@ -28,6 +29,7 @@ export interface CommanderEntry {
   /** the troops column or the line-up label of the guide; '' = the guide title says it */
   context_sk: string;
   context_cs: string;
+  context_en?: string;
 }
 
 export interface IndexedCommander extends CommanderRef {
@@ -47,7 +49,7 @@ export interface Pair {
   key: string;
   primary: CommanderRef;
   secondary: CommanderRef | null;
-  guides: { slug: string; category: GuideCategory; title_sk: string; title_cs: string; context_sk: string; context_cs: string }[];
+  guides: { slug: string; category: GuideCategory; title_sk: string; title_cs: string; title_en?: string; context_sk: string; context_cs: string }[];
 }
 
 /** Every pair of the guides, once: from the primary commander's side (the secondary side mirrors it), one pair per

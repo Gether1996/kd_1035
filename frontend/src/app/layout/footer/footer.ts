@@ -5,15 +5,16 @@ import { I18n } from '../../core/i18n/i18n';
 import { SITE_VERSION } from '../../core/version';
 import { Icon } from '../../shared/icon';
 import { Logo } from '../../shared/logo';
+import { INSTANCE } from '../../core/instance';
 
 @Component({
   selector: 'app-footer',
   imports: [RouterLink, Logo, Icon],
   template: `
     <div class="container footer__top">
-      <a class="brand" [routerLink]="i18n.path('home')" fragment="top" aria-label="Kingdom 1035">
+      <a class="brand" [routerLink]="i18n.path('home')" fragment="top" [attr.aria-label]="instance.siteName">
         <svg appLogo class="brand__logo"></svg>
-        <span class="brand__name">Kingdom <strong>1035</strong></span>
+        <span class="brand__name">Kingdom <strong>{{ instance.kd }}</strong></span>
       </a>
       <div class="social">
         @if (api.links().discord; as url) {
@@ -53,6 +54,7 @@ import { Logo } from '../../shared/logo';
 })
 export class Footer {
   protected readonly i18n = inject(I18n);
+  protected readonly instance = INSTANCE;
   protected readonly api = inject(KingdomApi);
   protected readonly version = SITE_VERSION;
 

@@ -109,7 +109,7 @@ class IcalFormatTests(SimpleTestCase):
         text = ical.calendar_file([ical.vevent_lines(**run), ical.vevent_lines(**run)], name='KD 1035, eventy')
         lines = text.split('\r\n')
         # the same header as the file of one run
-        self.assertEqual(lines[:5], ical.HEADER)
+        self.assertEqual(lines[:5], ical.header())
         for expected in (
             'X-WR-CALNAME:KD 1035\\, eventy',
             'REFRESH-INTERVAL;VALUE=DURATION:PT6H',

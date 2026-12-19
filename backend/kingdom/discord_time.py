@@ -1,21 +1,24 @@
-"""Times in Discord messages written out in Slovak or Czech (Gether 13. 11. 2026: "nech správy chodia v SK alebo CZ
+"""Times in Discord messages written out in Slovak, Czech or English (Gether 13. 11. 2026: "nech správy chodia v SK alebo CZ
 podľa nastavenia užívateľa, Discord oznámenia do kanála len v SK").
 
 Discord's own <t:…> timestamps are drawn in the language of each reader's Discord app – an English app showed
 "Friday, November 13, 2026 8:00 PM (in 11 hours)" in an otherwise Slovak message. So the bot writes the time itself:
-in the kingdom's time zone (every player is Slovak or Czech) and with how long until it, counted when the message
+in the kingdom's time zone (KD 1035: every player is Slovak or Czech) and with how long until it, counted when the message
 goes out.
 """
 
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-# the same as events.LOCAL_TZ (events imports this module)
-LOCAL_TZ = ZoneInfo('Europe/Bratislava')
+from django.conf import settings
+
+# the same as events.LOCAL_TZ (events imports this module): the kingdom's time zone (instances/<id>/site.json)
+LOCAL_TZ = ZoneInfo(settings.TIME_ZONE)
 
 WEEKDAYS = {
     'sk': ('pondelok', 'utorok', 'streda', 'štvrtok', 'piatok', 'sobota', 'nedeľa'),
     'cs': ('pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota', 'neděle'),
+    'en': ('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'),
 }
 # the day of the month takes the genitive: "13. novembra", "13. listopadu"
 MONTHS = {
@@ -27,16 +30,20 @@ MONTHS = {
         'ledna', 'února', 'března', 'dubna', 'května', 'června',
         'července', 'srpna', 'září', 'října', 'listopadu', 'prosince',
     ),
+    'en': (
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December',
+    ),
 }
-AT = {'sk': 'o', 'cs': 'v'}
-# "o 11 h" / "za 11 h"; under a minute (or already started) "teraz" / "teď"
-IN = {'sk': 'o {span}', 'cs': 'za {span}'}
-NOW = {'sk': 'teraz', 'cs': 'teď'}
-DAYS = {'sk': ('deň', 'dni', 'dní'), 'cs': ('den', 'dny', 'dní')}
+AT = {'sk': 'o', 'cs': 'v', 'en': 'at'}
+# "o 11 h" / "za 11 h" / "in 11 h"; under a minute (or already started) "teraz" / "teď" / "now"
+IN = {'sk': 'o {span}', 'cs': 'za {span}', 'en': 'in {span}'}
+NOW = {'sk': 'teraz', 'cs': 'teď', 'en': 'now'}
+DAYS = {'sk': ('deň', 'dni', 'dní'), 'cs': ('den', 'dny', 'dní'), 'en': ('day', 'days', 'days')}
 
 
 def lang_of(lang: str) -> str:
-    return 'cs' if lang == 'cs' else 'sk'
+    return lang if lang in WEEKDAYS else 'sk'
 
 
 def clock(moment: datetime) -> str:
@@ -45,12 +52,13 @@ def clock(moment: datetime) -> str:
 
 
 def when(moment: datetime, lang: str = 'sk') -> str:
-    """'piatok 13. novembra 2026 o 20:00' / 'pátek 13. listopadu 2026 v 20:00'"""
+    """'piatok 13. novembra 2026 o 20:00' / 'pátek 13. listopadu 2026 v 20:00' / 'Friday 13 November 2026 at 20:00'"""
     lang = lang_of(lang)
     local = moment.astimezone(LOCAL_TZ)
     weekday = WEEKDAYS[lang][local.weekday()]
     month = MONTHS[lang][local.month - 1]
-    return f'{weekday} {local.day}. {month} {local.year} {AT[lang]} {clock(local)}'
+    day = f'{local.day}' if lang == 'en' else f'{local.day}.'
+    return f'{weekday} {day} {month} {local.year} {AT[lang]} {clock(local)}'
 
 
 def span(minutes: int, lang: str = 'sk') -> str:

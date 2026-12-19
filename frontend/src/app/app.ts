@@ -131,7 +131,8 @@ export class App {
       if (followed || !auth.ready()) return;
       followed = true;
       const lang = auth.user()?.lang;
-      if (!lang) return;
+      // a language this website does not show (a profile from before, another kingdom's default) is left alone
+      if (!this.i18n.enabled(lang)) return;
       this.i18n.remember(lang);
       if (lang !== this.i18n.lang()) location.replace(this.i18n.switchPath(lang) + location.search + location.hash);
     });

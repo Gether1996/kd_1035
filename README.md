@@ -40,6 +40,26 @@ Pri prvom štarte s prázdnou databázou sa založí aliancia s vedením, odkazy
 
 Aktualizácia: `git pull && docker compose up -d --build`. Dáta zostanú.
 
+### Ďalšie kráľovstvo (KD 2492, kd2492.eu)
+
+Ten istý kód, vlastný stack a vlastná databáza ([docs/multi-kd-plan.md](docs/multi-kd-plan.md)). Čím sa KD líši (číslo, jazyky, názvy, časové pásmo, grafika, aliancia na prvý štart), je v balíku [instances/kd2492/](instances/kd2492/site.json).
+
+1. Vlastný checkout vedľa prvého: `git clone https://github.com/Gether1996/kd_1035.git kd2492 && cd kd2492`
+2. Vlastný `.env` podľa [.env.example](.env.example), navyše:
+   ```
+   KD_INSTANCE=kd2492
+   COMPOSE_PROJECT_NAME=kd2492
+   WEB_PORT=9006
+   SITE_URL=https://kd2492.eu
+   DJANGO_ALLOWED_HOSTS=kd2492.eu,www.kd2492.eu
+   DJANGO_CSRF_TRUSTED_ORIGINS=https://kd2492.eu
+   ```
+   Bez `COMPOSE_PROJECT_NAME` by druhý stack použil volumes (databázu) KD 1035. Vlastný `DJANGO_SECRET_KEY`, vlastná Discord aplikácia (`DISCORD_CLIENT_ID/SECRET`, `DISCORD_PUBLIC_KEY`, bot, webhooky) – redirect URL a adresa pre tlačidlo Schváliť sú na kd2492.eu. Banner a avatar bota: [instances/kd2492/discord/](instances/kd2492/discord/).
+3. `docker compose up -d --build` – prvý štart založí eventy ako na 1035, alianciu Looney Tunes namiesto CS35 a ich kanálové správy v angličtine (`manage.py init_instance`).
+4. Caddy: blok `kd2492.eu, www.kd2492.eu { reverse_proxy 127.0.0.1:9006 }`, DNS rovnako ako pri kd1035.eu.
+
+Grafika KD: `docker run --rm -v "$PWD:/work" kd1035-artgen --instance instances/kd2492 --raster --discord` (do balíka idú len súbory, ktoré sa od 1035 líšia).
+
 ### Doména kd1035.eu
 
 1. **DNS** u registrátora: záznam `A` (a `AAAA`, ak má server IPv6) pre `kd1035.eu` aj `www.kd1035.eu` → IP servera.

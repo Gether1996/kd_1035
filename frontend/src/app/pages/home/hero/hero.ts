@@ -4,6 +4,7 @@ import { I18n } from '../../../core/i18n/i18n';
 import { Icon } from '../../../shared/icon';
 import { ScrollFx } from '../../../shared/scroll-fx';
 import { KvkCountdown } from './kvk-countdown';
+import { INSTANCE } from '../../../core/instance';
 
 interface Layer {
   src: string;
@@ -21,6 +22,7 @@ interface Layer {
 })
 export class Hero {
   protected readonly i18n = inject(I18n);
+  protected readonly instance = INSTANCE;
 
   protected readonly back: Layer[] = [
     { src: 'img/hero/sky.svg', speed: 0.6 },

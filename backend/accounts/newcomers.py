@@ -21,6 +21,8 @@ from django.conf import settings
 from django.db.models import Q
 from django.utils import timezone
 
+from config import site
+
 from . import discord_bot, discord_interactions
 from .models import Player
 from .notices import page_url
@@ -39,7 +41,7 @@ SUCCESS = 3
 PER_TICK = 5
 # how long the message waits for the player's in-game name
 NAME_GRACE = timedelta(minutes=15)
-LANGS = {'sk': 'SK', 'cs': 'CZ'}
+LANGS = {'sk': 'SK', 'cs': 'CZ', 'en': 'EN'}
 
 
 def plain(text: str) -> str:
@@ -66,7 +68,10 @@ def message(player: Player) -> dict:
         'title': f'Nový hráč na webe: {player.ingame_name or player.name}'[:256],
         'description': '\n'.join(lines),
         'color': GREEN if player.approved else GOLD,
-        'footer': {'text': 'KD 1035 · ' + ('registrácia bez Discordu' if player.local else 'prvé prihlásenie cez Discord')},
+        'footer': {
+            'text': f'{site.short_name()} · '
+            + ('registrácia bez Discordu' if player.local else 'prvé prihlásenie cez Discord')
+        },
     }
     buttons = []
     if discord_interactions.enabled() and not player.approved:
@@ -116,22 +121,27 @@ def announce_new_players(now: datetime | None = None) -> int:
 # never learns it came) – one DM in the player's language with a link to the overview of the own marches
 WELCOME = {
     'sk': {
-        'title': 'Si schválený na webe KD 1035',
+        'title': 'Si schválený na webe {site}',
         'text': 'Môžeš pridať marche a prihlášku na KvK.',
         'link': 'Pridať marche',
     },
     'cs': {
-        'title': 'Jsi schválen na webu KD 1035',
+        'title': 'Jsi schválen na webu {site}',
         'text': 'Můžeš přidat marche a přihlášku na KvK.',
         'link': 'Přidat marche',
+    },
+    'en': {
+        'title': 'You are approved on the {site} website',
+        'text': 'You can add your marches and a KvK sign-up.',
+        'link': 'Add marches',
     },
 }
 
 
 def welcome_message(player: Player) -> dict:
-    t = WELCOME.get(player.lang, WELCOME['sk'])
+    t = site.pick(WELCOME, player.lang)
     lines = [t['text']]
-    embed = {'title': t['title'], 'color': GOLD, 'footer': {'text': 'KD 1035'}}
+    embed = {'title': t['title'].format(site=site.short_name()), 'color': GOLD, 'footer': {'text': site.short_name()}}
     if settings.SITE_URL:
         lines += ['', f'[{t["link"]}]({page_url(player.lang)})']
         embed['url'] = page_url(player.lang)

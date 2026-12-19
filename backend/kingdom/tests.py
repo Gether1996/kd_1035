@@ -45,7 +45,8 @@ class ApiTests(TestCase):
         officers.filter(name='Gether').update(focus_sk='Web, eventy', focus_cs='Web, eventy')
         data = self.client.get('/api/alliances/').json()[0]['officers']
         self.assertEqual(
-            set(data[0]), {'name', 'title_sk', 'title_cs', 'focus_sk', 'focus_cs', 'discord_id', 'discord_username'}
+            set(data[0]),
+            {'name', 'title_sk', 'title_cs', 'title_en', 'focus_sk', 'focus_cs', 'focus_en', 'discord_id', 'discord_username'},
         )
         self.assertEqual([(o['focus_sk'], o['focus_cs']) for o in data], [('', ''), ('Web, eventy', 'Web, eventy'), ('', '')])
 

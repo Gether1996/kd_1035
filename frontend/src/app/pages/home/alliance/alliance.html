@@ -29,7 +29,7 @@
                 [attr.stroke]="'url(#trim-' + a.id + ')'"
                 stroke-width="4"
               />
-              <text x="100" y="122" text-anchor="middle" class="banner__tag">{{ a.tag }}</text>
+              <text x="100" y="122" text-anchor="middle" class="banner__tag">{{ a.tag || initials(a.name) }}</text>
               @for (x of [64, 88, 112, 136]; track x) {
                 <path
                   [attr.transform]="'translate(' + x + ' 206)'"
@@ -42,7 +42,7 @@
 
           <div class="card__body">
             <p class="card__eyebrow">{{ i18n.t().alliance.eyebrow }}</p>
-            <h2 class="card__name"><span>[{{ a.tag }}]</span> {{ a.name }}</h2>
+            <h2 class="card__name">@if (a.tag) {<span>[{{ a.tag }}]</span> }{{ a.name }}</h2>
             <p class="card__text">{{ i18n.t().alliance.text }}</p>
 
             @if (a.officers.length) {

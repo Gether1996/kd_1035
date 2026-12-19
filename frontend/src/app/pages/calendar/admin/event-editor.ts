@@ -27,6 +27,7 @@ import { EventIcon } from '../../../shared/event-icon';
 import { Icon } from '../../../shared/icon';
 import { EVENING_BEFORE, leadOrder, plural, reminderLabel } from '../../reminders/format';
 import { KINGDOM_ZONE, shiftDate, toInstant, wallClock, zoneOf } from './zone';
+import { pick } from '../../../core/i18n/pick';
 
 export type Kind = 'once' | 'repeat' | 'irregular';
 
@@ -198,7 +199,7 @@ export class EventEditor {
   }
 
   protected guideTitle(guide: ManageData['guides'][number]): string {
-    const title = (this.i18n.lang() === 'cs' && guide.title_cs) || guide.title_sk;
+    const title = pick(guide, 'title', this.i18n.lang());
     return guide.published ? title : `${title} (${this.t().unpublished})`;
   }
 

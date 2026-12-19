@@ -87,7 +87,7 @@ def repeat_text(days: int) -> str:
 class OfficerInline(admin.TabularInline):
     model = Officer
     extra = 1
-    fields = ['order', 'title_sk', 'title_cs', 'name', 'focus_sk', 'focus_cs', 'discord_id', 'discord_username']
+    fields = ['order', 'title_sk', 'title_cs', 'title_en', 'name', 'focus_sk', 'focus_cs', 'focus_en', 'discord_id', 'discord_username']
 
 
 @admin.register(Alliance)
@@ -210,7 +210,7 @@ class EventVariantInline(admin.TabularInline):
     model = EventVariant
     form = EventVariantForm
     extra = 0
-    fields = ['order', 'name_sk', 'name_cs', 'icon', 'max_reward_sk', 'max_reward_cs']
+    fields = ['order', 'name_sk', 'name_cs', 'name_en', 'icon', 'max_reward_sk', 'max_reward_cs', 'max_reward_en']
 
 
 class EventDateInline(admin.TabularInline):
@@ -247,7 +247,7 @@ class KingdomEventAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
     # "Uložiť ako nový" = a copy with its own reminders (save_model plans it as a new event)
     save_as = True
     fieldsets = [
-        ('Event', {'fields': ['name_sk', 'name_cs', ('icon', 'icon_preview'), 'message', 'guide']}),
+        ('Event', {'fields': ['name_sk', 'name_cs', 'name_en', ('icon', 'icon_preview'), 'message', 'guide']}),
         (
             'Opakovanie',
             {'fields': ['irregular', 'starts_at', 'duration_minutes', 'repeat_days', 'until', 'time_basis', 'schedule']},

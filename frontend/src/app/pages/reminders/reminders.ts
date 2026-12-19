@@ -26,6 +26,7 @@ import { fold } from '../../shared/search';
 import { EventDialog, RemindState } from '../calendar/event-dialog';
 import { Alarms } from './alarms';
 import { EVENING_BEFORE, duration, plural, repeatLabel } from './format';
+import { pick } from '../../core/i18n/pick';
 
 type Filter = 'all' | 'regular' | 'irregular';
 
@@ -181,7 +182,7 @@ export class Reminders {
   // ---------------------------------------------------------------- texts
 
   protected name(event: ReminderEvent): string {
-    return (this.i18n.lang() === 'cs' && event.name_cs) || event.name_sk;
+    return pick(event, 'name', this.i18n.lang());
   }
 
   protected repeat(event: ReminderEvent): string {

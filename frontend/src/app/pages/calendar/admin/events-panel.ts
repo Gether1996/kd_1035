@@ -12,6 +12,7 @@ import { I18n } from '../../../core/i18n/i18n';
 import { EventIcon } from '../../../shared/event-icon';
 import { Icon } from '../../../shared/icon';
 import { plural, repeatLabel } from '../../reminders/format';
+import { pick } from '../../../core/i18n/pick';
 
 /**
  * "Správa eventov" under the calendar, for superusers only: every event (inactive drafts too) on one line each –
@@ -46,7 +47,7 @@ export class EventsPanel {
   protected readonly error = signal(false);
 
   protected name(event: ManagedEvent): string {
-    return (this.i18n.lang() === 'cs' && event.name_cs) || event.name_sk;
+    return pick(event, 'name', this.i18n.lang());
   }
 
   protected kind(event: ManagedEvent): string {

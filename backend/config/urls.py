@@ -3,10 +3,11 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from config import site
 from guides.views import sitemap
 
-admin.site.site_header = 'KD 1035 – správa'
-admin.site.site_title = 'KD 1035'
+admin.site.site_header = f'{site.short_name()} – správa'
+admin.site.site_title = site.short_name()
 admin.site.index_title = 'Obsah webu'
 
 urlpatterns = [

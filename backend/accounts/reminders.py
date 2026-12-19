@@ -14,6 +14,7 @@ from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from config import site
 from kingdom.discord_time import until, when
 from kingdom.events import longest_lead, occurrences, run_variant, send_time
 from kingdom.models import KingdomEvent
@@ -40,7 +41,7 @@ TEXTS = {
         'max_reward': 'Na max. odmenu: {text}',
         'guide': 'Návod k eventu',
         'manage': 'Zmeniť pripomienky',
-        'footer': 'KD 1035 · pripomienku si nastavil na webe v časti Pripomienky eventov',
+        'footer': '{site} · pripomienku si nastavil na webe v časti Pripomienky eventov',
         'days': ('deň', 'dni', 'dní'),
         # "Poslať skúšobnú správu" on /pripomienky
         'test_title': 'Skúšobná správa',
@@ -51,10 +52,20 @@ TEXTS = {
         'max_reward': 'Na max. odměnu: {text}',
         'guide': 'Návod k eventu',
         'manage': 'Změnit připomínky',
-        'footer': 'KD 1035 · připomínku sis nastavil na webu v části Připomínky eventů',
+        'footer': '{site} · připomínku sis nastavil na webu v části Připomínky eventů',
         'days': ('den', 'dny', 'dní'),
         'test_title': 'Zkušební zpráva',
         'test_text': 'Připomínky ti budou chodit sem.',
+    },
+    'en': {
+        'start': 'Starts: {start} ({relative})',
+        'max_reward': 'For the top reward: {text}',
+        'guide': 'Event guide',
+        'manage': 'Change reminders',
+        'footer': '{site} · you set this reminder on the website under Event reminders',
+        'days': ('day', 'days', 'days'),
+        'test_title': 'Test message',
+        'test_text': 'Your reminders will arrive here.',
     },
 }
 
@@ -64,7 +75,7 @@ class DiscordPaused(Exception):
 
 
 def texts(lang: str) -> dict:
-    return TEXTS.get(lang, TEXTS['sk'])
+    return site.pick(TEXTS, lang)
 
 
 def duration(minutes: int, lang: str) -> str:
@@ -80,8 +91,8 @@ def duration(minutes: int, lang: str) -> str:
 
 
 def localized(obj, field: str, lang: str) -> str:
-    """`<field>_cs` for Czech players, the Slovak text when it is empty (event, EventVariant)."""
-    return (getattr(obj, f'{field}_cs') if lang == 'cs' else '') or getattr(obj, f'{field}_sk')
+    """`<field>_<lang>` of an event or EventVariant, else the website's default language, else any (config.site)."""
+    return site.localized(obj, field, lang)
 
 
 def event_name(event: KingdomEvent, lang: str) -> str:
@@ -90,7 +101,7 @@ def event_name(event: KingdomEvent, lang: str) -> str:
 
 def page_path(event: KingdomEvent, lang: str) -> str:
     """Where a reminder leads: the event's guide, otherwise the reminders page."""
-    prefix = '/cz' if lang == 'cs' else ''
+    prefix = site.prefix(lang)
     guide = event.guide
     if guide and guide.is_published:
         return prefix + guide.get_absolute_url()
@@ -109,13 +120,13 @@ def discord_message(event: KingdomEvent, start, lang: str) -> dict:
         title = f'{title} · {localized(variant, "name", lang)}'
         if reward := localized(variant, 'max_reward', lang):
             lines.append(t['max_reward'].format(text=reward))
-    embed = {'title': title[:256], 'color': GOLD, 'footer': {'text': t['footer']}}
+    embed = {'title': title[:256], 'color': GOLD, 'footer': {'text': t['footer'].format(site=site.short_name())}}
     if settings.SITE_URL:
         guide = event.guide
         if guide and guide.is_published:
             embed['url'] = settings.SITE_URL + page_path(event, lang)
             lines.append(f'[{t["guide"]}]({embed["url"]})')
-        lines.append(f'[{t["manage"]}]({settings.SITE_URL}{"/cz" if lang == "cs" else ""}{REMINDERS_PAGE})')
+        lines.append(f'[{t["manage"]}]({settings.SITE_URL}{site.prefix(lang)}{REMINDERS_PAGE})')
     embed['description'] = '\n'.join(lines)
     return {'embeds': [embed]}
 
@@ -125,8 +136,9 @@ def test_message(lang: str) -> dict:
     t = texts(lang)
     lines = [t['test_text']]
     if settings.SITE_URL:
-        lines.append(f'[{t["manage"]}]({settings.SITE_URL}{"/cz" if lang == "cs" else ""}{REMINDERS_PAGE})')
-    embed = {'title': t['test_title'], 'description': '\n'.join(lines), 'color': GOLD, 'footer': {'text': t['footer']}}
+        lines.append(f'[{t["manage"]}]({settings.SITE_URL}{site.prefix(lang)}{REMINDERS_PAGE})')
+    footer = {'text': t['footer'].format(site=site.short_name())}
+    embed = {'title': t['test_title'], 'description': '\n'.join(lines), 'color': GOLD, 'footer': footer}
     return {'embeds': [embed]}
 
 

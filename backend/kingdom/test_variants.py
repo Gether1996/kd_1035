@@ -64,9 +64,11 @@ class RunVariantTests(TestCase):
                 {
                     'name_sk': 'Training Day',
                     'name_cs': '',
+                    'name_en': '',
                     'icon': icon,
                     'max_reward_sk': '8 100 minút speedov na tréning jednotiek',
                     'max_reward_cs': '8 100 minut speedů na trénink jednotek',
+                    'max_reward_en': '',
                 },
             )
             # the run's own art in the month and on the home page
@@ -125,9 +127,11 @@ class RunVariantTests(TestCase):
                     'id': self.training.pk,
                     'name_sk': 'Training Day',
                     'name_cs': '',
+                    'name_en': '',
                     'icon': '/static/kingdom/events/training-day.webp',
                     'max_reward_sk': '8 100 minút speedov na tréning jednotiek',
                     'max_reward_cs': '8 100 minut speedů na trénink jednotek',
+                    'max_reward_en': '',
                 }
             ],
         )

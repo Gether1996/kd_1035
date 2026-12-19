@@ -3,6 +3,8 @@ subscribed feed of all public events."""
 
 from datetime import UTC, datetime
 
+from config import site
+
 CRLF = '\r\n'
 # a content line has at most 75 octets without its line break; a continuation line starts with one space
 LINE_OCTETS = 75
@@ -34,14 +36,15 @@ def stamp(moment: datetime) -> str:
     return moment.astimezone(UTC).strftime('%Y%m%dT%H%M%SZ')
 
 
-# the same header for a single run and for the whole feed
-HEADER = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//KD 1035//Kalendar//SK',
-    'CALSCALE:GREGORIAN',
-    'METHOD:PUBLISH',
-]
+def header() -> list[str]:
+    """The same header for a single run and for the whole feed (the kingdom's name in PRODID)."""
+    return [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        f'PRODID:-//{site.short_name()}//Kalendar//SK',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+    ]
 # how often a subscribed calendar should ask again (Apple and Outlook honour it, Google refreshes on its own schedule)
 REFRESH = 'PT6H'
 
@@ -77,14 +80,14 @@ def event_file(
 ) -> str:
     """A VCALENDAR with one VEVENT – the .ics file of one run."""
     vevent = vevent_lines(uid=uid, name=name, start=start, end=end, url=url, description=description, now=now)
-    return content([*HEADER, *vevent, 'END:VCALENDAR'])
+    return content([*header(), *vevent, 'END:VCALENDAR'])
 
 
 def calendar_file(vevents: list[list[str]], *, name: str) -> str:
     """A subscribed calendar (feed): its name, how often to refresh it and every VEVENT; may have none."""
     return content(
         [
-            *HEADER,
+            *header(),
             f'X-WR-CALNAME:{escape(name)}',
             f'REFRESH-INTERVAL;VALUE=DURATION:{REFRESH}',
             f'X-PUBLISHED-TTL:{REFRESH}',

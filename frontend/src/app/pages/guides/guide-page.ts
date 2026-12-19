@@ -27,6 +27,7 @@ import { NotFoundLinks, notFoundMeta } from '../../shared/not-found';
 import { CrystalTechTree } from './crystal-tech/crystal-tech';
 import { GuideEvents } from './guide-events';
 import { relatedGuides } from './related';
+import { INSTANCE } from '../../core/instance';
 
 /** /navody/:category/:slug – one guide; its HTML comes from the admin. */
 @Component({
@@ -139,7 +140,7 @@ export class GuidePage {
         return;
       }
       seo.set({
-        title: `${this.title()} | KD 1035`,
+        title: `${this.title()} | ${INSTANCE.shortName}`,
         description: this.guides.excerpt(g),
         breadcrumbs: this.crumbs(),
       });

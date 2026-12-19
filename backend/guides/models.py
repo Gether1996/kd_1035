@@ -9,6 +9,8 @@ from django.dispatch import receiver
 from django.utils.html import strip_tags
 from django.utils.text import Truncator
 
+from config import site
+
 from .sanitize import clean_html
 
 # the points of a commander pair (CommanderPair), as the page allows
@@ -68,6 +70,13 @@ class Guide(models.Model):
         help_text='Vlož HTML. Skripty, &lt;style&gt; bloky a nebezpečné atribúty sa pri uložení odstránia.',
     )
     html_cs = models.TextField('obsah HTML (CZ)', blank=True, help_text='Prázdne = použije sa slovenský obsah.')
+    # English: kingdoms whose website speaks English (docs/multi-kd-plan.md); KD 1035 never shows it
+    title_en = models.CharField(
+        'nadpis (EN)', max_length=160, blank=True, help_text='Len pre anglický web iného KD. Prázdne = slovenský nadpis.'
+    )
+    html_en = models.TextField(
+        'obsah HTML (EN)', blank=True, help_text='Len pre anglický web iného KD. Prázdne = slovenský obsah.'
+    )
     is_published = models.BooleanField('zverejnený', default=True)
     auto_update = models.BooleanField(
         'aktualizovať automaticky',
@@ -90,6 +99,7 @@ class Guide(models.Model):
     def save(self, *args, **kwargs):
         self.html_sk = clean_html(self.html_sk)
         self.html_cs = clean_html(self.html_cs)
+        self.html_en = clean_html(self.html_en)
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):
@@ -97,7 +107,7 @@ class Guide(models.Model):
 
     def excerpt(self, lang: str = 'sk') -> str:
         """Plain-text start of the guide (list preview + meta description)."""
-        html = self.html_cs if lang == 'cs' and self.html_cs else self.html_sk
+        html = site.localized(self, 'html', lang)
 
         def plain(fragment: str) -> str:
             return ' '.join(unescape(strip_tags(fragment)).split())

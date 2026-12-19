@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ScrollFx } from '../../../shared/scroll-fx';
+import { INSTANCE } from '../../../core/instance';
 
 /** Two oversized rows of text sliding in opposite directions while the page scrolls. */
 @Component({
@@ -20,7 +21,7 @@ import { ScrollFx } from '../../../shared/scroll-fx';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Marquee {
-  private readonly words = ['Kingdom 1035', 'CZ', 'SK', 'Rise of Kingdoms'];
+  private readonly words = INSTANCE.marquee;
   protected readonly rows = [
     [...this.words, ...this.words, ...this.words],
     [...this.words, ...this.words, ...this.words].reverse(),

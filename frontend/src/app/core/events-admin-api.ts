@@ -10,6 +10,7 @@ export type TimeBasis = 'local' | 'utc';
 export interface EventFields {
   name_sk: string;
   name_cs: string;
+  name_en?: string;
   /** icon slug, '' = monogram */
   icon: string;
   message: string;
@@ -57,7 +58,7 @@ export interface ManageData {
   /** active first by the next date, inactive drafts at the end */
   events: ManagedEvent[];
   icons: { slug: string; label: string; url: string }[];
-  guides: { id: number; title_sk: string; title_cs: string; published: boolean }[];
+  guides: { id: number; title_sk: string; title_cs: string; title_en?: string; published: boolean }[];
   reminder_choices: number[];
   /** the Discord channel webhook is set up */
   webhook: boolean;

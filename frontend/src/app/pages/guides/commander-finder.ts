@@ -18,6 +18,7 @@ import { Icon } from '../../shared/icon';
 import { fold } from '../../shared/search';
 import { CommanderEntry, CommanderRef, IndexedCommander, commanderKey } from '../../core/commander-index';
 import { shownCommander } from '../../core/hidden-commanders';
+import { pick } from '../../core/i18n/pick';
 
 type Role = CommanderEntry['role'];
 
@@ -84,7 +85,7 @@ export class CommanderFinder {
   protected readonly groups = computed(() => {
     const commander = this.selected();
     if (!commander) return [];
-    const cs = this.i18n.lang() === 'cs';
+    const lang = this.i18n.lang();
     return ROLES.map((role) => {
       const cards = new Map<string, Card>();
       for (const entry of commander.entries.filter((e) => e.role === role)) {
@@ -93,8 +94,8 @@ export class CommanderFinder {
         card.guides.push({
           slug: entry.slug,
           category: entry.category,
-          title: (cs && entry.title_cs) || entry.title_sk,
-          context: cs ? entry.context_cs : entry.context_sk,
+          title: pick(entry, 'title', lang),
+          context: pick(entry, 'context', lang),
         });
         cards.set(key, card);
       }

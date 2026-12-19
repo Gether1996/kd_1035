@@ -4,10 +4,18 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
 
+from config import site
 from kingdom.models import is_reminder_minutes, lead_order
 
 from . import evaluation_history
 from .models import MAX_PLAYER_REMINDERS, Player, PlayerEvaluation, PlayerSettings
+
+
+def only_site_lang(value: str) -> str:
+    """A language of this kingdom's website (Czech on KD 1035, English on an English one) – not just any choice."""
+    if value not in site.langs():
+        raise serializers.ValidationError('unknown_lang', code='invalid_choice')
+    return value
 
 
 class ProfileSerializer(serializers.ModelSerializer):
@@ -41,6 +49,9 @@ class ProfileSerializer(serializers.ModelSerializer):
             if value != before:
                 raise serializers.ValidationError('power_locked', code='power_locked')
         return value
+
+    def validate_lang(self, value):
+        return only_site_lang(value)
 
     def validate_ingame_name(self, value):
         # a player without Discord signs in with it (local_auth.py): it stays unique among all players
@@ -108,3 +119,6 @@ class ReminderSettingsSerializer(serializers.ModelSerializer):
     class Meta:
         model = Player
         fields = ['discord', 'lang']
+
+    def validate_lang(self, value):
+        return only_site_lang(value)

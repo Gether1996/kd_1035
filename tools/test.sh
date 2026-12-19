@@ -30,12 +30,17 @@ source_of() {
   if [ -n "$REF" ]; then git archive --format=tar "$REF:$dir"; else tar -c "$@" -C "$dir" .; fi
 }
 
+# the kingdoms' packs (instances/<id>/site.json), which config/site.py reads from /app/instances
+instances_of() {
+  if [ -n "$REF" ]; then git archive --format=tar "$REF" instances; else tar -c instances; fi
+}
+
 backend() {
   local log="$LOGS/backend.log"
   echo "== backend${REF:+ ($REF)}"
-  source_of backend --exclude=__pycache__ --exclude=data --exclude=media |
+  { source_of backend --exclude=__pycache__ --exclude=data --exclude=media; instances_of; } |
     docker run -i --rm -u root -e DJANGO_DEBUG=1 -w /app --entrypoint sh kd1035-dev-backend \
-      -c 'tar -x && python manage.py test "$@"' sh "$@" 2>&1 | strip >"$log"
+      -c 'tar -xi && python manage.py test "$@"' sh "$@" 2>&1 | strip >"$log"
   local code=${PIPESTATUS[1]}
   if [ $code -eq 0 ]; then
     grep -E '^(Ran [0-9]+ tests|OK)' "$log"

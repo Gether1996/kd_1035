@@ -1,12 +1,13 @@
 import { PlatformLocation, isPlatformBrowser } from '@angular/common';
-import { DOCUMENT, Injectable, PLATFORM_ID, computed, effect, inject } from '@angular/core';
+import { DOCUMENT, Injectable, PLATFORM_ID, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router } from '@angular/router';
+import { CanActivateChildFn, NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { cs } from './cs';
-import { sk } from './sk';
+import { DEFAULT_DICT, INSTANCE } from '../instance';
+import { LANGS, Lang, isLang } from './langs';
+import type { Dict } from './sk';
 
-export type Lang = 'sk' | 'cs';
+export type { Lang } from './langs';
 export type Page =
   | 'home'
   | 'about'
@@ -31,10 +32,20 @@ export type GuideCategory = 'commanderi' | 'vybava' | 'eventy' | 'tipy';
 
 export const GUIDE_CATEGORIES: GuideCategory[] = ['commanderi', 'vybava', 'eventy', 'tipy'];
 
-const DICTS = { sk, cs };
-const LOCALES: Record<Lang, string> = { sk: 'sk-SK', cs: 'cs-CZ' };
-/** Slovak lives at the root, Czech under /cz – each language has its own indexable URLs, same slugs. */
-const PREFIX: Record<Lang, string> = { sk: '', cs: '/cz' };
+/** The languages of this website (instances/<id>/site.json): the default one at the root, the others under a prefix. */
+export const ENABLED_LANGS: readonly Lang[] = INSTANCE.langs;
+export const DEFAULT_LANG: Lang = INSTANCE.defaultLang;
+/** The languages that live under a prefix (/cz, /en…), with that prefix's segment. */
+export const PREFIXED_LANGS = ENABLED_LANGS.filter((lang) => lang !== DEFAULT_LANG).map((lang) => ({
+  lang,
+  segment: LANGS[lang].segment,
+}));
+
+/** "" for the default language, "/cz" for Czech on KD 1035 – each language has its own indexable URLs, same slugs. */
+export function prefixOf(lang: Lang): string {
+  return lang === DEFAULT_LANG ? '' : `/${LANGS[lang].segment}`;
+}
+
 const STORAGE_KEY = 'kd1035.lang';
 /** Pages with one fixed address (without the language prefix) – parseUrl() and path() both read it. */
 const FIXED_PATHS = {
@@ -67,12 +78,63 @@ export interface ParsedUrl {
 
 export function parseUrl(url: string): ParsedUrl {
   const path = url.split(/[?#]/)[0].replace(/\/+$/, '');
-  const lang: Lang = path === '/cz' || path.startsWith('/cz/') ? 'cs' : 'sk';
-  const rest = path.slice(PREFIX[lang].length);
+  const prefixed = PREFIXED_LANGS.find(({ segment }) => path === `/${segment}` || path.startsWith(`/${segment}/`));
+  const lang: Lang = prefixed?.lang ?? DEFAULT_LANG;
+  const rest = path.slice(prefixOf(lang).length);
   const fixed = (Object.keys(FIXED_PATHS) as FixedPage[]).find((page) => FIXED_PATHS[page] === rest);
   const page: Page =
     fixed ?? (/^\/navody\/[^/]+$/.test(rest) ? 'guides' : /^\/navody\/[^/]+\/[^/]+$/.test(rest) ? 'guide' : 'home');
   return { lang, page, rest };
+}
+
+// ------------------------------------------------------------------------------------------------ dictionaries
+// Only the default language's dictionary is in the initial bundle (core/instance.ts); the others load when a page in
+// that language opens – before the first render (provideAppInitializer → I18n.ready) or before the router shows it
+// (langReady). The initial bundle has a budget (angular.json) and each dictionary weighs ~60 kB.
+const LOADERS: Record<Lang, () => Promise<Dict>> = {
+  sk: () => import('./sk').then((m) => m.sk),
+  cs: () => import('./cs').then((m) => m.cs),
+  en: () => import('./en').then((m) => m.en),
+};
+const dicts: Partial<Record<Lang, Dict>> = { [DEFAULT_LANG]: withKingdom(DEFAULT_DICT) };
+const pending: Partial<Record<Lang, Promise<Dict>>> = {};
+/** bumped when a dictionary arrives, so I18n.t() recomputes */
+const loaded = signal(0);
+
+export function dictLoaded(lang: Lang): boolean {
+  return !!dicts[lang];
+}
+
+export function loadDict(lang: Lang): Promise<Dict> {
+  const ready = dicts[lang];
+  if (ready) return Promise.resolve(ready);
+  return (pending[lang] ??= LOADERS[lang]().then((dict) => {
+    dicts[lang] = withKingdom(dict);
+    loaded.update((n) => n + 1);
+    return dicts[lang];
+  }));
+}
+
+/** Route guard of every language: the page renders only once its dictionary is there (the language switch). */
+export const langReady: CanActivateChildFn = (_route, state) => {
+  const { lang } = parseUrl(state.url);
+  return dictLoaded(lang) || loadDict(lang).then(() => true);
+};
+
+/** "{kd}" in a dictionary → the kingdom's number (the English one is written for any kingdom). */
+function withKingdom(dict: Dict): Dict {
+  const source = JSON.stringify(dict, (_key, value) => (typeof value === 'function' ? String(value) : value));
+  return source.includes('{kd}') ? fill(dict) : dict;
+}
+
+function fill<T>(value: T): T {
+  if (typeof value === 'string') return value.replaceAll('{kd}', INSTANCE.kd) as T;
+  if (typeof value === 'function') return ((...args: unknown[]) => fill(value(...args))) as T;
+  if (Array.isArray(value)) return value.map(fill) as T;
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, fill(item)])) as T;
+  }
+  return value;
 }
 
 /** Language comes from the URL. Templates read `i18n.t().section.key`. */
@@ -80,20 +142,26 @@ export function parseUrl(url: string): ParsedUrl {
 export class I18n {
   private readonly router = inject(Router);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly location = inject(PlatformLocation);
   private readonly url = toSignal(
     this.router.events.pipe(
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),
       map((e) => e.urlAfterRedirects),
     ),
     // before the first navigation ends, read the address directly (keeps hydration consistent)
-    { initialValue: inject(PlatformLocation).pathname },
+    { initialValue: this.location.pathname },
   );
   private readonly route = computed(() => parseUrl(this.url()));
 
   readonly lang = computed(() => this.route().lang);
   readonly page = computed(() => this.route().page);
-  readonly t = computed(() => DICTS[this.lang()]);
-  readonly locale = computed(() => LOCALES[this.lang()]);
+  readonly t = computed(() => {
+    loaded();
+    return dicts[this.lang()] ?? dicts[DEFAULT_LANG]!;
+  });
+  readonly locale = computed(() => LANGS[this.lang()].locale);
+  /** more than one language → the switch in the header, hreflang alternates */
+  readonly multilingual = ENABLED_LANGS.length > 1;
 
   constructor() {
     const doc = inject(DOCUMENT);
@@ -102,14 +170,24 @@ export class I18n {
     });
   }
 
+  /** The dictionary of the address the page opened with – awaited before the first render (app.config.ts). */
+  ready(): Promise<unknown> {
+    return loadDict(parseUrl(this.location.pathname).lang);
+  }
+
+  /** A language this website shows (a profile may still name another one). */
+  enabled(lang: string | null | undefined): lang is Lang {
+    return isLang(lang) && ENABLED_LANGS.includes(lang);
+  }
+
   /** URL of a fixed page in `lang` (current language by default). */
   path(page: FixedPage, lang: Lang = this.lang()): string {
-    return PREFIX[lang] + FIXED_PATHS[page] || '/';
+    return prefixOf(lang) + FIXED_PATHS[page] || '/';
   }
 
   /** URL of a guide category list, or of one guide when `slug` is given. */
   guidePath(category: string, slug?: string, lang: Lang = this.lang()): string {
-    return `${PREFIX[lang]}/navody/${category}${slug ? `/${slug}` : ''}`;
+    return `${prefixOf(lang)}/navody/${category}${slug ? `/${slug}` : ''}`;
   }
 
   /**
@@ -118,7 +196,7 @@ export class I18n {
    * Callers that keep a shared link's parameters add them themselves (language switch, preferred-language redirect).
    */
   switchPath(lang: Lang): string {
-    return PREFIX[lang] + this.route().rest || '/';
+    return prefixOf(lang) + this.route().rest || '/';
   }
 
   /** Stores an explicit choice made with the language switch. */
@@ -131,15 +209,17 @@ export class I18n {
     }
   }
 
-  /** Explicit choice from an earlier visit, otherwise Czech for a Czech browser. */
+  /** Explicit choice from an earlier visit, otherwise a language of the browser that lives under a prefix
+   * (on KD 1035: Czech for a Czech browser). */
   preferred(): Lang | null {
-    if (!this.isBrowser) return null;
+    if (!this.isBrowser || !this.multilingual) return null;
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved === 'sk' || saved === 'cs') return saved;
+      if (this.enabled(saved)) return saved;
     } catch {
       // ignore
     }
-    return navigator.languages?.some((l) => l.toLowerCase().startsWith('cs')) ? 'cs' : null;
+    const browser = (navigator.languages ?? []).map((l) => l.toLowerCase());
+    return PREFIXED_LANGS.find(({ lang }) => browser.some((l) => l.startsWith(lang)))?.lang ?? null;
   }
 }

@@ -69,10 +69,15 @@ def validate_player_reminders(value):
         )
 
 
+# the help of the English fields: only kingdoms whose website speaks English show them (docs/multi-kd-plan.md)
+ONLY_EN = 'Len pre anglický web iného KD. Prázdne = slovenský text.'
+
+
 class Alliance(models.Model):
     """Only stable facts – Rise of Kingdoms has no API, so live stats (power, members…) would go stale."""
 
-    tag = models.CharField('tag', max_length=8)
+    # empty: the web shows the name alone (a kingdom set up before its alliance tag is known)
+    tag = models.CharField('tag', max_length=8, blank=True)
     name = models.CharField('názov', max_length=64)
     order = models.PositiveSmallIntegerField('poradie', default=0)
     is_active = models.BooleanField('zobraziť na webe', default=True)
@@ -84,7 +89,7 @@ class Alliance(models.Model):
         verbose_name_plural = 'aliancie'
 
     def __str__(self):
-        return f'[{self.tag}] {self.name}'
+        return f'[{self.tag}] {self.name}' if self.tag else self.name
 
 
 class Officer(models.Model):
@@ -101,6 +106,8 @@ class Officer(models.Model):
     focus_cs = models.CharField(
         'na čo sa obrátiť (CZ)', max_length=60, blank=True, help_text='např. Migrace, KvK, návody – prázdné = SK text'
     )
+    title_en = models.CharField('funkcia (EN)', max_length=48, blank=True, help_text=ONLY_EN)
+    focus_en = models.CharField('na čo sa obrátiť (EN)', max_length=60, blank=True, help_text=ONLY_EN)
     discord_id = models.CharField(
         'Discord User ID',
         max_length=24,
@@ -153,6 +160,7 @@ class KingdomEvent(models.Model):
     name_cs = models.CharField(
         'název (CZ)', max_length=80, blank=True, help_text='Prázdne = použije sa slovenský názov.'
     )
+    name_en = models.CharField('názov (EN)', max_length=80, blank=True, help_text=ONLY_EN)
     icon = models.CharField(
         'ikona',
         max_length=32,
@@ -295,6 +303,7 @@ class EventVariant(models.Model):
     name_cs = models.CharField(
         'název (CZ)', max_length=80, blank=True, help_text='Prázdne = použije sa slovenský názov.'
     )
+    name_en = models.CharField('názov (EN)', max_length=80, blank=True, help_text=ONLY_EN)
     icon = models.CharField('ikona', max_length=32, blank=True, help_text='Prázdne = ikona eventu.')
     max_reward_sk = models.CharField(
         'max. odmena (SK)',
@@ -305,6 +314,7 @@ class EventVariant(models.Model):
     max_reward_cs = models.CharField(
         'max. odměna (CZ)', max_length=200, blank=True, help_text='Prázdne = použije sa slovenský text.'
     )
+    max_reward_en = models.CharField('max. odmena (EN)', max_length=200, blank=True, help_text=ONLY_EN)
     order = models.PositiveSmallIntegerField('poradie', default=0)
 
     class Meta:

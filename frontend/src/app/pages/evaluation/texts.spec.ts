@@ -9,9 +9,10 @@ const texts = (value: unknown, path: string[] = []): [string[], unknown][] =>
 const keys = (value: unknown) => texts(value).map(([path]) => path.join(' › ')).sort();
 
 describe('evaluation texts', () => {
-  it('has the same texts in Slovak and Czech, none empty', () => {
+  it('has the same texts in Slovak, Czech and English, none empty', () => {
     expect(keys(EVAL_TEXTS.cs)).toEqual(keys(EVAL_TEXTS.sk));
-    for (const lang of [EVAL_TEXTS.sk, EVAL_TEXTS.cs]) {
+    expect(keys(EVAL_TEXTS.en)).toEqual(keys(EVAL_TEXTS.sk));
+    for (const lang of [EVAL_TEXTS.sk, EVAL_TEXTS.cs, EVAL_TEXTS.en]) {
       expect(texts(lang).filter(([, text]) => typeof text !== 'string' || !text.trim())).toEqual([]);
     }
   });

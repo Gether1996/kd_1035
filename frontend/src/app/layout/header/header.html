@@ -2,11 +2,11 @@
 
 <div class="bar">
   <div class="container bar__inner">
-    <a class="brand" [routerLink]="i18n.path('home')" fragment="top" (click)="close()" aria-label="Kingdom 1035">
+    <a class="brand" [routerLink]="i18n.path('home')" fragment="top" (click)="close()" [attr.aria-label]="instance.siteName">
       <svg appLogo class="brand__logo"></svg>
       <span class="brand__text" aria-hidden="true">
         <span class="brand__small">Kingdom</span>
-        <span class="brand__big">1035</span>
+        <span class="brand__big">{{ instance.kd }}</span>
       </span>
     </a>
 
@@ -29,7 +29,9 @@
       <svg appIcon="search"></svg>
     </button>
 
-    <app-lang-switch />
+    @if (i18n.multilingual) {
+      <app-lang-switch />
+    }
 
     <!-- desktop: fixed-width slot in every state (loading, login off, API down), so the bar never moves -->
     <div class="account">

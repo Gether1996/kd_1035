@@ -31,22 +31,22 @@ export class Glossary {
   /** the groups with the terms matching the filter (term, its full name or the text, without diacritics) */
   protected readonly groups = computed(() => {
     const query = fold(this.query().trim());
-    const cs = this.i18n.lang() === 'cs';
     return GROUPS.map((group) => ({
       group,
       terms: TERMS.filter((term) => term.group === group).filter(
         (term) =>
           !query ||
-          [this.name(term), term.full ?? '', cs ? term.cs : term.sk].some((text) => fold(text).includes(query)),
+          [this.name(term), term.full ?? '', this.text(term)].some((text) => fold(text).includes(query)),
       ),
     })).filter((g) => g.terms.length);
   });
 
   protected name(term: Term): string {
-    return (this.i18n.lang() === 'cs' && term.termCs) || term.term;
+    const lang = this.i18n.lang();
+    return (lang === 'cs' && term.termCs) || (lang === 'en' && term.termEn) || term.term;
   }
 
   protected text(term: Term): string {
-    return this.i18n.lang() === 'cs' ? term.cs : term.sk;
+    return term[this.i18n.lang()];
   }
 }

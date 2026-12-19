@@ -10,18 +10,22 @@ import { join } from 'node:path';
 
 const dist = process.argv[2] ?? 'dist/frontend/browser';
 const shell = readFileSync(join(dist, 'index.csr.html'), 'utf8');
+// the website's languages (src/app/core/instance.ts, written by scripts/instance.mjs)
+const source = readFileSync(new URL('../src/app/core/instance.ts', import.meta.url), 'utf8');
+const { langs, defaultLang } = JSON.parse(source.split('/* instance-json */')[1].split('/* /instance-json */')[0].replace(/^[^{]*/, '').replace(/;\s*$/, ''));
 
 const title = /<title>[^<]*<\/title>\s*/;
 const end = shell.indexOf('</head>');
-if (!title.test(shell) || end < 0 || !/<html lang="sk"/.test(shell)) {
-  throw new Error('guide-shell: index.csr.html has no <title>, </head> or <html lang="sk">');
+const html = `<html lang="${defaultLang}"`;
+if (!title.test(shell) || end < 0 || !shell.includes(html)) {
+  throw new Error(`guide-shell: index.csr.html has no <title>, </head> or ${html}`);
 }
 
 const out = join(dist, 'guide-shell');
 mkdirSync(out, { recursive: true });
-for (const lang of ['sk', 'cs']) {
-  const head = shell.slice(0, end).replace(title, '').replace('<html lang="sk"', `<html lang="${lang}"`);
+for (const lang of langs) {
+  const head = shell.slice(0, end).replace(title, '').replace(html, `<html lang="${lang}"`);
   writeFileSync(join(out, `${lang}.head.html`), head);
   writeFileSync(join(out, `${lang}.tail.html`), shell.slice(end));
 }
-console.log(`guide-shell: ${out}/{sk,cs}.{head,tail}.html`);
+console.log(`guide-shell: ${out}/{${langs.join(',')}}.{head,tail}.html`);

@@ -8,6 +8,7 @@ from django.db.models.signals import post_delete
 from django.dispatch import receiver
 from django.utils import timezone
 
+from config import site
 from kingdom.models import EVENING_BEFORE, MAX_REMINDER_MINUTES, is_minutes_list
 
 CDN = 'https://cdn.discordapp.com'
@@ -88,8 +89,9 @@ class Player(models.Model):
     lang = models.CharField(
         'jazyk',
         max_length=2,
-        choices=[('sk', 'slovenčina'), ('cs', 'čeština')],
-        default='sk',
+        # the website's languages are those of its kingdom (instances/<id>/site.json); the serializers allow only those
+        choices=[('sk', 'slovenčina'), ('cs', 'čeština'), ('en', 'English')],
+        default=site.default_lang,
         help_text='Jazyk webu a správ od bota – vyberá si ho hráč na Môj účet (nový hráč dostane jazyk webu, '
         'na ktorom sa prvýkrát prihlásil).',
     )

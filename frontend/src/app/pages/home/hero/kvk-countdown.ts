@@ -8,14 +8,16 @@ import {
   signal,
 } from '@angular/core';
 import { I18n } from '../../../core/i18n/i18n';
+import { INSTANCE } from '../../../core/instance';
 import { KINGDOM_ZONE } from '../../../core/kingdom-zone';
 import { plural } from '../../reminders/format';
 
 /**
  * The next KvK starts (Gether 25. 10. 2026: "20. 11. 00 UTC"). Once it is past, the countdown hides itself, room and
- * all; for the next KvK set the new start here (UTC) and deploy – it shows again by itself.
+ * all; for the next KvK set the new start in the kingdom's pack (instances/<id>/site.json, kvkStart, UTC) and deploy –
+ * it shows again by itself. Empty = no countdown.
  */
-export const KVK_START = '2026-11-20T00:00:00Z';
+export const KVK_START = INSTANCE.kvkStart;
 
 /**
  * "Do začiatku KvK" under the number on the home page: days, hours, minutes and seconds to KVK_START, ticking once a
@@ -46,7 +48,8 @@ export const KVK_START = '2026-11-20T00:00:00Z';
 })
 export class KvkCountdown {
   protected readonly i18n = inject(I18n);
-  private readonly start = Date.parse(KVK_START);
+  /** no date (an empty kvkStart) counts as past: no countdown */
+  private readonly start = Date.parse(KVK_START) || 0;
   /** null on the server and before the first tick */
   private readonly now = signal<number | null>(null);
 

@@ -1,7 +1,11 @@
+from config import site
+
 from ..models import Guide
 from ..sanitize import clean_html
 from . import MODULES
-from .render import render, verified_note
+from .render import render, text, verified_note
+
+OTHER_LANGS = ('cs', 'en')
 
 
 def rendered_guides(modules=MODULES):
@@ -15,9 +19,16 @@ def rendered_guides(modules=MODULES):
                 'category': module.CATEGORY,
                 'specialty': guide.get('specialty', ''),
                 'title_sk': guide['title']['sk'],
-                'title_cs': guide['title']['cs'],
                 'html_sk': clean_html(render(guide['blocks'], 'sk', note)),
-                'html_cs': clean_html(render(guide['blocks'], 'cs', note)),
+                # the other languages only where the website speaks them (Slovak is the required column)
+                **{
+                    field: value
+                    for lang in OTHER_LANGS
+                    for field, value in (
+                        (f'title_{lang}', text(guide['title'], lang) if lang in site.langs() else ''),
+                        (f'html_{lang}', clean_html(render(guide['blocks'], lang, note)) if lang in site.langs() else ''),
+                    )
+                },
                 'order': order,
             }
 

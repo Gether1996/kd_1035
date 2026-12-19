@@ -84,10 +84,12 @@ def build_index(guides=commanders.GUIDES, published=None) -> list[dict]:
                         'category': commanders.CATEGORY,
                         'title_sk': guide['title']['sk'],
                         'title_cs': guide['title']['cs'],
+                        'title_en': text(guide['title'], 'en'),
                         'role': role,
                         'partners': partners,
                         'context_sk': text(context, 'sk') if context else '',
                         'context_cs': text(context, 'cs') if context else '',
+                        'context_en': text(context, 'en') if context else '',
                     }
                 )
     return sorted(by_icon.values(), key=lambda item: item['name'].casefold())

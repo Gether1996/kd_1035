@@ -16,6 +16,7 @@ import { I18n, Page } from '../../core/i18n/i18n';
 import { Icon } from '../icon';
 import { fold } from '../search';
 import { SEARCH_TEXTS } from './texts';
+import { pick } from '../../core/i18n/pick';
 
 /** a found thing: what it is called, a short line under it, where it leads (an in-site path with its query) */
 export interface Hit {
@@ -86,7 +87,8 @@ export class SiteSearch {
   }
 
   private async load(): Promise<void> {
-    const cs = this.i18n.lang() === 'cs';
+    const lang = this.i18n.lang();
+    const cs = lang === 'cs';
     const t = this.i18n.t();
     const pages: Source[] = PAGES.map((page) => ({
       title: this.pageTitle(page),
@@ -99,9 +101,10 @@ export class SiteSearch {
         this.set(
           'guides',
           rows.map((g) => ({
-            title: cs ? g.title_cs || g.title_sk : g.title_sk,
-            extra: cs ? g.title_sk : g.title_cs,
-            detail: (cs ? g.excerpt_cs || g.excerpt_sk : g.excerpt_sk) ?? '',
+            title: pick(g, 'title', lang),
+            // the other language's title finds a guide too (KD 1035: SK on the Czech web and back)
+            extra: lang === 'en' ? '' : cs ? g.title_sk : g.title_cs,
+            detail: pick(g, 'excerpt', lang),
             link: this.i18n.guidePath(g.category, g.slug),
           })),
         ),
@@ -110,9 +113,9 @@ export class SiteSearch {
         this.set(
           'glossary',
           TERMS.map((term) => ({
-            title: (cs && term.termCs) || term.term,
+            title: (cs && term.termCs) || (lang === 'en' && term.termEn) || term.term,
             extra: term.full ?? '',
-            detail: cs ? term.cs : term.sk,
+            detail: term[lang],
             link: `${this.i18n.path('glossary')}#${term.id}`,
           })),
         ),
@@ -143,7 +146,7 @@ export class SiteSearch {
         this.set(
           'events',
           events.map((e) => ({
-            title: (cs && e.name_cs) || e.name_sk,
+            title: pick(e, 'name', lang),
             detail: e.start ? new Intl.DateTimeFormat(this.i18n.locale(), { day: 'numeric', month: 'numeric' }).format(new Date(e.start)) : '',
             link: `${this.i18n.path('calendar')}${eventLink(e, now)}`,
           })),
@@ -207,8 +210,10 @@ interface GuideRow {
   category: Parameters<I18n['guidePath']>[0];
   title_sk: string;
   title_cs: string;
+  title_en?: string;
   excerpt_sk?: string;
   excerpt_cs?: string;
+  excerpt_en?: string;
 }
 
 interface CommanderRow {
@@ -219,6 +224,7 @@ interface EventRow {
   id: number;
   name_sk: string;
   name_cs: string;
+  name_en?: string;
   start?: string | null;
   end?: string | null;
 }

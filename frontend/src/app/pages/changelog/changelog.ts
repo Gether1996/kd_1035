@@ -44,13 +44,14 @@ export class Changelog {
 
   /** "30. októbra 2026" – the date is fixed, the same on the server and in the browser */
   protected readonly days = computed(() => {
-    const cs = this.i18n.lang() === 'cs';
+    const lang = this.i18n.lang();
     const format = new Intl.DateTimeFormat(this.i18n.locale(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-    return CHANGES.map((change) => ({
+    // a day written before a language existed on the web has no lines in it – left out there
+    return CHANGES.filter((change) => change[lang]?.length).map((change) => ({
       date: change.date,
       version: change.version,
       label: format.format(new Date(`${change.date}T12:00:00Z`)),
-      lines: cs ? change.cs : change.sk,
+      lines: change[lang] ?? [],
     }));
   });
 }

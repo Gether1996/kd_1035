@@ -12,5 +12,7 @@ python manage.py sync_meta_guides
 python manage.py ensure_superuser
 # the kingdom's events (kingdom/initial_events.json) once on a new server; afterwards they live in the admin
 [ -z "$FRESH" ] || python manage.py seed_initial_events
+# another kingdom (KD_INSTANCE): its own alliance and links instead of KD 1035's seed, event texts in its language
+[ -z "$FRESH" ] || python manage.py init_instance
 
 exec "$@"

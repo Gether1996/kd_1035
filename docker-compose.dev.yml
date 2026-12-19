@@ -17,11 +17,14 @@ services:
     env_file: .env
     environment:
       DJANGO_DEBUG: "1"
+      INSTANCES_DIR: /instances
     command: python manage.py runserver 0.0.0.0:8000
     user: root
     volumes:
       - ./backend:/app
       - backend_data:/app/data
+      # the kingdom's pack (KD_INSTANCE, default kd1035) – outside /app: no volume nested in the bind mount
+      - ./instances:/instances:ro
     ports:
       - "8000:8000"
 
@@ -32,11 +35,13 @@ services:
     environment:
       DJANGO_DEBUG: "1"
       BACKUP_DIR: /backups
+      INSTANCES_DIR: /instances
     entrypoint: []
     command: python manage.py run_worker
     user: root
     volumes:
       - ./backend:/app
+      - ./instances:/instances:ro
       # same volume as backend: the admin overview reads the worker's heartbeat /app/data/worker_status.json
       - backend_data:/app/data
       - ./backups:/backups

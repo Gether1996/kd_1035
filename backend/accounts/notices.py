@@ -25,6 +25,7 @@ from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
+from config import site
 from guides.armory import armory, piece_name
 
 from . import discord_bot
@@ -61,7 +62,7 @@ TEXTS = {
         'rare': 'Na armamente {pieces} je viac zlatých či modrých inscriptions – nechaj na ňom len jednu.',
         'or': ' alebo ',
         'link': 'Opraviť v Prehľade marchov',
-        'footer': 'KD 1035 · upozornenie od správcu webu',
+        'footer': '{site} · upozornenie od správcu webu',
         'blocked': 'Hráč nemá povolené súkromné správy alebo nie je na Discord serveri s botom.',
         'stuck': 'Odosielanie sa nedokončilo – skús znova.',
         'kinds': {
@@ -89,7 +90,7 @@ TEXTS = {
         'rare': 'Na armamentu {pieces} je víc zlatých či modrých inscriptions – nech na něm jen jednu.',
         'or': ' nebo ',
         'link': 'Opravit v Přehledu marchů',
-        'footer': 'KD 1035 · upozornění od správce webu',
+        'footer': '{site} · upozornění od správce webu',
         'blocked': 'Hráč nemá povolené soukromé zprávy nebo není na Discord serveru s botem.',
         'stuck': 'Odesílání se nedokončilo – zkus znovu.',
         'kinds': {
@@ -102,11 +103,39 @@ TEXTS = {
             'conquering': 'rally',
         },
     },
+    'en': {
+        'title': 'Check your marches',
+        'intro': 'Hi {name}, something in your marches on the website does not fit the KvK evaluation:',
+        'march': 'March {n}',
+        'solo': 'The secondary commander is missing – without one the march does not count in the KvK evaluation.',
+        'swap': 'The pair is not scored in this order – swap the commanders: {primary} + {secondary}.',
+        'unknown': 'This pair is not scored in the KvK evaluation – pick another pair.',
+        'formation': 'Formation {have}: {primary} should lead {want}. Inscriptions belong to the formation – click '
+        'them again after the change.',
+        'stats': 'Armament bonuses over the maximum: {stats}. Check them in the game and fix them.',
+        'gear': 'The equipment is not clicked in.',
+        'armaments': 'The armaments are missing – formation, inscriptions and the ATK, DEF, HP bonuses.',
+        'rare': 'The armament {pieces} has more than one gold or blue inscription – keep only one on it.',
+        'or': ' or ',
+        'link': 'Fix it in the marches overview',
+        'footer': '{site} · a notice from the website admin',
+        'blocked': 'The player does not allow direct messages or is not on a Discord server with the bot.',
+        'stuck': 'Sending did not finish – try again.',
+        'kinds': {
+            'infantry': 'infantry',
+            'cavalry': 'cavalry',
+            'archer': 'archers',
+            'leadership': 'leadership',
+            'engineering': 'siege',
+            'garrison': 'garrison',
+            'conquering': 'rally',
+        },
+    },
 }
 
 
 def texts(lang: str) -> dict:
-    return TEXTS.get(lang, TEXTS['sk'])
+    return site.pick(TEXTS, lang)
 
 
 def plain(text: str) -> str:
@@ -208,7 +237,7 @@ def lines(player: Player, problems: list[dict], markdown: bool = True) -> list[s
 
 
 def page_url(lang: str) -> str:
-    return f'{settings.SITE_URL}{"/cz" if lang == "cs" else ""}{MARCHES_PAGE}'
+    return f'{settings.SITE_URL}{site.prefix(lang)}{MARCHES_PAGE}'
 
 
 def message(player: Player, problems: list[dict]) -> dict:
@@ -220,7 +249,7 @@ def message(player: Player, problems: list[dict]) -> dict:
         'title': t['title'],
         'description': '\n'.join(body)[:4000],
         'color': GOLD,
-        'footer': {'text': t['footer']},
+        'footer': {'text': t['footer'].format(site=site.short_name())},
     }
     if settings.SITE_URL:
         embed['url'] = page_url(player.lang)

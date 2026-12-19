@@ -16,7 +16,7 @@ urlpatterns = [
     path('events/manage/<int:pk>/', manage_api.event_detail),
     path('events/manage/<int:pk>/date/', manage_api.irregular_date),
     path('events/manage/<int:pk>/run/', manage_api.run_variant),
-    # nginx rewrites /[cz/]kalendar?event=<id> here for link-preview bots; kingdom.urls is included before
+    # nginx rewrites /[<lang>/]kalendar?event=<id> here (cz/ on KD 1035) for link-preview bots; kingdom.urls is included before
     # guides.urls, so this wins over guides' catch-all link-preview/<path>
-    re_path(r'^link-preview/(?P<cz>cz/)?kalendar/?$', preview.event_preview),
+    re_path(r'^link-preview/(?:(?P<segment>[a-z]{2})/)?kalendar/?$', preview.event_preview),
 ]

@@ -2,6 +2,9 @@
 #
 # Data lives in named volumes (db_data, uploads) and survives rebuilds and `docker compose down`.
 # NEVER run `docker compose down -v` – that deletes the volumes (the database!).
+#
+# The kingdom: KD_INSTANCE in .env names its pack instances/<id>/ (default kd1035). Another kingdom on the same server
+# runs from its own checkout with its own .env: COMPOSE_PROJECT_NAME (its own volumes!), KD_INSTANCE, WEB_PORT – README.
 name: kd1035
 
 # Every container keeps at most 3 × 10 MB of logs, older lines are overwritten (the privacy page says so).
@@ -16,9 +19,12 @@ services:
     build: ./backend
     logging: *logging
     env_file: .env
+    environment:
+      INSTANCES_DIR: /instances
     volumes:
       - db_data:/app/data
       - uploads:/app/media
+      - ./instances:/instances:ro
     restart: unless-stopped
 
   # Discord notifications + database backup every BACKUP_INTERVAL_DAYS into ${BACKUP_PATH}
@@ -28,6 +34,7 @@ services:
     env_file: .env
     environment:
       BACKUP_DIR: /backups
+      INSTANCES_DIR: /instances
     user: root
     entrypoint: ["sh", "/app/worker.sh"]
     command: []
@@ -35,13 +42,20 @@ services:
       # same volume as backend: the admin overview reads the worker's heartbeat /app/data/worker_status.json
       - db_data:/app/data
       - uploads:/app/media:ro
+      - ./instances:/instances:ro
       - ${BACKUP_PATH:-./backups}:/backups
     depends_on:
       - backend
     restart: unless-stopped
 
   web:
-    build: ./frontend
+    build:
+      context: ./frontend
+      # the kingdom's pack: names, languages and graphics baked into the prerendered pages (scripts/instance.mjs)
+      additional_contexts:
+        instances: ./instances
+      args:
+        KD_INSTANCE: ${KD_INSTANCE:-kd1035}
     logging: *logging
     environment:
       SITE_URL: ${SITE_URL:-}

@@ -12,6 +12,8 @@ from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from config import site
+
 from . import events, ical
 from .event_icons import icon_url
 from .models import Alliance, EventRun, EventVariant, KingdomEvent, SocialLink
@@ -23,7 +25,6 @@ MAX_OCCURRENCES = 500
 # the subscribed calendar: the last two weeks (a running MGE or Ark stays in it) and two months ahead
 FEED_PAST = timedelta(days=14)
 FEED_AHEAD = timedelta(days=60)
-FEED_NAME = {'sk': 'KD 1035 – eventy', 'cs': 'KD 1035 – eventy'}
 DATE = re.compile(r'\d{4}-\d{2}-\d{2}')
 # days a link or query may ask for: the run lookups add and subtract weeks, so 9999-12-31 or 0001-01-01 would overflow
 DAYS = date(2000, 1, 1), date(2100, 12, 31)
@@ -80,7 +81,13 @@ def calendar_range(params) -> tuple[date, date]:
 def guide_data(guide) -> dict | None:
     if not guide or not guide.is_published:
         return None
-    return {'category': guide.category, 'slug': guide.slug, 'title_sk': guide.title_sk, 'title_cs': guide.title_cs}
+    return {
+        'category': guide.category,
+        'slug': guide.slug,
+        'title_sk': guide.title_sk,
+        'title_cs': guide.title_cs,
+        'title_en': guide.title_en,
+    }
 
 
 def event_data(event: KingdomEvent) -> dict:
@@ -89,6 +96,7 @@ def event_data(event: KingdomEvent) -> dict:
         'id': event.pk,
         'name_sk': event.name_sk,
         'name_cs': event.name_cs,
+        'name_en': event.name_en,
         'icon': icon_url(event.icon),
         'offered': event.player_reminders or [],
         'guide': guide_data(event.guide),
@@ -100,9 +108,11 @@ def variant_data(variant: EventVariant) -> dict:
     return {
         'name_sk': variant.name_sk,
         'name_cs': variant.name_cs,
+        'name_en': variant.name_en,
         'icon': icon_url(variant.icon),
         'max_reward_sk': variant.max_reward_sk,
         'max_reward_cs': variant.max_reward_cs,
+        'max_reward_en': variant.max_reward_en,
     }
 
 
@@ -180,11 +190,12 @@ def site_origin(request) -> str:
     return settings.SITE_URL or f'{request.scheme}://{request.get_host()}'
 
 
-def run_data(event: KingdomEvent, begin: datetime, day: date, origin: str, cs: bool) -> dict:
-    """A run as an iCalendar VEVENT: its name in the language (CS → SK) and a link to its day (Europe/Bratislava) in
-    our calendar. The UID stays the same for the run, so a calendar updates it instead of adding a copy."""
-    name = (cs and event.name_cs) or event.name_sk
-    url = f'{origin}{"/cz" if cs else ""}/kalendar?event={event.pk}&on={day.isoformat()}'
+def run_data(event: KingdomEvent, begin: datetime, day: date, origin: str, lang: str) -> dict:
+    """A run as an iCalendar VEVENT: its name in the language (config.site fallbacks) and a link to its day (the
+    kingdom's time zone) in our calendar. The UID stays the same for the run, so a calendar updates it instead of
+    adding a copy."""
+    name = site.localized(event, 'name', lang)
+    url = f'{origin}{site.prefix(lang)}/kalendar?event={event.pk}&on={day.isoformat()}'
     length = timedelta(minutes=event.duration_minutes)
     return {
         'uid': f'{event.pk}-{ical.stamp(begin)}@kd1035',
@@ -192,14 +203,14 @@ def run_data(event: KingdomEvent, begin: datetime, day: date, origin: str, cs: b
         'start': begin,
         'end': begin + length if length else None,
         'url': url,
-        'description': f'Kingdom 1035: {url}',
+        'description': f'{site.site_name()}: {url}',
     }
 
 
 # GET and HEAD, like the subscription (calendar_feed): some calendar apps check a link with HEAD first
 @require_safe
 def event_ics(request, pk):
-    """GET /api/events/<id>/ics?on=YYYY-MM-DD[&lang=cs] – the run of a public event shown on that day
+    """GET /api/events/<id>/ics?on=YYYY-MM-DD[&lang=<lang>] – the run of a public event shown on that day
     (Europe/Bratislava, normally its first day) as an .ics file for the visitor's own calendar.
 
     A hidden or inactive event, no run that day or a bad date is a bare 404 that names nothing.
@@ -213,8 +224,8 @@ def event_ics(request, pk):
     if begin is None:
         return HttpResponseNotFound(content_type='text/plain; charset=utf-8')
 
-    cs = request.GET.get('lang') == 'cs'
-    body = ical.event_file(**run_data(event, begin, day, site_origin(request), cs), now=timezone.now())
+    lang = site.lang_or_default(request.GET.get('lang'))
+    body = ical.event_file(**run_data(event, begin, day, site_origin(request), lang), now=timezone.now())
     response = HttpResponse(body, content_type='text/calendar; charset=utf-8')
     filename = f'kd1035-{slugify(event.name_sk) or "event"}-{day.isoformat()}.ics'
     response['Content-Disposition'] = f'attachment; filename="{filename}"'
@@ -226,21 +237,21 @@ def event_ics(request, pk):
 # GET and HEAD: some calendar apps check a subscription with HEAD first
 @require_safe
 def calendar_feed(request):
-    """GET /api/calendar.ics[?lang=cs] – every public event from two weeks ago to two months ahead as a calendar the
-    visitor subscribes to (Google, Apple, Outlook); any other `lang` means Slovak.
+    """GET /api/calendar.ics[?lang=<lang>] – every public event from two weeks ago to two months ahead as a calendar the
+    visitor subscribes to (Google, Apple, Outlook); a `lang` the website does not have means its default one.
 
     Daily events are left out (60 entries each would bury the rest), so is everything hidden or inactive. Irregular
     events only from now, like on the web. No VALARM: players set their own alerts in the calendar.
     """
-    cs = request.GET.get('lang') == 'cs'
+    lang = site.lang_or_default(request.GET.get('lang'))
     now = timezone.now()
     visible = KingdomEvent.objects.filter(is_active=True, show_on_web=True).exclude(repeat_days=1)
     origin = site_origin(request)
     vevents = [
-        ical.vevent_lines(**run_data(event, begin, begin.astimezone(events.LOCAL_TZ).date(), origin, cs), now=now)
+        ical.vevent_lines(**run_data(event, begin, begin.astimezone(events.LOCAL_TZ).date(), origin, lang), now=now)
         for begin, event in events.calendar(visible, now - FEED_PAST, now + FEED_AHEAD, MAX_OCCURRENCES, now)
     ]
-    body = ical.calendar_file(vevents, name=FEED_NAME['cs' if cs else 'sk'])
+    body = ical.calendar_file(vevents, name=f'{site.short_name()} – eventy' if lang != 'en' else f'{site.short_name()} – events')
     response = HttpResponse(body, content_type='text/calendar; charset=utf-8')
     response['Content-Disposition'] = 'inline; filename="kd1035.ics"'
     response['Cache-Control'] = 'public, max-age=900'

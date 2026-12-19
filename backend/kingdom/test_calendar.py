@@ -107,6 +107,7 @@ class EventCalendarTests(TestCase):
                     'id': planned.pk,
                     'name_sk': 'Shadow Legion',
                     'name_cs': '',
+                    'name_en': '',
                     'icon': '/static/kingdom/events/shadow-legion.webp',
                     'offered': [EVENING_BEFORE, 180],
                     'guide': None,
@@ -117,6 +118,7 @@ class EventCalendarTests(TestCase):
                     'id': waiting.pk,
                     'name_sk': 'Silk Road',
                     'name_cs': '',
+                    'name_en': '',
                     'icon': '/static/kingdom/events/silk-road.webp',
                     'offered': [EVENING_BEFORE, 180],
                     'guide': None,
@@ -144,7 +146,7 @@ class EventCalendarTests(TestCase):
         make_event(guide=guide)
         self.assertEqual(
             self.get().json()['occurrences'][0]['guide'],
-            {'category': 'eventy', 'slug': 'mge', 'title_sk': 'MGE návod', 'title_cs': 'MGE návod CZ'},
+            {'category': 'eventy', 'slug': 'mge', 'title_sk': 'MGE návod', 'title_cs': 'MGE návod CZ', 'title_en': ''},
         )
         Guide.objects.filter(pk=guide.pk).update(is_published=False)
         self.assertIsNone(self.get().json()['occurrences'][0]['guide'])
@@ -156,10 +158,13 @@ class EventCalendarTests(TestCase):
         self.assertEqual(set(data), {'from', 'to', 'occurrences', 'irregular'})
         self.assertEqual(
             set(data['occurrences'][0]),
-            {'id', 'name_sk', 'name_cs', 'icon', 'start', 'end', 'repeat_days', 'irregular', 'offered', 'guide', 'variant'},
+            {
+                'id', 'name_sk', 'name_cs', 'name_en', 'icon', 'start', 'end', 'repeat_days', 'irregular', 'offered', 'guide',
+                'variant',
+            },  # fmt: skip
         )
         self.assertEqual(
-            set(data['irregular'][0]), {'id', 'name_sk', 'name_cs', 'icon', 'offered', 'guide', 'start', 'end'}
+            set(data['irregular'][0]), {'id', 'name_sk', 'name_cs', 'name_en', 'icon', 'offered', 'guide', 'start', 'end'}
         )
         self.assertNotIn('Tajný', str(data))
         self.assertNotIn('123456', str(data))

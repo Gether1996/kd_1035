@@ -2,12 +2,14 @@ import { isPlatformBrowser } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { GuideCategory, Lang } from './i18n/i18n';
+import { pick } from './i18n/pick';
 
 export interface EventGuide {
   category: GuideCategory;
   slug: string;
   title_sk: string;
   title_cs: string;
+  title_en?: string;
 }
 
 /** What anyone may see about a kingdom event. */
@@ -16,6 +18,7 @@ export interface PublicEvent {
   name_sk: string;
   /** '' = the Slovak name is shown */
   name_cs: string;
+  name_en?: string;
   /** game art (/static/kingdom/events/…), null = a monogram is shown */
   icon: string | null;
   /** minutes before the start that leadership offers for personal reminders */
@@ -29,12 +32,14 @@ export interface EventVariant {
   name_sk: string;
   /** '' = the Slovak name */
   name_cs: string;
+  name_en?: string;
   /** game art, null = the event's icon */
   icon: string | null;
   /** '' = not noted */
   max_reward_sk: string;
   /** '' = the Slovak text */
   max_reward_cs: string;
+  max_reward_en?: string;
 }
 
 /** One run of an event. */
@@ -72,7 +77,7 @@ export function isOccurrence(item: PublicEvent): item is Occurrence {
 }
 
 export function eventName(item: Pick<PublicEvent, 'name_sk' | 'name_cs'>, lang: Lang): string {
-  return (lang === 'cs' && item.name_cs) || item.name_sk;
+  return pick(item, 'name', lang);
 }
 
 /** Public calendar of kingdom events (/api/events/). Only asked in the browser. */

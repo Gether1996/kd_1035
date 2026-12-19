@@ -22,7 +22,7 @@ import {
   eventName,
   isOccurrence,
 } from '../../core/events-api';
-import { I18n } from '../../core/i18n/i18n';
+import { DEFAULT_LANG, I18n } from '../../core/i18n/i18n';
 import { ReminderEvent } from '../../core/reminders-api';
 import { googleUrl } from '../../shared/calendar-export';
 import { CopyLinkStatus } from '../../shared/copy-link';
@@ -33,6 +33,8 @@ import { ReminderPicker } from '../reminders/reminder-picker';
 import { EventNotes } from './admin/event-notes';
 import { KINGDOM_ZONE, eventLink } from './deep-link';
 import { clock, dayKey, longDay, numericDay } from './month';
+import { pick } from '../../core/i18n/pick';
+import { INSTANCE } from '../../core/instance';
 
 /** The reminders part of the dialog: nothing (login off), a login button, a link-to-Discord button (a player
  *  without Discord, 'local'), or the player's own choice. */
@@ -112,7 +114,7 @@ export class EventDialog {
   });
   protected readonly maxReward = computed(() => {
     const v = this.variant();
-    return (v && this.i18n.lang() === 'cs' && v.max_reward_cs) || v?.max_reward_sk || '';
+    return pick(v, 'max_reward', this.i18n.lang());
   });
   /** superuser: the types to choose from for this run (none = no choice shown) */
   protected readonly variants = computed(() =>
@@ -174,8 +176,8 @@ export class EventDialog {
     const link = this.link();
     const first = dayKey(new Date(o.start), KINGDOM_ZONE);
     return {
-      google: googleUrl({ name: this.name(), start: o.start, end: o.end, details: `Kingdom 1035: ${link}` }),
-      ics: `/api/events/${o.id}/ics?on=${first}${this.i18n.lang() === 'cs' ? '&lang=cs' : ''}`,
+      google: googleUrl({ name: this.name(), start: o.start, end: o.end, details: `${INSTANCE.siteName}: ${link}` }),
+      ics: `/api/events/${o.id}/ics?on=${first}${this.i18n.lang() === DEFAULT_LANG ? '' : `&lang=${this.i18n.lang()}`}`,
     };
   });
 
@@ -230,7 +232,7 @@ export class EventDialog {
   }
 
   protected guideTitle(guide: EventGuide): string {
-    return (this.i18n.lang() === 'cs' && guide.title_cs) || guide.title_sk;
+    return pick(guide, 'title', this.i18n.lang());
   }
 
   protected close(): void {

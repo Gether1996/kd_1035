@@ -5,6 +5,7 @@ Udržiava ho workflow `kd-improve` (fáza Backlog). Stav k 19. 10. 2026 – v1.3
 ## Hotové
 
 - **2. 12. 2026 – v1.71.0:** Návod Crystal Tech na KvK (Tipy a triky) s klikacím stromom a postupom pre F2P/low spenderov podľa Sttuu, Omniarcha a fóra + odkaz na simulátor; karta „Nový návod“ na úvode a navrchu /navody (`docs/navody.md`).
+- **19. 12. 2026 – v1.72.0:** Jeden kód pre viac kráľovstiev (`docs/multi-kd-plan.md`): balíky `instances/kd1035` a `instances/kd2492` (len EN, kd2492.eu, aliancia Looney Tunes), `en.ts` a EN vo všetkých textoch, meta návodoch a správach bota, slovníky sa načítavajú podľa jazyka (úvodný bundle 619 → 562 kB), stĺpce `_en` (`guides/0021`, `kingdom/0029–0030`, `accounts/0070`), `init_instance`, grafika KD 2492; z pätičky odstránený spolupracovník. Čaká: tag aliancie, vedenie, odkazy, KvK, Discord aplikácia, DNS a `.env` kd2492.
 - **9. 12. 2026 – v1.71.1:** Návod Reset commandera (Rites of Renewal) s príkladom zo screenshotu Gethera, druhá karta „Nový návod“ pod Crystal Tech, doplnené Novinky (zber, Game of Power, zámok power).
 - **30. 11. 2026 – v1.70.1:** Požadovaný acclaim ukazuje každému schválenému hráčovi dosiahnutý acclaim a % splnenia, explicitná 0 = palec dole (Slim; Ochrana údajov).
 - **30. 11. 2026 – v1.70.0:** Aktuálny acclaim vo vyhodnocovaní + % splnenia s farebnou škálou červená → zelená (`PlayerEvaluation.current_acclaim`, migrácia `accounts/0069`, Ochrana údajov).

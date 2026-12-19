@@ -1,0 +1,54 @@
+{
+  "id": "kd2492",
+  "kd": "2492",
+  "langs": [
+    "en"
+  ],
+  "defaultLang": "en",
+  "timeZone": "Europe/Bratislava",
+  "kvkStart": "",
+  "siteName": "Kingdom 2492",
+  "shortName": "KD 2492",
+  "alternateNames": [
+    "KD 2492",
+    "Rise of Kingdoms KD 2492",
+    "ROK Kingdom 2492"
+  ],
+  "orgName": "Kingdom 2492 – Rise of Kingdoms",
+  "marquee": [
+    "Kingdom 2492",
+    "Looney Tunes",
+    "International",
+    "Rise of Kingdoms"
+  ],
+  "art": {
+    "towerFlags": [],
+    "tagline": "INTERNATIONAL · RISE OF KINGDOMS",
+    "discordTagline": "INTERNATIONAL KINGDOM"
+  },
+  "seed": {
+    "alliance": {
+      "tag": "",
+      "name": "Looney Tunes"
+    },
+    "officers": [],
+    "links": []
+  },
+  "seo": {
+    "en": {
+      "home": [
+        "KD 2492 · Rise of Kingdoms kingdom 2492",
+        "Kingdom 2492 in Rise of Kingdoms – KvK as one team, a Discord community and help for new players."
+      ],
+      "calendar": [
+        "Event calendar · Rise of Kingdoms KD 2492",
+        "All events of kingdom KD 2492 in Rise of Kingdoms in one place – in your time and in game time (UTC)."
+      ],
+      "event": [
+        "Event calendar of KD 2492 – the date in your time and a reminder on Discord.",
+        "We will announce the next date in the KD 2492 calendar.",
+        "The event is over."
+      ]
+    }
+  }
+}

@@ -56,13 +56,13 @@ describe('AllianceSection (home)', () => {
     vi.unstubAllGlobals();
   });
 
-  async function render(url: string) {
+  async function render(url: string, data: Alliance[] = DATA) {
     await TestBed.inject(Router).navigateByUrl(url);
     fixture = TestBed.createComponent(AllianceSection);
     fixture.detectChanges();
     TestBed.tick(); // the API requests start in an effect
     const http = TestBed.inject(HttpTestingController);
-    http.expectOne('/api/alliances/').flush(DATA);
+    http.expectOne('/api/alliances/').flush(data);
     http.match(() => true).forEach((req) => req.flush([])); // links and status are not needed here
     await fixture.whenStable();
   }
@@ -83,5 +83,11 @@ describe('AllianceSection (home)', () => {
       ['Gether', 'Web a eventy'],
       ['Hefarion', null],
     ]);
+  });
+
+  it('shows an alliance without a tag by its name, its initials on the banner', async () => {
+    await render('/', [{ id: 2, tag: '', name: 'Looney Tunes', officers: [] }]);
+    expect(el().querySelector('.card__name')?.textContent?.trim()).toBe('Looney Tunes');
+    expect(el().querySelector('.banner__tag')?.textContent?.trim()).toBe('LT');
   });
 });
