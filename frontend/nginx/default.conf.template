@@ -153,7 +153,7 @@ server {
     # single guides are rendered in the browser from the app shell; link-preview bots get Django's
     # /api/link-preview/ page with the guide's Open Graph tags (same address, so robots.txt applies as usual)
     # the default language at the root, the others under their prefix (cz/ on KD 1035, backend config/site.py)
-    location ~ ^/([a-z]{2}/)?navody/[^/]+/[^/]+/?$ {
+    location ~ "^/([a-z]{2}/)?navody/[^/]+/[^/]+/?$" {
         if ($kd_link_bot) {
             rewrite ^/(.*)$ /api/link-preview/$1 last;
         }
@@ -187,7 +187,7 @@ server {
 
     # the calendar: a copy of `location /` below, except that a preview bot asking for one event gets Django's
     # /api/link-preview/[<lang>/]kalendar page (the query string stays) and the answer varies by User-Agent
-    location ~ ^/([a-z]{2}/)?kalendar/?$ {
+    location ~ "^/([a-z]{2}/)?kalendar/?$" {
         if ($kd_event_preview) {
             rewrite ^/(.*?)/?$ /api/link-preview/$1 last;
         }
