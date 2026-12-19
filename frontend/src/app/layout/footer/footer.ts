@@ -43,7 +43,7 @@ import { Logo } from '../../shared/logo';
           </p>
         }
         <p class="watermark">
-          {{ i18n.t().footer.madeBy }} <span>Gether</span> {{ i18n.t().footer.together }} <span>TTakedaSVK</span> · 2026
+          {{ i18n.t().footer.madeBy }} <span>Gether</span> · 2026
         </p>
       </div>
     </div>

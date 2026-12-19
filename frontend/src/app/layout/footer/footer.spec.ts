@@ -64,6 +64,6 @@ describe('Footer', () => {
   it('names who made the website', async () => {
     const el = await render(() => undefined);
     const text = el.querySelector('.watermark')?.textContent?.replace(/\s+/g, ' ').trim();
-    expect(text).toBe('Vytvoril Gether v spolupráci s TTakedaSVK · 2026');
+    expect(text).toBe('Vytvoril Gether · 2026');
   });
 });
