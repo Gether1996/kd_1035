@@ -15,6 +15,18 @@ export interface Change {
 
 export const CHANGES: Change[] = [
   {
+    date: '2026-12-19',
+    version: '1.71.2',
+    sk: [
+      'Noví commanderi Julius Caesar Prime a Cleopatra Prime: dajú sa vybrať pri marchoch aj prihláškach na KvK a vyhodnocovanie pozná ich páry.',
+      'Páry pre lukostrelcov, jazdu a pechotu sú aktualizované: Qin Shi Huang s Cleopatrou Prime je najlepšia armáda v hre, Caesar sa hodí za Achilla, Sun Tzu aj Yi To.',
+    ],
+    cs: [
+      'Noví commandeři Julius Caesar Prime a Cleopatra Prime: dají se vybrat u marchů i přihlášek na KvK a vyhodnocování zná jejich páry.',
+      'Páry pro lučištníky, jízdu a pěchotu jsou aktualizované: Qin Shi Huang s Cleopatrou Prime je nejlepší armáda ve hře, Caesar se hodí za Achilla, Sun Tzu i Yi To.',
+    ],
+  },
+  {
     date: '2026-12-09',
     version: '1.71.1',
     sk: [

@@ -43,6 +43,7 @@ ROSTER = [
     ('Charlemagne', 'charlemagne'),
     ('Cheok Jun-gyeong', 'cheok-jun-gyeong'),
     ('Choe Yeong', 'choe-yeong'),
+    ('Cleopatra Prime', 'cleopatra-vii-prime'),
     ('Constantine I', 'constantine-i'),
     ('Cyrus the Great', 'cyrus-the-great'),
     ('David IV', 'david-iv'),
@@ -71,6 +72,7 @@ ROSTER = [
     ('Jan Žižka', 'jan-zizka'),
     ('Joan of Arc Prime', 'joan-of-arc-prime'),
     ('John Hunyadi', 'john-hunyadi'),
+    ('Julius Caesar Prime', 'julius-caesar-prime'),
     ('Justinian I', 'justinian-i'),
     ('Leonidas I', 'leonidas-i'),
     ('Liu Che', 'liu-che'),
@@ -143,7 +145,7 @@ EXCLUDED = frozenset(
 )
 
 # the troop type of every commander a march may name (the game client via app.rokstats.online/commanders, "primaryBranch",
-# read 13. 10. 2026, Selim I and Yi To 17. 11. 2026; Gonzalo de Cordoba and Gajah Mada are missing there – siege by our siege guide). Integration =
+# read 13. 10. 2026, Selim I and Yi To 17. 11. 2026, Cleopatra Prime and Julius Caesar Prime 19. 12. 2026; Gonzalo de Cordoba and Gajah Mada are missing there – siege by our siege guide). Integration =
 # gatherers and peacekeepers. The picker puts the meta of the march's type first, then leadership (Gether 13. 10. 2026).
 _TROOPS = {
     'infantry': (
@@ -160,13 +162,15 @@ _TROOPS = {
         'Saladin', 'Subutai', 'Takeda Shingen', 'William I', 'William Marshal', 'Xiang Yu',
     ),
     'archer': (
-        'Alp Arslan', 'Amanitore', 'Artemisia I', 'Ashurbanipal', 'Boudica Prime', 'Choe Yeong', 'Cyrus the Great',
+        'Alp Arslan', 'Amanitore', 'Artemisia I', 'Ashurbanipal', 'Boudica Prime', 'Choe Yeong', 'Cleopatra Prime',
+        'Cyrus the Great',
         'Dido', 'Edward of Woodstock', 'El Cid', 'Gilgamesh', 'Hayam Wuruk', 'Henry V', 'Hermann Prime', 'Imhotep',
         'Nebuchadnezzar II', 'Qin Shi Huang', 'Ramesses II', 'Shajar al-Durr', 'Shapur I', "Siyaj K'ak'", 'Tomyris',
         'Yi Seong-Gye', 'Zhuge Liang',
     ),
     'leadership': (
-        'Aethelflaed', 'Charlemagne', 'Hannibal Barca', 'Hector', 'Heraclius', 'Honda Tadakatsu', 'Lu Bu',
+        'Aethelflaed', 'Charlemagne', 'Hannibal Barca', 'Hector', 'Heraclius', 'Honda Tadakatsu', 'Julius Caesar Prime',
+        'Lu Bu',
         'Matthias I', 'Moctezuma I', 'Philip II', 'Suleiman I', 'Theodora', 'Trajan', 'Vercingetorix', 'Yi Sun-sin',
     ),
     'engineering': (

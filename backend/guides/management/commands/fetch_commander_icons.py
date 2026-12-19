@@ -19,6 +19,7 @@ ALIASES = {
     'Richard': 'richard-i',
     'Ivar the Boneless': 'ivar',
     'Ragnar Prime': 'ragnar-lodbrok-prime',
+    'Cleopatra Prime': 'cleopatra-vii-prime',
 }
 
 # every portrait sits in the same 260×260 frame: this part keeps the face and the crown big at icon size

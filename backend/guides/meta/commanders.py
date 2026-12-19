@@ -2,7 +2,8 @@
 
 Write every text yourself in SK and CZ – facts from the sources listed in each guide, never copied prose.
 Field, garrison and rally pairs follow the YouTube creator WarDaddyChadski (Gether, 9. 10. 2026): his dated guides,
-read as transcripts (tools/youtube/transcripts.py); Sttuu's videos may back them up (Gether 17. 11. 2026). Siege (engineering) pairs follow Mr Siege (@MrSiegeOfficial,
+read as transcripts (tools/youtube/transcripts.py); Sttuu's and Chisgule Gaming's videos and the meta-rok.com tier
+list may back them up (Gether 17. 11. and 19. 12. 2026). Siege (engineering) pairs follow Mr Siege (@MrSiegeOfficial,
 Gether 11. 10. 2026). Websites stay the source for PvE, F2P, gathering and talent trees.
 """
 
@@ -60,6 +61,14 @@ CH_SELIM = chadski('Selim: Is New Infantry Garrison Good? (10/2026)', 'AI1_NoYMB
 CH_INF_GARRISON = chadski('Complete Change To How We Run Infantry Garrison (11/2026)', 'j6cGyUv7RcM')
 # Sttuu's first look at both (Gether 17. 11. 2026: "kľudne použi video od Sttuu"); captions call Yi To "Yito"
 ST_YI_TO_SELIM = ('Sttuu: Yi To and Selim I Revealed – Skills, Pairings, First Impressions (10/2026)', 'https://www.youtube.com/watch?v=tITwvM1GymM')
+# Julius Caesar Prime and Cleopatra Prime, released 14. 12. 2026 (Gether 19. 12. 2026: "pridaj ich do všetkých výberov");
+# captions call Caesar "JC", Cleopatra "Cleo", Qin Shi Huang "Chin" and Yi To "Aethel"
+CH_CLEO_CAESAR = chadski('Testing Results: Cleo and Caesar Break The Meta (12/2026)', 'zHNfYdAN8JI')
+CH_CAESAR_KVK = chadski('Is Caesar This Good? Initial KvK Reports (12/2026)', 'NuFfBDD03EM')
+CH_CLEO_KVK = chadski('Cleopatra Already Cooks: First-Look KvK Results (12/2026)', 'xKgp2uxZnGY')
+CH_INVEST_DEC = chadski('Commander Investment Tier List (12/2026)', 'QdCFECMOlMk')
+CG_FIELD = ('Chisgule Gaming: Best Open Field Marches and Talents – Cleo and Caesar Prime (12/2026)', 'https://www.youtube.com/watch?v=o31x3bgfTyw')
+MR_FIELD = ('meta-rok: Field Tier List (12/2026)', 'https://meta-rok.com/tierlist/field/')
 
 
 def mr_siege(title, video):
@@ -101,7 +110,7 @@ WITH_TROOPS = ['primary', 'secondary', 'troops', 'why']
 GUIDES = [
     {
         'slug': 'ako-skladat-pary-commanderov',
-        'verified': '2026-11',
+        'verified': '2026-12',
         'title': t('Ako skladať páry commanderov', 'Jak skládat páry commanderů'),
         'blocks': [
             ('p', t(
@@ -115,8 +124,9 @@ GUIDES = [
             ('pairs', ['troops', 'primary', 'secondary'], [
                 {'troops': t('Jazda – pole', 'Jízda – pole'), 'primary': 'Ivan IV', 'secondary': 'Achilles'},
                 {'troops': t('Jazda – pole, alternatíva', 'Jízda – pole, alternativa'), 'primary': 'Arthur Pendragon', 'secondary': 'Ivan IV'},
+                {'troops': t('Jazda – druhá armáda', 'Jízda – druhá armáda'), 'primary': 'Achilles', 'secondary': 'Julius Caesar Prime'},
                 {'troops': t('Pechota – pole', 'Pěchota – pole'), 'primary': 'Sun Tzu Prime', 'secondary': 'Yi To'},
-                {'troops': t('Lukostrelci – pole', 'Lučištníci – pole'), 'primary': 'Qin Shi Huang', 'secondary': 'Yi Seong-Gye'},
+                {'troops': t('Lukostrelci – pole', 'Lučištníci – pole'), 'primary': 'Qin Shi Huang', 'secondary': 'Cleopatra Prime'},
                 {'troops': t('Garrison', 'Garrison'), 'primary': 'Tokugawa Ieyasu', 'secondary': 'Gorgo'},
                 {'troops': t('Rally', 'Rally'), 'primary': 'Subutai', 'secondary': 'William Marshal'},
                 {'troops': t('Barbari a pevnosti', 'Barbaři a pevnosti'), 'primary': 'Minamoto', 'secondary': 'Cao Cao'},
@@ -131,14 +141,14 @@ GUIDES = [
                   '<strong>Sekundární</strong> přispívá skilly. Někteří commandeři jsou navržení jen jako sekundární (například Imhotep) a na primárním slotu jsou slabší.'),
                 t('<strong>Skilly:</strong> najprv 5511, potom 5555, expertíza až nakoniec. Napríklad Sun Tzu Prime má na 5511 len asi 70 % svojej sily. Niektorým sekundárnym 5511 stačí – Ivarovi the Boneless za Sun Tzu Prime či Williamovi Marshalovi v poli.',
                   '<strong>Skilly:</strong> nejdřív 5511, potom 5555, expertíza až nakonec. Například Sun Tzu Prime má na 5511 jen asi 70 % své síly. Některým sekundárním 5511 stačí – Ivarovi the Boneless za Sun Tzu Prime či Williamu Marshalovi v poli.'),
-                t('<strong>Zlaté hlavy</strong> daj commanderom, ktorí vydržia roky. Sú to Qin Shi Huang, Sun Tzu Prime, Achilles, Liu Che a Ivan IV. Alp Arslan, Heraclius ani Vercingetorix za ne nestoja.',
-                  '<strong>Zlaté hlavy</strong> dej commanderům, kteří vydrží roky. Jsou to Qin Shi Huang, Sun Tzu Prime, Achilles, Liu Che a Ivan IV. Alp Arslan, Heraclius ani Vercingetorix za to nestojí.'),
+                t('<strong>Zlaté hlavy</strong> daj commanderom, ktorí vydržia roky. Sú to Qin Shi Huang, Sun Tzu Prime, Ivan IV, Achilles, Yi To a Julius Caesar Prime, pri dvoch armádach lukostrelcov aj Cleopatra Prime. Alp Arslan, Heraclius ani Vercingetorix za ne nestoja, Bai Qi a Liu Che už tiež nie.',
+                  '<strong>Zlaté hlavy</strong> dej commanderům, kteří vydrží roky. Jsou to Qin Shi Huang, Sun Tzu Prime, Ivan IV, Achilles, Yi To a Julius Caesar Prime, při dvou armádách lučištníků i Cleopatra Prime. Alp Arslan, Heraclius ani Vercingetorix za to nestojí, Bai Qi a Liu Che už také ne.'),
                 t('<strong>Jeden pár naplno</strong> je viac ako tri rozrobené. Hotový starší pár nerozbíjaj kvôli novému, napoly rozrobenému commanderovi.',
                   '<strong>Jeden pár naplno</strong> je víc než tři rozdělané. Hotový starší pár nerozbíjej kvůli novému, napůl rozdělanému commanderovi.'),
-                t('<strong>Leadership commanderi</strong> (Hector, Philip II) patria v poli iba na sekundárny slot, na primárny sa ich talenty nehodia. Jediný nutný je Hector – kvôli garrisonom.',
-                  '<strong>Leadership commandeři</strong> (Hector, Philip II) patří v poli jen na sekundární slot, na primární se jejich talenty nehodí. Jediný nutný je Hector – kvůli garrisonům.'),
-                t('<strong>Typ jednotiek musí sedieť</strong>, miešané armády sa nevyplácajú. Výnimkou je Hector: jeho poškodenie sa riadi primárnym commanderom – za pechotou smite, za jazdou combo, za lukostrelcami skill.',
-                  '<strong>Typ jednotek musí sedět</strong>, smíšené armády se nevyplácejí. Výjimkou je Hector: jeho poškození se řídí primárním commanderem – za pěchotou smite, za jízdou combo, za lučištníky skill.'),
+                t('<strong>Leadership commanderi</strong> (Julius Caesar Prime, Hector, Philip II) patria v poli iba na sekundárny slot, na primárny sa ich talenty nehodia. Hector je nutný kvôli garrisonom.',
+                  '<strong>Leadership commandeři</strong> (Julius Caesar Prime, Hector, Philip II) patří v poli jen na sekundární slot, na primární se jejich talenty nehodí. Hector je nutný kvůli garrisonům.'),
+                t('<strong>Typ jednotiek musí sedieť</strong>, miešané armády sa nevyplácajú. Výnimkou sú Hector a Julius Caesar Prime: ich poškodenie sa riadi primárnym commanderom – za pechotou smite, za jazdou combo, za lukostrelcami skill. Caesar má však len jeden, daj ho tam, kde ti chýba partner.',
+                  '<strong>Typ jednotek musí sedět</strong>, smíšené armády se nevyplácejí. Výjimkou jsou Hector a Julius Caesar Prime: jejich poškození se řídí primárním commanderem – za pěchotou smite, za jízdou combo, za lučištníky skill. Caesara máš ale jen jednoho, dej ho tam, kde ti chybí partner.'),
                 t('<strong>Tier list nie je investičná rada.</strong> Niektorí starší commanderi sa oplatia len pred Season of Conquest (KvK4) a meta sa mení s každou fázou KvK.',
                   '<strong>Tier list není investiční rada.</strong> Někteří starší commandeři se vyplatí jen před Season of Conquest (KvK4) a meta se mění s každou fází KvK.'),
                 t('<strong>Výbava a technológie</strong> často prevážia tier. Dobre vybavený slabší pár porazí zle vybavený top pár.',
@@ -146,12 +156,13 @@ GUIDES = [
                 t('<strong>Plánuj podľa počtu armád.</strong> Dvaja prémioví commanderi, ktorí vedia viesť vlastnú armádu, by nemali byť v jednej – napríklad Ivan IV a Achilles patria do rôznych armád, keď ich máš dve.',
                   '<strong>Plánuj podle počtu armád.</strong> Dva prémioví commandeři, kteří umí vést vlastní armádu, by neměli být v jedné – například Ivan IV a Achilles patří do různých armád, když jich máš dvě.'),
             ]),
-            ('sources', [CH_CAV, CH_LINEUPS, CH_YI_TO_TEST, CH_INF_GARRISON, CH_GARRISON, CH_RALLY, CH_MARSHAL, CH_INVEST, CH_LEADERSHIP, CH_INF, CH_IVAN, AC_TIERS, AC_PAIRS]),
+            ('sources', [CH_CLEO_CAESAR, CH_CAESAR_KVK, CH_INVEST_DEC, CH_CAV, CH_LINEUPS, CH_YI_TO_TEST, CH_INF_GARRISON, CH_GARRISON, CH_RALLY, CH_MARSHAL, CH_INVEST, CH_LEADERSHIP, CH_INF, CH_IVAN, AC_TIERS, AC_PAIRS]),
         ],
     },
     {
         'slug': 'pary-pre-jazdu',
         'specialty': 'cavalry',
+        'verified': '2026-12',
         'title': t('Páry commanderov pre jazdu', 'Páry commanderů pro jízdu'),
         'blocks': [
             ('p', t(
@@ -166,15 +177,21 @@ GUIDES = [
                 {'primary': 'Arthur Pendragon', 'secondary': 'Ivan IV', 'talents': 'Combo + Cavalry',
                  'why': t('Druhá najlepšia (asi 120 % trade na zhruba 940 000 reportoch). Ivanova obrana a zdravie držia krehkého Arthura dlhšie v boji. Arthur musí byť primárny.',
                           'Druhá nejlepší (asi 120 % trade na zhruba 940 000 reportech). Ivanova obrana a zdraví drží křehkého Arthura déle v boji. Arthur musí být primární.')},
+                {'primary': 'Achilles', 'secondary': 'Julius Caesar Prime', 'talents': 'Cavalry + Combo',
+                 'why': t('Najlepšia druhá armáda k Arthurovi s Ivanom (december 2026). V teste 5 na 5 namiesto Achilles + Gang Gamchan vyhrala každý zápas a prežili jej štyri z piatich armád. Caesarovo poškodenie sa za jazdou mení na combo.',
+                          'Nejlepší druhá armáda k Arthurovi s Ivanem (prosinec 2026). V testu 5 na 5 místo Achilles + Gang Gamchan vyhrála každý zápas a přežily jí čtyři z pěti armád. Caesarovo poškození se za jízdou mění na combo.')},
                 {'primary': 'Attila', 'secondary': 'Achilles',
                  'why': t('Stále asi 121 % trade. Má dobrý trade aj bez presného ovládania, preto sa hodí aj menej skúseným hráčom.',
                           'Pořád asi 121 % trade. Má dobrý trade i bez přesného ovládání, proto se hodí i méně zkušeným hráčům.')},
                 {'primary': 'Achilles', 'secondary': 'Gang Gamchan', 'talents': 'Cavalry + Combo',
-                 'why': t('Druhá armáda k Arthurovi s Ivanom – spolu najlepšia a najbežnejšia dvojica jazdeckých armád. Gang potrebuje partnera s plošným combom, ako je Achilles.',
-                          'Druhá armáda k Arthurovi s Ivanem – spolu nejlepší a nejběžnější dvojice jízdních armád. Gang potřebuje partnera s plošným combem, jako je Achilles.')},
+                 'why': t('Druhá armáda k Arthurovi s Ivanom, keď nemáš Caesara Prime. Gang potrebuje partnera s plošným combom, ako je Achilles.',
+                          'Druhá armáda k Arthurovi s Ivanem, když nemáš Caesara Prime. Gang potřebuje partnera s plošným combem, jako je Achilles.')},
                 {'primary': 'Achilles', 'secondary': 'William Marshal',
                  'why': t('Keď nemáš Ganga ani Attilu. Marshalovi stačí 5511: jeho combo zasahuje tri sekundy po sebe, takže stále spúšťa talenty na rage. S armádou Arthur + Ivan IV tvorí rovnako dobrú dvojicu ako ostatné.',
                           'Když nemáš Ganga ani Attilu. Marshalovi stačí 5511: jeho combo zasahuje tři sekundy po sobě, takže pořád spouští talenty na rage. S armádou Arthur + Ivan IV tvoří stejně dobrou dvojici jako ostatní.')},
+                {'primary': 'Arthur Pendragon', 'secondary': 'Julius Caesar Prime',
+                 'why': t('Pri troch jazdeckých armádach namiesto Arthur + Hector, Ivan IV potom ide s Williamom Marshalom. Na meta-rok je nižšie, v testoch s Achilles + Ivan IV si však viedla dobre.',
+                          'Při třech jízdních armádách místo Arthur + Hector, Ivan IV pak jde s Williamem Marshalem. Na meta-rok je níž, v testech s Achilles + Ivan IV si ale vedla dobře.')},
                 {'primary': 'Ivan IV', 'secondary': 'Vercingetorix',
                  'why': t('Tretia armáda, keď nemáš Hectora – namiesto Ivan IV + Hector.',
                           'Třetí armáda, když nemáš Hectora – místo Ivan IV + Hector.')},
@@ -187,9 +204,11 @@ GUIDES = [
             ]),
             ('h2', t('Zostavy', 'Sestavy')),
             ('lineups', [
-                (t('Dve armády', 'Dvě armády'), [('Arthur Pendragon', 'Ivan IV'), ('Achilles', 'Gang Gamchan')]),
-                (t('Bez Ganga', 'Bez Ganga'), [('Arthur Pendragon', 'Ivan IV'), ('Attila', 'Achilles')]),
-                (t('Bez Ganga aj Attilu', 'Bez Ganga i Attily'), [('Arthur Pendragon', 'Ivan IV'), ('Achilles', 'William Marshal')]),
+                (t('Dve armády', 'Dvě armády'), [('Arthur Pendragon', 'Ivan IV'), ('Achilles', 'Julius Caesar Prime')]),
+                (t('Bez Caesara', 'Bez Caesara'), [('Arthur Pendragon', 'Ivan IV'), ('Achilles', 'Gang Gamchan')]),
+                (t('Bez Caesara a Ganga', 'Bez Caesara a Ganga'), [('Arthur Pendragon', 'Ivan IV'), ('Attila', 'Achilles')]),
+                (t('Ani bez Attilu', 'Ani bez Attily'), [('Arthur Pendragon', 'Ivan IV'), ('Achilles', 'William Marshal')]),
+                (t('Tri s Caesarom', 'Tři s Caesarem'), [('Arthur Pendragon', 'Julius Caesar Prime'), ('Ivan IV', 'William Marshal'), ('Achilles', 'Gang Gamchan')]),
                 (t('Tri armády', 'Tři armády'), [('Arthur Pendragon', 'Ivan IV'), ('Achilles', 'Gang Gamchan'), ('Attila', 'William Marshal')]),
                 (t('Tri bez Attilu', 'Tři bez Attily'), [('Arthur Pendragon', 'William Marshal'), ('Achilles', 'Gang Gamchan'), ('Ivan IV', 'Hector')]),
             ]),
@@ -201,25 +220,30 @@ GUIDES = [
                   'Ivan IV je jen na pole. Na rally ani garrison se nehodí, jeho skilly fungují jen v boji v terénu.'),
                 t('Máš Arthura a Achilla v jednej armáde? Oplatí sa získať Ivana IV a rozdeliť ich do dvoch armád.',
                   'Máš Arthura a Achilla v jedné armádě? Vyplatí se získat Ivana IV a rozdělit je do dvou armád.'),
+                t('Do Gang Gamchana už neinvestuj – pri dvoch jazdeckých armádach ho nahradí Julius Caesar Prime.',
+                  'Do Gang Gamchana už neinvestuj – při dvou jízdních armádách ho nahradí Julius Caesar Prime.'),
             ]),
-            ('sources', [CH_CAV, CH_MARSHAL, CH_IVAN, CH_LINEUPS, CH_HUO, CH_CIV, CH_CANYON, ('AllClash: Ivan IV Builds (08/2026)', 'https://www.allclash.com/best-ivan-iv-builds-talent-tree-skill-order-best-pairing-in-rise-of-kingdoms/')]),
+            ('sources', [CH_CLEO_CAESAR, CH_CAESAR_KVK, CH_INVEST_DEC, CG_FIELD, MR_FIELD, CH_CAV, CH_MARSHAL, CH_IVAN, CH_LINEUPS, CH_HUO, CH_CIV, CH_CANYON, ('AllClash: Ivan IV Builds (08/2026)', 'https://www.allclash.com/best-ivan-iv-builds-talent-tree-skill-order-best-pairing-in-rise-of-kingdoms/')]),
         ],
     },
     {
         'slug': 'pary-pre-pechotu',
         'specialty': 'infantry',
-        'verified': '2026-11',
+        'verified': '2026-12',
         'title': t('Páry commanderov pre pechotu', 'Páry commanderů pro pěchotu'),
         'blocks': [
             ('p', t(
-                'Pechota na otvorené pole stojí na Sun Tzu Prime. Od novembra 2026 k nemu najlepšie pasuje nový Yi To, ďalej Liu Che, Bai Qi a Ivar.',
-                'Pěchota na otevřené pole stojí na Sun Tzu Prime. Od listopadu 2026 k němu nejlépe pasuje nový Yi To, dále Liu Che, Bai Qi a Ivar.',
+                'Pechota na otvorené pole stojí na Sun Tzu Prime. Najlepšie k nemu pasuje Yi To a od decembra 2026 rovnako dobre Julius Caesar Prime, ďalej Liu Che, Bai Qi a Ivar.',
+                'Pěchota na otevřené pole stojí na Sun Tzu Prime. Nejlépe k němu pasuje Yi To a od prosince 2026 stejně dobře Julius Caesar Prime, dále Liu Che, Bai Qi a Ivar.',
             )),
             ('note',),
             ('pairs', OPEN_FIELD, [
                 {'primary': 'Sun Tzu Prime', 'secondary': 'Yi To', 'talents': 'Infantry + Versatility + Smite',
                  'why': t('Najlepšia samostatná pešia armáda (november 2026): v testoch 5 na 5 aj 10 na 10 vyhrala zostava s Yi To každý zápas. Máš len jednu pešiu armádu? Yi To patrí za Sun Tzu – je to vylepšenie za Ivara aj Williama Wallacea.',
                           'Nejlepší samostatná pěší armáda (listopad 2026): v testech 5 na 5 i 10 na 10 vyhrála sestava s Yi To každý zápas. Máš jen jednu pěší armádu? Yi To patří za Sun Tzu – je to vylepšení za Ivara i Williama Wallace.')},
+                {'primary': 'Sun Tzu Prime', 'secondary': 'Julius Caesar Prime', 'talents': 'Infantry + Versatility + Smite',
+                 'why': t('Rovnako silná ako Sun Tzu + Yi To (december 2026): pri výmene jedného za druhého v teste 5 na 5 skončilo 2 : 2. Caesarovo poškodenie sa za pechotou mení na smite.',
+                          'Stejně silná jako Sun Tzu + Yi To (prosinec 2026): při výměně jednoho za druhého v testu 5 na 5 skončilo 2 : 2. Caesarovo poškození se za pěchotou mění na smite.')},
                 {'primary': 'Sun Tzu Prime', 'secondary': 'Bai Qi', 'talents': 'Infantry + Versatility + Smite',
                  'why': t('Prvá armáda k Yi To + Liu Che – spolu najlepšia dvojica peších armád. Poškodenie Bai Qiho stále dobíja Sun Tzuov rage, Sun Tzu Prime potrebuje na aktívny skill len 900 rage.',
                           'První armáda k Yi To + Liu Che – spolu nejlepší dvojice pěších armád. Poškození Bai Qiho pořád dobíjí Sun Tzuův rage, Sun Tzu Prime potřebuje na aktivní skill jen 900 rage.')},
@@ -232,6 +256,12 @@ GUIDES = [
                 {'primary': 'Bai Qi', 'secondary': 'Yi To', 'talents': 'Infantry + Versatility + Smite',
                  'why': t('V testoch rovnako silná ako Sun Tzu + Liu Che – keď Sun Tzu ide s Liu Che.',
                           'V testech stejně silná jako Sun Tzu + Liu Che – když Sun Tzu jde s Liu Che.')},
+                {'primary': 'Yi To', 'secondary': 'Julius Caesar Prime', 'talents': 'Infantry + Versatility + Smite',
+                 'why': t('Druhá armáda k Sun Tzu + Liu Che, Bai Qi ostane bokom. Na meta-rok je vyššie ako Yi To + Liu Che.',
+                          'Druhá armáda k Sun Tzu + Liu Che, Bai Qi zůstane stranou. Na meta-rok je výš než Yi To + Liu Che.')},
+                {'primary': 'Bai Qi', 'secondary': 'Julius Caesar Prime', 'talents': 'Infantry + Versatility + Smite',
+                 'why': t('Druhá armáda k Sun Tzu + Yi To. V testoch namiesto Bai Qi + Liu Che jasne vyhrávala.',
+                          'Druhá armáda k Sun Tzu + Yi To. V testech místo Bai Qi + Liu Che jasně vyhrávala.')},
                 {'primary': 'Sun Tzu Prime', 'secondary': 'Ivar the Boneless', 'talents': 'Infantry + Versatility + Smite',
                  'why': t('Podľa dát RoKBattles asi 132 % trade na 109 000 bitkách, Ivarovi stačí 5511. Kto ju má postavenú, nemusí hneď nič meniť – keď má Yi To 5551, nahradí za Sun Tzu Ivara.',
                           'Podle dat RoKBattles asi 132 % trade na 109 000 bitvách, Ivarovi stačí 5511. Kdo ji má postavenou, nemusí hned nic měnit – když má Yi To 5551, nahradí za Sun Tzu Ivara.')},
@@ -254,6 +284,8 @@ GUIDES = [
             ('h2', t('Zostavy', 'Sestavy')),
             ('lineups', [
                 (t('Dve armády', 'Dvě armády'), [('Sun Tzu Prime', 'Bai Qi'), ('Yi To', 'Liu Che')]),
+                (t('Dve s Caesarom', 'Dvě s Caesarem'), [('Sun Tzu Prime', 'Yi To'), ('Bai Qi', 'Julius Caesar Prime')]),
+                (t('Caesar za Yi To', 'Caesar za Yi To'), [('Sun Tzu Prime', 'Liu Che'), ('Yi To', 'Julius Caesar Prime')]),
                 (t('Dve bez Yi To', 'Dvě bez Yi To'), [('Sun Tzu Prime', 'Ivar the Boneless'), ('Bai Qi', 'Liu Che')]),
                 (t('Tri armády', 'Tři armády'), [('Sun Tzu Prime', 'Ivar the Boneless'), ('Yi To', 'Liu Che'), ('Bai Qi', 'Vercingetorix')]),
                 (t('Tri bez Yi To', 'Tři bez Yi To'), [('Sun Tzu Prime', 'Ivar the Boneless'), ('Bai Qi', 'Hector'), ('Scipio Africanus Prime', 'Liu Che')]),
@@ -268,32 +300,50 @@ GUIDES = [
                   'Yi To jde s formací Pincer 2.0 a celým stromem Smite. Armádě Yi To + Liu Che se vyplatí dát nápis Charge – jeho plošný smite ho spouští velmi často.'),
                 t('Do Williama Wallacea ani Vercingetorixa už neinvestuj. Wallace poslúži namiesto Ivara, ak ho už máš.',
                   'Do Williama Wallace ani Vercingetorixe už neinvestuj. Wallace poslouží místo Ivara, pokud ho už máš.'),
+                t('Bai Qi a Liu Che už nepotrebujú zlaté hlavy – v jednej z dvoch peších armád ich nahradí Julius Caesar Prime.',
+                  'Bai Qi a Liu Che už nepotřebují zlaté hlavy – v jedné ze dvou pěších armád je nahradí Julius Caesar Prime.'),
                 t('Ani Ragnar Lodbrok Prime sa už neoplatí kupovať – pechota na skill poškodenie zaostáva za smite pechotou.',
                   'Ani Ragnar Lodbrok Prime se už nevyplatí kupovat – pěchota na skill poškození zaostává za smite pěchotou.'),
             ]),
-            ('sources', [CH_YI_TO_TEST, CH_YI_TO, ST_YI_TO_SELIM, CH_INF, CH_LINEUPS, CH_FIELD, CH_KP, CH_INF_NEXT, CH_INVEST, CH_INVEST_MAY, ('AllClash: Sun Tzu Prime Builds', 'https://www.allclash.com/best-sun-tzu-prime-builds-talents-skill-order-pairing-equipment-in-rise-of-kingdoms/')]),
+            ('sources', [CH_CAESAR_KVK, CH_CLEO_CAESAR, CH_INVEST_DEC, CG_FIELD, MR_FIELD, CH_YI_TO_TEST, CH_YI_TO, ST_YI_TO_SELIM, CH_INF, CH_LINEUPS, CH_FIELD, CH_KP, CH_INF_NEXT, CH_INVEST, CH_INVEST_MAY, ('AllClash: Sun Tzu Prime Builds', 'https://www.allclash.com/best-sun-tzu-prime-builds-talents-skill-order-pairing-equipment-in-rise-of-kingdoms/')]),
         ],
     },
     {
         'slug': 'pary-pre-lukostrelcov',
         'specialty': 'archer',
+        'verified': '2026-12',
         'title': t('Páry commanderov pre lukostrelcov', 'Páry commanderů pro lučištníky'),
         'blocks': [
             ('p', t(
-                'Lukostrelci na otvorené pole: Qin Shi Huang s Yi Seong-Gyem je najlepšia armáda v hre.',
-                'Lučištníci na otevřené pole: Qin Shi Huang s Yi Seong-Gyem je nejlepší armáda ve hře.',
+                'Lukostrelci na otvorené pole: od decembra 2026 je Qin Shi Huang s Cleopatrou Prime najlepšia armáda v hre. Cleopatra vie viesť aj druhú lukostreleckú armádu.',
+                'Lučištníci na otevřené pole: od prosince 2026 je Qin Shi Huang s Cleopatrou Prime nejlepší armáda ve hře. Cleopatra umí vést i druhou lučištnickou armádu.',
             )),
             ('note',),
             ('pairs', OPEN_FIELD, [
+                {'primary': 'Qin Shi Huang', 'secondary': 'Cleopatra Prime', 'talents': 'Archer + Versatility + Skill',
+                 'why': t('Najlepšia armáda v hre (december 2026). V teste 5 na 5 porazila Qina s Yi Seong-Gyem a ostali jej štyri armády. Cleopatrin skill zasiahne prepojené armády bez zvyčajného zníženia plošného poškodenia.',
+                          'Nejlepší armáda ve hře (prosinec 2026). V testu 5 na 5 porazila Qina s Yi Seong-Gyem a zůstaly jí čtyři armády. Skill Cleopatry zasáhne propojené armády bez obvyklého snížení plošného poškození.')},
                 {'primary': 'Qin Shi Huang', 'secondary': 'Yi Seong-Gye', 'talents': 'Archer + Versatility + Skill',
-                 'why': t('Najlepšia armáda v hre. Podľa dát komunity má asi o 35 % lepší trade ako Qin so Zhuge Liangom.',
-                          'Nejlepší armáda ve hře. Podle dat komunity má asi o 35 % lepší trade než Qin se Zhuge Liangem.')},
+                 'why': t('Najlepšia, kým nemáš Cleopatru, a prvá armáda, keď Cleopatra vedie druhú. Podľa dát komunity má asi o 35 % lepší trade ako Qin so Zhuge Liangom.',
+                          'Nejlepší, dokud nemáš Cleopatru, a první armáda, když Cleopatra vede druhou. Podle dat komunity má asi o 35 % lepší trade než Qin se Zhuge Liangem.')},
                 {'primary': 'Qin Shi Huang', 'secondary': 'Zhuge Liang', 'talents': 'Archer + Versatility + Skill',
                  'why': t('Solídna druhá voľba namiesto Yi Seong-Gyeho – za Qina patrí jeden alebo druhý. Ciele zasiahnuté Zhugeovým skillom spôsobujú 3 sekundy o 15 % menej poškodenia.',
                           'Solidní druhá volba místo Yi Seong-Gyeho – za Qina patří jeden nebo druhý. Cíle zasažené Zhugeovým skillem způsobují 3 sekundy o 15 % méně poškození.')},
+                {'primary': 'Cleopatra Prime', 'secondary': 'Zhuge Liang', 'talents': 'Archer + Skill',
+                 'why': t('Druhá lukostrelecká armáda k Qin + Yi Seong-Gye.',
+                          'Druhá lučištnická armáda ke Qin + Yi Seong-Gye.')},
+                {'primary': 'Cleopatra Prime', 'secondary': 'Yi Seong-Gye', 'talents': 'Archer + Skill',
+                 'why': t('Druhá armáda k Qin + Zhuge Liang. V teste Chisgula Gaming vyšlo toto rozdelenie lepšie ako opačné, v hlásení z KvK zabíjala takmer ako Sun Tzu + Bai Qi.',
+                          'Druhá armáda ke Qin + Zhuge Liang. V testu Chisgula Gaming vyšlo toto rozdělení lépe než opačné, v hlášení z KvK zabíjela skoro jako Sun Tzu + Bai Qi.')},
+                {'primary': 'Cleopatra Prime', 'secondary': 'Alp Arslan', 'talents': 'Archer + Skill',
+                 'why': t('V teste 5 na 5 najlepšia druhá armáda – Cleopatrin skill s Alpovým oslabením zasiahol 6 z 10 armád. V otvorenom poli sa ešte musí ukázať, Alpa kvôli nej nemaxuj.',
+                          'V testu 5 na 5 nejlepší druhá armáda – skill Cleopatry s Alpovým oslabením zasáhl 6 z 10 armád. V otevřeném poli se ještě musí ukázat, Alpa kvůli ní nemaxuj.')},
+                {'primary': 'Cleopatra Prime', 'secondary': 'Julius Caesar Prime', 'talents': 'Archer + Skill',
+                 'why': t('Dobré výsledky aj so slabšou výbavou. Caesar je však užitočnejší za Achillom či Sun Tzu, sem ho daj, keď ho inde nepotrebuješ.',
+                          'Dobré výsledky i se slabší výbavou. Caesar je ale užitečnější za Achillem či Sun Tzu, sem ho dej, když ho jinde nepotřebuješ.')},
                 {'primary': 'Hermann Prime', 'secondary': 'Alp Arslan', 'talents': 'Archer + Versatility + Support',
-                 'why': t('Najlepšia druhá lukostrelecká armáda, hoci má negatívny trade (pod 90 %). Hermannove jedy s Alpom zvyšujú skill poškodenie, ktoré cieľ dostáva od Qina. Uvádza sa aj ako Alp Arslan + Hermann Prime.',
-                          'Nejlepší druhá lučištnická armáda, i když má negativní trade (pod 90 %). Hermannovy jedy s Alpem zvyšují skill poškození, které cíl dostává od Qina. Uvádí se i jako Alp Arslan + Hermann Prime.')},
+                 'why': t('Druhá lukostrelecká armáda bez Cleopatry, hoci má negatívny trade (pod 90 %). Hermannove jedy s Alpom zvyšujú skill poškodenie, ktoré cieľ dostáva od Qina. Uvádza sa aj ako Alp Arslan + Hermann Prime.',
+                          'Druhá lučištnická armáda bez Cleopatry, i když má negativní trade (pod 90 %). Hermannovy jedy s Alpem zvyšují skill poškození, které cíl dostává od Qina. Uvádí se i jako Alp Arslan + Hermann Prime.')},
                 {'primary': 'Qin Shi Huang', 'secondary': 'Shajar al-Durr',
                  'why': t('Veľmi výdržná armáda, silná hlavne v bojoch o oltáre. Shajar lieči a uzdraveným jednotkám pridá poškodenie bežného útoku.',
                           'Velmi výdržná armáda, silná hlavně v bojích o oltáře. Shajar léčí a uzdraveným jednotkám přidá poškození běžného útoku.')},
@@ -304,14 +354,22 @@ GUIDES = [
                  'why': t('Tretia lukostrelecká armáda čisto na skill poškodenie – namiesto Philipa II.',
                           'Třetí lučištnická armáda čistě na skill poškození – místo Philipa II.')},
             ]),
+            ('h2', t('Zostavy', 'Sestavy')),
+            ('lineups', [
+                (t('Dve armády', 'Dvě armády'), [('Qin Shi Huang', 'Yi Seong-Gye'), ('Cleopatra Prime', 'Zhuge Liang')]),
+                (t('Dve so Zhuge Liangom za Qinom', 'Dvě se Zhuge Liangem za Qinem'), [('Qin Shi Huang', 'Zhuge Liang'), ('Cleopatra Prime', 'Yi Seong-Gye')]),
+                (t('Dve s Alpom', 'Dvě s Alpem'), [('Qin Shi Huang', 'Zhuge Liang'), ('Cleopatra Prime', 'Alp Arslan')]),
+            ]),
             ('h2', t('Tipy', 'Tipy')),
             ('ul', [
-                t('Pri piatich armádach stačí jedna lukostrelecká (Qin). Dve majú zmysel až pri šiestich: dve jazdecké, dve pešie a dve lukostrelecké.',
-                  'Při pěti armádách stačí jedna lučištnická (Qin). Dvě mají smysl až při šesti: dvě jízdní, dvě pěší a dvě lučištnické.'),
+                t('S Cleopatrou Prime majú zmysel dve lukostrelecké armády už pri piatich. S jednou lukostreleckou armádou patrí Cleopatra za Qina.',
+                  'S Cleopatrou Prime mají smysl dvě lučištnické armády už při pěti. S jednou lučištnickou armádou patří Cleopatra za Qina.'),
+                t('Cleopatra Prime chce všetky skilly na max, jej expertíza položí skill hneď na začiatku boja. Zlaté hlavy do nej má zmysel dať hlavne pri dvoch lukostreleckých armádach.',
+                  'Cleopatra Prime chce všechny skilly na max, její expertíza položí skill hned na začátku boje. Zlaté hlavy do ní má smysl dát hlavně při dvou lučištnických armádách.'),
                 t('Do Alp Arslana nedávaj zlaté hlavy. Začiatkom roka 2027 sa čaká nový lukostrelecký commander s plošným útokom – šetri na neho.',
                   'Do Alp Arslana nedávej zlaté hlavy. Začátkem roku 2027 se čeká nový lučištnický commander s plošným útokem – šetři na něj.'),
             ]),
-            ('sources', [CH_ARCH, CH_ARCH_NEXT, CH_LINEUPS, CH_FIELD, CH_INVEST, CH_KP]),
+            ('sources', [CH_CLEO_CAESAR, CH_CLEO_KVK, CH_INVEST_DEC, CG_FIELD, MR_FIELD, CH_ARCH, CH_ARCH_NEXT, CH_LINEUPS, CH_FIELD, CH_INVEST, CH_KP]),
         ],
     },
     {

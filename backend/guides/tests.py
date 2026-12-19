@@ -1133,6 +1133,51 @@ class GuideDateTests(SimpleTestCase):
     def test_a_guide_checked_later_than_its_module_says_so(self):
         """Gether 17. 11. 2026: the infantry guide had the November pairs under "Stav k októbru 2026" """
         html = {g['slug']: g['html_sk'] for g in rendered_guides([commanders])}
-        self.assertIn('Stav k novembru 2026', html['pary-pre-pechotu'])
+        self.assertIn('Stav k decembru 2026', html['pary-pre-pechotu'])
         self.assertIn('Stav k novembru 2026', html['pary-pre-garrison'])
-        self.assertIn('Stav k októbru 2026', html['pary-pre-jazdu'])
+        self.assertIn('Stav k októbru 2026', html['pary-pre-siege'])
+
+
+class CaesarCleopatraPrimeTests(TestCase):
+    """Julius Caesar Prime and Cleopatra Prime (Gether 19. 12. 2026): pickable with their troop type and portraits, in
+    the pair guides, their pairs and formations in the KvK evaluation"""
+
+    def test_in_the_roster_with_portraits_and_in_the_guides(self):
+        self.assertEqual(roster.TROOPS['Julius Caesar Prime'], 'leadership')
+        self.assertEqual(roster.TROOPS['Cleopatra Prime'], 'archer')
+        for name in ('Julius Caesar Prime', 'Cleopatra Prime'):
+            self.assertIn(name, dict(roster.ROSTER))
+            self.assertNotIn(name, roster.missing_portraits())
+        listed = {item['name']: item for item in roster.march_commanders()}
+        self.assertTrue(listed['Julius Caesar Prime']['pick'])
+        # Qin Shi Huang + Cleopatra Prime leads the archer guide
+        self.assertEqual(listed['Cleopatra Prime']['meta']['archer'], 1)
+        self.assertIn('cavalry', listed['Julius Caesar Prime']['meta'])
+        self.assertIn('infantry', listed['Julius Caesar Prime']['meta'])
+        # the old gathering Cleopatra VII and the golden-key Julius Caesar stay out
+        self.assertNotIn('Cleopatra VII', listed)
+        self.assertNotIn('Julius Caesar', listed)
+
+    def test_evaluation_pairs_and_formations_once(self):
+        from .models import CommanderFormation, CommanderPair
+
+        add = importlib.import_module('guides.migrations.0020_caesar_cleopatra_prime').add
+        new = ['Julius Caesar Prime', 'Cleopatra Prime']
+        CommanderPair.objects.filter(primary__in=new).delete()
+        CommanderPair.objects.filter(secondary__in=new).delete()
+        CommanderFormation.objects.filter(commander__in=new).delete()
+        # a row the superadmin already set stays
+        CommanderPair.objects.create(primary='Achilles', secondary='Julius Caesar Prime', points=95)
+        add(django_apps, None)
+        add(django_apps, None)
+        rows = {
+            (p.primary, p.secondary): p.points
+            for p in CommanderPair.objects.all()
+            if {p.primary, p.secondary} & set(new)
+        }
+        self.assertEqual(len(rows), 18)
+        self.assertEqual(rows[('Qin Shi Huang', 'Cleopatra Prime')], 122)
+        self.assertEqual(rows[('Sun Tzu Prime', 'Julius Caesar Prime')], 115)
+        self.assertEqual(rows[('Achilles', 'Julius Caesar Prime')], 95)
+        self.assertEqual(CommanderFormation.objects.get(commander='Cleopatra Prime').formations, ['wedge'])
+        self.assertEqual(CommanderFormation.objects.get(commander='Julius Caesar Prime').formations, ['pincer', 'delta'])
