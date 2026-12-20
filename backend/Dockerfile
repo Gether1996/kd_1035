@@ -15,10 +15,9 @@ COPY requirements.txt .
 RUN pip install -r requirements.txt
 
 COPY . .
-# the kingdoms' packs (instances/<id>/site.json): settings read KD_INSTANCE's pack already in collectstatic below;
-# compose passes the repo's instances/ as the build context `instances`
-COPY --from=instances . /app/instances/
-RUN DJANGO_SECRET_KEY=build-only python manage.py collectstatic --noinput \
+# the kingdom's pack (instances/<id>/site.json) is mounted at run time (compose: ./instances → /instances); collectstatic
+# needs none of it, KD_BUILD_ONLY lets settings start without it
+RUN DJANGO_SECRET_KEY=build-only KD_BUILD_ONLY=1 python manage.py collectstatic --noinput \
     && mkdir -p /app/data /app/media \
     && chown -R app:app /app/data /app/media
 

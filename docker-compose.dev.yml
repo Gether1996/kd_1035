@@ -12,11 +12,7 @@ x-logging: &logging
 
 services:
   backend:
-    build:
-      context: ./backend
-      # the kingdoms' packs, which settings read already at build time (collectstatic)
-      additional_contexts:
-        instances: ./instances
+    build: ./backend
     logging: *logging
     env_file: .env
     environment:
@@ -33,11 +29,7 @@ services:
       - "8000:8000"
 
   worker:
-    build:
-      context: ./backend
-      # the kingdoms' packs, which settings read already at build time (collectstatic)
-      additional_contexts:
-        instances: ./instances
+    build: ./backend
     logging: *logging
     env_file: .env
     environment:

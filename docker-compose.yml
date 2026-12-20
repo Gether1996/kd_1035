@@ -16,11 +16,7 @@ x-logging: &logging
 
 services:
   backend:
-    build:
-      context: ./backend
-      # the kingdoms' packs, which settings read already at build time (collectstatic)
-      additional_contexts:
-        instances: ./instances
+    build: ./backend
     logging: *logging
     env_file: .env
     environment:
@@ -33,11 +29,7 @@ services:
 
   # Discord notifications + database backup every BACKUP_INTERVAL_DAYS into ${BACKUP_PATH}
   worker:
-    build:
-      context: ./backend
-      # the kingdoms' packs, which settings read already at build time (collectstatic)
-      additional_contexts:
-        instances: ./instances
+    build: ./backend
     logging: *logging
     env_file: .env
     environment:
@@ -58,10 +50,11 @@ services:
 
   web:
     build:
-      context: ./frontend
+      # the repository, so the build sees the kingdom's pack (instances/) next to frontend/ – .dockerignore lets in only
+      # these two (no additional_contexts: older Docker engines on the server do not know them)
+      context: .
+      dockerfile: frontend/Dockerfile
       # the kingdom's pack: names, languages and graphics baked into the prerendered pages (scripts/instance.mjs)
-      additional_contexts:
-        instances: ./instances
       args:
         KD_INSTANCE: ${KD_INSTANCE:-kd1035}
     logging: *logging

@@ -30,6 +30,10 @@ def load_instance(base_dir: Path) -> dict:
             if not set(data['langs']) <= set(SUPPORTED_LANGS) or data['defaultLang'] not in data['langs']:
                 raise ImproperlyConfigured(f'{path}: unsupported languages or defaultLang outside langs')
             return data
+    if os.environ.get('KD_BUILD_ONLY'):
+        # docker build (collectstatic): the pack is mounted only when the container runs
+        return {'id': name, 'kd': 0, 'langs': ['sk'], 'defaultLang': 'sk', 'timeZone': 'UTC', 'siteName': '',
+                'shortName': '', 'seo': {}}
     raise ImproperlyConfigured(
         f'KD_INSTANCE={name}: instances/{name}/site.json not found (mount ./instances at /app/instances)'
     )

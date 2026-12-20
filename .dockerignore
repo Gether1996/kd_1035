@@ -1,0 +1,10 @@
+# Build context of the web image (docker-compose.yml → web: context ., frontend/Dockerfile): only the frontend and the
+# kingdoms' packs go in – never .env, backups, the database snapshot or backend/. The backend image has its own
+# context (backend/, backend/.dockerignore).
+*
+!frontend
+!instances
+frontend/node_modules
+frontend/dist
+frontend/.angular
+frontend/.vscode
