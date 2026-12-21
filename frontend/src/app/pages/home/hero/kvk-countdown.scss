@@ -17,7 +17,7 @@
   padding: 8px clamp(14px, 3vw, 22px) 6px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: rgba(7, 15, 31, 0.82);
+  background: rgba(var(--bg-rgb), 0.82);
   animation: fade-up 0.8s var(--ease-out) both;
 }
 

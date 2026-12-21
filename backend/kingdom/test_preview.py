@@ -29,6 +29,14 @@ class DaysTextTests(SimpleTestCase):
         self.assertEqual(preview.days_text(date(2026, 10, 14), date(2026, 10, 19)), '14.–19. 10. 2026')
         self.assertEqual(preview.days_text(date(2026, 10, 30), date(2026, 11, 2)), '30. 10. – 2. 11. 2026')
         self.assertEqual(preview.days_text(date(2026, 12, 30), date(2027, 1, 2)), '30. 12. 2026 – 2. 1. 2027')
+        english = [
+            (date(2026, 10, 14), date(2026, 10, 14), '14 Oct 2026'),
+            (date(2026, 10, 14), date(2026, 10, 19), '14–19 Oct 2026'),
+            (date(2026, 10, 30), date(2026, 11, 2), '30 Oct – 2 Nov 2026'),
+            (date(2026, 12, 30), date(2027, 1, 2), '30 Dec 2026 – 2 Jan 2027'),
+        ]
+        for first, last, text in english:
+            self.assertEqual(preview.days_text(first, last, 'en'), text)
 
     def test_run_days_drop_the_night_tail(self):
         # 00:00 UTC to 00:00 UTC five days later = 02:00 to 02:00 in Bratislava: the last morning is not a game day

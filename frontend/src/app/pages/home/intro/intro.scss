@@ -3,7 +3,7 @@
 }
 
 .section {
-  background: radial-gradient(60% 50% at 50% 0%, rgba(47, 92, 170, 0.14), transparent 70%);
+  background: radial-gradient(60% 50% at 50% 0%, rgba(var(--haze-rgb), 0.14), transparent 70%);
 }
 
 .pillars {
@@ -20,7 +20,7 @@
   padding: clamp(28px, 4vw, 40px) clamp(22px, 3vw, 32px);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: linear-gradient(180deg, rgba(25, 51, 94, 0.42), rgba(11, 23, 48, 0.3));
+  background: linear-gradient(180deg, rgba(var(--panel-top-rgb), 0.42), rgba(var(--raised-rgb), 0.3));
   text-align: center;
   transition:
     border-color 0.4s,
@@ -102,7 +102,7 @@
     inset: 9px;
     border: 1px solid var(--line-strong);
     border-radius: 6px;
-    background: rgba(245, 196, 81, 0.07);
+    background: rgba(var(--gold-rgb), 0.07);
     transform: rotate(45deg);
     transition: transform 0.6s var(--ease-out);
   }

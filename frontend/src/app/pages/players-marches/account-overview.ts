@@ -16,6 +16,7 @@ import {
 } from '../../core/armory';
 import { Auth, SVIP } from '../../core/auth';
 import { I18n } from '../../core/i18n/i18n';
+import { monthStyle } from '../../core/i18n/dates';
 import { ARMAMENT_STATS, DAMAGE_ICON, March, marchIcon } from '../../core/kvk-api';
 import { MarchCommander, MarchesApi, marchCommandersUrl } from '../../core/marches-api';
 import { FormationIcon } from '../../shared/formation-icon';
@@ -77,7 +78,7 @@ export class AccountOverview {
   protected readonly updated = computed(() => {
     const at = this.user()?.stats_updated_at;
     if (!at) return '';
-    const day = new Intl.DateTimeFormat(this.i18n.locale(), { day: 'numeric', month: 'numeric', year: 'numeric' });
+    const day = new Intl.DateTimeFormat(this.i18n.locale(), { day: 'numeric', month: monthStyle(this.i18n.locale()), year: 'numeric' });
     return this.t().updated.replace('{date}', day.format(new Date(at)));
   });
 
@@ -105,7 +106,7 @@ export class AccountOverview {
         stats: ARMAMENT_STATS.filter((key) => march[key] != null && !(key === 'damage' && !march[key])).map((key) => ({
           key,
           label: statLabel(this.m(), march.kind, key),
-          value: formatBonus(march[key]!),
+          value: formatBonus(march[key]!, this.m().decimal),
         })),
         };
       });

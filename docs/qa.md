@@ -51,6 +51,7 @@ Každý test navyše zlyhá pri chybe JS, chybe v konzole, odpovedi 5xx alebo zl
 tools/e2e/run.sh                                  # všetko, všetky zariadenia (~5 min)
 tools/e2e/run.sh --grep @smoke --project phone    # rýchlo
 tools/e2e/run.sh --player                         # aj prihlásené stránky (dočasný test hráč)
+DESIGN=jade tools/e2e/run.sh --grep @layout       # iný dizajn webu (docs/dizajny.md)
 tools/e2e/run.sh --prod                           # proti produkčnému stacku na :9005 (+ hlavičky, 404, sitemap)
 ```
 **Bez Dockera** (Node ≥ 20.19 a Chrome, dev server na :4200):

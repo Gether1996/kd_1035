@@ -139,7 +139,7 @@ export class HallPage {
       created_at: archive.created_at,
       // a week of the fort destroyers: the days are the title – the category under it says what it is (Gether 8. 11.
       // 2026: "zbytočne tam je názov"); another archive ("KvK 3") its name and the day it was saved
-      week: weekRange(archive.week_from, archive.week_to),
+      week: weekRange(archive.week_from, archive.week_to, this.i18n.lang()),
       date: archiveDate(archive.created_at, this.i18n.locale()),
       categories: HALL_ORDER.map((category) => ({
         category,
@@ -209,7 +209,7 @@ export class HallPage {
    */
   protected period(category: HallCategory): string {
     const week = this.data()?.forts_week;
-    const days = category === 'forts' ? weekRange(week?.from, week?.to) : '';
+    const days = category === 'forts' ? weekRange(week?.from, week?.to, this.i18n.lang()) : '';
     return days || ((this.t().hall.categories as Record<string, { period?: string }>)[category]?.period ?? '');
   }
 

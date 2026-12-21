@@ -26,6 +26,6 @@
   </section>
 
   <p class="valid">
-    {{ page.validFrom }} <time [attr.datetime]="validFrom.iso">{{ validFrom.text }}</time>
+    {{ page.validFrom }} <time [attr.datetime]="validFrom().iso">{{ validFrom().text }}</time>
   </p>
 </article>

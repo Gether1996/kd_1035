@@ -186,7 +186,7 @@
   min-height: 26px;
   padding: 0 10px;
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--gold-100);
   font: 600 0.8125rem/1 var(--font-body);
 
@@ -252,7 +252,7 @@
   max-width: 100%;
   padding: 0 14px 0 16px;
   border: 1px solid var(--gold-400);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background-color: color-mix(in srgb, var(--gold-400) 12%, var(--field-bg));
   color: var(--gold-100);
   font: 600 0.9375rem/1.2 var(--font-body);

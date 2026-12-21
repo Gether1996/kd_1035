@@ -77,7 +77,7 @@
   min-height: 32px;
   padding: 0 12px;
   border: 1px solid color-mix(in srgb, var(--red-500) 55%, transparent);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--red-300);
   font: 600 0.8125rem/1 var(--font-body);
 
@@ -293,7 +293,7 @@
 .signup {
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: rgba(4, 10, 23, 0.35);
+  background: rgba(var(--ink-rgb), 0.35);
   transition: border-color 0.2s;
 
   &:has(.signup__toggle:hover) {
@@ -363,7 +363,7 @@
   min-height: 26px;
   padding: 0 10px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--text-dim);
   font: 600 0.8125rem/1 var(--font-body);
 

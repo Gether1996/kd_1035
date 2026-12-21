@@ -2,82 +2,82 @@ import type { Dict } from './sk';
 
 export const cs: Dict = {
   seo: {
-    guides: 'návody pro Rise of Kingdoms | KD 1035',
+    guides: 'návody pro Rise of Kingdoms | KD {kd}',
     // also in backend/guides/views.py SITE_META (link previews of missing guides)
     home: {
-      title: 'KD 1035 · České a slovenské království v Rise of Kingdoms',
+      title: 'KD {kd} · České a slovenské království v Rise of Kingdoms',
       description:
-        'Kingdom 1035 je jediné čistě CZ/SK království v Rise of Kingdoms. Hrajeme česky a slovensky – společné KvK, Discord a pomoc nováčkům.',
+        'Kingdom {kd} je jediné čistě CZ/SK království v Rise of Kingdoms. Hrajeme česky a slovensky – společné KvK, Discord a pomoc nováčkům.',
     },
     about: {
-      title: 'O nás · Jediné CZ/SK království v Rise of Kingdoms | KD 1035',
+      title: 'O nás · Jediné CZ/SK království v Rise of Kingdoms | KD {kd}',
       description:
-        'Hledáš české nebo slovenské KD v Rise of Kingdoms? KD 1035 je jediný kingdom ve hře složený výhradně z Čechů a Slováků. Zjisti, jak se k nám přidat.',
+        'Hledáš české nebo slovenské KD v Rise of Kingdoms? KD {kd} je jediný kingdom ve hře složený výhradně z Čechů a Slováků. Zjisti, jak se k nám přidat.',
     },
     calendar: {
-      title: 'Kalendář eventů · KD 1035 Rise of Kingdoms CZ/SK',
+      title: 'Kalendář eventů · KD {kd} Rise of Kingdoms CZ/SK',
       description:
-        'Všechny eventy česko-slovenského království KD 1035 v Rise of Kingdoms na jednom místě – ve tvém čase i v herním čase UTC.',
+        'Všechny eventy česko-slovenského království KD {kd} v Rise of Kingdoms na jednom místě – ve tvém čase i v herním čase UTC.',
     },
     terms: {
-      title: 'Podmínky užívání | KD 1035',
+      title: 'Podmínky užívání | KD {kd}',
       description:
-        'Podmínky užívání neoficiální fanouškovské stránky česko-slovenského království KD 1035 v Rise of Kingdoms. Web není propojen se společností Lilith Games.',
+        'Podmínky užívání neoficiální fanouškovské stránky česko-slovenského království KD {kd} v Rise of Kingdoms. Web není propojen se společností Lilith Games.',
     },
     privacy: {
-      title: 'Ochrana údajů | KD 1035',
+      title: 'Ochrana údajů | KD {kd}',
       description:
-        'Jaké údaje ukládá fanouškovská stránka česko-slovenského království KD 1035 v Rise of Kingdoms po přihlášení přes Discord, kdo je vidí a jak je smažeš.',
+        'Jaké údaje ukládá fanouškovská stránka česko-slovenského království KD {kd} v Rise of Kingdoms po přihlášení přes Discord, kdo je vidí a jak je smažeš.',
     },
     account: {
-      title: 'Můj účet | KD 1035',
-      description: 'Přihlášení hráčů království KD 1035 přes Discord nebo jménem ve hře.',
+      title: 'Můj účet | KD {kd}',
+      description: 'Přihlášení hráčů království KD {kd} přes Discord nebo jménem ve hře.',
     },
     reminders: {
-      title: 'Připomínky eventů na Discordu | KD 1035',
-      description: 'Vyber si eventy království KD 1035 a náš Discord bot ti před začátkem pošle soukromou zprávu.',
+      title: 'Připomínky eventů na Discordu | KD {kd}',
+      description: 'Vyber si eventy království KD {kd} a náš Discord bot ti před začátkem pošle soukromou zprávu.',
     },
     playersMarches: {
-      title: 'Marche hráčů | KD 1035',
-      description: 'Marche hráčů království KD 1035 – commandeři, výbava a armamenty.',
+      title: 'Marche hráčů | KD {kd}',
+      description: 'Marche hráčů království KD {kd} – commandeři, výbava a armamenty.',
     },
     hall: {
-      title: 'Síň slávy | KD 1035',
-      description: 'Síň slávy hráčů království KD 1035.',
+      title: 'Síň slávy | KD {kd}',
+      description: 'Síň slávy hráčů království KD {kd}.',
     },
     forum: {
-      title: 'Fórum | KD 1035',
-      description: 'Anonymní fórum hráčů království KD 1035.',
+      title: 'Fórum | KD {kd}',
+      description: 'Anonymní fórum hráčů království KD {kd}.',
     },
     players: {
-      title: 'Hráči | KD 1035',
-      description: 'Seznam hráčů webu království KD 1035 pro superadmina.',
+      title: 'Hráči | KD {kd}',
+      description: 'Seznam hráčů webu království KD {kd} pro superadmina.',
     },
     violations: {
-      title: 'Přestupky | KD 1035',
-      description: 'Přestupky hráčů KD 1035.',
+      title: 'Přestupky | KD {kd}',
+      description: 'Přestupky hráčů KD {kd}.',
     },
     evaluation: {
-      title: 'Vyhodnocování KvK | KD 1035',
-      description: 'Odhad acclaimu hráčů království KD 1035 na KvK.',
+      title: 'Vyhodnocování KvK | KD {kd}',
+      description: 'Odhad acclaimu hráčů království KD {kd} na KvK.',
     },
     kvk: {
-      title: 'KvK rally / garrison | KD 1035',
-      description: 'Hráči království KD 1035, kteří chtějí na KvK vést rally nebo držet garrison.',
+      title: 'KvK rally / garrison | KD {kd}',
+      description: 'Hráči království KD {kd}, kteří chtějí na KvK vést rally nebo držet garrison.',
     },
     changelog: {
-      title: 'Novinky na webu · KD 1035',
-      description: 'Co přibylo a co jsme vylepšili na webu česko-slovenského království KD 1035 v Rise of Kingdoms.',
+      title: 'Novinky na webu · KD {kd}',
+      description: 'Co přibylo a co jsme vylepšili na webu česko-slovenského království KD {kd} v Rise of Kingdoms.',
     },
     glossary: {
-      title: 'Slovník pojmů Rise of Kingdoms – KvK, MGE, KP, rally · KD 1035',
+      title: 'Slovník pojmů Rise of Kingdoms – KvK, MGE, KP, rally · KD {kd}',
       description:
-        'Co znamená KvK, MGE, KP, DKP, rally nebo garrison? Zkratky a pojmy z Rise of Kingdoms česky od hráčů česko-slovenského království KD 1035.',
+        'Co znamená KvK, MGE, KP, DKP, rally nebo garrison? Zkratky a pojmy z Rise of Kingdoms česky od hráčů česko-slovenského království KD {kd}.',
     },
     guideHub: {
-      title: 'Návody pro Rise of Kingdoms · KD 1035 CZ/SK',
+      title: 'Návody pro Rise of Kingdoms · KD {kd} CZ/SK',
       description:
-        'Návody na commandery, výbavu a eventy v Rise of Kingdoms od hráčů česko-slovenského království KD 1035 – vše na jednom místě.',
+        'Návody na commandery, výbavu a eventy v Rise of Kingdoms od hráčů česko-slovenského království KD {kd} – vše na jednom místě.',
     },
   },
   update: { text: 'Web má novou verzi.', reload: 'Načíst', close: 'Zavřít' },
@@ -113,6 +113,7 @@ export const cs: Dict = {
     // the superadmin only (/vyhodnocovanie)
     evaluation: 'Vyhodnocování',
     // the superadmin's list of players (/hraci, Gether 20. 10. 2026)
+    design: 'Vzhled webu',
     players: 'Hráči',
     violations: 'Přestupky',
     forum: 'Fórum',
@@ -145,7 +146,7 @@ export const cs: Dict = {
   intro: {
     eyebrow: 'O království',
     title: 'Jedno království. Dva národy.',
-    lead: 'KD 1035 je jediné království v Rise of Kingdoms, kde hrají výhradně Češi a Slováci.',
+    lead: 'KD {kd} je jediné království v Rise of Kingdoms, kde hrají výhradně Češi a Slováci.',
     more: 'Více o nás',
     guides: 'Otevřít návody',
     // a screenshot from the map, the kingdom's own joke (Gether 4. 11. 2026)
@@ -183,7 +184,7 @@ export const cs: Dict = {
     cta: 'Nastavit připomínky',
     preview: {
       label: 'Ukázka zprávy od bota',
-      bot: 'Kingdom 1035',
+      bot: 'Kingdom {kd}',
       tag: 'BOT',
       time: 'dnes v 19:00',
       event: 'Silk Road',
@@ -223,24 +224,24 @@ export const cs: Dict = {
         title: 'Commandeři',
         text: 'Nejlepší kombinace a talenty.',
         description:
-          'Nejlepší páry commanderů a talenty v Rise of Kingdoms – návody od hráčů česko-slovenského KD 1035.',
+          'Nejlepší páry commanderů a talenty v Rise of Kingdoms – návody od hráčů česko-slovenského KD {kd}.',
       },
       vybava: {
         title: 'Výbava',
         text: 'Co kovat a komu to dát.',
-        description: 'Jaká výbava se vyplatí a komu ji dát – návody na equipment v Rise of Kingdoms od hráčů KD 1035.',
+        description: 'Jaká výbava se vyplatí a komu ji dát – návody na equipment v Rise of Kingdoms od hráčů KD {kd}.',
       },
       eventy: {
         title: 'Eventy',
         text: 'Jak z eventů vytěžit maximum.',
         description:
-          'Jak hrát eventy v Rise of Kingdoms naplno – tipy a návody od česko-slovenského království KD 1035.',
+          'Jak hrát eventy v Rise of Kingdoms naplno – tipy a návody od česko-slovenského království KD {kd}.',
       },
       tipy: {
         title: 'Tipy a triky',
         text: 'Triky, které ušetří speedupy a suroviny.',
         description:
-          'Tipy a triky do Rise of Kingdoms, které šetří speedupy a suroviny – od hráčů česko-slovenského KD 1035.',
+          'Tipy a triky do Rise of Kingdoms, které šetří speedupy a suroviny – od hráčů česko-slovenského KD {kd}.',
       },
     },
     empty: 'Návody se připravují. Podívej se sem brzy.',
@@ -676,6 +677,7 @@ export const cs: Dict = {
     rareProblem: 'Na armamentu {pieces} je víc zlatých či modrých inscriptions – nech na něm jen jednu.',
     rareFixOwn: 'Oprav armamenty',
     statsOver: '{stat} {value} % (max {max} %)',
+    decimal: ',',
     armamentsMissingOwn: 'Doplň armamenty',
     incompleteCount: 'Neúplné marche: {n} – doplň, co je u nich červené.',
     // a pair, a formation or a bonus the KvK evaluation does not like – a button to the first such march
@@ -850,16 +852,16 @@ export const cs: Dict = {
     facebook: 'Novinky a fotky',
   },
   aboutPage: {
-    eyebrow: 'O nás · KD 1035',
+    eyebrow: 'O nás · KD {kd}',
     title: 'České a slovenské království v Rise of Kingdoms',
     intro:
-      'Kingdom 1035 je jediné království v Rise of Kingdoms, které tvoří výhradně čeští a slovenští hráči. Pokud hledáš ROK KD pro Čechy a Slováky, kde se na mapě, v aliančním chatu i během KvK mluví česky a slovensky, jsi na správném místě.',
+      'Kingdom {kd} je jediné království v Rise of Kingdoms, které tvoří výhradně čeští a slovenští hráči. Pokud hledáš ROK KD pro Čechy a Slováky, kde se na mapě, v aliančním chatu i během KvK mluví česky a slovensky, jsi na správném místě.',
     sections: [
       {
         title: 'Jediný čistě CZ/SK kingdom ve hře',
         paragraphs: [
-          'V Rise of Kingdoms jsou stovky království a většina z nich je mezinárodní. Hráči z Česka a Slovenska se v nich obvykle rozptýlí mezi cizí aliance a domlouvají se přes překladač. KD 1035 je jiné – celé království je česko-slovenské. Společný jazyk, společný humor a společný cíl.',
-          'Ať už hledáš české KD, slovenské KD nebo prostě CZ/SK kingdom, kde budeš rozumět každé zprávě, KD 1035 je jediná volba.',
+          'V Rise of Kingdoms jsou stovky království a většina z nich je mezinárodní. Hráči z Česka a Slovenska se v nich obvykle rozptýlí mezi cizí aliance a domlouvají se přes překladač. KD {kd} je jiné – celé království je česko-slovenské. Společný jazyk, společný humor a společný cíl.',
+          'Ať už hledáš české KD, slovenské KD nebo prostě CZ/SK kingdom, kde budeš rozumět každé zprávě, KD {kd} je jediná volba.',
         ],
         list: [],
       },
@@ -883,7 +885,7 @@ export const cs: Dict = {
       },
     ],
     migration: {
-      title: 'Migrace do KD 1035',
+      title: 'Migrace do KD {kd}',
       text: 'Chceš se k nám přesunout? Migrace je možná pouze po předchozí domluvě s vedením království. Ozvi se nám na Discordu, řekni nám něco o svém účtu a domluvíme se, kdy a jak se přesuneš.',
       steps: [
         'Přidej se na náš Discord.',
@@ -928,7 +930,7 @@ export const cs: Dict = {
   calendar: {
     eyebrow: 'Eventy království',
     title: 'Kalendář eventů',
-    intro: 'Co nás v KD 1035 čeká a kdy – ve tvém čase i v herním UTC.',
+    intro: 'Co nás v KD {kd} čeká a kdy – ve tvém čase i v herním UTC.',
     prev: 'Předchozí měsíc',
     next: 'Následující měsíc',
     today: 'Dnes',
@@ -1076,7 +1078,7 @@ export const cs: Dict = {
     sections: [
       {
         title: 'Neoficiální fanouškovská stránka',
-        text: 'Web vytvořili a spravují hráči království 1035 ve hře Rise of Kingdoms. Je bezplatný a nekomerční – nic neprodáváme, nepřijímáme platby a nezobrazujeme reklamy.',
+        text: 'Web vytvořili a spravují hráči království {kd} ve hře Rise of Kingdoms. Je bezplatný a nekomerční – nic neprodáváme, nepřijímáme platby a nezobrazujeme reklamy.',
         list: [],
       },
       {
@@ -1123,7 +1125,7 @@ export const cs: Dict = {
     sections: [
       {
         title: 'Kdo web provozuje',
-        text: 'Web provozuje Gether, R4 království 1035, jako soukromou nekomerční fanouškovskou stránku. Ozvi se mu na Discordu.',
+        text: 'Web provozuje Gether, R4 království {kd}, jako soukromou nekomerční fanouškovskou stránku. Ozvi se mu na Discordu.',
         list: [],
       },
       {
@@ -1495,7 +1497,7 @@ export const cs: Dict = {
   search: { open: 'Hledat na webu' },
   footer: {
     fanSite:
-      'Neoficiální fanouškovská stránka hráčů království 1035, bez propojení se společností Lilith Games. Rise of Kingdoms a herní grafika jsou majetkem Lilith Games.',
+      'Neoficiální fanouškovská stránka hráčů království {kd}, bez propojení se společností Lilith Games. Rise of Kingdoms a herní grafika jsou majetkem Lilith Games.',
     madeBy: 'Vytvořil',
     updated: 'Informace aktualizovány',
     version: 'Verze webu',

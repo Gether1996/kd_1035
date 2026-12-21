@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../core/auth';
 import { I18n } from '../../core/i18n/i18n';
+import { monthStyle } from '../../core/i18n/dates';
 import { KINGDOM_ZONE } from '../../core/kingdom-zone';
 import { Icon } from '../../shared/icon';
 import { fold } from '../../shared/search';
@@ -237,7 +238,7 @@ export class EvalOverviewTab {
   protected readonly colour = doneColour;
 
   protected percent(pct: number): string {
-    return `${this.int(Math.floor(pct))} %`;
+    return `${this.int(Math.floor(pct))}${this.i18n.lang() === 'en' ? '%' : ' %'}`;
   }
 
   protected int(n: number): string {
@@ -251,7 +252,7 @@ export class EvalOverviewTab {
   protected date(iso: string): string {
     return new Intl.DateTimeFormat(this.i18n.locale(), {
       day: 'numeric',
-      month: 'numeric',
+      month: monthStyle(this.i18n.locale()),
       year: 'numeric',
       hour: 'numeric',
       minute: '2-digit',

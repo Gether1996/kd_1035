@@ -12,7 +12,8 @@ NOTE = t('Pravidlá a odmeny eventov sa môžu medzi kolami meniť, presné čas
          'Pravidla a odměny eventů se mohou mezi koly měnit, přesné časy ověř ve hře.',
          'Event rules and rewards can change between rounds, check the exact times in game.')  # fmt: skip
 
-APP_STORE = ('Lilith: poznámky k verziám (App Store, 2025–2026)', 'https://apps.apple.com/us/app/rise-of-kingdoms/id1354260888')
+APP_STORE = (t('Lilith: poznámky k verziám (App Store, 2025–2026)', 'Lilith: poznámky k verziám (App Store, 2025–2026)',
+               'Lilith: release notes (App Store, 2025–2026)'), 'https://apps.apple.com/us/app/rise-of-kingdoms/id1354260888')
 OMNIARCH_ROADMAP = ('Omniarch: roadmap (09/2026, YouTube)', 'https://www.youtube.com/watch?v=OFWCLSpF1nc')
 AC_TIERS = ('AllClash: Commander Tier List (09/2026)', 'https://www.allclash.com/best-commanders-tier-list-in-rise-of-kingdoms-with-talents/')
 YT = 'https://www.youtube.com/watch?v='
@@ -39,7 +40,7 @@ GUIDES = [
             ('p', t(
                 'Ktoré eventy sa opakujú každý týždeň, mesiac alebo raz za KvK a na čo si šetriť speedupy, gemy a AP, aby si z nich vyťažil najviac.',
                 'Které eventy se opakují každý týden, měsíc nebo jednou za KvK a na co si šetřit speedupy, gemy a AP, abys z nich vytěžil nejvíc.',
-                'Which events repeat every week, every month or once per KvK, and what to save speedups, gems and AP for '
+                'Which events come around every week, every month or once per KvK, and what to save speedups, gems and AP for '
                 'to get the most out of them.',
             )),
             ('note',),
@@ -79,11 +80,11 @@ GUIDES = [
                   'Set up the training expansion in advance.'),
                 t('<strong>Liečebné a univerzálne speedupy:</strong> boje v KvK, približne 100 dní na armádu v KvK1 a 200+ v KvK2. Nemíňaj ich na lacnú silu.',
                   '<strong>Léčebné a univerzální speedupy:</strong> boje v KvK, přibližně 100 dní na armádu v KvK1 a 200+ v KvK2. Neutrácej je za levnou sílu.',
-                  '<strong>Healing and universal speedups:</strong> KvK fights, roughly 100 days per army in KvK1 and 200+ in KvK2. '
+                  '<strong>Healing and universal speedups:</strong> KvK fights, roughly 100 days per march in KvK1 and 200+ in KvK2. '
                   "Don't waste them on cheap power."),
                 t('<strong>Gemy:</strong> 50 000 na celé More Than Gems (aspoň 7 000 na každý deň, do ktorého ideš) a zľavnené prvé točenia Wheel of Fortune len pre commanderov, ktorých plánuješ stavať.',
                   '<strong>Gemy:</strong> 50 000 na celé More Than Gems (aspoň 7 000 na každý den, do kterého jdeš) a zlevněná první točení Wheel of Fortune jen pro commandery, které plánuješ stavět.',
-                  '<strong>Gems:</strong> 50 000 for the whole More Than Gems (at least 7 000 for each day you go for) '
+                  '<strong>Gems:</strong> 50,000 for the whole More Than Gems (at least 7,000 for each day you go for) '
                   'and the discounted first spins of Wheel of Fortune, only for commanders you plan to build.'),
                 t('<strong>AP:</strong> barbarský deň v MGE, Marauders pred KvK, barbarské úlohy a Dark Fortress Raid.',
                   '<strong>AP:</strong> barbarský den v MGE, Marauders před KvK, barbarské úkoly a Dark Fortress Raid.',
@@ -129,7 +130,7 @@ GUIDES = [
                 {'stage': t('Tréning', 'Trénink', 'Training'),
                  'points': t('T1 5, T2 10, T3 20, T4 40, T5 100 za jednotku. Vylepšenie jednotky dá len rozdiel medzi tiermi.',
                              'T1 5, T2 10, T3 20, T4 40, T5 100 za jednotku. Vylepšení jednotky dá jen rozdíl mezi tiery.',
-                             'T1 5, T2 10, T3 20, T4 40, T5 100 per unit. Upgrading a unit only gives the difference between tiers.')},
+                             'T1 5, T2 10, T3 20, T4 40, T5,100 per unit. Upgrading a unit only gives the difference between tiers.')},
                 {'stage': t('Barbari', 'Barbaři', 'Barbarians'),
                  'points': t('Viac za vyšší level. Ráta sa každý zúčastnený pochod, 5 pochodov na jedného barbara dá asi 5× viac.',
                              'Víc za vyšší level. Počítá se každý zúčastněný pochod, 5 pochodů na jednoho barbara dá asi 5× víc.',
@@ -147,25 +148,25 @@ GUIDES = [
                              'Points for killed and severely wounded troops, a higher tier gives more.')},
                 {'stage': 'Final Sprint',
                  'points': t('Všetky činnosti spolu, približne za 80 % bežnej hodnoty.', 'Všechny činnosti dohromady, přibližně za 80 % běžné hodnoty.',
-                             'All activities combined, at roughly 80 % of their usual value.')},
+                             'All activities combined, at roughly 80% of their usual value.')},
             ]),
             ('h2', t('Odmeny za umiestnenie', 'Odměny za umístění', 'Rank rewards')),
             ('table', ['rank', 'reward'], [
-                {'rank': '1.', 'reward': t('180 sošiek', '180 sošek', '180 sculptures')},
-                {'rank': '2.', 'reward': t('90 sošiek', '90 sošek', '90 sculptures')},
-                {'rank': '3.', 'reward': t('60 sošiek', '60 sošek', '60 sculptures')},
-                {'rank': '4.–6.', 'reward': t('50 / 40 / 30 sošiek', '50 / 40 / 30 sošek', '50 / 40 / 30 sculptures')},
-                {'rank': '7.–10.', 'reward': t('20 sošiek', '20 sošek', '20 sculptures')},
-                {'rank': '11.–15.', 'reward': t('10 sošiek', '10 sošek', '10 sculptures')},
-                {'rank': '16.–25.', 'reward': t('5 sošiek', '5 sošek', '5 sculptures')},
-                {'rank': '26.–35.', 'reward': t('3 sošky', '3 sošky', '3 sculptures')},
+                {'rank': t('1.', '1.', '1'), 'reward': t('180 sošiek', '180 sošek', '180 sculptures')},
+                {'rank': t('2.', '2.', '2'), 'reward': t('90 sošiek', '90 sošek', '90 sculptures')},
+                {'rank': t('3.', '3.', '3'), 'reward': t('60 sošiek', '60 sošek', '60 sculptures')},
+                {'rank': t('4.–6.', '4.–6.', '4–6'), 'reward': t('50 / 40 / 30 sošiek', '50 / 40 / 30 sošek', '50 / 40 / 30 sculptures')},
+                {'rank': t('7.–10.', '7.–10.', '7–10'), 'reward': t('20 sošiek', '20 sošek', '20 sculptures')},
+                {'rank': t('11.–15.', '11.–15.', '11–15'), 'reward': t('10 sošiek', '10 sošek', '10 sculptures')},
+                {'rank': t('16.–25.', '16.–25.', '16–25'), 'reward': t('5 sošiek', '5 sošek', '5 sculptures')},
+                {'rank': t('26.–35.', '26.–35.', '26–35'), 'reward': t('3 sošky', '3 sošky', '3 sculptures')},
             ]),
             ('h2', t('Tipy', 'Tipy', 'Tips')),
             ('ul', [
                 t('Tréning bez speedupov: T5 tréning s rozšírením spusti približne (veľkosť rozšírenia ÷ 1 000 + 2) dní pred tréningovým dňom.',
                   'Trénink bez speedupů: T5 trénink s rozšířením spusť přibližně (velikost rozšíření ÷ 1 000 + 2) dní před tréninkovým dnem.',
                   'Training without speedups: start T5 training with the expansion roughly '
-                  '(expansion size ÷ 1 000 + 2) days before training day.'),
+                  '(expansion size ÷ 1,000 + 2) days before training day.'),
                 t('Lacnejší trik: trénuj každý deň T2 (asi dvojnásobný výkon) a počas pushu ich vylepši na T5. Vylepšené jednotky však dajú menej bodov ako nové.',
                   'Levnější trik: trénuj každý den T2 (asi dvojnásobný výkon) a během pushe je vylepši na T5. Vylepšené jednotky ale dají méně bodů než nové.',
                   'Cheaper trick: train T2 every day (about twice the output) and upgrade them to T5 during the push. '
@@ -176,7 +177,7 @@ GUIDES = [
                 t('Zber: pochody naložené zlatom nechaj na mape už počas barbarského dňa. Najlepší je aliančný zdroj zlata.',
                   'Sběr: pochody naložené zlatem nech na mapě už během barbarského dne. Nejlepší je alianční zdroj zlata.',
                   'Gathering: leave marches loaded with gold on the map already during barbarian day. '
-                  'An alliance gold resource point is best.'),
+                  'A gold alliance resource center is best.'),
                 t('Deň sily: vyber hotový výskum a budovy, tréning a speedupy si nechaj na Final Sprint.',
                   'Den síly: vyber hotový výzkum a budovy, trénink a speedupy si nech na Final Sprint.',
                   'Power day: collect finished research and buildings, keep training and speedups for the Final Sprint.'),
@@ -214,9 +215,9 @@ GUIDES = [
             ('table', ['what', 'kvk1', 'kvk2'], [
                 {'what': t('Jednotky', 'Jednotky', 'Troops'),
                  'kvk1': t('asi 300 tisíc na pochod, jeden typ jednotiek (naplní pochod s 50 % rozšírením)', 'asi 300 tisíc na pochod, jeden typ jednotek (naplní pochod s 50% rozšířením)',
-                           'about 300 thousand per march, one troop type (fills a march with a 50 % expansion)'),
+                           'about 300,000 per march, one troop type (fills a march with a 50% army expansion)'),
                  'kvk2': t('netrénuj zbytočne – low spender asi 400 tisíc, s rally a garrisonom o niečo viac', 'netrénuj zbytečně – low spender asi 400 tisíc, s rally a garrisonem o něco víc',
-                           "don't over-train – a low spender about 400 thousand, a bit more with rally and garrison")},
+                           "don't over-train – a low spender about 400,000, a bit more with rally and garrison")},
                 {'what': t('Speedupy', 'Speedupy', 'Speedups'),
                  'kvk1': t('asi 100 dní liečebných a univerzálnych na pochod (bezpečná rezerva)', 'asi 100 dní léčebných a univerzálních na pochod (bezpečná rezerva)',
                            'about 100 days of healing and universal per march (a safe reserve)'),
@@ -228,25 +229,25 @@ GUIDES = [
                            'about 2B of each needed resource per T4 march, mainly gold for T5')},
                 {'what': t('Budovy', 'Budovy', 'Buildings'),
                  'kvk1': t('City Hall 25 ideálne pred prvým bojom, Academy 24, hospital asi 340 tisíc na pochod', 'City Hall 25 ideálně před prvním bojem, Academy 24, hospital asi 340 tisíc na pochod',
-                           'City Hall 25 ideally before the first fight, Academy 24, hospital about 340 thousand per march'),
+                           'City Hall 25 ideally before the first fight, Academy 24, hospital about 340,000 per march'),
                  'kvk2': '—'},
                 {'what': t('Commanderi', 'Commandeři', 'Commanders'),
                  'kvk1': t('primárny na leveli 60, sekundárnemu stačia skilly, epickí s plnou expertízou (5555)', 'primární na levelu 60, sekundárnímu stačí skilly, epičtí s plnou expertízou (5555)',
                            'primary at level 60, the secondary only needs skills, epics fully expertised (5555)'),
                  'kvk2': t('jedna silná armáda, naplánuj výmenu commanderov', 'jedna silná armáda, naplánuj výměnu commanderů',
-                           'one strong army, plan the commander swap')},
+                           'one strong march, plan the commander swap')},
             ]),
             ('h2', t('KvK1', 'KvK1', 'KvK1')),
             ('ul', [
                 t('Postav jeden kompletný set výbavy pre hlavnú armádu.', 'Postav jeden kompletní set výbavy pro hlavní armádu.',
-                  'Build one complete equipment set for your main army.'),
+                  'Build one complete equipment set for your main march.'),
                 t('Ekonomický výskum stačí po Engineering a Mathematics na leveli 10, potom choď do vojenského. Tam má prednosť Herbal Medicine (zdravie) a Cartography aspoň na 4 kvôli rýchlosti pochodu.',
                   'Ekonomický výzkum stačí po Engineering a Mathematics na levelu 10, pak jdi do vojenského. Tam má přednost Herbal Medicine (zdraví) a Cartography aspoň na 4 kvůli rychlosti pochodu.',
                   'Economy research is enough up to Engineering and Mathematics at level 10, then go military. '
                   'There Herbal Medicine (health) comes first, and Cartography at least to 4 for march speed.'),
                 t('Fialové 24h boosty útoku a obrany a fialové rozšírenia si nechaj na veľké boje (prvé ruiny, prvá zóna, Kingsland), modré na menšie.',
                   'Fialové 24h boosty útoku a obrany a fialová rozšíření si nech na velké boje (první ruiny, první zóna, Kingsland), modrá na menší.',
-                  'Save purple 24h attack and defense boosts and purple expansions for big fights '
+                  'Save purple 24h attack and defense boosts and purple army expansions for big fights '
                   '(first ruins, first zone, Kingsland), blue ones for smaller fights.'),
                 t('AP míňaj na Marauders, nie na barbarov v KvK. Výnimka: ideš po top 20 v honore.',
                   'AP utrácej za Marauders, ne za barbary v KvK. Výjimka: jdeš po top 20 v honoru.',
@@ -290,10 +291,10 @@ GUIDES = [
                 t('Nového commandera najprv odomkneš za body: prvý stojí 100, každý ďalší 500. Denné úlohy dajú len 18 bodov, preto si nasporaj aspoň 50 000 gemov – ich minutie dá jednorazovo 100 bodov.',
                   'Nového commandera nejdřív odemkneš za body: první stojí 100, každý další 500. Denní úkoly dají jen 18 bodů, proto si našetři aspoň 50 000 gemů – jejich utracení dá jednorázově 100 bodů.',
                   'You first unlock a new commander with points: the first costs 100, each next one 500. Daily quests give '
-                  'only 18 points, so save at least 50 000 gems – spending them gives a one-time 100 points.'),
+                  'only 18 points, so save at least 50,000 gems – spending them gives a one-time 100 points.'),
                 t('Šetri aj tréningové speedupy: ďalších 100 bodov dostaneš za +600 000 sily jednotiek. Univerzálne si nechaj na liečenie v KvK.',
                   'Šetři i tréninkové speedupy: dalších 100 bodů dostaneš za +600 000 síly jednotek. Univerzální si nech na léčení v KvK.',
-                  'Save training speedups too: another 100 points come from +600 000 troop power. '
+                  'Save training speedups too: another 100 points come from +600,000 troop power. '
                   'Keep universal ones for healing in KvK.'),
                 t('Vymeniť sa nedajú Minamoto, Æthelflæd, Barca ani zberači.',
                   'Vyměnit se nedají Minamoto, Æthelflæd, Barca ani sběrači.',
@@ -314,7 +315,7 @@ GUIDES = [
             ('p', t(
                 'Season of Conquest hráme od štvrtého KvK. Ako prebieha, čo pripraviť, ako na bastióny a ako bojovať v poli.',
                 'Season of Conquest hrajeme od čtvrtého KvK. Jak probíhá, co připravit, jak na bastiony a jak bojovat v poli.',
-                'We play Season of Conquest from the fourth KvK on. How it runs, what to prepare, how to handle bastions '
+                'Season of Conquest is played from the fourth KvK on. How it runs, what to prepare, how to handle bastions '
                 'and how to fight in the open field.',
             )),
             ('note',),
@@ -335,19 +336,19 @@ GUIDES = [
             ('ul', [
                 t('<strong>Radšej 5 silných pochodov ako slabší šiesty.</strong> F2P má 5, stredný spender 6 (Expanded Formations 1, asi 2,4 mil. kryštálov), veľké účty 7 okolo Kingslandu. Ak 6. pochod nestihneš skoro, daj jeho výbavu do zvyšných piatich.',
                   '<strong>Raději 5 silných pochodů než slabší šestý.</strong> F2P má 5, střední spender 6 (Expanded Formations 1, asi 2,4 mil. krystalů), velké účty 7 kolem Kingslandu. Pokud 6. pochod nestihneš brzy, dej jeho výbavu do zbylých pěti.',
-                  '<strong>Better 5 strong marches than a weak sixth.</strong> F2P have 5, a mid spender 6 (Expanded Formations 1, '
+                  '<strong>Better 5 strong marches than a weak sixth.</strong> F2P players have 5, mid spenders 6 (Expanded Formations 1, '
                   'about 2.4M crystals), big accounts 7 around Kingsland. If you can’t get the 6th march early, '
                   'put its equipment into the other five.'),
                 t('<strong>Na každý pochod</strong> počítaj so 400–500 tisíc jednotkami v meste.',
                   '<strong>Na každý pochod</strong> počítej se 400–500 tisíci jednotkami ve městě.',
-                  '<strong>For each march</strong> count on 400–500 thousand troops in your city.'),
+                  '<strong>For each march</strong> count on 400,000–500,000 troops in your city.'),
                 t('<strong>Pechota, jazda aj lukostrelci.</strong> Druhý pochod rovnakého typu je vždy slabší a armamenty padajú náhodne pre všetky typy.',
                   '<strong>Pěchota, jízda i lučištníci.</strong> Druhý pochod stejného typu je vždy slabší a armamenty padají náhodně pro všechny typy.',
                   '<strong>Infantry, cavalry and archers.</strong> A second march of the same type is always weaker, '
                   'and armaments drop randomly for all types.'),
                 t('<strong>Nový pochod</strong> nezačínaj, kým nemáš asi 1 600 zlatých hláv (na dvoch commanderov). Najprv dokonči doplnky, materiály minaj naraz, napríklad pred Pass 4.',
                   '<strong>Nový pochod</strong> nezačínej, dokud nemáš asi 1 600 zlatých hlav (na dva commandery). Nejdřív dokonči doplňky, materiály utrať najednou, například před Pass 4.',
-                  '<strong>Don’t start a new march</strong> until you have about 1 600 gold heads (for two commanders). '
+                  '<strong>Don’t start a new march</strong> until you have about 1,600 gold heads (for two commanders). '
                   'Finish your accessories first and spend materials all at once, for example before Pass 4.'),
                 t('<strong>200 sovereign keys</strong> si nasporaj na začiatok KvK. Úloha crystal passu „otvor 200 sovereign keys“ dá najviac, keď ju splníš skoro, a okolo Pass 4 ich využiješ aj v Heart’s Desire.',
                   '<strong>200 sovereign keys</strong> si našetři na začátek KvK. Úkol crystal passu „otevři 200 sovereign keys“ dá nejvíc, když ho splníš brzy, a kolem Pass 4 je využiješ i v Heart’s Desire.',
@@ -373,7 +374,7 @@ GUIDES = [
                   'Never donate materials, and resources only from farms.'),
                 t('Každý level bastiónu zrýchli crystal mine, na leveli 10 fialový o 15 %, legendárny o 20 %. Prednosť majú legendárne a bastióny v zóne, o ktorú sa práve bojuje.',
                   'Každý level bastionu zrychlí crystal mine, na levelu 10 fialový o 15 %, legendární o 20 %. Přednost mají legendární a bastiony v zóně, o kterou se právě bojuje.',
-                  'Every bastion level speeds up the crystal mine – at level 10 a purple one by 15 %, a legendary one by 20 %. '
+                  'Every bastion level speeds up the crystal mine – at level 10 a purple one by 15%, a legendary one by 20%. '
                   'Legendary bastions and those in the zone being fought over come first.'),
             ]),
             ('h2', t('Boj v poli', 'Boj v poli', 'Open field fighting')),
@@ -396,7 +397,7 @@ GUIDES = [
             ('ul', [
                 t('Za conquest mince kúp najprv skin mesta s +8 % obranou jednotiek pre všetky pochody. Oproti základným kusom KvK výbavy dá viac.',
                   'Za conquest mince kup nejdřív skin města s +8 % obranou jednotek pro všechny pochody. Oproti základním kusům KvK výbavy dá víc.',
-                  'With conquest coins, first buy the city skin with +8 % troop defense for all marches. '
+                  'With conquest coins, first buy the city skin with +8% troop defense for all marches. '
                   'It gives more than the basic KvK equipment pieces.'),
                 t('Za season mince kúp KvK blueprinty rohu a prsteňa. Zlaté hlavy, materiály a kozmetiku vynechaj.',
                   'Za season mince kup KvK blueprinty rohu a prstenu. Zlaté hlavy, materiály a kosmetiku vynech.',
@@ -477,13 +478,13 @@ GUIDES = [
                   'Discord voice, alliance skills ready in advance and an empty hospital before the match.'),
                 t('Commanderi: najsilnejšia poľná armáda tvojej sezóny, na Arku jazda.',
                   'Commandeři: nejsilnější polní armáda tvé sezóny, na Arku jízda.',
-                  'Commanders: the strongest field army of your season, cavalry for the Ark.'),
+                  'Commanders: the strongest field march of your season, cavalry for the Ark.'),
             ]),
             ('h2', t('Osiris League', 'Osiris League', 'Osiris League')),
             ('p', t(
                 'Elitný turnaj v Ark of Osiris. Aj diváci si prídu na svoje: stávky (prehraná stávka vráti 50 %), denné a týždenné úlohy a obchod, kde sa oplatí kupovať hlavne legendárne sošky.',
                 'Elitní turnaj v Ark of Osiris. I diváci si přijdou na své: sázky (prohraná sázka vrátí 50 %), denní a týdenní úkoly a obchod, kde se vyplatí kupovat hlavně legendární sošky.',
-                'The elite Ark of Osiris tournament. Spectators get something too: bets (a lost bet returns 50 %), '
+                'The elite Ark of Osiris tournament. Spectators get something too: bets (a lost bet returns 50%), '
                 'daily and weekly quests and a shop where legendary sculptures are the main thing worth buying.',
             )),
             ('sources', [('ROK with Cao: Ark of Osiris 2025 (07/2025, YouTube)', 'https://www.youtube.com/watch?v=xUMoX-OlLAg'), ('Rise of Kingdoms Guides: 1.0.90 patch notes', 'https://riseofkingdomsguides.com/rise-of-kingdoms-1-0-90-return-of-the-king-update/'), ('Rise of Kingdoms Guides: Osiris League betting', 'https://riseofkingdomsguides.com/rise-of-kingdoms-osiris-league-betting-guide/'), APP_STORE]),
@@ -509,8 +510,8 @@ GUIDES = [
                   'It lasts 2 days and each day has its own reward tiers.'),
                 t('Zlaté hlavy sú v stupňoch 7 000 a 25 000 gemov za deň. 25 000 za deň dalo asi 13 zlatých hláv, 50 000 za oba dni približne 26 plus speedupy a suroviny.',
                   'Zlaté hlavy jsou ve stupních 7 000 a 25 000 gemů za den. 25 000 za den dalo asi 13 zlatých hlav, 50 000 za oba dny přibližně 26 plus speedupy a suroviny.',
-                  'Gold heads are in the 7 000 and 25 000 gems per day tiers. 25 000 a day gave about 13 gold heads, '
-                  '50 000 over both days roughly 26 plus speedups and resources.'),
+                  'Gold heads are in the 7,000 and 25,000 gems per day tiers. 25,000 a day gave about 13 gold heads, '
+                  '50,000 over both days roughly 26 plus speedups and resources.'),
                 t('Rozhodni sa vopred: 25k + 25k, 25k + 7k alebo 7k + 7k. Nikdy neskonči tesne pod stupňom.',
                   'Rozhodni se předem: 25k + 25k, 25k + 7k nebo 7k + 7k. Nikdy neskonči těsně pod stupněm.',
                   'Decide in advance: 25k + 25k, 25k + 7k or 7k + 7k. Never stop just below a tier.'),
@@ -563,7 +564,7 @@ GUIDES = [
                 t('Lístky na úlohy: na začiatku asi 7, potom 1 zadarmo každý deň. Ten si treba vyzdvihnúť ručne, veľa hráčov naň zabúda. Ďalšie stoja gemy (300, 300, 600, 600, 1 000…).',
                   'Lístky na úkoly: na začátku asi 7, pak 1 zdarma každý den. Ten si musíš vyzvednout ručně, hodně hráčů na něj zapomíná. Další stojí gemy (300, 300, 600, 600, 1 000…).',
                   'Quest tickets: about 7 at the start, then 1 free every day. You have to claim it manually, '
-                  'many players forget. More cost gems (300, 300, 600, 600, 1 000…).'),
+                  'many players forget. More cost gems (300, 300, 600, 600, 1,000…).'),
                 t('Každá úloha dáva aj osobné mince do osobného obchodu: transmutation stones, legendárne materiály, zlaté hlavy.',
                   'Každý úkol dává i osobní mince do osobního obchodu: transmutation stones, legendární materiály, zlaté hlavy.',
                   'Every quest also gives personal coins for the personal shop: transmutation stones, legendary materials, '
@@ -576,7 +577,7 @@ GUIDES = [
                 t('Aliancia by mala dosiahnuť aspoň stupeň 12: legendárne formation choice chests a rozšírenia jednotiek o 50 tisíc inde F2P nezoženie.',
                   'Aliance by měla dosáhnout aspoň stupně 12: legendární formation choice chests a rozšíření jednotek o 50 tisíc jinde F2P neseženou.',
                   'The alliance should reach at least tier 12: F2P can’t get legendary formation choice chests '
-                  'and 50 thousand troop expansions anywhere else.'),
+                  'and 50,000-troop expansions anywhere else.'),
                 t('Zberové úlohy (asi 180 bodov) sú pre F2P najľahšie body.', 'Sběrové úkoly (asi 180 bodů) jsou pro F2P nejsnazší body.',
                   'Gathering quests (about 180 points) are the easiest points for F2P.'),
                 t('Úlohy na gemy spájaj s More Than Gems, tréningové s MGE alebo tréningom pred KvK.',
@@ -612,7 +613,7 @@ GUIDES = [
                 t('Prvé točenie je zadarmo, ďalšie za polovičnú cenu (asi 400 gemov). 10 točení stojí podľa zdrojov 4 400 až 5 600 gemov, 100 točení zhruba 69 000–70 400.',
                   'První točení je zdarma, další za poloviční cenu (asi 400 gemů). 10 točení stojí podle zdrojů 4 400 až 5 600 gemů, 100 točení zhruba 69 000–70 400.',
                   'The first spin is free, the next one at half price (about 400 gems). According to sources 10 spins cost '
-                  '4 400 to 5 600 gems, 100 spins roughly 69 000–70 400.'),
+                  '4,400 to 5,600 gems, 100 spins roughly 69,000–70,400.'),
                 t('V septembri 2026 Lilith ohlásila úpravy eventu bez podrobností, ceny preto over v hre.',
                   'V září 2026 Lilith ohlásila úpravy eventu bez podrobností, ceny proto ověř ve hře.',
                   'In September 2026 Lilith announced changes to the event without details, so check the prices in game.'),
@@ -621,7 +622,7 @@ GUIDES = [
             ('ul', [
                 t('Toč, len ak commander posilní armádu, ktorú naozaj staviaš. Pomôžu návody o pároch commanderov.',
                   'Toč, jen pokud commander posílí armádu, kterou opravdu stavíš. Pomůžou návody o párech commanderů.',
-                  'Spin only if the commander strengthens an army you are actually building. The commander pairing guides help.'),
+                  'Spin only if the commander strengthens a march you are actually building. The commander pairing guides help.'),
                 t('Cieľový míľnik si vyber vopred a nikdy neskonči medzi míľnikmi.',
                   'Cílový milník si vyber předem a nikdy neskonči mezi milníky.',
                   'Pick your target milestone in advance and never stop between milestones.'),
@@ -675,17 +676,17 @@ GUIDES = [
                 t('Na jedného bossa jednocieľoví nukeri (Arthur + Hector, Sun Tzu, William Wallace, Aethelflaed, Nevsky), na viac bossov plošné armády v strede.',
                   'Na jednoho bosse jednocíloví nukeři (Arthur + Hector, Sun Tzu, William Wallace, Aethelflaed, Nevsky), na víc bossů plošné armády uprostřed.',
                   'Against one boss single-target nukers (Arthur + Hector, Sun Tzu, William Wallace, Aethelflaed, Nevsky), '
-                  'against several bosses AoE armies in the middle.'),
+                  'against several bosses AoE marches in the middle.'),
             ]),
             ('h2', t('Obchod', 'Obchod', 'Shop')),
             ('ul', [
                 t('Plný Legend beh dá asi 13 300 mincí, nevyužité sa prenášajú do ďalšieho kola.',
                   'Plný Legend běh dá asi 13 300 mincí, nevyužité se přenášejí do dalšího kola.',
-                  'A full Legend run gives about 13 300 coins, unused ones carry over to the next round.'),
+                  'A full Legend run gives about 13,300 coins, unused ones carry over to the next round.'),
                 t('Poradie nákupu: materiály a lacný teleport, sošky Keiry pre novších hráčov, speedupy a nakoniec tri bojové buffy po 1 000 mincí.',
                   'Pořadí nákupu: materiály a levný teleport, sošky Keiry pro novější hráče, speedupy a nakonec tři bojové buffy po 1 000 mincí.',
                   'Buying order: materials and the cheap teleport, Keira sculptures for newer players, speedups '
-                  'and finally three combat buffs at 1 000 coins each.'),
+                  'and finally three combat buffs at 1,000 coins each.'),
                 t('Truhly bossov môžu dať aj fragmenty blueprintov.', 'Truhly bossů mohou dát i fragmenty blueprintů.',
                   'Boss chests can also give blueprint fragments.'),
             ]),
@@ -748,8 +749,8 @@ GUIDES = [
             ('p', t(
                 'Asynchrónne súboje piatich armád s týždennými sezónami. Aktuálna meta stojí na leadership armáde Philip II + Shajar al-Durr.',
                 'Asynchronní souboje pěti armád s týdenními sezónami. Aktuální meta stojí na leadership armádě Philip II + Shajar al-Durr.',
-                'Asynchronous battles of five armies with weekly seasons. The current meta is built around '
-                'the Philip II + Shajar al-Durr leadership army.',
+                'Asynchronous battles of five marches with weekly seasons. The current meta is built around '
+                'the Philip II + Shajar al-Durr leadership march.',
             )),
             ('note',),
             ('h2', t('Ako funguje', 'Jak funguje', 'How it works')),
@@ -769,7 +770,7 @@ GUIDES = [
             ('ul', [
                 t('<strong>Jadro:</strong> leadership armáda Philip II + Shajar al-Durr so silnými buffmi a liečením. AllClash radí Shajar medzi najlepších commanderov pre Canyon.',
                   '<strong>Jádro:</strong> leadership armáda Philip II + Shajar al-Durr se silnými buffy a léčením. AllClash řadí Shajar mezi nejlepší commandery pro Canyon.',
-                  '<strong>Core:</strong> the Philip II + Shajar al-Durr leadership army with strong buffs and healing. '
+                  '<strong>Core:</strong> the Philip II + Shajar al-Durr leadership march with strong buffs and healing. '
                   'AllClash ranks Shajar among the best commanders for Canyon.'),
                 t('<strong>Poškodenie:</strong> lukostrelci Qin Shi Huang + Zhuge Liang a jazda vedená Achillom alebo Gang Gamchanom.',
                   '<strong>Poškození:</strong> lučištníci Qin Shi Huang + Zhuge Liang a jízda vedená Achillem nebo Gang Gamchanem.',
@@ -784,13 +785,13 @@ GUIDES = [
             ('h2', t('Tipy', 'Tipy', 'Tips')),
             ('ul', [
                 t('Pri 5 armádach 2–3 tanky vpredu a plošné poškodenie v strede.', 'U 5 armád 2–3 tanky vpředu a plošné poškození uprostřed.',
-                  'With 5 armies, 2–3 tanks in front and AoE damage in the middle.'),
+                  'With 5 marches, 2–3 tanks in front and AoE damage in the middle.'),
                 t('Otočenie zostavy (hore alebo dole) mení, koho zasiahnu plošné skilly. Proti konkrétnej obrane skús obe.',
                   'Otočení sestavy (nahoru nebo dolů) mění, koho zasáhnou plošné skilly. Proti konkrétní obraně zkus obě.',
                   'Flipping the lineup (up or down) changes who the AoE skills hit. Against a specific defense, try both.'),
                 t('Keď vyprší čas, vyhráva strana s viac jednotkami. Odolná bočná armáda vie vyhrať záverečný súboj jeden na jedného.',
                   'Když vyprší čas, vyhrává strana s více jednotkami. Odolná boční armáda umí vyhrát závěrečný souboj jeden na jednoho.',
-                  'When time runs out, the side with more troops wins. A tanky flank army can win the final one-on-one.'),
+                  'When time runs out, the side with more troops wins. A tanky flank march can win the final one-on-one.'),
                 t('Extra lístky si nechaj na posledný deň sezóny.', 'Extra lístky si nech na poslední den sezóny.',
                   'Save extra tickets for the last day of the season.'),
                 t('Staré rady o rovnakých T3 jednotkách a epických commanderoch už neplatia, rozhoduje výbava aj armamenty.',
@@ -817,7 +818,7 @@ GUIDES = [
                   'Several times a month. The 2025 run had 16 floors and a final boss (older guides say 20).'),
                 t('Ak nezískaš všetky truhly (100 %), ďalší pokus máš až v ďalšom behu. Beh trvá 20 až 40 minút.',
                   'Pokud nezískáš všechny truhly (100 %), další pokus máš až v dalším běhu. Běh trvá 20 až 40 minut.',
-                  "If you don't get all the chests (100 %), your next attempt is only in the next run. "
+                  "If you don't get all the chests (100%), your next attempt is only in the next run. "
                   'A run takes 20 to 40 minutes.'),
             ]),
             ('h2', t('Tipy', 'Tipy', 'Tips')),
@@ -876,10 +877,10 @@ GUIDES = [
                 t('Maximalizuj rýchlosť tréningu: výskum, VIP, svätyne, kráľovský titul a buff, prípadne zmena civilizácie. Prvé zabitie guardiana denne dá počas Zenithu istú 15-percentnú runu na tréning.',
                   'Maximalizuj rychlost tréninku: výzkum, VIP, svatyně, královský titul a buff, případně změna civilizace. První zabití guardiana denně dá během Zenithu jistou 15% runu na trénink.',
                   'Max out training speed: research, VIP, shrines, the kingdom title and buff, or a civilization change. '
-                  'During Zenith the first guardian kill each day gives a guaranteed 15 % training rune.'),
+                  'During Zenith the first guardian kill each day gives a guaranteed 15% training rune.'),
                 t('Počítaj vopred: zhruba 2 000 dní speedupov pri 95 % rýchlosti tréningu dá len asi 28 mil. sily.',
                   'Počítej předem: zhruba 2 000 dní speedupů při 95% rychlosti tréninku dá jen asi 28 mil. síly.',
-                  'Do the math first: roughly 2 000 days of speedups at 95 % training speed give only about 28M power.'),
+                  'Do the math first: roughly 2,000 days of speedups at 95% training speed give only about 28M power.'),
                 t('Ak netlačíš, nezabudni na aliančné zlaté truhly, ktoré generujú tí, čo tlačia.',
                   'Pokud netlačíš, nezapomeň na alianční zlaté truhly, které generují ti, kdo tlačí.',
                   "If you're not pushing, don't forget the alliance gold chests generated by those who are."),
@@ -907,7 +908,7 @@ GUIDES = [
                 t('2 invázie denne po 10 minútach (porážaním nepriateľov sa dajú predĺžiť až na 15). V tíme do 5 hráčov bodujú členovia 120 %, kapitán 130 %, sólo hráč 100 %.',
                   '2 invaze denně po 10 minutách (porážením nepřátel se dají prodloužit až na 15). V týmu do 5 hráčů bodují členové 120 %, kapitán 130 %, sólo hráč 100 %.',
                   '2 invasions a day of 10 minutes each (defeating enemies can extend them up to 15). In a team of up to '
-                  '5 players members score 120 %, the captain 130 %, a solo player 100 %.'),
+                  '5 players members score 120%, the captain 130%, a solo player 100%.'),
                 t('Bránenie je neobmedzené, 15 minút na vstup a 30 minút cooldown. Buff sa riadi výbavou a armamentmi, runy, tituly ani kráľovské buffy neplatia.',
                   'Bránění je neomezené, 15 minut na vstup a 30 minut cooldown. Buff se řídí výbavou a armamenty, runy, tituly ani královské buffy neplatí.',
                   'Defending is unlimited, 15 minutes per entry and a 30-minute cooldown. The buff depends on equipment '
@@ -924,7 +925,7 @@ GUIDES = [
             ('p', t(
                 'Dve susedné kráľovstvá plnia denné prípravné úlohy a víťaz dňa získa bod. Celkový víťaz sa teleportuje k porazenému a bojuje o jeho Radiant Spire, rozhoduje teda pravidelná denná účasť. Od júla 2026 beží v testovacích kráľovstvách, v septembri bol ohlásený pre ostatné.',
                 'Dvě sousední království plní denní přípravné úkoly a vítěz dne získá bod. Celkový vítěz se teleportuje k poraženému a bojuje o jeho Radiant Spire, rozhoduje tedy pravidelná denní účast. Od července 2026 běží v testovacích královstvích, v září byl ohlášen pro ostatní.',
-                'Two neighbouring kingdoms complete daily preparation quests and the winner of the day gets a point. '
+                'Two neighboring kingdoms complete daily preparation quests and the winner of the day gets a point. '
                 'The overall winner teleports to the loser and fights for its Radiant Spire, so regular daily participation '
                 'decides. It has been running in test kingdoms since July 2026 and was announced for the rest in September.',
             )),
@@ -933,7 +934,7 @@ GUIDES = [
                 t('Aliančný event od septembra 2025. Členovia zabíjajú barbarov za raid mince a darujú ich na násobič poškodenia, nedarované mince sa menia na osobné body.',
                   'Alianční event od září 2025. Členové zabíjejí barbary za raid mince a darují je na násobič poškození, nedarované mince se mění na osobní body.',
                   'An alliance event since September 2025. Members kill barbarians for raid coins and donate them '
-                  'to the damage multiplier, coins not donated turn into personal points.'),
+                  'to raise the damage multiplier, coins not donated turn into personal points.'),
                 t('Officeri naplánujú pevnosť a vyberú jej slabinu. Slabinu zvoľte podľa typu jednotiek vašich najlepších rally.',
                   'Officeři naplánují pevnost a vyberou její slabinu. Slabinu zvolte podle typu jednotek vašich nejlepších rally.',
                   'Officers schedule the fortress and pick its weakness. Choose the weakness by the troop type '

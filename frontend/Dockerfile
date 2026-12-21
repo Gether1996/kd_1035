@@ -10,8 +10,9 @@ COPY frontend/ .
 ARG KD_INSTANCE=kd1035
 COPY instances/ /instances/
 RUN node scripts/instance.mjs /instances/$KD_INSTANCE
-# the split app shell for the guide pages (scripts/guide-shell.mjs, nginx SSI)
-RUN npx ng build && node scripts/guide-shell.mjs
+# nginx writes the website's design into the pages (design-ssi.mjs) and puts the split app shell around the guide pages
+# (guide-shell.mjs) – both with SSI
+RUN npx ng build && node scripts/design-ssi.mjs && node scripts/guide-shell.mjs
 
 # --- serve: nginx (static pages + proxy to Django) --------------------------
 FROM nginx:1.29-alpine

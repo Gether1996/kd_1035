@@ -95,7 +95,7 @@
   margin-top: 10px;
   padding: 0 10px;
   border: 1px solid color-mix(in srgb, var(--gold-400) 55%, transparent);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--gold-300);
   font: 600 0.8125rem/1.2 var(--font-body);
 
@@ -414,7 +414,7 @@
   height: 22px;
   margin-left: 6px;
   padding: 0 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--red-500);
   color: var(--text);
   font: 700 0.8125rem/1 var(--font-body);
@@ -470,7 +470,7 @@
   min-height: 44px;
   padding: 0 18px;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: none;
   font: 600 0.8125rem/1 var(--font-body);
   letter-spacing: 0.1em;

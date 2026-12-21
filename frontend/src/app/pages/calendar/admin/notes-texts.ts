@@ -49,7 +49,7 @@ export const NOTES_TEXTS = {
   },
   en: {
     title: 'Notes',
-    hint: 'Only you can see them – e.g. the player ranking after an event. Older ones stay as history.',
+    hint: 'Only you can see them – e.g. the players’ ranking after an event. Older ones are kept as history.',
     label: 'New note',
     placeholder: '1. …\n2. …\n3. …',
     forRun: 'For {date}',
@@ -64,8 +64,8 @@ export const NOTES_TEXTS = {
     confirm: 'Really delete?',
     edited: 'edited {date}',
     empty: 'No notes yet.',
-    error: 'The notes could not be loaded.',
+    error: 'Could not load the notes.',
     failed: 'Could not save. Try again.',
-    history: 'Notes history',
+    history: 'Note history',
   },
 } satisfies Record<Lang, Record<string, string>>;

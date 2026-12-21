@@ -90,7 +90,7 @@
   padding: 1px;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
-  background: radial-gradient(circle at 50% 40%, rgba(245, 196, 81, 0.12), var(--bg-raised) 75%);
+  background: radial-gradient(circle at 50% 40%, rgba(var(--gold-rgb), 0.12), var(--bg-raised) 75%);
 }
 
 // the secondary commander smaller, tucked under the primary's corner
@@ -240,7 +240,7 @@
   margin-top: 2px;
   padding: 4px 10px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: none;
   color: var(--text-dim);
   font: 600 0.8125rem/1 var(--font-body);

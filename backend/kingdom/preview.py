@@ -37,14 +37,22 @@ def run_days(begin: datetime, minutes: int) -> tuple[date, date]:
     return first, last
 
 
-def day_text(day: date) -> str:
+def day_text(day: date, lang: str = 'sk') -> str:
+    if lang == 'en':
+        return f'{day.day} {day:%b} {day.year}'
     return f'{day.day}. {day.month}. {day.year}'
 
 
-def days_text(first: date, last: date) -> str:
-    """'14. 10. 2026', '14.–18. 10. 2026', '30. 10. – 2. 11. 2026' (the same in Slovak and Czech)."""
+def days_text(first: date, last: date, lang: str = 'sk') -> str:
+    """'14. 10. 2026', '14.–18. 10. 2026', '30. 10. – 2. 11. 2026' (the same in Slovak and Czech);
+    in English '14 Oct 2026', '14–18 Oct 2026', '30 Oct – 2 Nov 2026'."""
     if first == last:
-        return day_text(first)
+        return day_text(first, lang)
+    if lang == 'en':
+        if (first.year, first.month) == (last.year, last.month):
+            return f'{first.day}–{day_text(last, lang)}'
+        start = f'{first.day} {first:%b}' if first.year == last.year else day_text(first, lang)
+        return f'{start} – {day_text(last, lang)}'
     if (first.year, first.month) == (last.year, last.month):
         return f'{first.day}.–{last.day}. {last.month}. {last.year}'
     if first.year == last.year:
@@ -58,8 +66,8 @@ def shows_clock(event: KingdomEvent) -> bool:
     return event.irregular and (not event.duration_minutes or event.duration_minutes < 24 * 60)
 
 
-def run_title(event: KingdomEvent, name: str, begin: datetime) -> str:
-    title = f'{name} · {days_text(*run_days(begin, event.duration_minutes))}'
+def run_title(event: KingdomEvent, name: str, begin: datetime, lang: str = 'sk') -> str:
+    title = f'{name} · {days_text(*run_days(begin, event.duration_minutes), lang)}'
     if shows_clock(event):
         title += f' · {begin.astimezone(UTC):%H:%M} UTC'
     return title
@@ -105,7 +113,7 @@ def event_preview(request, segment=None):
     else:
         first_day = begin.astimezone(events.LOCAL_TZ).date()
         over = begin + timedelta(minutes=event.duration_minutes) <= now
-        title, description = run_title(event, name, begin), ended if over else dated
+        title, description = run_title(event, name, begin, lang), ended if over else dated
         query = f'?event={event.pk}&on={first_day.isoformat()}'
     return preview_page(
         request,

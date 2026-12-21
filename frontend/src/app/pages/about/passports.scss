@@ -81,7 +81,7 @@
   padding: 16px 18px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
-  background: rgba(4, 10, 23, 0.4);
+  background: rgba(var(--ink-rgb), 0.4);
 }
 
 .calc__pages {
@@ -136,7 +136,7 @@
 
   .is-current td {
     color: var(--gold-100);
-    background: rgba(245, 196, 81, 0.1);
+    background: rgba(var(--gold-rgb), 0.1);
   }
 }
 

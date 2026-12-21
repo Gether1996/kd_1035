@@ -219,7 +219,7 @@
   min-height: 40px;
   padding: 4px 12px 4px 6px;
   border: 1px solid var(--field-line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: none;
   color: var(--text);
   font: 500 0.8125rem/1.2 var(--font-body);
@@ -296,7 +296,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background:
-    radial-gradient(120% 90% at 0% 50%, rgba(245, 196, 81, 0.06), transparent 60%),
+    radial-gradient(120% 90% at 0% 50%, rgba(var(--gold-rgb), 0.06), transparent 60%),
     var(--field-bg);
   overscroll-behavior-x: contain;
 
@@ -316,7 +316,7 @@
 
   path {
     fill: none;
-    stroke: rgba(163, 179, 204, 0.22);
+    stroke: rgba(var(--dim-rgb), 0.22);
     stroke-width: 2;
     transition: stroke 0.3s;
 
@@ -375,7 +375,7 @@
 
   .is-changed & {
     border-color: var(--gold-300);
-    box-shadow: 0 0 0 3px rgba(245, 196, 81, 0.22);
+    box-shadow: 0 0 0 3px rgba(var(--gold-rgb), 0.22);
   }
 
   .is-selected & {
@@ -387,7 +387,7 @@
   margin-top: -9px;
   padding: 1px 6px;
   border: 1px solid var(--field-line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--bg);
   color: var(--text-dim);
   font: 700 0.6875rem/1.3 var(--font-body);

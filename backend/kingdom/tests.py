@@ -1123,8 +1123,8 @@ class EventTemplateTests(TestCase):
                 # the types of the runs go along, the event without any has no key
                 self.assertEqual(
                     rows[0]['variants'],
-                    [{'name_sk': 'Training Day', 'name_cs': '', 'icon': 'training-day', 'max_reward_sk': '8 100 min',
-                      'max_reward_cs': '', 'order': 0}],
+                    [{'name_sk': 'Training Day', 'name_cs': '', 'name_en': '', 'icon': 'training-day',
+                      'max_reward_sk': '8 100 min', 'max_reward_cs': '', 'max_reward_en': '', 'order': 0}],
                 )  # fmt: skip
                 self.assertNotIn('variants', rows[1])
 

@@ -11,8 +11,8 @@
   border: 1px solid color-mix(in srgb, var(--gold-400) 30%, transparent);
   border-radius: var(--radius);
   background:
-    linear-gradient(90deg, rgba(7, 15, 31, 0.92), rgba(7, 15, 31, 0.6)),
-    url('/img/hall/tournament.svg') center 55% / cover no-repeat,
+    linear-gradient(90deg, rgba(var(--bg-rgb), 0.92), rgba(var(--bg-rgb), 0.6)),
+    var(--hall-arena) center 55% / cover no-repeat,
     var(--bg);
 
   @media (min-width: 900px) {

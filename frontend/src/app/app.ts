@@ -2,18 +2,20 @@ import { ViewportScroller } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DOCUMENT, afterNextRender, effect, inject } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router, RouterOutlet, Scroll } from '@angular/router';
 import { Auth } from './core/auth';
+import { Design } from './core/design';
 import { I18n, parseUrl } from './core/i18n/i18n';
 import { Seo } from './core/seo';
 import { SiteUpdate } from './core/site-update';
 import { Footer } from './layout/footer/footer';
 import { Header } from './layout/header/header';
+import { DesignBar } from './shared/design-bar';
 import { Icon } from './shared/icon';
 import { ScrollFx } from './shared/scroll-fx';
 import { TermsGate } from './shared/terms-gate';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Header, Footer, Icon, ScrollFx, TermsGate],
+  imports: [RouterOutlet, Header, Footer, Icon, ScrollFx, TermsGate, DesignBar],
   template: `
     <a class="skip-link" href="#main">{{ i18n.t().nav.skip }}</a>
     <app-header />
@@ -24,12 +26,15 @@ import { TermsGate } from './shared/terms-gate';
       <!-- night landscape: sticks to the bottom of the viewport behind the content and comes to rest
            on the footer at the end of the page, rising a little on the way -->
       <div class="backdrop" appScrollFx="page" aria-hidden="true">
-        <img src="img/scenery/far.svg" alt="" decoding="async" style="--drift: 8%" />
-        <img src="img/scenery/near.svg" alt="" decoding="async" style="--drift: 16%" />
+        <div style="--drift: 8%; background-image: var(--art-night-far)"></div>
+        <div style="--drift: 16%; background-image: var(--art-night-near)"></div>
       </div>
     </div>
     <app-footer />
     <app-terms-gate />
+    @defer (when design.tried()) {
+      <app-design-bar />
+    }
     @if (update.available() && !update.dismissed()) {
       <div class="update-bar" role="status">
         <span>{{ i18n.t().update.text }}</span>
@@ -46,6 +51,7 @@ import { TermsGate } from './shared/terms-gate';
 export class App {
   protected readonly i18n = inject(I18n);
   protected readonly update = inject(SiteUpdate);
+  protected readonly design = inject(Design);
 
   constructor() {
     inject(Seo);

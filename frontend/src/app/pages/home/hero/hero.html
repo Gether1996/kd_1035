@@ -1,25 +1,13 @@
 <section class="hero" id="top" appScrollFx="exit">
   <div class="hero__art" aria-hidden="true">
-    @for (layer of back; track layer.src) {
-      <img
-        class="layer"
-        [class]="layer.cls"
-        [src]="layer.src"
-        alt=""
-        decoding="async"
-        [style.--speed]="layer.speed"
-      />
-    }
+    <div class="layer layer--sky" style="--speed: 0.6"></div>
+    <div class="layer layer--clouds" style="--speed: 0.5"></div>
+    <div class="layer layer--far" style="--speed: 0.42"></div>
+    <div class="layer layer--mid" style="--speed: 0.3"></div>
     <div class="fog fog--back"></div>
-    <img
-      class="layer"
-      [src]="castle.src"
-      alt=""
-      fetchpriority="high"
-      [style.--speed]="castle.speed"
-    />
+    <div class="layer layer--castle" style="--speed: 0.18"></div>
     <div class="fog fog--front"></div>
-    <img class="layer" [src]="near.src" alt="" [style.--speed]="near.speed" />
+    <div class="layer layer--near"></div>
   </div>
 
   <div class="hero__content container">

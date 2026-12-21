@@ -13,6 +13,8 @@ venv/
 # Django runtime data
 # (backend/media and backend/snapshot/db.sqlite3 ARE committed – database sync through git, see .githooks)
 backend/data/
+# the design file for nginx, written at every start (kingdom/design_file.py)
+backend/media/site/
 backend/staticfiles/
 *.sqlite3
 *.sqlite3-*

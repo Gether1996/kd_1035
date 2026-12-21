@@ -7,15 +7,15 @@
             <svg viewBox="0 0 200 300">
               <defs>
                 <linearGradient [attr.id]="'cloth-' + a.id" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" stop-color="#7d1d17" />
-                  <stop offset=".22" stop-color="#c7392d" />
-                  <stop offset=".5" stop-color="#a52c23" />
-                  <stop offset=".78" stop-color="#cf4134" />
-                  <stop offset="1" stop-color="#7d1d17" />
+                  <stop offset="0" style="stop-color: var(--cloth-1)" />
+                  <stop offset=".22" style="stop-color: var(--cloth-2)" />
+                  <stop offset=".5" style="stop-color: var(--cloth-3)" />
+                  <stop offset=".78" style="stop-color: var(--cloth-4)" />
+                  <stop offset="1" style="stop-color: var(--cloth-1)" />
                 </linearGradient>
                 <linearGradient [attr.id]="'trim-' + a.id" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#ffe7a3" />
-                  <stop offset="1" stop-color="#c8902a" />
+                  <stop offset="0" style="stop-color: var(--crest-1)" />
+                  <stop offset="1" style="stop-color: var(--crest-3)" />
                 </linearGradient>
               </defs>
               <path d="M26 20 H174 V252 L100 292 L26 252 Z" [attr.fill]="'url(#cloth-' + a.id + ')'" />
@@ -25,7 +25,7 @@
               <circle cx="190" cy="16" r="9" [attr.fill]="'url(#trim-' + a.id + ')'" />
               <path
                 d="M100 62 L140 76 V112 C140 138 124 154 100 164 C76 154 60 138 60 112 V76 Z"
-                fill="#0c1f3d"
+                style="fill: var(--crest-field)"
                 [attr.stroke]="'url(#trim-' + a.id + ')'"
                 stroke-width="4"
               />
@@ -42,7 +42,7 @@
 
           <div class="card__body">
             <p class="card__eyebrow">{{ i18n.t().alliance.eyebrow }}</p>
-            <h2 class="card__name">@if (a.tag) {<span>[{{ a.tag }}]</span> }{{ a.name }}</h2>
+            <h2 class="card__name">@if (a.tag) {<span>[{{ a.tag }}]</span>&ngsp;}{{ a.name }}</h2>
             <p class="card__text">{{ i18n.t().alliance.text }}</p>
 
             @if (a.officers.length) {

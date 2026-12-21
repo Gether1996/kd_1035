@@ -106,7 +106,7 @@ export class BuildEditor {
     stats: { attack: null, defense: null, health: null, damage: null },
   });
   protected readonly armamentStats = ARMAMENT_STATS;
-  protected readonly bonus = formatBonus;
+  protected readonly bonus = (value: number | null | undefined) => formatBonus(value, this.t().decimal);
   protected readonly tab = signal<'gear' | 'armaments'>('gear');
   protected readonly slot = signal<GearSlot>('weapon');
   protected readonly search = signal('');
@@ -388,7 +388,7 @@ export class BuildEditor {
 
   /** one decimal at most (Gether 12. 10. 2026); anything else typed is dropped at once */
   protected setStat(stat: ArmamentStat, event: Event): void {
-    const value = readBonus(event.target as HTMLInputElement);
+    const value = readBonus(event.target as HTMLInputElement, this.t().decimal);
     this.draft.update((d) => ({ ...d, stats: { ...d.stats, [stat]: value } }));
     this.statsMissing.set(false);
     this.error.set(null);

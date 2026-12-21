@@ -1,0 +1,72 @@
+"""What another, English-only kingdom's website sends to Discord and to calendars (Gether 22. 12. 2026)."""
+
+import re
+from datetime import UTC, date, datetime, timedelta
+from types import SimpleNamespace
+
+from django.test import TestCase, override_settings
+
+from accounts.hall import forts_payload
+from accounts.notices import over_cap_text
+
+from . import discord, event_templates, events
+from .models import EventNotification, EventRun, EventVariant, KingdomEvent
+
+ENGLISH = {
+    'id': 'kd2492', 'kd': '2492', 'langs': ['en'], 'defaultLang': 'en', 'timeZone': 'Europe/Bratislava',
+    'siteName': 'Kingdom 2492', 'shortName': 'KD 2492', 'seo': {'en': {}},
+}  # fmt: skip
+SLOVAK_OR_CZECH = re.compile(r'[áäčďéíĺľňóôŕřšťúůýž]|začína|1035', re.IGNORECASE)
+START = datetime(2026, 12, 12, 19, tzinfo=UTC)
+
+
+@override_settings(INSTANCE=ENGLISH, SITE_URL='https://kd2492.eu')
+class EnglishKingdomTests(TestCase):
+    def event(self, **fields) -> KingdomEvent:
+        return KingdomEvent.objects.create(name_sk='Lov na draka', name_en='Dragon hunt', starts_at=START, **fields)
+
+    def test_the_standard_text_is_english_whatever_language_it_was_saved_in(self):
+        before = START - timedelta(minutes=15)
+        for stored in (event_templates.MESSAGE, '**{name}** začíná {start} ({relative}).'):
+            self.assertEqual(
+                events.render(KingdomEvent(name_sk='Lov na draka', name_en='Dragon hunt', message=stored), START, before),
+                '**Dragon hunt** starts Saturday 12 December 2026 at 20:00 (in 15 min).',
+            )
+
+    def test_a_text_the_superadmin_wrote_stays(self):
+        event = KingdomEvent(name_sk='Lov', message='Come at {start}!')
+        self.assertEqual(events.render(event, START, START), 'Come at Saturday 12 December 2026 at 20:00!')
+
+    def test_a_message_without_a_text_and_a_typed_run(self):
+        event = self.event(mention_everyone=True)
+        variant = EventVariant.objects.create(
+            event=event, name_sk='Tréning', name_en='Training Day', max_reward_sk='8 100 minút', max_reward_en='8,100 minutes'
+        )
+        EventRun.objects.create(event=event, start=START, variant=variant)
+        row = EventNotification(event=event, title='Dragon hunt', event_start=START, occurrence_start=START)
+        payload = discord.build_payload(row)
+        self.assertEqual(payload['username'], 'Kingdom 2492')
+        self.assertRegex(payload['content'], r'^@everyone \*\*Dragon hunt\*\* starts Saturday 12 December 2026 at 20:00 \(.+\)\.')
+        self.assertIn('Training Day', payload['content'])
+        self.assertIn('8,100 minutes', payload['content'])
+        self.assertIsNone(SLOVAK_OR_CZECH.search(payload['content']))
+
+    def test_every_event_a_new_server_starts_with(self):
+        KingdomEvent.objects.all().delete()
+        event_templates.create_initial_events()
+        self.assertGreater(KingdomEvent.objects.count(), 15)
+        for event in KingdomEvent.objects.all():
+            self.assertIsNone(SLOVAK_OR_CZECH.search(events.render(event, START, START)), event.name_sk)
+
+    def test_the_weekly_fort_destroyers(self):
+        week = SimpleNamespace(week_from=date(2026, 12, 14), week_to=date(2026, 12, 20))
+        payload = forts_payload([], week)
+        text = str(payload)
+        self.assertIn('14 Dec – 20 Dec 2026', text)
+        self.assertIn('Hall of Fame · KD 2492', text)
+        self.assertIsNone(SLOVAK_OR_CZECH.search(text))
+
+    def test_bonuses_over_the_cap(self):
+        problem = {'stats': {'damage': 24.5}, 'stats_problem': ['damage']}
+        self.assertRegex(over_cap_text(problem, 'en'), r'24\.5% \(max [\d.]+%\)$')
+        self.assertRegex(over_cap_text(problem, 'sk'), r'24,5 % \(max [\d,]+ %\)$')

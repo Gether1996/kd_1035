@@ -105,19 +105,19 @@ TEXTS = {
     },
     'en': {
         'title': 'Check your marches',
-        'intro': 'Hi {name}, something in your marches on the website does not fit the KvK evaluation:',
+        'intro': 'Hi {name}, something in your marches on the website is off for the KvK evaluation:',
         'march': 'March {n}',
         'solo': 'The secondary commander is missing – without one the march does not count in the KvK evaluation.',
         'swap': 'The pair is not scored in this order – swap the commanders: {primary} + {secondary}.',
         'unknown': 'This pair is not scored in the KvK evaluation – pick another pair.',
-        'formation': 'Formation {have}: {primary} should lead {want}. Inscriptions belong to the formation – click '
-        'them again after the change.',
-        'stats': 'Armament bonuses over the maximum: {stats}. Check them in the game and fix them.',
-        'gear': 'The equipment is not clicked in.',
-        'armaments': 'The armaments are missing – formation, inscriptions and the ATK, DEF, HP bonuses.',
+        'formation': 'Formation {have}: {primary} should lead {want}. Inscriptions are tied to the formation – pick '
+        'them again after changing it.',
+        'stats': 'Armament bonuses above the maximum: {stats}. Check them in game and fix them.',
+        'gear': 'The equipment is not set up.',
+        'armaments': 'The armaments are missing – formation, inscriptions and ATK, DEF, HP bonuses.',
         'rare': 'The armament {pieces} has more than one gold or blue inscription – keep only one on it.',
         'or': ' or ',
-        'link': 'Fix it in the marches overview',
+        'link': 'Fix it in March overview',
         'footer': '{site} · a notice from the website admin',
         'blocked': 'The player does not allow direct messages or is not on a Discord server with the bot.',
         'stuck': 'Sending did not finish – try again.',
@@ -148,15 +148,16 @@ def formation_name(formation_id: str) -> str:
     return names.get(formation_id, formation_id)
 
 
-def percent(value) -> str:
-    """24.0 → "24", 9.7 → "9,7" (a decimal comma like the web)"""
-    return format(Decimal(str(value)).normalize(), 'f').replace('.', ',')
+def percent(value, lang: str = 'sk') -> str:
+    """24.0 → "24 %", 9.7 → "9,7 %" – "9.7%" in English (like the web)"""
+    number = format(Decimal(str(value)).normalize(), 'f')
+    return f'{number}%' if lang == 'en' else f'{number.replace(".", ",")} %'
 
 
-def over_cap_text(p: dict) -> str:
+def over_cap_text(p: dict, lang: str = 'sk') -> str:
     """"All DMG 24 % (max 8 %)" for each bonus over its cap"""
     return ', '.join(
-        f'{STAT_NAMES[stat]} {percent(p["stats"][stat])} % (max {percent(ARMAMENT_CAPS[stat])} %)'
+        f'{STAT_NAMES[stat]} {percent(p["stats"][stat], lang)} (max {percent(ARMAMENT_CAPS[stat], lang)})'
         for stat in p['stats_problem']
     )
 
@@ -227,7 +228,7 @@ def lines(player: Player, problems: list[dict], markdown: bool = True) -> list[s
                 .replace('{want}', want)
             )
         if p.get('stats_problem'):
-            out.append(f'• {t["stats"].replace("{stats}", over_cap_text(p))}')
+            out.append(f'• {t["stats"].replace("{stats}", over_cap_text(p, player.lang))}')
         for part in p.get('gear_problem') or []:
             out.append(f'• {t[part]}')
         if p.get('inscription_problem'):

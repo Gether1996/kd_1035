@@ -10,6 +10,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { Occurrence, PublicEvent } from '../../core/events-api';
 import { I18n } from '../../core/i18n/i18n';
+import { dayMonthOf } from '../../core/i18n/dates';
 import { KingdomApi } from '../../core/api';
 import {
   LastDelivery,
@@ -197,18 +198,17 @@ export class Reminders {
       const c = this.i18n.t().calendar;
       const end = new Date(event.running_until);
       const weekday = new Intl.DateTimeFormat(this.i18n.locale(), { weekday: 'short' }).format(end);
-      return `${c.running} · ${c.until.replace('{date}', `${weekday} ${end.getDate()}. ${end.getMonth() + 1}.`)}`;
+      return `${c.running} · ${c.until.replace('{date}', `${weekday} ${dayMonthOf(end, this.i18n.locale())}`)}`;
     }
     if (!event.next_start) return this.t().noDate;
     const start = new Date(event.next_start);
     const locale = this.i18n.locale();
     const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(start);
-    const year = start.getFullYear() === new Date().getFullYear() ? '' : ` ${start.getFullYear()}`;
     const clock = (timeZone?: string) =>
       new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone }).format(
         start,
       );
-    const day = `${weekday} ${start.getDate()}. ${start.getMonth() + 1}.${year}`;
+    const day = `${weekday} ${dayMonthOf(start, locale, start.getFullYear() !== new Date().getFullYear())}`;
     if (!showsClock(event.irregular, event.duration_minutes)) return day;
     return `${day} ${clock()} · UTC ${clock('UTC')}`;
   }
@@ -237,7 +237,7 @@ export class Reminders {
     }).format(at);
     return this.t().lastFailed.title.replace(
       '{date}',
-      `${at.getDate()}. ${at.getMonth() + 1}. ${clock}`, // never broken across lines
+      `${dayMonthOf(at, this.i18n.locale())} ${clock}`.replaceAll(' ', '\u00a0'), // never broken across lines
     );
   }
 

@@ -1,0 +1,115 @@
+.message {
+  min-height: 1.6em;
+  margin-bottom: 12px;
+  color: var(--green-300);
+
+  &.is-error {
+    color: var(--red-300);
+  }
+}
+
+.designs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: clamp(16px, 2.4vw, 28px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// data-design on the card gives it the tokens of that design: its colours, corners and lettering at a glance
+.design {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+
+  &.is-shown {
+    border-color: var(--gold-400);
+    box-shadow: 0 0 0 1px var(--gold-400);
+  }
+}
+
+.design__art {
+  width: 100%;
+  height: auto;
+}
+
+.design__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+}
+
+.design__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-height: 34px;
+}
+
+.design__name {
+  font: 700 1.625rem/1.1 var(--font-display);
+  text-transform: none;
+  color: var(--gold-300);
+}
+
+.design__text {
+  color: var(--text-dim);
+  font-family: var(--font-body);
+}
+
+.design__colors {
+  display: flex;
+  gap: 6px;
+
+  i {
+    width: 26px;
+    height: 14px;
+    border: 1px solid var(--field-line);
+    border-radius: var(--radius-sm);
+  }
+
+  i:nth-child(1) {
+    background: var(--bg-raised);
+  }
+
+  i:nth-child(2) {
+    background: rgb(var(--panel-crest-rgb));
+  }
+
+  i:nth-child(3) {
+    background: var(--gold-400);
+  }
+
+  i:nth-child(4) {
+    background: var(--gold-gradient);
+  }
+
+  i:nth-child(5) {
+    background: rgb(var(--haze-rgb));
+  }
+}
+
+.design__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.tag {
+  gap: 6px;
+
+  .icon {
+    width: 13px;
+    height: 13px;
+  }
+}

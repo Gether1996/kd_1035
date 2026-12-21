@@ -81,7 +81,7 @@ LABELS = {
         'slot': 'Slot', 'item': 'Item', 'stats': 'Main stats', 'alt': 'Alternative', 'gear': 'Equipment',
         'tier': 'Tier', 'accessory': 'Accessory', 'effect': 'Effect', 'what': 'What', 'detail': 'Detail',
         'stage': 'Stage', 'points': 'Points', 'rank': 'Rank', 'reward': 'Reward', 'cadence': 'How often',
-        'events': 'Events', 'objective': 'Objective', 'kind': 'Type', 'lineup': 'Armies', 'kvk1': 'KvK1', 'kvk2': 'KvK2',
+        'events': 'Events', 'objective': 'Objective', 'kind': 'Type', 'lineup': 'Marches', 'kvk1': 'KvK1', 'kvk2': 'KvK2',
         'sources': 'Sources', 'state': 'As of',
     },
 }  # fmt: skip

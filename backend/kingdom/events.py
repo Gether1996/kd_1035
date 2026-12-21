@@ -11,7 +11,7 @@ from django.utils import timezone
 
 from config import site
 
-from .discord_time import clock, until, when
+from .discord_time import STANDARD_MESSAGES, clock, until, when
 from .models import EVENING_BEFORE, EventNotification, EventRun, EventVariant, KingdomEvent
 
 # the kingdom's time zone (instances/<id>/site.json → settings.TIME_ZONE)
@@ -132,6 +132,8 @@ def render(event: KingdomEvent, occurrence: datetime, at: datetime | None = None
     end = clock(occurrence + timedelta(minutes=event.duration_minutes)) if event.duration_minutes else ''
     lang = site.default_lang()
     text = event.message
+    if text.strip() in STANDARD_MESSAGES.values():
+        text = STANDARD_MESSAGES[lang]
     for key, value in {
         '{name}': site.localized(event, 'name', lang),
         '{start}': when(occurrence, lang),

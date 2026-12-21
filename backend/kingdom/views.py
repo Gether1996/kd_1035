@@ -198,7 +198,7 @@ def run_data(event: KingdomEvent, begin: datetime, day: date, origin: str, lang:
     url = f'{origin}{site.prefix(lang)}/kalendar?event={event.pk}&on={day.isoformat()}'
     length = timedelta(minutes=event.duration_minutes)
     return {
-        'uid': f'{event.pk}-{ical.stamp(begin)}@kd1035',
+        'uid': f'{event.pk}-{ical.stamp(begin)}@{settings.INSTANCE["id"]}',
         'name': name,
         'start': begin,
         'end': begin + length if length else None,
@@ -227,7 +227,7 @@ def event_ics(request, pk):
     lang = site.lang_or_default(request.GET.get('lang'))
     body = ical.event_file(**run_data(event, begin, day, site_origin(request), lang), now=timezone.now())
     response = HttpResponse(body, content_type='text/calendar; charset=utf-8')
-    filename = f'kd1035-{slugify(event.name_sk) or "event"}-{day.isoformat()}.ics'
+    filename = f'{settings.INSTANCE["id"]}-{slugify(event.name_sk) or "event"}-{day.isoformat()}.ics'
     response['Content-Disposition'] = f'attachment; filename="{filename}"'
     response['Cache-Control'] = 'public, max-age=300'
     response['X-Robots-Tag'] = 'noindex'
@@ -253,7 +253,7 @@ def calendar_feed(request):
     ]
     body = ical.calendar_file(vevents, name=f'{site.short_name()} – eventy' if lang != 'en' else f'{site.short_name()} – events')
     response = HttpResponse(body, content_type='text/calendar; charset=utf-8')
-    response['Content-Disposition'] = 'inline; filename="kd1035.ics"'
+    response['Content-Disposition'] = f'inline; filename="{settings.INSTANCE["id"]}.ics"'
     response['Cache-Control'] = 'public, max-age=900'
     response['X-Robots-Tag'] = 'noindex'
     return response

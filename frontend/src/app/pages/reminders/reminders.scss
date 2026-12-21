@@ -211,7 +211,7 @@
   height: 26px;
   padding: 0 8px;
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--gold-300);
   font: 600 0.8125rem/1 var(--font-body);
 }
@@ -527,7 +527,7 @@
   gap: 5px;
   padding: 6px 10px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--gold-100);
   font: 600 0.75rem/1 var(--font-body);
   letter-spacing: 0.06em;

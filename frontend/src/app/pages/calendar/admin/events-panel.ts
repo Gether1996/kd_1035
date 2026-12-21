@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { EventsAdminApi, ManageData, ManagedEvent } from '../../../core/events-admin-api';
 import { I18n } from '../../../core/i18n/i18n';
+import { dayMonthOf } from '../../../core/i18n/dates';
 import { EventIcon } from '../../../shared/event-icon';
 import { Icon } from '../../../shared/icon';
 import { plural, repeatLabel } from '../../reminders/format';
@@ -69,7 +70,7 @@ export class EventsPanel {
       new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone }).format(
         date,
       );
-    return `${weekday} ${date.getDate()}. ${date.getMonth() + 1}. ${clock()} · UTC ${clock('UTC')}`;
+    return `${weekday} ${dayMonthOf(date, locale)} ${clock()} · UTC ${clock('UTC')}`;
   }
 
   protected async toggle(

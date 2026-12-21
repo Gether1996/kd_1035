@@ -17,6 +17,7 @@ import { Router } from '@angular/router';
 import { ArmoryApi } from '../../core/armory';
 import { Auth } from '../../core/auth';
 import { I18n } from '../../core/i18n/i18n';
+import { monthStyle } from '../../core/i18n/dates';
 import { KINGDOM_ZONE } from '../../core/kingdom-zone';
 import { MarchCommander, marchCommandersUrl } from '../../core/marches-api';
 import { Seo } from '../../core/seo';
@@ -256,7 +257,7 @@ export class EvaluationPage {
     if (!iso) return null;
     return new Intl.DateTimeFormat(this.i18n.locale(), {
       day: 'numeric',
-      month: 'numeric',
+      month: monthStyle(this.i18n.locale()),
       hour: 'numeric',
       minute: '2-digit',
       timeZone: KINGDOM_ZONE,

@@ -11,6 +11,7 @@
 //   HOVER=.account__menu         move the pointer over this element before the shot (a hover menu)
 //   FILL='#passports-power=42,5'  type a value into a field before the shot (selector=value, several separated by |)
 //   BROWSER=webkit              the Safari engine instead of Chromium (iPhone)
+//   DESIGN=jade                 another design of the website (docs/dizajny.md)
 //   STORAGE='{"key":"value"}'    localStorage entries set before the page loads (e.g. kd1035.commanders)
 // Every page also reports OVERFLOW when it scrolls sideways.
 // Output: tools/screenshots/out/<page>[-<selector>]-<width>x<height>.png  (git-ignored)
@@ -39,6 +40,7 @@ const browser = await (process.env.BROWSER === 'webkit' ? webkit : chromium).lau
 for (const path of PAGES) {
   for (const [width, height] of SIZES) {
     const context = await browser.newContext({ viewport: { width, height } });
+    if (process.env.DESIGN) await context.addInitScript((id) => localStorage.setItem('kd1035.design', id), process.env.DESIGN);
     if (SESSION) await context.addCookies([{ name: 'sessionid', value: SESSION, url: BASE }]);
     if (STORAGE)
       await context.addInitScript((entries) => {

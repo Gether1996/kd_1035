@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
+import { dayMonthOfIso } from '../../core/i18n/dates';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { Reveal } from '../../shared/reveal';
@@ -25,5 +26,6 @@ export class Privacy {
     { label: this.t().nav.privacy, link: this.i18n.path('privacy') },
   ]);
   // same date format in Slovak and Czech; change both when the page changes
-  protected readonly validFrom = { iso: '2026-11-30', text: '30. 11. 2026' };
+  private readonly since = '2026-11-30';
+  protected readonly validFrom = computed(() => ({ iso: this.since, text: dayMonthOfIso(this.since, this.i18n.locale(), true) }));
 }

@@ -47,7 +47,7 @@ const CARDS = [
       border: 1px solid var(--line-strong);
       border-radius: var(--radius);
       background:
-        radial-gradient(90% 140% at 0% 50%, rgba(245, 196, 81, 0.1), transparent 60%),
+        radial-gradient(90% 140% at 0% 50%, rgba(var(--gold-rgb), 0.1), transparent 60%),
         var(--card-bg);
       color: var(--text);
       text-decoration: none;
@@ -98,7 +98,7 @@ const CARDS = [
     .featured__eyebrow {
       align-self: flex-start;
       padding: 3px 10px;
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
       background: var(--red-700);
       color: var(--text);
       font: 700 0.6875rem/1.2 var(--font-body);
@@ -123,7 +123,7 @@ const CARDS = [
       min-height: 40px;
       padding: 0 16px;
       border: 1px solid var(--line-strong);
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
       color: var(--gold-300);
       font-weight: 600;
       white-space: nowrap;

@@ -7,6 +7,8 @@ export interface InstanceConfig {
   id: string;
   /** the kingdom's number, also the {kd} placeholder of the dictionaries */
   kd: string;
+  /** 'czsk' = the Czech-Slovak kingdom (KD 1035): its own texts and joke; '' = any other one */
+  community: string;
   /** languages of this website; the default one lives at the root of the URL, the others under their prefix */
   langs: readonly Lang[];
   defaultLang: Lang;
@@ -26,6 +28,7 @@ export interface InstanceConfig {
 export const INSTANCE: InstanceConfig = {
   "id": "kd1035",
   "kd": "1035",
+  "community": "czsk",
   "langs": [
     "sk",
     "cs"
@@ -52,3 +55,5 @@ export const INSTANCE: InstanceConfig = {
 
 /** The dictionary of the default language is part of the initial bundle, the others load on demand (I18n). */
 export { sk as DEFAULT_DICT } from './i18n/sk';
+/** The dictionaries as they are: this is the Czech-Slovak kingdom (`community` of the pack, i18n/general.ts). */
+export const TEXT_OVERRIDES: Partial<Record<Lang, object>> = {};

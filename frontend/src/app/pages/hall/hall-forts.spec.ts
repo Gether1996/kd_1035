@@ -190,6 +190,8 @@ describe('Ničiteľ pevností – the week (Gether 7. 11. 2026)', () => {
 describe('weekRange', () => {
   it('formats a week across New Year with both years', () => {
     expect(weekRange('2026-12-29', '2027-01-04')).toBe('29. 12. 2026 – 4. 1. 2027');
+    expect(weekRange('2026-12-29', '2027-01-04', 'en')).toBe('29 Dec 2026 – 4 Jan 2027');
+    expect(weekRange('2026-10-27', '2026-11-02', 'en')).toBe('27 Oct – 2 Nov 2026');
     expect(weekRange(null, '2027-01-04')).toBe('');
   });
 });

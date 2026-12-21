@@ -55,7 +55,7 @@
       width: 9px;
       height: 9px;
       border: 1px solid var(--gold-400);
-      background: rgba(245, 196, 81, 0.2);
+      background: rgba(var(--gold-rgb), 0.2);
       transform: rotate(45deg);
     }
   }
@@ -70,7 +70,7 @@
   margin-top: 20px;
   padding: 0 18px;
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--gold-300);
   font: 600 0.875rem/1 var(--font-body);
   letter-spacing: 0.04em;

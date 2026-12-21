@@ -18,41 +18,41 @@ export const en: Dict = {
     calendar: {
       title: 'Event calendar · Rise of Kingdoms KD {kd}',
       description:
-        'All events of kingdom KD {kd} in Rise of Kingdoms in one place – in your time and in game time (UTC).',
+        'All events of Kingdom {kd} in Rise of Kingdoms in one place – in your time and in game time (UTC).',
     },
     terms: {
       title: 'Terms of use | KD {kd}',
       description:
-        'Terms of use of the unofficial fan site of kingdom KD {kd} in Rise of Kingdoms. The site is not affiliated with Lilith Games.',
+        'Terms of use of the unofficial fan site of Kingdom {kd} in Rise of Kingdoms. The site is not affiliated with Lilith Games.',
     },
     privacy: {
       title: 'Privacy | KD {kd}',
       description:
-        'What data the fan site of Rise of Kingdoms kingdom KD {kd} keeps after you sign in, who sees it and how to delete it.',
+        'What data the fan site of Kingdom {kd} in Rise of Kingdoms keeps after you sign in, who sees it and how to delete it.',
     },
     account: {
       title: 'My account | KD {kd}',
-      description: 'Sign-in for players of kingdom KD {kd} – with Discord or with your in-game name.',
+      description: 'Sign-in for players of Kingdom {kd} – with Discord or with your in-game name.',
     },
     reminders: {
       title: 'Event reminders on Discord | KD {kd}',
-      description: 'Pick the events of kingdom KD {kd} and our Discord bot sends you a private message before they start.',
+      description: 'Pick the events of Kingdom {kd} and our Discord bot sends you a private message before they start.',
     },
     playersMarches: {
       title: 'Players’ marches | KD {kd}',
-      description: 'Marches of the players of kingdom KD {kd} – commanders, equipment and armaments.',
+      description: 'Marches of the players of Kingdom {kd} – commanders, equipment and armaments.',
     },
     hall: {
       title: 'Hall of Fame | KD {kd}',
-      description: 'Hall of Fame of the players of kingdom KD {kd}.',
+      description: 'Hall of Fame of the players of Kingdom {kd}.',
     },
     forum: {
       title: 'Forum | KD {kd}',
-      description: 'Anonymous forum of the players of kingdom KD {kd}.',
+      description: 'Anonymous forum of the players of Kingdom {kd}.',
     },
     players: {
       title: 'Players | KD {kd}',
-      description: 'List of the website’s players of kingdom KD {kd} for the superadmin.',
+      description: 'List of the website’s Kingdom {kd} players for the superadmin.',
     },
     violations: {
       title: 'Violations | KD {kd}',
@@ -60,25 +60,25 @@ export const en: Dict = {
     },
     evaluation: {
       title: 'KvK evaluation | KD {kd}',
-      description: 'Estimated KvK acclaim of the players of kingdom KD {kd}.',
+      description: 'Estimated KvK acclaim of the players of Kingdom {kd}.',
     },
     kvk: {
       title: 'KvK rally / garrison | KD {kd}',
-      description: 'Players of kingdom KD {kd} who want to lead rallies or hold a garrison in KvK.',
+      description: 'Players of Kingdom {kd} who want to lead rallies or hold a garrison in KvK.',
     },
     changelog: {
       title: 'What’s new · KD {kd}',
-      description: 'What we added and improved on the website of Rise of Kingdoms kingdom KD {kd}.',
+      description: 'What we added and improved on the website of Kingdom {kd} in Rise of Kingdoms.',
     },
     glossary: {
       title: 'Rise of Kingdoms glossary – KvK, MGE, KP, rally · KD {kd}',
       description:
-        'What do KvK, MGE, KP, DKP, rally or garrison mean? Rise of Kingdoms terms and abbreviations explained by the players of ROK kingdom {kd}.',
+        'What do KvK, MGE, KP, DKP, rally or garrison mean? Rise of Kingdoms terms and abbreviations explained by the players of ROK Kingdom {kd}.',
     },
     guideHub: {
       title: 'Rise of Kingdoms guides · KD {kd}',
       description:
-        'Guides to commanders, equipment and events in Rise of Kingdoms from the players of kingdom KD {kd} – all in one place.',
+        'Guides to commanders, equipment and events in Rise of Kingdoms from the players of Kingdom {kd} – all in one place.',
     },
   },
   // a newer version of the site is deployed than the one open in the tab
@@ -87,7 +87,7 @@ export const en: Dict = {
   termsGate: {
     eyebrow: 'Before you continue',
     title: 'Terms of use',
-    text: 'Confirm that you agree to the terms of use – they apply to marches, KvK sign-ups and everything you enter on the site. What we keep about you is in the privacy page.',
+    text: 'Confirm that you agree to the terms of use – they apply to marches, KvK sign-ups and everything you enter on the site. What we keep about you is on the Privacy page.',
     cookies: 'We only use essential cookies for signing in and protecting forms – no analytics, no ads.',
     accept: 'I agree',
     logout: 'Sign out',
@@ -116,6 +116,7 @@ export const en: Dict = {
     // the superadmin only (/vyhodnocovanie)
     evaluation: 'Evaluation',
     // the superadmin's list of players (/hraci)
+    design: 'Website design',
     players: 'Players',
     violations: 'Violations',
     forum: 'Forum',
@@ -170,7 +171,7 @@ export const en: Dict = {
     },
     pillars: [
       { title: 'Clear communication', text: 'We understand each other on the map and on Discord.' },
-      { title: 'Planned together', text: 'Rallies and events at times announced in advance.' },
+      { title: 'Planned together', text: 'Rallies and events at times that suit the team.' },
       { title: 'Help for newcomers', text: 'Advice on commanders, equipment and events.' },
     ],
   },
@@ -222,7 +223,7 @@ export const en: Dict = {
       },
       reset: {
         title: 'Commander reset',
-        text: 'The Rites of Renewal event gives back golden heads – whom to reset, whom to keep and who should get them. Save gems now.',
+        text: 'The Rites of Renewal event gives back gold heads – who to reset, who to leave alone and who should get them. Start saving gems now.',
       },
     },
     categories: {
@@ -241,7 +242,7 @@ export const en: Dict = {
         title: 'Events',
         text: 'How to get the most out of events.',
         description:
-          'How to play Rise of Kingdoms events to the full – tips and guides from kingdom KD {kd}.',
+          'How to play Rise of Kingdoms events to the full – tips and guides from Kingdom {kd}.',
       },
       tipy: {
         title: 'Tips and tricks',
@@ -294,7 +295,7 @@ export const en: Dict = {
   // "who to pair a commander with" on /navody (pages/guides/commander-finder.ts)
   finder: {
     title: 'Find a pair for a commander',
-    intro: 'Who to pair the commander you have with – based on our guides.',
+    intro: 'Who to pair your commander with – based on our guides.',
     label: 'Commander name',
     placeholder: 'E.g. Attila',
     clear: 'Clear',
@@ -329,7 +330,7 @@ export const en: Dict = {
     errors: {
       name: 'Fill in your in-game name.',
       failed: 'Could not save. Try again.',
-      survey: 'Choose how much you spend on KvK and at least one time when you are online.',
+      survey: 'Choose how much you spend on KvK and at least one time you are online.',
     },
     privacy: 'Your sign-up is seen by you, the leaders the superadmin allowed to review sign-ups, and the superadmin.',
     signedUp: 'signed up',
@@ -425,7 +426,7 @@ export const en: Dict = {
     title: 'Forum',
     intro: 'The kingdom’s common room. Start a thread or join a discussion.',
     anonymousTitle: 'Posts are anonymous',
-    anonymousText: 'Nobody, not even the leadership, can see who wrote what. Your account is not stored with a message – in a thread you are just Anonymous 1, 2… A signed-in player can turn on “Under my name” to post with their name.',
+    anonymousText: 'Nobody, not even the leadership, can see who wrote what. Your account is not stored with a message – in a thread you are just Anonymous 1, 2… Signed-in players can use the switch to post under their own name.',
     anonymousShort: 'Anonymous by default · one message every 5 minutes',
     pauseText: 'There is a 5-minute pause between messages. Only a cookie in your browser keeps track of it, not your account – it does not reveal who you are.',
     error: 'Could not load the forum. Try again in a moment.',
@@ -511,7 +512,7 @@ export const en: Dict = {
     legends: { title: 'Hall of Legends', lead: 'Winners of past KvKs and weeks.' },
     edit: {
       lead: 'Pick a player from the website or type a name. An empty place is not shown in the hall.',
-      clowns: ['Clown on the left', 'Clown on the right'],
+      clowns: ['Left clown', 'Right clown'],
       graves: ['Left gravestone', 'Middle gravestone', 'Right gravestone'],
       // the best equipment: the winners of Top 5 equip (/vyhodnocovanie), shown before they are saved
       equipment: {
@@ -711,11 +712,12 @@ export const en: Dict = {
     // two gold or blue inscriptions on one armament, saved before v1.56.6; the link opens the editor
     rareProblem: 'The {pieces} armament has more than one gold or blue inscription – keep only one.',
     rareFixOwn: 'Fix armaments',
-    statsOver: '{stat} {value} % (max {max} %)',
+    statsOver: '{stat} {value}% (max {max}%)',
+    decimal: '.',
     armamentsMissingOwn: 'Add armaments',
     incompleteCount: 'Incomplete marches: {n} – fill in what is marked red.',
     // a pair, a formation or a bonus the KvK evaluation does not like – a button to the first such march
-    problemsCount: 'To fix for the KvK evaluation: {n} – see the red notes at the marches.',
+    problemsCount: 'To fix for the KvK evaluation: {n} – see the red notes on the marches.',
     choose: 'Choose',
     edit: 'Edit',
     editMarch: 'Edit type and commanders',
@@ -796,7 +798,7 @@ export const en: Dict = {
       rareHint: 'At most one gold or blue, the rest only white.',
       oneRare: 'An armament can have only one gold or blue inscription – remove one.',
       search: 'Search item',
-      weaker: 'Weaker ones too (Elite, Advanced, Common)',
+      weaker: 'Weaker ones too (Elite, Advanced, Normal)',
       clearSlot: 'Clear',
       noMatch: 'No such item here.',
       save: 'Save',
@@ -821,7 +823,7 @@ export const en: Dict = {
     loadError: 'Could not load the alarms. Try again in a moment.',
     full: 'You can have at most 5 alarms at a time.',
     cancel: 'Cancel alarm',
-    note: 'What should the bot remind you of',
+    note: 'What the bot should remind you of',
     notePlaceholder: 'E.g. My shield ends',
     ideas: ['My shield ends', 'Pass opens', 'Rally', 'Full AP'],
     when: 'When',
@@ -831,13 +833,13 @@ export const en: Dict = {
     atLabel: 'Date and time',
     remind: 'Remind me',
     atTime: 'right then',
-    summary: 'The bot messages you {time}.',
+    summary: 'The bot will message you {time}.',
     in: 'in {time}',
     save: 'Set alarm',
     close: 'Cancel',
     errors: {
-      empty: 'Enter how long from now or when.',
-      too_soon: 'That time has passed – the bot needs at least one minute.',
+      empty: 'Enter how long from now, or an exact time.',
+      too_soon: 'That time has already passed – the bot needs at least a minute’s notice.',
       too_far: 'An alarm can be set at most 14 days ahead.',
       limit: 'You can have at most 5 alarms at a time.',
       failed: 'Could not save the alarm. Try again.',
@@ -883,7 +885,7 @@ export const en: Dict = {
   community: {
     eyebrow: 'Community',
     title: 'Join us',
-    text: 'Migration only after agreeing with the leadership first.',
+    text: 'Migration only by prior agreement with the leadership.',
     migration: 'How migration works',
     discord: 'The kingdom’s main channel',
     facebook: 'News and photos',
@@ -923,7 +925,7 @@ export const en: Dict = {
     ],
     migration: {
       title: 'Migrating to KD {kd}',
-      text: 'Want to move to us? Migration is possible only after agreeing with the kingdom’s leadership first. Reach out on Discord, tell us about your account and we will agree on when and how you move.',
+      text: 'Want to move to us? Migration is possible only by prior agreement with the kingdom’s leadership. Reach out on Discord, tell us about your account and we will agree on when and how you move.',
       steps: [
         'Join our Discord.',
         'Message an R4 or the kingdom’s leadership.',
@@ -939,7 +941,7 @@ export const en: Dict = {
       powerPlaceholder: 'E.g. 42.5',
       powerHint: 'In millions (42.5) or the full number (42,500,000).',
       hospital: 'I will send troops to the hospital',
-      hospitalHint: 'Wounded troops do not count towards power – the power in the game already leaves out those in the hospital. Enter how many more you will send there.',
+      hospitalHint: 'Wounded troops do not count toward power – the power in the game already leaves out those in the hospital. Enter how many more you will send there.',
       t4: 'Extra T4 to the hospital',
       t5: 'Extra T5 to the hospital',
       empty: 'Enter your power to see the number of passports.',
@@ -948,14 +950,14 @@ export const en: Dict = {
       credits: '{n} alliance credits (600,000 per passport in the alliance shop)',
       counted: 'Power after wounding: {n}',
       lower: 'With power up to {power}, {pages} would be enough.',
-      millions: '{n} M',
-      over: 'over {n} M',
+      millions: '{n}M',
+      over: 'over {n}M',
       table: 'Full table',
       pagesHead: 'Passports',
       rulesTitle: 'Migration rules in the game',
       rules: [
         'City Hall at least level 16.',
-        'Before migrating, leave your alliance and bring all armies home.',
+        'Before migrating, leave your alliance and bring all marches home.',
         'The next migration is possible only after 30 days.',
         'The target kingdom must have been open for at least 120 days and must not be in KvK.',
         'Resources above the storehouse protection are not transferred, event points are reset.',
@@ -979,7 +981,7 @@ export const en: Dict = {
     irregular: 'Irregular events',
     irregularText: 'Next date to be announced.',
     irregularIntro: 'They have no fixed cycle, the kingdom’s leadership announces the date.',
-    empty: 'No events are scheduled yet.',
+    empty: 'No events scheduled yet.',
     error: 'Could not load the calendar. Try again in a moment.',
     since: 'from {date}',
     until: 'until {date}',
@@ -1011,12 +1013,12 @@ export const en: Dict = {
       copy: 'Copy link',
       copied: 'Link copied',
       copyFailed: 'Copy the link yourself:',
-      hint: 'In Google Calendar, add a calendar from URL and paste the copied link.',
+      hint: 'In Google Calendar, add a calendar “From URL” and paste the copied link.',
     },
     remind: {
       title: 'Reminders',
-      channels: 'They come as a private message from the bot on Discord. You can find them all on the page',
-      noChannel: 'Bot messages are turned off, so nothing will reach you. Turn them on on the page',
+      channels: 'They come as a private message from the bot on Discord. You can find them all under',
+      noChannel: 'Bot messages are turned off, so nothing will reach you. Turn them on under',
       login: 'Sign in and we will remind you when this event starts.',
       ended: 'This event will not repeat.',
     },
@@ -1080,7 +1082,7 @@ export const en: Dict = {
     basisHint: 'Game events follow UTC – in our time they shift by an hour when daylight saving time changes.',
     duration: 'Duration',
     durationHint: 'Empty = no end.',
-    discord: 'Reminders to the Discord channel',
+    discord: 'Reminders in the Discord channel',
     noWebhook: 'The webhook is not set up – nothing goes to the channel yet.',
     mention: 'Mention role',
     playerTimes: 'Times for players',
@@ -1163,7 +1165,7 @@ export const en: Dict = {
     sections: [
       {
         title: 'Who runs the website',
-        text: 'The website is run by Gether as a private, non-commercial fan site. Contact him on Discord.',
+        text: 'The website is run by Gether as a private, non-commercial fan site. You can contact Gether on Discord.',
         list: [],
       },
       {
@@ -1174,7 +1176,7 @@ export const en: Dict = {
           'The chosen language in browser storage (kd1035.lang) – only if you use the language switch or choose a language on My account.',
           'Commanders you mark in “What can I build” (kd1035.commanders) – only in your browser’s storage, never sent to the server.',
           'Fonts, images and scripts of the website come from our server, not from third-party services.',
-          'Forum: posts are anonymous – with a thread or message we store no account, no IP and nothing that would reveal the author (only the text, the time, “Anonymous 1, 2…” in the thread and the number of likes). They stay until the author or the superadmin deletes them; deleting your account does not delete them, because they are not linked to it. Exception: if an approved player turns on “Under my name”, we store the message with their account and everyone sees their in-game name and avatar with it; after the account is deleted, the message stays without a name.',
+          'Forum: posts are anonymous – with a thread or message we store no account, no IP and nothing that would reveal the author (only the text, the time, “Anonymous 1, 2…” in the thread and the number of likes). They stay until the author or the superadmin deletes them; deleting your account does not delete them, because they are not linked to it. Exception: if an approved player switches to posting under their own name, we store the message with their account and everyone sees their in-game name and avatar with it; after the account is deleted, the message stays without a name.',
           'Cookie kd1035_forum – only if you post on the forum: which messages and threads are yours (so you can edit and delete them), which you liked and when you last posted (the 5-minute pause). It is signed, lives only in your browser, the server does not store it, and it is valid for 90 days. Read threads (kd1035.forum.seen) and unsent drafts are only in browser storage.',
           'To fight spam, the forum counts messages from one IP address only in the server’s memory while it runs – it never writes the address anywhere.',
         ],
@@ -1189,9 +1191,9 @@ export const en: Dict = {
           'Language of the website and of the bot’s messages – at first the language of the website where you first sign in; you can change it on My account or with the language switch in the header.',
           'When you registered and last signed in.',
           'When you agreed to the terms of use and to which version.',
-          'Whether the administrator approved you – a new player can add marches and a KvK sign-up only after approval – and whether he hid you as inactive in his list of players (only he sees that).',
+          'Whether the administrator approved you – a new player can add marches and a KvK sign-up only after approval – and whether you were hidden as inactive in the administrator’s list of players (only the administrator sees that).',
           'Cookie sessionid – keeps you signed in for 2 weeks, set right at the start of signing in.',
-          'Hall of Fame – if the leadership honours you or puts you in the corner of shame (mascots, top zero), approved players see your name, Discord avatar and a photo if the superadmin uploads one. The photo is stored on our server without metadata, is not public and is in the weekly backups; it disappears when the superadmin removes it or when you delete your account. When the leadership saves the hall to the archive (Hall of Legends), your name and count are stored there – without photo, avatar or link to your account. The leadership may also post the weekly ranking of Fort Destroyers (name, number of forts and Discord avatar – not the hall photo) in the hall-of-fame channel on our Discord server.',
+          'Hall of Fame – if the leadership honors you or puts you in the corner of shame (mascots, top zero), approved players see your name, Discord avatar and a photo if the superadmin uploads one. The photo is stored on our server without metadata, is not public and is in the weekly backups; it disappears when the superadmin removes it or when you delete your account. When the leadership saves the hall to the archive (Hall of Legends), your name and count are stored there – without photo, avatar or link to your account. The leadership may also post the weekly ranking of Fort Destroyers (name, number of forts and Discord avatar – not the hall photo) in the hall-of-fame channel on our Discord server.',
         ],
       },
       {
@@ -1213,7 +1215,7 @@ export const en: Dict = {
           'The chosen events, reminder times, message language and whether you want them on Discord.',
           'A record of sent reminders for 30 days, so none arrives twice.',
           'If your marches have a wrong pair or formation, the administrator can have the bot send you a private message about what to fix (only if bot messages are on). We keep the text, who sent it and when for 30 days.',
-          'When the administrator approves you, the bot sends you one short message that you can start (only if bot messages are on).',
+          'When the administrator approves you, the bot sends you one short message that you can get started (only if bot messages are on).',
           'Alarms – your text, the time and when the bot should message you.',
         ],
       },
@@ -1221,28 +1223,28 @@ export const en: Dict = {
         title: 'KvK sign-ups and marches',
         text: 'If you fill them in, we store:',
         list: [
-          'KvK sign-ups – role (rally, garrison), troop type, commanders and their skills, equipment set up, formation and inscriptions, armament bonuses, a note and your rough estimate of how much you spend on KvK and when you are online.',
-          'Marches on the Marches page – type, commanders and their skills, armament bonuses and equipment set up, formation and inscriptions.',
+          'KvK sign-ups – role (rally, garrison), troop type, commanders and their skills, the equipment, formation and inscriptions you set up, armament bonuses, a note and your rough estimate of how much you spend on KvK and when you are online.',
+          'Marches on the Marches page – type, commanders and their skills, armament bonuses and the equipment, formation and inscriptions you set up.',
           'We no longer store screenshots of sign-ups and marches – older ones were deleted and disappear from backups within 8 weeks.',
-          'Your current power, if you enter it on My account. For the KvK evaluation the administrator (or leaders he allows) can also enter it, together with whether you have only T4 troops, a manual adjustment of your required acclaim, whether you missed the required acclaim last KvK and your current KvK acclaim.',
+          'Your current power, if you enter it on My account. For the KvK evaluation the administrator (or leaders with permission) can also enter it, together with whether you have only T4 troops, a manual adjustment of your required acclaim, whether you fell short of the required acclaim last KvK and your current KvK acclaim.',
           'VIP level, kill points and highest acclaim, if you enter them on My account, and the day you last changed them.',
         ],
       },
       {
-        title: 'Why and who sees it',
+        title: 'Why we store it and who sees it',
         text: 'So the leadership knows who you are, you get the reminders you turned on, and the leadership can build KvK teams.',
         list: [
-          'The website administrator (Gether) sees the data in the admin. When you sign in for the first time, the bot sends him your name and ID on Discord (without Discord only your in-game name), so he can approve you.',
-          'If you break the kingdom’s rules, the leadership can record a violation (strike) – the date, the reason and who recorded it. While a strike is active, all approved players see your name, avatar, strike and how long the penalty lasts on the Violations page; only the administrator and the leaders he allows see the reason. Older violations are deleted after a period the administrator sets (1 year at the start).',
-          'The administrator can write notes to events, such as the players’ ranking after an event (in-game names and results). Only he sees them and they stay until he deletes them.',
+          'The website administrator (Gether) sees the data in the admin. When you sign in for the first time, the bot sends the administrator your name and ID on Discord (without Discord only your in-game name), so you can be approved.',
+          'If you break the kingdom’s rules, the leadership can record a violation (strike) – the date, the reason and who recorded it. While a strike is active, all approved players see your name, avatar, strike and how long the penalty lasts on the Violations page; only the administrator and leaders with permission see the reason. Older violations are deleted after a period the administrator sets (1 year at the start).',
+          'The administrator can write notes to events, such as the players’ ranking after an event (in-game names and results). Only the administrator sees them and they stay until deleted.',
           'KvK sign-ups and your marches are also seen by the leaders the administrator allows to review them (R4) – together with your in-game name, Discord name, avatar and ID; they also see who has not signed up for KvK yet.',
           'The leadership can copy the list of sign-ups (in-game name, role, troops, commanders and formation) to Discord, where it plans KvK.',
           'If you choose “All players” for your marches, all approved players signed in on the website also see them, with your in-game name, Discord name and avatar (the Players’ marches page). You can change this at any time.',
-          'Until the administrator approves you, or if he withdraws the approval, your marches and sign-ups stay stored, but only he sees them.',
-          'From your marches (and power, if entered) the website calculates an estimated KvK acclaim. The estimate and the entered power, T4 and missed acclaim from the last KvK are seen only by the administrator and the leaders he allows to evaluate (they see approved players only); you see your own power on My account. Who changed the evaluation variables or a player’s entered power, T4 and missed acclaim, and when, is recorded in a history only the administrator sees; records are deleted after 180 days. When the leadership publishes the required acclaim, all approved players see, for approved players, the name, avatar, number of marches, power (as it was when published), recommended power and required acclaim, along with the current acclaim entered by the leadership and what percentage of the required acclaim is met – not the marches.',
+          'Until the administrator approves you, or if the approval is withdrawn, your marches and sign-ups stay stored, but only the administrator sees them.',
+          'From your marches (and power, if entered) the website calculates an estimated KvK acclaim. The estimate, the entered power, T4 and whether you fell short of the required acclaim last KvK are seen only by the administrator and leaders with permission to evaluate (they see approved players only); you see your own power on My account. Who changed the evaluation variables or a player’s entered power, T4 or last KvK shortfall, and when, is recorded in a history only the administrator sees; records are deleted after 180 days. When the leadership publishes the required acclaim, all approved players see, for approved players, the name, avatar, number of marches, power (as it was when published), recommended power and required acclaim, along with the current acclaim entered by the leadership and what percentage of the required acclaim is met – not the marches.',
           'Your VIP level, kill points and highest acclaim are seen only by you (Account overview on the Marches page) and the administrator in the admin.',
           'Likes and hearts under the picture on the home page are stored with your account – others see only the counts, only the administrator sees who gave them. Click again to remove them.',
-          'We publish, sell or share nothing – except with the services in the next section.',
+          'We do not publish, sell or share anything – except with the services in the next section.',
         ],
       },
       {
@@ -1268,7 +1270,7 @@ export const en: Dict = {
       },
       {
         title: 'Your options',
-        text: 'Change your in-game name on My account, marches on the Marches page, reminders and alarms on the Event reminders page, and cancel a KvK sign-up on the KvK sign-up page.',
+        text: 'You can change your in-game name on My account, marches on the Marches page, reminders and alarms on the Event reminders page, and cancel a KvK sign-up on the KvK rally / garrison page.',
         list: [
           'The Delete account button immediately deletes all the data about you listed above except your name in the Hall of Fame archive; it disappears from backups within 8 weeks. Leadership accounts are deleted by the administrator.',
           'To get a copy of your data or correct it, ask the leadership on Discord.',
@@ -1328,7 +1330,7 @@ export const en: Dict = {
     ingame: {
       label: 'In-game name',
       hint: 'Your name in Rise of Kingdoms, so the leadership knows who you are.',
-      required: 'Set your in-game name first – the leadership uses it to recognise you in marches and in KvK.',
+      required: 'Set your in-game name first – the leadership uses it to recognize you in marches and in KvK.',
       save: 'Save',
       saved: 'Saved.',
       failed: 'Could not save. Try again.',
@@ -1348,9 +1350,9 @@ export const en: Dict = {
     // the game's numbers for the account overview on /marche
     stats: {
       title: 'Game data',
-      hint: 'The leadership also sees your power for KvK, the other numbers only you.',
+      hint: 'The leadership also sees your power for KvK, the other numbers are visible only to you.',
       powerHint: 'In millions or as in the game',
-      powerLocked: 'Power is locked right now – the leadership changes it.',
+      powerLocked: 'Power is locked right now – only the leadership can change it.',
       kpHint: 'In billions (8.8) or 8.8B',
       acclaimHint: 'In millions (79.5) or 79.5M',
       vip: 'VIP level',
@@ -1380,7 +1382,7 @@ export const en: Dict = {
       login: 'Sign in',
       signup: 'New account',
       name: 'In-game name',
-      nameHint: 'Exactly as in Rise of Kingdoms – the leadership recognises you by it and you sign in with it.',
+      nameHint: 'Exactly as in Rise of Kingdoms – the leadership recognizes you by it and you sign in with it.',
       code: 'Code from the leadership',
       password: 'Password',
       newPassword: 'New password',
@@ -1390,7 +1392,7 @@ export const en: Dict = {
       submit: { login: 'Sign in', signup: 'Create account', reset: 'Set password' },
       forgot: 'Forgot your password?',
       back: 'Back to sign-in',
-      resetLead: 'Message the leadership in the game or on Discord – they give you a one-time code, valid for 3 days.',
+      resetLead: 'Message the leadership in the game or on Discord – they will give you a one-time code, valid for 3 days.',
       invalid: {
         login: 'Wrong in-game name or password.',
         signup: 'Could not create the account. Try again.',
@@ -1398,7 +1400,7 @@ export const en: Dict = {
       },
       errors: {
         required: 'Fill in all fields.',
-        name: 'The in-game name must have 2 to 32 characters.',
+        name: 'The in-game name must be 2 to 32 characters long.',
         name_taken: 'This in-game name already has an account on the website. If it is yours, sign in or message the leadership.',
         full: 'Registration without Discord is full right now – the leadership approves the waiting players first. Try again later or sign in with Discord.',
         throttled: 'Too many attempts. Try again later.',
@@ -1407,11 +1409,11 @@ export const en: Dict = {
       },
       // the password rules of the server (Django's validators)
       rules: {
-        password_too_short: 'The password must have at least 8 characters.',
+        password_too_short: 'The password must be at least 8 characters long.',
         password_too_common: 'This password is too common.',
         password_entirely_numeric: 'The password cannot be only digits.',
         password_too_similar: 'The password is too similar to the in-game name.',
-        password_too_long: 'The password can have at most 128 characters.',
+        password_too_long: 'The password can be at most 128 characters long.',
         required: 'Enter a password.',
         invalid: 'This password cannot be used.',
       },
@@ -1421,12 +1423,12 @@ export const en: Dict = {
       change: 'Change password',
       current: 'Current password',
       save: 'Save password',
-      changed: 'The password is changed.',
+      changed: 'Password changed.',
       // under the Discord button on /kvk and /marche
       other: 'Sign in without Discord',
       // the same account linked to Discord
       link: 'Link with Discord',
-      linkHint: 'You keep everything – marches, sign-ups and approval. Then you sign in with Discord and the bot sends you reminders.',
+      linkHint: 'You keep everything – marches, sign-ups and approval. From then on you sign in with Discord and the bot sends you reminders.',
       linked: 'The account is linked with Discord. From now on you sign in with Discord.',
       linkTaken: 'This Discord account already has its own account on the website. Message the leadership.',
     },
@@ -1452,7 +1454,7 @@ export const en: Dict = {
       blocked:
         'The bot cannot message you. You must be on our Discord server and allow direct messages from server members.',
       join: 'Join Discord',
-      unavailable: 'Discord is not responding right now, try later.',
+      unavailable: 'Discord is not responding right now, try again later.',
       throttled: 'Try again in a few minutes.',
     },
     // the newest reminder the bot sent did not arrive ({date} = when); the reason is test.blocked or `other`
@@ -1460,7 +1462,7 @@ export const en: Dict = {
       title: 'Your last reminder did not arrive ({date}).',
       other: 'Discord did not accept it. Send yourself a test message to see if it works now.',
     },
-    empty: 'No events are scheduled yet.',
+    empty: 'No events scheduled yet.',
     error: 'Could not load the reminders. Try again in a moment.',
     mine: 'My reminders',
     mineEmpty: 'You have none yet. Here is how:',
@@ -1503,7 +1505,7 @@ export const en: Dict = {
     },
     // the superadmin's tab: reminders posted in the kingdom's Discord channel
     channel: {
-      tabs: 'Kind of reminders',
+      tabs: 'Reminder type',
       mineTab: 'Mine',
       tab: 'Discord channel',
       title: 'Channel messages',
@@ -1516,14 +1518,14 @@ export const en: Dict = {
       // "send me a preview": the next channel message as a private DM (the reasons = PreviewResult)
       preview: {
         send: 'Send me a preview',
-        hint: 'Sends the next channel message only to you, privately, without @everyone. A date type set later still changes the real message.',
+        hint: 'Sends the next channel message only to you, privately, without @everyone. If you set the type of that date later, the real message will change.',
         result: {
           ok: 'Preview sent – check your direct messages on Discord.',
           no_date: 'The event has no next date, there is nothing to preview.',
           no_discord: 'You signed in with a password, without Discord – the preview has nowhere to go. Sign in with Discord.',
           bot_off: 'The bot is not set up (DISCORD_BOT_TOKEN) – the preview cannot be sent.',
           blocked: 'The bot cannot message you – allow direct messages from server members.',
-          unavailable: 'Discord is not responding right now, try later.',
+          unavailable: 'Discord is not responding right now, try again later.',
           throttled: 'Try again in a moment.',
         },
       },

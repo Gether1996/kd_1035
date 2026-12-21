@@ -16,6 +16,7 @@ import {
 } from '@angular/core';
 import { EventsAdminApi, ManageData, ManagedEvent } from '../../../core/events-admin-api';
 import { I18n } from '../../../core/i18n/i18n';
+import { dayMonthOf, dayMonthOfIso } from '../../../core/i18n/dates';
 import { EventIcon } from '../../../shared/event-icon';
 import { Icon } from '../../../shared/icon';
 import { KINGDOM_ZONE, toInstant, wallClock, zoneOf } from './zone';
@@ -88,7 +89,7 @@ export class DateDialog {
     const day =
       shown.date === this.date()
         ? ''
-        : `${Number(shown.date.slice(8))}. ${Number(shown.date.slice(5, 7))}. `;
+        : `${dayMonthOfIso(shown.date, this.i18n.locale())} `;
     const time = utcBasis
       ? `${day}${shown.time} ${this.t().zones.local}`
       : `UTC ${day}${shown.time}`;
@@ -123,8 +124,7 @@ export class DateDialog {
 
   /** "14. 10. 2026" */
   protected dayOf(iso: string): string {
-    const date = new Date(iso);
-    return `${date.getDate()}. ${date.getMonth() + 1}. ${date.getFullYear()}`;
+    return dayMonthOf(new Date(iso), this.i18n.locale(), true);
   }
 
   constructor() {
@@ -150,7 +150,7 @@ export class DateDialog {
     const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(
       date,
     );
-    return `${weekday} ${date.getDate()}. ${date.getMonth() + 1}. ${time}`;
+    return `${weekday} ${dayMonthOf(date, locale)} ${time}`;
   }
 
   protected close(): void {

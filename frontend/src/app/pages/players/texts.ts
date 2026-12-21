@@ -207,13 +207,13 @@ export const PLAYERS_TEXTS = {
     autoOn: 'A new player is approved right away, no Discord message is sent. Players already waiting stay pending.',
     autoOff: 'You approve new players yourself and get a Discord message about each one.',
     powerLock: 'Lock power',
-    powerLockOn: 'Players cannot change their power, leadership enters it in the evaluation.',
+    powerLockOn: 'Players cannot change their power, the leadership enters it in the evaluation.',
     powerLockOff: 'Players change their power on My account.',
     legend: 'What the switches mean',
     flags: {
       approved: {
         short: 'Approved',
-        label: 'Approved – adds marches and KvK sign-ups',
+        label: 'Approved – can add marches and KvK sign-ups',
         tip: 'Adds marches and KvK sign-ups, sees other players’ marches and the published required acclaim.',
       },
       reviewer: {
@@ -229,7 +229,7 @@ export const PLAYERS_TEXTS = {
       violations_manager: {
         short: 'Violations',
         label: 'Violations',
-        tip: 'Adds and deletes players’ yellow cards.',
+        tip: 'Adds and deletes players’ violations.',
       },
       inactive: {
         short: 'Inactive',
@@ -247,7 +247,7 @@ export const PLAYERS_TEXTS = {
       tag: 'no Discord',
       code: 'New password code',
       codeIs: 'Code:',
-      until: 'valid until {date}, once. Send it to them in the game or by message.',
+      until: 'valid until {date}, for one use. Send it to them in the game or in a message.',
       delete: 'Delete',
       confirm: 'Really delete?',
     },
@@ -277,7 +277,7 @@ export const PLAYERS_TEXTS = {
       garrison: 'Garrison',
       none: 'No rally / garrison',
     },
-    lastLogin: 'last {date}',
+    lastLogin: 'last seen {date}',
     // English has no "few" form: 2–4 and 5+ are the same
     marchCount: ['{n} march', '{n} marches', '{n} marches'],
     kvk: 'KvK {roles}',
@@ -285,8 +285,8 @@ export const PLAYERS_TEXTS = {
     issuesHint: 'wrong pair, formation or armament bonuses for the KvK evaluation',
     noMatch: 'No such player here.',
     empty: 'No player has signed in yet.',
-    loadError: 'The players could not be loaded.',
-    failed: 'The change could not be saved. Try again.',
+    loadError: 'Could not load the players.',
+    failed: 'Could not save the change. Try again.',
   },
 };
 

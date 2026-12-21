@@ -63,7 +63,7 @@ GUIDE_PAGE_TEXT = {
         'categories': {'commanderi': 'Commanders', 'vybava': 'Equipment', 'eventy': 'Events', 'tipy': 'Tips and tricks'},
         'not_found': (
             'This page does not exist',
-            'The link is probably outdated or has a typo – go on to the home page or the guides.',
+            'The link is probably outdated or has a typo – continue to the home page or the guides.',
         ),
     },
 }

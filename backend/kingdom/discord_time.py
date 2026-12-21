@@ -41,6 +41,14 @@ IN = {'sk': 'o {span}', 'cs': 'za {span}', 'en': 'in {span}'}
 NOW = {'sk': 'teraz', 'cs': 'teď', 'en': 'now'}
 DAYS = {'sk': ('deň', 'dni', 'dní'), 'cs': ('den', 'dny', 'dní'), 'en': ('day', 'days', 'days')}
 
+# the usual text of an event in the channel, stored with the event; whichever language it was stored in, the message
+# goes out in the website's (Gether 22. 12. 2026: "dc upozornenia multilanguage") – a text Gether wrote stays as it is
+STANDARD_MESSAGES = {
+    'sk': '**{name}** začína {start} ({relative}).',
+    'cs': '**{name}** začíná {start} ({relative}).',
+    'en': '**{name}** starts {start} ({relative}).',
+}
+
 
 def lang_of(lang: str) -> str:
     return lang if lang in WEEKDAYS else 'sk'

@@ -160,7 +160,7 @@ export class EventDialog {
     const o = this.occurrence();
     if (!o) return '';
     const locale = this.i18n.locale();
-    const day = (date: Date) => `${numericDay(dayKey(date, 'UTC'))} ${clock(date, locale, 'UTC')}`;
+    const day = (date: Date) => `${numericDay(dayKey(date, 'UTC'), locale)} ${clock(date, locale, 'UTC')}`;
     const start = new Date(o.start);
     if (!o.end) return day(start);
     const end = new Date(o.end);

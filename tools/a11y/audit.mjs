@@ -3,6 +3,7 @@
 //   PAGES=/,/kalendar           paths, comma separated (default: every public page, plus /ucet, /pripomienky and /hraci when signed in)
 //   SIZES=360x780,1280x800      viewports (default 360x780 and 1280x800)
 //   STATES=0                    skip the interactive states (event dialog, commander finder, mobile menu, search)
+//   DESIGN=jade                 another design of the website (docs/dizajny.md)
 //   SESSION=<sessionid>         signed in as that user (audit.sh --player / --superuser makes a test player)
 // Interactive states, each audited only inside the part it opens:
 //   dialog  calendar pages: the first event (month bar or agenda row) clicked, <dialog> open
@@ -134,6 +135,7 @@ for (const path of PAGES) {
   for (const [width, height] of SIZES) {
     const size = `${width}x${height}`;
     const context = await browser.newContext({ viewport: { width, height } });
+    if (process.env.DESIGN) await context.addInitScript((id) => localStorage.setItem('kd1035.design', id), process.env.DESIGN);
     if (SESSION) await context.addCookies([{ name: 'sessionid', value: SESSION, url: BASE }]);
     let page = await load(context, path);
     await audit(page, path, size);

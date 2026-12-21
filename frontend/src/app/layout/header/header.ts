@@ -105,6 +105,8 @@ export class Header {
         : []),
       // the superadmin's list of players (Gether 20. 10. 2026)
       ...(this.auth.user()?.is_superuser ? [{ label: t.players, link: this.i18n.path('players'), icon: 'crown' as const }] : []),
+      // the look of the website (Gether 21. 12. 2026)
+      ...(this.auth.user()?.is_superuser ? [{ label: t.design, link: this.i18n.path('design'), icon: 'palette' as const }] : []),
     ];
   });
 

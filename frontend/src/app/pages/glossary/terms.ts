@@ -1,4 +1,5 @@
 import { GuideCategory } from '../../core/i18n/i18n';
+import { INSTANCE } from '../../core/instance';
 
 export type TermGroup = 'kingdom' | 'battle' | 'account' | 'alliance';
 
@@ -32,8 +33,8 @@ export const TERMS: Term[] = [
     term: 'KD',
     full: 'Kingdom',
     group: 'kingdom',
-    sk: 'Kráľovstvo – herný server s vlastným číslom. Naše je KD 1035.',
-    cs: 'Království – herní server s vlastním číslem. Naše je KD 1035.',
+    sk: `Kráľovstvo – herný server s vlastným číslom. Naše je KD ${INSTANCE.kd}.`,
+    cs: `Království – herní server s vlastním číslem. Naše je KD ${INSTANCE.kd}.`,
     en: 'Kingdom – a game server with its own number.',
   },
   {
@@ -93,7 +94,7 @@ export const TERMS: Term[] = [
     group: 'kingdom',
     sk: 'Koleso šťastia – za gemy točíš o sochy legendárneho commandera.',
     cs: 'Kolo štěstí – za gemy točíš o sochy legendárního commandera.',
-    en: 'You spin it with gems for sculptures of a legendary commander.',
+    en: 'A wheel you spin with gems for sculptures of a legendary commander.',
     guide: { category: 'eventy', slug: 'wheel-of-fortune' },
   },
   {
@@ -176,7 +177,7 @@ export const TERMS: Term[] = [
     group: 'battle',
     sk: 'Schopnosť commandera. Vylepšuje sa sochami, „5-5-5-5“ znamená všetky štyri skilly na maxime.',
     cs: 'Schopnost commandera. Vylepšuje se sochami, „5-5-5-5“ znamená všechny čtyři skilly na maximu.',
-    en: 'A commander’s ability. Upgraded with sculptures, “5-5-5-5” means all four skills maxed.',
+    en: 'A commander’s ability, upgraded with sculptures. “5-5-5-5” means all four skills are maxed.',
   },
   {
     id: 'combo',
@@ -246,7 +247,7 @@ export const TERMS: Term[] = [
     group: 'account',
     sk: 'Radnica – hlavná budova mesta, jej úroveň (CH1–CH25) odomyká ostatné budovy.',
     cs: 'Radnice – hlavní budova města, její úroveň (CH1–CH25) odemyká ostatní budovy.',
-    en: 'The main building of your city, its level (CH1–CH25) unlocks the other buildings.',
+    en: 'The main building of your city. Its level (CH1–CH25) unlocks the other buildings.',
   },
   {
     id: 'vip',
@@ -254,7 +255,7 @@ export const TERMS: Term[] = [
     group: 'account',
     sk: 'Úroveň VIP dáva trvalé bonusy a dennú truhlicu. Zvyšuje sa VIP bodmi.',
     cs: 'Úroveň VIP dává trvalé bonusy a denní truhlu. Zvyšuje se VIP body.',
-    en: 'The VIP level gives permanent bonuses and a daily chest. It rises with VIP points.',
+    en: 'Your VIP level gives permanent bonuses and a daily chest. You raise it with VIP points.',
   },
   {
     id: 'ap',
@@ -291,7 +292,7 @@ export const TERMS: Term[] = [
     group: 'account',
     sk: 'Vedľajší účet hráča, ktorý zbiera suroviny pre hlavný účet (main).',
     cs: 'Vedlejší účet hráče, který sbírá suroviny pro hlavní účet (main).',
-    en: 'A player’s secondary account that gathers resources for the main account (main).',
+    en: 'A player’s secondary account that gathers resources for the main one.',
   },
   {
     id: 'primary-secondary',

@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { Alarm, AlarmError, AlarmsApi } from '../../core/alarms-api';
 import { I18n } from '../../core/i18n/i18n';
+import { monthStyle } from '../../core/i18n/dates';
 import { Icon } from '../../shared/icon';
 import { duration } from './format';
 
@@ -144,7 +145,7 @@ export class Alarms {
     return new Intl.DateTimeFormat(this.i18n.locale(), {
       weekday: 'short',
       day: 'numeric',
-      month: 'numeric',
+      month: monthStyle(this.i18n.locale()),
       hour: '2-digit',
       minute: '2-digit',
     }).format(new Date(date));

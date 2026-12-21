@@ -73,7 +73,7 @@ export class MarchBuild {
   protected readonly failed = this.armory.failed;
   protected readonly icon = marchIcon;
   protected readonly pieceIcons = ARMAMENT_ICONS;
-  protected readonly bonus = formatBonus;
+  protected readonly bonus = (value: number | null | undefined) => formatBonus(value, this.t().decimal);
   /** the red border: a pair, a formation or an armament bonus the KvK evaluation does not like */
   protected readonly hasProblem = computed(() => marchHasProblem(this.march()));
 

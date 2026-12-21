@@ -23,7 +23,7 @@ export const SEARCH_TEXTS = {
     groups: { pages: 'Stránky', guides: 'Návody', glossary: 'Slovník pojmů', commanders: 'Commandeři', events: 'Eventy' },
   },
   en: {
-    title: 'Search the site',
+    title: 'Search the website',
     placeholder: 'E.g. MGE, Attila, rally, calendar',
     hint: 'Type at least two characters. Use the arrow keys to move through the results.',
     loading: 'Loading…',

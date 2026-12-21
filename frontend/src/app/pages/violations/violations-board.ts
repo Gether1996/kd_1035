@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { I18n } from '../../core/i18n/i18n';
+import { monthStyle } from '../../core/i18n/dates';
 import { Icon } from '../../shared/icon';
 import { StrikeMarks } from './strike-marks';
 import { VIOLATION_TEXTS } from './texts';
@@ -130,7 +131,7 @@ export class ViolationsBoard {
   }
 
   protected date(iso: string): string {
-    return new Intl.DateTimeFormat(this.i18n.locale(), { day: 'numeric', month: 'numeric', year: 'numeric' }).format(
+    return new Intl.DateTimeFormat(this.i18n.locale(), { day: 'numeric', month: monthStyle(this.i18n.locale()), year: 'numeric' }).format(
       new Date(iso + 'T12:00:00'),
     );
   }

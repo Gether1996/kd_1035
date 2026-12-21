@@ -9,6 +9,7 @@ import json
 from datetime import UTC, date, datetime
 from pathlib import Path
 
+from .discord_time import STANDARD_MESSAGES
 from .models import EVENING_BEFORE, KingdomEvent
 
 # The kingdom's events as Gether set them up in the dev database (8. 10. 2026: the rotation above switched on,
@@ -54,7 +55,7 @@ TEMPLATES = [
     ("Dhalruk's Puzzle Box", "Dhalruk's Puzzle Box", utc(2026, 10, 26), 56, 2, ''),
 ]
 
-MESSAGE = '**{name}** začína {start} ({relative}).'
+MESSAGE = STANDARD_MESSAGES['sk']  # sent in the website's language (events.render)
 
 # times offered to players for a game event starting at 00:00 UTC (Gether, 10. 10. 2026: no reminders at night)
 GAME_PLAYER_REMINDERS = [EVENING_BEFORE, 180]
@@ -154,11 +155,13 @@ def create_initial_events() -> list[str]:
 
 # the columns of INITIAL_EVENTS, in the file's order
 INITIAL_FIELDS = [
-    'name_sk', 'name_cs', 'icon', 'message', 'starts_at', 'duration_minutes', 'repeat_days', 'until', 'irregular',
-    'time_basis', 'reminders', 'mention_role_id', 'mention_role', 'notify_discord', 'show_on_web', 'player_reminders',
-    'guide', 'is_active',
+    'name_sk', 'name_cs', 'name_en', 'icon', 'message', 'starts_at', 'duration_minutes', 'repeat_days', 'until',
+    'irregular', 'time_basis', 'reminders', 'mention_role_id', 'mention_role', 'notify_discord', 'show_on_web',
+    'player_reminders', 'guide', 'is_active',
 ]  # fmt: skip
-VARIANT_FIELDS = ['name_sk', 'name_cs', 'icon', 'max_reward_sk', 'max_reward_cs', 'order']
+VARIANT_FIELDS = [
+    'name_sk', 'name_cs', 'name_en', 'icon', 'max_reward_sk', 'max_reward_cs', 'max_reward_en', 'order',
+]  # fmt: skip
 
 
 def export_initial_events() -> int:

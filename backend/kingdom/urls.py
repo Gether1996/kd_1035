@@ -1,9 +1,10 @@
 from django.urls import path, re_path
 
-from . import channel_api, manage_api, preview, views
+from . import channel_api, design_api, manage_api, preview, views
 
 urlpatterns = [
     path('health/', views.health),
+    path('design/', design_api.design),
     path('alliances/', views.AllianceList.as_view()),
     path('links/', views.SocialLinkList.as_view()),
     path('events/', views.EventCalendar.as_view()),

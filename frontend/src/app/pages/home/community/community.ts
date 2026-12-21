@@ -12,8 +12,8 @@ import { ScrollFx } from '../../../shared/scroll-fx';
   template: `
     <section class="section" id="community" appScrollFx>
       <div class="art" aria-hidden="true">
-        <img class="art__far" src="img/hero/far.svg" alt="" loading="lazy" decoding="async" />
-        <img class="art__mid" src="img/hero/mid.svg" alt="" loading="lazy" decoding="async" />
+        <div class="art__far"></div>
+        <div class="art__mid"></div>
       </div>
 
       <div class="container">

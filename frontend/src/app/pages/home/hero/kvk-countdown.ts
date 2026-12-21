@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { I18n } from '../../../core/i18n/i18n';
+import { monthStyle } from '../../../core/i18n/dates';
 import { INSTANCE } from '../../../core/instance';
 import { KINGDOM_ZONE } from '../../../core/kingdom-zone';
 import { plural } from '../../reminders/format';
@@ -84,7 +85,7 @@ export class KvkCountdown {
   protected readonly startText = computed(() =>
     new Intl.DateTimeFormat(this.i18n.locale(), {
       day: 'numeric',
-      month: 'numeric',
+      month: monthStyle(this.i18n.locale()),
       year: 'numeric',
       hour: 'numeric',
       minute: '2-digit',

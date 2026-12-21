@@ -4,6 +4,7 @@
 #   e.g. tools/e2e/run.sh                                   everything against the dev stack (:4200), all devices
 #        tools/e2e/run.sh --grep @smoke --project phone     quick: every page on a phone
 #        tools/e2e/run.sh --player                          also the signed-in pages (temporary test player)
+#        tools/e2e/run.sh DESIGN=jade --grep @layout        in another design (docs/dizajny.md)
 #        tools/e2e/run.sh --prod                            against the production stack (:9005, docker-compose.yml) –
 #                                                           adds status codes, cache headers, sitemap, link previews
 # Runs in the Playwright image (Chromium + WebKit), so it needs only Docker. Without Docker, see docs/qa.md
@@ -23,6 +24,7 @@ for arg in "$@"; do
   case "$arg" in
     --prod) base='http://host.docker.internal:9005' compose='docker-compose.yml' as=(-u app) envs+=(-e PROD=1) ;;
     --player) player=1 ;;
+    DESIGN=*) envs+=(-e "$arg") ;;
     *) args+=("$arg") ;;
   esac
 done

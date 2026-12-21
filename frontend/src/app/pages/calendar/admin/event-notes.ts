@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { EventNote, EventsAdminApi, eventNotesUrl } from '../../../core/events-admin-api';
 import { I18n } from '../../../core/i18n/i18n';
+import { monthStyle } from '../../../core/i18n/dates';
 import { copyText } from '../../../shared/copy-link';
 import { Icon } from '../../../shared/icon';
 import { NOTES_TEXTS } from './notes-texts';
@@ -68,7 +69,7 @@ export class EventNotes {
   protected day(iso: string): string {
     return new Intl.DateTimeFormat(this.i18n.locale(), {
       day: 'numeric',
-      month: 'numeric',
+      month: monthStyle(this.i18n.locale()),
       year: 'numeric',
       timeZone: 'UTC',
     }).format(new Date(iso));
@@ -79,7 +80,7 @@ export class EventNotes {
     if (new Date(note.updated_at).getTime() - new Date(note.created_at).getTime() < 60_000) return '';
     const at = new Intl.DateTimeFormat(this.i18n.locale(), {
       day: 'numeric',
-      month: 'numeric',
+      month: monthStyle(this.i18n.locale()),
       hour: '2-digit',
       minute: '2-digit',
     }).format(new Date(note.updated_at));

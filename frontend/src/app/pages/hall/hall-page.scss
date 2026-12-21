@@ -45,10 +45,10 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(180deg, rgba(7, 15, 31, 0.75), rgba(7, 15, 31, 0) 180px),
-    linear-gradient(180deg, rgba(7, 15, 31, 0) 55%, rgba(7, 15, 31, 0.35)),
-    url('/img/hall/tournament.svg') center top / cover no-repeat,
-    #24402a;
+    linear-gradient(180deg, rgba(var(--bg-rgb), 0.75), rgba(var(--bg-rgb), 0) 180px),
+    linear-gradient(180deg, rgba(var(--bg-rgb), 0) 55%, rgba(var(--bg-rgb), 0.35)),
+    var(--hall-arena) center top / cover no-repeat,
+    var(--hall-ground);
 }
 
 // the hall stands right in the arena – no card of its own
@@ -62,7 +62,10 @@
 .hall__empty {
   margin: 120px 0;
   text-align: center;
-  color: var(--text-dim);
+  // it stands on the sky of the arena
+  color: var(--text);
+  font-weight: 600;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 60%);
 }
 
 // ---------------------------------------------------------------- the colonnade
@@ -264,7 +267,7 @@
     column-gap: 6px;
     padding: 3px 6px;
     border-radius: 4px;
-    background: rgba(4, 9, 20, 0.55);
+    background: rgba(var(--ink-rgb), 0.55);
   }
 }
 
@@ -316,7 +319,7 @@
   border-radius: 50%;
   background: var(--bg-raised);
   box-shadow:
-    0 0 0 6px rgba(245, 196, 81, 0.14),
+    0 0 0 6px rgba(var(--gold-rgb), 0.14),
     0 10px 26px rgba(0, 0, 0, 0.6);
   overflow: hidden;
 
@@ -340,7 +343,7 @@
   padding: 6px 12px;
   border: 1px solid color-mix(in srgb, var(--gold-400) 35%, transparent);
   border-radius: 6px;
-  background: rgba(4, 9, 20, 0.85);
+  background: rgba(var(--ink-rgb), 0.85);
 }
 
 .pillar__name {
@@ -383,7 +386,7 @@
   height: 36px;
   border: 1px solid var(--line-strong);
   border-radius: 50%;
-  background: rgba(4, 9, 20, 0.6);
+  background: rgba(var(--ink-rgb), 0.6);
   color: var(--gold-300);
 
   .icon {

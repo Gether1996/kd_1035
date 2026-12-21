@@ -1,4 +1,5 @@
 import { HttpClient } from '@angular/common/http';
+import { monthStyle } from '../core/i18n/dates';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { I18n } from '../core/i18n/i18n';
@@ -210,7 +211,7 @@ export interface NoticePlayer {
       min-height: 24px;
       padding: 0 10px;
       border: 1px solid var(--line-strong);
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
       font: 600 0.75rem/1 var(--font-body);
       color: var(--gold-100);
     }
@@ -307,7 +308,7 @@ export class MarchNotices {
   protected date(iso: string): string {
     return new Intl.DateTimeFormat(this.i18n.locale(), {
       day: 'numeric',
-      month: 'numeric',
+      month: monthStyle(this.i18n.locale()),
       hour: 'numeric',
       minute: '2-digit',
       timeZone: KINGDOM_ZONE,

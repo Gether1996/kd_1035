@@ -6,7 +6,7 @@
   padding: 10px 16px;
   border-radius: var(--radius-sm);
   background: var(--gold-400);
-  color: #1d1405;
+  color: var(--on-gold);
   font-weight: 700;
   transform: translateY(-160%);
   transition: transform 0.25s var(--ease-out);
@@ -42,15 +42,11 @@ app-footer {
   // dissolves into the page towards the top, so text above it stays calm
   mask-image: linear-gradient(transparent, #000 60%);
 
-  img {
+  div {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    object-fit: cover;
     // the watchtower sits at 84 % of the artwork – keep it in the crop on narrow screens
-    object-position: 90% 100%;
+    background: no-repeat 90% 100% / cover;
     transform: translate3d(0, calc((1 - var(--progress, 1)) * var(--drift)), 0);
     will-change: transform;
   }

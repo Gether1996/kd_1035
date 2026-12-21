@@ -12,6 +12,7 @@ import {
   signal,
 } from '@angular/core';
 import { ArmoryIndex, InscriptionRarity } from '../../core/armory';
+import { I18n } from '../../core/i18n/i18n';
 import { MARCH_KINDS, MarchKind, March } from '../../core/kvk-api';
 import { Icon } from '../../shared/icon';
 import { fold } from '../../shared/search';
@@ -93,6 +94,7 @@ export class EvalSettingsTab {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  private readonly i18n = inject(I18n);
 
   protected readonly kinds = MARCH_KINDS;
   protected readonly rarities = RARITIES;
@@ -231,7 +233,7 @@ export class EvalSettingsTab {
     const s = this.settings();
     const sum = s.acclaim.benchmark * powerFactor(s, s.power.table[i], this.evaluation().benchmark.power) * marchFactor(s, i + 1);
     const step = s.acclaim.round || 1;
-    return new Intl.NumberFormat('sk-SK').format(Math.max(s.acclaim.minimum, Math.round(sum / step) * step));
+    return new Intl.NumberFormat(this.i18n.locale()).format(Math.max(s.acclaim.minimum, Math.round(sum / step) * step));
   }
 
   // ---------------------------------------------------------------- marches

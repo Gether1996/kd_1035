@@ -15,4 +15,7 @@ python manage.py ensure_superuser
 # another kingdom (KD_INSTANCE): its own alliance and links instead of KD 1035's seed, event texts in its language
 [ -z "$FRESH" ] || python manage.py init_instance
 
+# the website's design for nginx; the site works without it (the default look)
+python manage.py write_design || true
+
 exec "$@"

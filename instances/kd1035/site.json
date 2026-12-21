@@ -1,6 +1,7 @@
 {
   "id": "kd1035",
   "kd": "1035",
+  "community": "czsk",
   "langs": ["sk", "cs"],
   "defaultLang": "sk",
   "timeZone": "Europe/Bratislava",

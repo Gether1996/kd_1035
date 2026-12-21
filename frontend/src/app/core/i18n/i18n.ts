@@ -3,7 +3,7 @@ import { DOCUMENT, Injectable, PLATFORM_ID, computed, effect, inject, signal } f
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CanActivateChildFn, NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { DEFAULT_DICT, INSTANCE } from '../instance';
+import { DEFAULT_DICT, INSTANCE, TEXT_OVERRIDES } from '../instance';
 import { LANGS, Lang, isLang } from './langs';
 import type { Dict } from './sk';
 
@@ -24,6 +24,7 @@ export type Page =
   | 'evaluation'
   | 'players'
   | 'violations'
+  | 'design'
   | 'forum'
   | 'hall'
   | 'guides'
@@ -64,6 +65,7 @@ const FIXED_PATHS = {
   evaluation: '/vyhodnocovanie',
   players: '/hraci',
   violations: '/priestupky',
+  design: '/dizajn',
   forum: '/forum',
   hall: '/sien-slavy',
 } satisfies Partial<Record<Page, string>>;
@@ -96,7 +98,7 @@ const LOADERS: Record<Lang, () => Promise<Dict>> = {
   cs: () => import('./cs').then((m) => m.cs),
   en: () => import('./en').then((m) => m.en),
 };
-const dicts: Partial<Record<Lang, Dict>> = { [DEFAULT_LANG]: withKingdom(DEFAULT_DICT) };
+const dicts: Partial<Record<Lang, Dict>> = { [DEFAULT_LANG]: withKingdom(withOverrides(DEFAULT_DICT, TEXT_OVERRIDES[DEFAULT_LANG])) };
 const pending: Partial<Record<Lang, Promise<Dict>>> = {};
 /** bumped when a dictionary arrives, so I18n.t() recomputes */
 const loaded = signal(0);
@@ -109,7 +111,7 @@ export function loadDict(lang: Lang): Promise<Dict> {
   const ready = dicts[lang];
   if (ready) return Promise.resolve(ready);
   return (pending[lang] ??= LOADERS[lang]().then((dict) => {
-    dicts[lang] = withKingdom(dict);
+    dicts[lang] = withKingdom(withOverrides(dict, TEXT_OVERRIDES[lang]));
     loaded.update((n) => n + 1);
     return dicts[lang];
   }));
@@ -121,7 +123,16 @@ export const langReady: CanActivateChildFn = (_route, state) => {
   return dictLoaded(lang) || loadDict(lang).then(() => true);
 };
 
-/** "{kd}" in a dictionary → the kingdom's number (the English one is written for any kingdom). */
+/** The pack's own texts over the dictionary (general.ts for a kingdom that is not Czech-Slovak); lists are replaced whole. */
+export function withOverrides<T>(texts: T, overrides: unknown): T {
+  if (overrides === undefined) return texts;
+  if (typeof overrides !== 'object' || overrides === null || Array.isArray(overrides)) return overrides as T;
+  const out: Record<string, unknown> = { ...(texts as Record<string, unknown>) };
+  for (const [key, value] of Object.entries(overrides)) out[key] = withOverrides(out[key], value);
+  return out as T;
+}
+
+/** "{kd}" in a dictionary → the kingdom's number (no number is written in the texts). */
 function withKingdom(dict: Dict): Dict {
   const source = JSON.stringify(dict, (_key, value) => (typeof value === 'function' ? String(value) : value));
   return source.includes('{kd}') ? fill(dict) : dict;

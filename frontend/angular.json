@@ -35,6 +35,13 @@
               "@fontsource/barlow/500.css",
               "@fontsource/barlow/600.css",
               "@fontsource/barlow/700.css",
+              "@fontsource/metamorphous/400.css",
+              "@fontsource/yeseva-one/400.css",
+              "@fontsource/marcellus/400.css",
+              "@fontsource/alegreya-sans/400.css",
+              "@fontsource/alegreya-sans/500.css",
+              "@fontsource/alegreya-sans/700.css",
+              "@fontsource-variable/big-shoulders/index.css",
               "src/styles.scss"
             ],
             "server": "src/main.server.ts",

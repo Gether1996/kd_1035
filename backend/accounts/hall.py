@@ -24,6 +24,7 @@ from rest_framework.decorators import api_view, parser_classes, permission_class
 from rest_framework.parsers import JSONParser, MultiPartParser
 from rest_framework.response import Response
 
+from config import site
 from kingdom.discord import GOLD, UNCERTAIN, DiscordError, send
 
 from .kvk_views import IsSuperuser
@@ -401,10 +402,14 @@ def archive_delete(request, archive_id):
 # ---------------------------------------------------------------- the week of the fort destroyers (Gether 7. 11. 2026)
 
 
-def days(start, end) -> str:
-    """'27. 10. – 2. 11. 2026' – the year once at the end, at the start too when the week crosses New Year"""
+def days(start, end, lang: str = 'sk') -> str:
+    """'27. 10. – 2. 11. 2026' ('27 Oct – 2 Nov 2026' in English) – the year once at the end, at the start too when the
+    week crosses New Year"""
     if not start or not end:
         return ''
+    if lang == 'en':
+        first = f'{start.day} {start:%b}' + (f' {start.year}' if start.year != end.year else '')
+        return f'{first} – {end.day} {end:%b} {end.year}'
     first = f'{start.day}. {start.month}.' + (f' {start.year}' if start.year != end.year else '')
     return f'{first} – {end.day}. {end.month}. {end.year}'
 
@@ -435,16 +440,39 @@ def discord_avatar(entry: HallEntry, size: int) -> str:
     return player.avatar_url.replace('size=64', f'size={size}')
 
 
+FORTS_TEXTS = {
+    'sk': {
+        'title': '🏰 Ničitelia pevností',
+        'week': 'Týždeň **{when}**\n',
+        'about': 'Najviac zničených pevností za týždeň.',
+        'hall': 'Sieň slávy',
+    },
+    'cs': {
+        'title': '🏰 Ničitelé pevností',
+        'week': 'Týden **{when}**\n',
+        'about': 'Nejvíc zničených pevností za týden.',
+        'hall': 'Síň slávy',
+    },
+    'en': {
+        'title': '🏰 Fort destroyers',
+        'week': 'Week **{when}**\n',
+        'about': 'The most forts destroyed in a week.',
+        'hall': 'Hall of Fame',
+    },
+}
+
 # an empty field: the next ones start a new row
 BLANK = '\u200b'
 
 
 def forts_payload(entries: list[HallEntry], week: HallFortsWeek) -> dict:
-    """The new ranking for the channel "sieň slávy" with @everyone – Slovak, like the event messages. One card: the week,
-    the winner's Discord avatar on the right, the top 3 side by side and the 4th and 5th in the row under them
+    """The new ranking for the channel "sieň slávy" with @everyone – in the website's default language, like the
+    event messages. One card: the week, the winner's Discord avatar on the right, the top 3 side by side and the 4th and 5th in the row under them
     (Gether 7. 11. 2026: "prví traja vedľa seba a 4, 5 pod nimi" – Discord puts only text fields side by side, so the
     avatar is the winner's alone)."""
-    when = days(week.week_from, week.week_to)
+    lang = site.default_lang()
+    texts = site.pick(FORTS_TEXTS, lang)
+    when = days(week.week_from, week.week_to, lang)
     fields = []
     top = sum(1 for e in entries if e.place <= 3)
     for e in entries:
@@ -459,17 +487,17 @@ def forts_payload(entries: list[HallEntry], week: HallFortsWeek) -> dict:
             'inline': True,
         })
     embed = {
-        'title': '🏰 Ničitelia pevností',
-        'description': (f'Týždeň **{when}**\n' if when else '') + 'Najviac zničených pevností za týždeň.',
+        'title': texts['title'],
+        'description': (texts['week'].format(when=when) if when else '') + texts['about'],
         'color': GOLD,
         'fields': fields,
-        'footer': {'text': 'Sieň slávy · KD 1035'},
+        'footer': {'text': f"{texts['hall']} · {site.short_name()}"},
     }
     winner = discord_avatar(entries[0], 256) if entries else ''
     if winner:
         embed['thumbnail'] = {'url': winner}
     payload = {
-        'username': 'Kingdom 1035',
+        'username': site.site_name(),
         'content': '@everyone',
         'allowed_mentions': {'parse': ['everyone']},
         'embeds': [embed],

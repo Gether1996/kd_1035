@@ -13,6 +13,7 @@ describe('armament bonuses', () => {
     expect(type('12,')).toEqual([12, '12,']);
     expect(type('')).toEqual([null, '']);
     expect(formatBonus(46.5)).toBe('46,5');
+    expect(formatBonus(46.5, '.')).toBe('46.5');
     expect(formatBonus(25)).toBe('25');
     expect(formatBonus(null)).toBe('');
   });

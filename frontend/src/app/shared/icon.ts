@@ -43,6 +43,7 @@ export type IconName =
   | 'map'
   | 'menu'
   | 'messages-square'
+  | 'palette'
   | 'pencil'
   | 'pin'
   | 'plus'

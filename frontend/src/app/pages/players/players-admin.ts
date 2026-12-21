@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { I18n } from '../../core/i18n/i18n';
+import { monthStyle } from '../../core/i18n/dates';
 import { PLAYERS_TEXTS } from './texts';
 import { KINGDOM_ZONE } from '../../core/kingdom-zone';
 import { KvkApi, PlayerFlag, ReviewerRow } from '../../core/kvk-api';
@@ -367,7 +368,7 @@ export class PlayersAdmin {
     const k = this.t();
     const date = new Intl.DateTimeFormat(this.i18n.locale(), {
       day: 'numeric',
-      month: 'numeric',
+      month: monthStyle(this.i18n.locale()),
       year: 'numeric',
       hour: 'numeric',
       minute: '2-digit',
@@ -422,7 +423,7 @@ export class PlayersAdmin {
       const { code, until } = await this.api.resetCode(player.id);
       const date = new Intl.DateTimeFormat(this.i18n.locale(), {
         day: 'numeric',
-        month: 'numeric',
+        month: monthStyle(this.i18n.locale()),
         hour: 'numeric',
         minute: '2-digit',
         timeZone: KINGDOM_ZONE,

@@ -200,7 +200,7 @@ const cs: CrystalTechTexts = {
 
 const en: CrystalTechTexts = {
   title: 'Step by step',
-  hint: 'Pick your main troops and click a step – the tree shows which research to do and to what level. Click a research to see its detail.',
+  hint: 'Pick your main troops and click a step – the tree shows which technologies to research and to what level. Click a technology to see its details.',
   troops: { label: 'Main troops', infantry: 'Infantry', archer: 'Archers', cavalry: 'Cavalry', siege: 'Siege' },
   steps: 'Steps',
   step: 'Step {n}',
@@ -224,26 +224,26 @@ const en: CrystalTechTexts = {
     needLevel: 'Level {level}:',
     oneOf: 'one of',
     none: 'No requirements.',
-    close: 'Close detail',
+    close: 'Close details',
   },
   noBonus: '–',
-  simulator: 'Try your own order in the Crystal Tech simulator',
+  simulator: 'Try your own path in the Crystal Tech simulator',
   plan: [
     {
       title: 'Research Center to 21',
-      text: 'Before any research: Crystal Mine straight to 25 so it earns for the whole KvK. Research Center at 21 gives −3.3 % off the cost of all research, take it to 25 later.',
+      text: 'Before any research: Crystal Mine straight to 25 so it earns for the whole KvK. Research Center at 21 takes 3.3% off the cost of all research, take it to 25 later.',
     },
     {
       title: 'Cutting Corners I to 5',
-      text: 'First goal: −5 % off the cost of every further research. On the way you unlock attack, march speed and Call To Arms for your main troops.',
+      text: 'First goal: 5% off the cost of all further research. On the way you unlock attack, march speed and Call To Arms for your main troops.',
     },
     {
       title: 'Cutting Corners II to 10',
-      text: 'Another −10 %. With Research Center that makes −20 % in total – roughly 17 M crystals saved over the whole KvK.',
+      text: 'Another 10% off. With Research Center that makes 20% off in total – roughly 17M crystals saved over the whole KvK.',
     },
     {
       title: 'Cultural Exchange to 15',
-      text: 'Double favor and crystals from bastion tasks. Higher bastions speed up the Crystal Mine – the main source of crystals for the whole KvK.',
+      text: 'Double favor and crystals from bastion quests. Higher bastions speed up the Crystal Mine – the main source of crystals for the whole KvK.',
     },
     {
       title: 'Barbarian Bounties and Karuak Reports to 12',
@@ -251,22 +251,22 @@ const en: CrystalTechTexts = {
     },
     {
       title: 'Call To Arms I and II to 10',
-      text: 'Full march capacity. Research Center has to go to 25. More troops in battle also means a more expensive hospital.',
+      text: 'Full march capacity. Research Center has to go to 25. But more troops in battle also mean higher healing costs.',
     },
     {
       title: 'Special Concoctions I to 9',
-      text: 'Cheaper healing – for F2P and low spenders worth more than more attack. The path goes through defense and march speed of your main troops.',
+      text: 'Cheaper healing – for F2P and low spenders worth more than extra attack. The path goes through defense and march speed of your main troops.',
     },
     {
       title: 'Barbarian Bounties and Karuak Reports to 15',
-      text: 'Without them Larger Camps cannot go to 5, and so neither can the last level of Special Concoctions I.',
+      text: 'Without them you cannot take Larger Camps to 5, and so you cannot get the last level of Special Concoctions I either.',
     },
     {
       title: 'Special Concoctions II to 7',
-      text: 'Up to −40 % off healing cost in total. The path goes through health and march speed of your main troops – a regular F2P player gets here around Pass 7.',
+      text: 'Up to 40% off healing costs in total. The path goes through health and march speed of your main troops – a regular F2P player gets here around Pass 7.',
     },
     {
-      title: 'Then by your marches',
+      title: 'Then go by your marches',
       text: 'Attack, defense and health of the other types – always what gives the most % per crystal. Archer Expert and Surprise Strike are for big spenders.',
     },
   ],
@@ -289,7 +289,7 @@ const en: CrystalTechTexts = {
     Defense: 'defense',
     Health: 'health',
     'March Spd': 'march speed',
-    'Dmg & Red': 'damage against them and less from them',
+    'Dmg & Red': 'more damage to them, less from them',
   },
   troopOf: { Infantry: 'Infantry', Archer: 'Archers', Cavalry: 'Cavalry', Siege: 'Siege' },
 };

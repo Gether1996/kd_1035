@@ -26,17 +26,13 @@
     content: '';
     position: absolute;
     inset: 10% -10% 0;
-    background: radial-gradient(50% 60% at 50% 70%, rgba(255, 196, 107, 0.22), transparent 70%);
+    background: radial-gradient(50% 60% at 50% 70%, rgba(var(--sunset-rgb), 0.22), transparent 70%);
   }
 
-  img {
+  div {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    object-fit: cover;
-    object-position: 50% 62%;
+    background: no-repeat 50% 62% / cover;
     will-change: transform;
   }
 
@@ -48,12 +44,14 @@
   }
 }
 
-.art__far {
+.art .art__far {
+  background-image: var(--art-far);
   opacity: 0.55;
   transform: translate3d(0, calc((1 - var(--progress, 0.5)) * 90px), 0);
 }
 
-.art__mid {
+.art .art__mid {
+  background-image: var(--art-mid);
   opacity: 0.85;
   transform: translate3d(0, calc((1 - var(--progress, 0.5)) * 50px), 0);
 }
@@ -74,14 +72,14 @@
   padding: 20px 22px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: rgba(11, 23, 48, 0.9);
+  background: rgba(var(--raised-rgb), 0.9);
   transition:
     border-color 0.3s,
     background-color 0.3s;
 
   &:is(a):hover {
     border-color: var(--line-strong);
-    background-color: rgba(19, 39, 74, 0.85);
+    background-color: rgba(var(--panel-hi-rgb), 0.85);
 
     .link__arrow {
       transform: translateX(4px);

@@ -10,17 +10,13 @@ from django.db import transaction
 
 from config import site
 
+from .discord_time import STANDARD_MESSAGES
 from .event_templates import MESSAGE
 from .models import Alliance, KingdomEvent, Officer, SocialLink
 
 # what migration 0002 created for KD 1035
 KD1035_ALLIANCE = ('CS35', 'CZ/SK Legends')
 KD1035_LINKS = ('https://www.facebook.com/groups/550189483954751', 'https://discord.gg/NhwP6y9ssM')
-# the default channel text of the seeded events in other languages (kingdom.events.render fills it in)
-MESSAGES = {
-    'cs': '**{name}** začíná {start} ({relative}).',
-    'en': '**{name}** starts {start} ({relative}).',
-}
 
 
 @transaction.atomic
@@ -48,8 +44,8 @@ def apply_seed() -> list[str]:
             SocialLink.objects.create(**link)
             done.append(f'+ link {link["platform"]}')
 
-    message = MESSAGES.get(site.default_lang())
-    if message:
+    message = STANDARD_MESSAGES[site.default_lang()]
+    if message != MESSAGE:
         changed = KingdomEvent.objects.filter(message=MESSAGE).update(message=message)
         if changed:
             done.append(f'~ channel text of {changed} events')

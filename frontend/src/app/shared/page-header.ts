@@ -10,9 +10,9 @@ import { ScrollFx } from './scroll-fx';
   template: `
     <header class="masthead" appScrollFx="exit">
       <div class="masthead__art" aria-hidden="true">
-        <img src="img/hero/sky.svg" alt="" style="--speed: 0.5" />
-        <img src="img/hero/far.svg" alt="" style="--speed: 0.32" />
-        <img src="img/hero/mid.svg" alt="" style="--speed: 0.16" />
+        <div style="--speed: 0.5; background-image: var(--art-page-sky)"></div>
+        <div style="--speed: 0.32; background-image: var(--art-far)"></div>
+        <div style="--speed: 0.16; background-image: var(--art-mid)"></div>
       </div>
       <div class="container masthead__content">
         <app-breadcrumbs class="masthead__crumbs" [crumbs]="crumbs()" />

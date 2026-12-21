@@ -17,6 +17,7 @@ import { Router, RouterLink } from '@angular/router';
 import { MarchNotices } from '../../shared/march-notices';
 import { Auth } from '../../core/auth';
 import { I18n } from '../../core/i18n/i18n';
+import { monthStyle } from '../../core/i18n/dates';
 import { KINGDOM_ZONE } from '../../core/kingdom-zone';
 import { MARCH_KINDS, MarchKind, marchHasProblem } from '../../core/kvk-api';
 import { MarchCommander, MarchesApi, PlayerMarches, marchCommandersUrl } from '../../core/marches-api';
@@ -226,7 +227,7 @@ export class PlayersMarches {
   protected updated(iso: string): string {
     const date = new Intl.DateTimeFormat(this.i18n.locale(), {
       day: 'numeric',
-      month: 'numeric',
+      month: monthStyle(this.i18n.locale()),
       hour: '2-digit',
       minute: '2-digit',
       timeZone: KINGDOM_ZONE,

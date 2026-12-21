@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { cs } from './cs';
 import { en } from './en';
-import { I18n, loadDict, parseUrl } from './i18n';
+import { GENERAL } from './general';
+import { I18n, loadDict, parseUrl, withOverrides } from './i18n';
 import { pick } from './pick';
 import { sk } from './sk';
 
@@ -52,6 +53,19 @@ describe('dictionaries', () => {
   it('SK, CZ and EN have identical structure', () => {
     expect(shape(cs)).toEqual(shape(sk));
     expect(shape(en)).toEqual(shape(sk));
+  });
+
+  it('another kingdom reads nothing about Slovaks and Czechs, nor the number 1035 (general.ts)', () => {
+    const general = { sk: withOverrides(sk, GENERAL.sk), cs: withOverrides(cs, GENERAL.cs), en };
+    expect(shape(general.sk)).toEqual(shape(sk));
+    expect(shape(general.cs)).toEqual(shape(sk));
+    // the languages by name are fine (the switch, the event's "Názov (CZ)", the data protection offices)
+    const claims = /CZ\/SK|CS35|Slovák|Slovac|Čech[^a-z]|Češi|Czechs?\b|slovensk\S*[ -](a |či |alebo )?česk|česk\S*[ -](a |nebo )?slovensk|překladač|prekladač|(?<!kd)\b1035\b/;
+    const found = (value: unknown): string[] =>
+      typeof value === 'string'
+        ? claims.test(value) ? [value] : []
+        : value && typeof value === 'object' ? Object.values(value).flatMap(found) : [];
+    for (const lang of ['sk', 'cs', 'en'] as const) expect(found(general[lang]), lang).toEqual([]);
   });
 
   it('have no empty texts', () => {

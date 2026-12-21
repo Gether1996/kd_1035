@@ -31,7 +31,7 @@
   height: 26px;
   padding: 0 8px;
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--gold-300);
   font: 600 0.8125rem/1 var(--font-body);
 }
@@ -158,7 +158,7 @@
   min-height: 34px;
   padding: 0 12px;
   border: 1px solid var(--field-line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--field-bg);
   color: var(--text-dim);
   font: 600 0.875rem/1 var(--font-body);

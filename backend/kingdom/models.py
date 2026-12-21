@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
@@ -5,6 +6,9 @@ from django.utils import timezone
 
 discord_id_validator = RegexValidator(r'^[0-9]{5,24}$', 'Iba číslice (Developer Mode → pravý klik → Copy ID).')
 TWIN_EVENT_ERROR = 'Aktívny event s rovnakým názvom a prvým začiatkom už existuje – zmeň názov alebo čas.'
+
+# the looks of the website (docs/dizajny.md), the first is the default
+DESIGNS = ['dusk', 'fjord', 'oasis', 'jade', 'siege']
 
 # Not minutes: 18:00 in Bratislava on the day before the start (Gether, 10. 10. 2026). Game events start at 00:00 UTC,
 # so a fixed offset would ping at night – this one is 7 h before in winter and 8 h in summer. It sits among the minutes
@@ -436,3 +440,24 @@ class EventNotification(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class SiteSettings(models.Model):
+    """The look of the website (one row, Gether 21. 12. 2026): the superadmin picks one of the designs on /dizajn.
+    Kept on the server, so every visitor gets it; design_file.py hands it to nginx, which writes it into the pages."""
+
+    # ids of frontend/src/app/core/design.ts and frontend/src/designs.scss; empty = the default of the kingdom's pack
+    design = models.CharField('dizajn webu', max_length=16, blank=True, choices=[(d, d) for d in DESIGNS])
+
+    class Meta:
+        verbose_name = 'nastavenia webu'
+        verbose_name_plural = 'nastavenia webu'
+
+    def __str__(self):
+        return self.design or 'predvolený dizajn'
+
+    @classmethod
+    def current_design(cls) -> str:
+        """read without creating the row (a GET must not write); a design that no longer exists = the default"""
+        design = cls.objects.filter(pk=1).values_list('design', flat=True).first()
+        return design if design in DESIGNS else settings.INSTANCE.get('design') or DESIGNS[0]

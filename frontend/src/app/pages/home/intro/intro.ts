@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18n } from '../../../core/i18n/i18n';
+import { INSTANCE } from '../../../core/instance';
 import { Icon, IconName } from '../../../shared/icon';
 import { Reveal } from '../../../shared/reveal';
 import { Reactions } from './reactions';
@@ -39,20 +40,22 @@ import { Reactions } from './reactions';
           }
         </div>
 
-        <!-- the kingdom's own joke: a screenshot from the map (Gether 4. 11. 2026), pinned slightly askew -->
-        <figure class="wisdom" appReveal>
-          <img
-            class="wisdom__shot"
-            src="/img/fun/brana-8.webp"
-            [alt]="t().intro.wisdom.alt"
-            width="736"
-            height="236"
-            loading="lazy"
-            decoding="async"
-          />
-          <figcaption class="wisdom__caption">{{ t().intro.wisdom.title }}</figcaption>
-          <app-reactions target="brana-8" />
-        </figure>
+        <!-- KD 1035's own joke: a Czech screenshot from the map (Gether 4. 11. 2026), pinned slightly askew -->
+        @if (czsk) {
+          <figure class="wisdom" appReveal>
+            <img
+              class="wisdom__shot"
+              src="/img/fun/brana-8.webp"
+              [alt]="t().intro.wisdom.alt"
+              width="736"
+              height="236"
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption class="wisdom__caption">{{ t().intro.wisdom.title }}</figcaption>
+            <app-reactions target="brana-8" />
+          </figure>
+        }
 
         <div class="more" appReveal>
           <a class="more__link" [routerLink]="i18n.path('about')">
@@ -68,5 +71,6 @@ import { Reactions } from './reactions';
 export class Intro {
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
+  protected readonly czsk = INSTANCE.community === 'czsk';
   protected readonly icons: IconName[] = ['languages', 'calendar-days', 'hand-helping'];
 }

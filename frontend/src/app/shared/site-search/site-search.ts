@@ -1,4 +1,5 @@
 import { HttpClient } from '@angular/common/http';
+import { monthStyle } from '../../core/i18n/dates';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -147,7 +148,7 @@ export class SiteSearch {
           'events',
           events.map((e) => ({
             title: pick(e, 'name', lang),
-            detail: e.start ? new Intl.DateTimeFormat(this.i18n.locale(), { day: 'numeric', month: 'numeric' }).format(new Date(e.start)) : '',
+            detail: e.start ? new Intl.DateTimeFormat(this.i18n.locale(), { day: 'numeric', month: monthStyle(this.i18n.locale()) }).format(new Date(e.start)) : '',
             link: `${this.i18n.path('calendar')}${eventLink(e, now)}`,
           })),
         );

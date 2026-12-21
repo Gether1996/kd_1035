@@ -98,7 +98,7 @@
   cursor: pointer;
 
   &.is-active {
-    background: rgba(245, 196, 81, 0.12);
+    background: rgba(var(--gold-rgb), 0.12);
     color: var(--gold-300);
   }
 }
@@ -117,7 +117,7 @@
   padding: 3px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: radial-gradient(circle at 50% 40%, rgba(245, 196, 81, 0.12), var(--bg-raised) 75%);
+  background: radial-gradient(circle at 50% 40%, rgba(var(--gold-rgb), 0.12), var(--bg-raised) 75%);
 }
 
 .portrait--small {
@@ -165,7 +165,7 @@
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: rgba(4, 10, 23, 0.35);
+  background: rgba(var(--ink-rgb), 0.35);
 }
 
 // two alternatives (Attila / Gang Gamchan) side by side, more wrap under each other
@@ -202,7 +202,7 @@
   a {
     color: var(--gold-300);
     text-decoration: underline;
-    text-decoration-color: rgba(245, 196, 81, 0.35);
+    text-decoration-color: rgba(var(--gold-rgb), 0.35);
     text-underline-offset: 3px;
 
     &:hover {

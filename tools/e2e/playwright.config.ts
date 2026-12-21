@@ -2,12 +2,15 @@
 //   BASE_URL=http://localhost:4200   site under test (default: the dev server; CI: the production stack on :9005)
 //   PROD=1                           the site is the production build behind nginx: also checks status codes (404),
 //                                    headers, the sitemap and link previews, which the dev server does not serve
+//   DESIGN=jade                      the same tests in another design (docs/dizajny.md), tried on like the superadmin does
 //   PW_CHANNEL=chrome                use the installed Google Chrome instead of Playwright's Chromium (no download)
 //   SESSION=<sessionid>              also run the signed-in tests (run.sh --player makes a temporary test player)
 // Projects = devices. Tags pick what runs where: @layout on every device, @smoke and @journey on a phone, an iPhone
 // and a laptop (the tablet also gets @smoke), @player only with SESSION.
 import { defineConfig, devices } from '@playwright/test';
 
+const baseURL = process.env.BASE_URL ?? 'http://localhost:4200';
+const design = process.env.DESIGN;
 const channel = process.env.PW_CHANNEL || undefined;
 const android = devices['Pixel 7'];
 const layoutOnly = /@layout/;
@@ -30,7 +33,10 @@ export default defineConfig({
     ['html', { outputFolder: 'out/report', open: 'never' }],
   ],
   use: {
-    baseURL: process.env.BASE_URL ?? 'http://localhost:4200',
+    baseURL,
+    ...(design && {
+      storageState: { cookies: [], origins: [{ origin: baseURL, localStorage: [{ name: 'kd1035.design', value: design }] }] },
+    }),
     // the scroll reveals show at once and nothing is mid-transition: stable boxes for the layout checks
     reducedMotion: 'reduce',
     // a Czech browser would be sent to /cz (I18n.preferred) – the language tests set their own locale

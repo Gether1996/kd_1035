@@ -16,6 +16,8 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { ArmoryIndex } from '../../core/armory';
 import { I18n } from '../../core/i18n/i18n';
+import { monthStyle } from '../../core/i18n/dates';
+import { INSTANCE } from '../../core/instance';
 import { KINGDOM_ZONE } from '../../core/kingdom-zone';
 import { marchIcon } from '../../core/kvk-api';
 import { Icon } from '../../shared/icon';
@@ -224,7 +226,7 @@ export class EvalResultsTab {
     if (!at) return p.never;
     const date = new Intl.DateTimeFormat(this.i18n.locale(), {
       day: 'numeric',
-      month: 'numeric',
+      month: monthStyle(this.i18n.locale()),
       hour: 'numeric',
       minute: '2-digit',
       timeZone: KINGDOM_ZONE,
@@ -383,7 +385,7 @@ export class EvalResultsTab {
   }
 
   protected percent(pct: number): string {
-    return `${new Intl.NumberFormat(this.i18n.locale(), { maximumFractionDigits: 0 }).format(Math.floor(pct))} %`;
+    return `${new Intl.NumberFormat(this.i18n.locale(), { maximumFractionDigits: 0 }).format(Math.floor(pct))}${this.i18n.lang() === 'en' ? '%' : ' %'}`;
   }
 
   protected readonly doneColour = doneColour;
@@ -413,7 +415,7 @@ export class EvalResultsTab {
   /** the correction next to the required acclaim in the row: 2 000 000 → "+2 M", −1 500 000 → "−1,5 M" */
   protected bonusMillions(bonus: number): string {
     const m = new Intl.NumberFormat(this.i18n.locale(), { maximumFractionDigits: 3 }).format(Math.abs(bonus) / 1_000_000);
-    return `${bonus > 0 ? '+' : '−'}${m} M`;
+    return `${bonus > 0 ? '+' : '−'}${m}${this.i18n.lang() === 'en' ? 'M' : ' M'}`;
   }
 
   /** "Ručná úprava: +2 000 000" over the required acclaim; '' = none */
@@ -462,7 +464,7 @@ export class EvalResultsTab {
     const blob = new Blob(['﻿' + [head.map(cell).join(';'), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = `kd1035-acclaim-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `${INSTANCE.id}-acclaim-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }

@@ -88,9 +88,13 @@ server {
 
     include /etc/nginx/snippets/security-headers.conf;
 
+    # the pages carry the design of the website as an SSI include (location = /_design); only text/html is parsed
+    ssi on;
+
     # the admin's password login, the start of the Discord sign-in and the sign-in without Discord (sign-up, password,
     # code): a few attempts a minute per visitor
     location ~ ^/(admin/login/|api/auth/discord/login/|api/auth/local/) {
+        ssi off;
         limit_req zone=kd_login burst=5 nodelay;
         proxy_pass http://backend:8000;
         proxy_set_header Host $http_host;
@@ -103,6 +107,7 @@ server {
     # Django's static files – commander portraits, item, event and type icons, the admin's CSS: no rate limit (the march
     # picker alone shows 110 portraits at once); ^~ so neither the API rule nor the image rule below takes them over
     location ^~ /static/ {
+        ssi off;
         proxy_pass http://backend:8000;
         proxy_set_header Host $http_host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -113,6 +118,7 @@ server {
 
     # Django: API, admin, sitemap with all guides
     location ~ ^/(api|admin)/|^/sitemap\.xml$ {
+        ssi off;
         limit_req zone=kd_api burst=40 nodelay;
         proxy_pass http://backend:8000;
         proxy_set_header Host $http_host;
@@ -128,6 +134,7 @@ server {
 
     # files uploaded through the admin (shared volume); ^~ so the image rule below does not take them over
     location ^~ /uploads/ {
+        ssi off;
         alias /srv/uploads/;
         expires 7d;
     }
@@ -173,7 +180,6 @@ server {
         proxy_hide_header Referrer-Policy;
         proxy_hide_header X-Content-Type-Options;
         proxy_hide_header Cross-Origin-Opener-Policy;
-        ssi on;
         # Django down: the bare app shell (the guide loads from the API once it is back); the 5xx status stays, so
         # search engines come back later instead of indexing the shell. Django's own 404 passes through.
         proxy_intercept_errors on;
@@ -195,6 +201,15 @@ server {
         add_header Cache-Control "no-cache";
         add_header Vary "User-Agent";
         include /etc/nginx/snippets/security-headers.conf;
+    }
+
+    # the design of the website (/dizajn): one word in a file Django writes (backend/kingdom/design_file.py), else the
+    # kingdom's default from the build. Only for the SSI in <html data-design="…"> of every page (scripts/design-ssi.mjs)
+    location = /_design {
+        internal;
+        root /;
+        default_type text/plain;
+        try_files /srv/uploads/site/design /usr/share/nginx/html/design-default =404;
     }
 
     # prerendered pages: /, /o-nas, /navody/vybava, /cz, /cz/o-nas …

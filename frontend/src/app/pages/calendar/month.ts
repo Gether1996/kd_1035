@@ -1,4 +1,5 @@
 import { Occurrence } from '../../core/events-api';
+import { dayMonthOfIso } from '../../core/i18n/dates';
 
 /**
  * Month grid of the calendar. Days are 'YYYY-MM-DD' keys (they sort as strings); date arithmetic runs on whole days in
@@ -188,15 +189,15 @@ export function longDay(key: DayKey, locale: string): string {
   }).format(keyDate(key));
 }
 
-/** "11. 10." – the same in Slovak and Czech */
-export function numericDay(key: DayKey): string {
-  return `${Number(key.slice(8, 10))}. ${Number(key.slice(5, 7))}.`;
+/** "11. 10.", in English "11 Oct" */
+export function numericDay(key: DayKey, locale: string): string {
+  return dayMonthOfIso(key, locale);
 }
 
 /** "ne 11. 10." */
 export function shortDay(key: DayKey, locale: string): string {
   const weekdayName = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(keyDate(key));
-  return `${weekdayName} ${numericDay(key)}`;
+  return `${weekdayName} ${numericDay(key, locale)}`;
 }
 
 /** "október 2026" */

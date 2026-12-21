@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { ArmoryData, armoryIndex } from '../../core/armory';
 import { cs } from '../../core/i18n/cs';
 import { I18n } from '../../core/i18n/i18n';
+import { monthStyle } from '../../core/i18n/dates';
 import { sk } from '../../core/i18n/sk';
 import { marchIcon } from '../../core/kvk-api';
 import { Icon } from '../../shared/icon';
@@ -145,14 +146,15 @@ export class HallAdmin {
     if (!at) return '';
     const when = new Intl.DateTimeFormat(this.i18n.locale(), {
       day: 'numeric',
-      month: 'numeric',
+      month: monthStyle(this.i18n.locale()),
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
     }).format(new Date(at));
     return this.t().hall.edit.forts.published.replace('{at}', when);
   });
-  protected readonly weekRange = weekRange;
+  protected readonly weekRange = (from: string | null | undefined, to: string | null | undefined) =>
+    weekRange(from, to, this.i18n.lang());
 
   /** Sieň legiend: the saved archives, newest first, and the form that saves the hall into a new one */
   protected readonly archives = signal<HallArchive[]>([]);

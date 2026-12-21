@@ -9,7 +9,7 @@
   height: 100svh;
   min-height: 540px;
   overflow: hidden;
-  background: #060f22;
+  background: rgb(var(--hero-rgb));
 
   // darker top for the header, fade into the page at the bottom
   &::before,
@@ -24,13 +24,13 @@
   &::before {
     top: 0;
     height: 28%;
-    background: linear-gradient(rgba(6, 15, 34, 0.65), transparent);
+    background: linear-gradient(rgba(var(--hero-rgb), 0.65), transparent);
   }
 
   &::after {
     bottom: 0;
     height: 34%;
-    background: linear-gradient(transparent, rgba(7, 15, 31, 0.78) 55%, var(--bg));
+    background: linear-gradient(transparent, rgba(var(--bg-rgb), 0.78) 55%, var(--bg));
   }
 }
 
@@ -46,16 +46,36 @@
   bottom: -2%;
   width: 106%;
   height: 102%;
-  max-width: none;
-  object-fit: cover;
-  object-position: 50% 30%;
+  // the art comes from the design's tokens (--art-*); --hero-x moves the window over a landmark off the centre
+  background: no-repeat var(--hero-x, 50%) 30% / cover;
   user-select: none;
   pointer-events: none;
   will-change: transform;
   transform: translate3d(0, calc(var(--progress, 0) * var(--speed, 0) * 100%), 0);
 }
 
+.layer--sky {
+  background-image: var(--art-sky);
+}
+
+.layer--far {
+  background-image: var(--art-far);
+}
+
+.layer--mid {
+  background-image: var(--art-mid);
+}
+
+.layer--castle {
+  background-image: var(--art-castle);
+}
+
+.layer--near {
+  background-image: var(--art-near);
+}
+
 .layer--clouds {
+  background-image: var(--art-clouds);
   animation: clouds 80s ease-in-out infinite alternate;
 }
 
@@ -75,7 +95,7 @@
   width: 160%;
   height: 24%;
   pointer-events: none;
-  background: radial-gradient(closest-side, rgba(168, 188, 228, 0.16), transparent);
+  background: radial-gradient(closest-side, rgba(var(--fog-rgb), 0.16), transparent);
   transform: translate3d(0, calc(var(--progress, 0) * var(--speed) * 100%), 0);
 }
 
@@ -128,7 +148,7 @@
   font-size: clamp(1rem, 0.75rem + 1.3vw, 1.875rem);
   font-weight: 600;
   letter-spacing: 0.55em;
-  color: #ffe7ad;
+  color: var(--hero-kingdom);
   animation: fade-up 1.2s var(--ease-out) 0.1s both;
 }
 
@@ -138,7 +158,7 @@
   line-height: 0.95;
   letter-spacing: 0.03em;
   color: transparent;
-  background: linear-gradient(180deg, #fff3cf 8%, #ffd97a 40%, #f0b23a 66%, #a86f1f 100%);
+  background: var(--hero-number);
   -webkit-background-clip: text;
   background-clip: text;
   filter: drop-shadow(0 8px 28px rgba(0, 0, 0, 0.55));

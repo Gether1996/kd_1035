@@ -1,3 +1,4 @@
+import { Lang } from '../../core/i18n/langs';
 import { IconName } from '../../shared/icon';
 
 export type HallCategory = 'forts' | 'kp' | 'rally' | 'garrison' | 'helper' | 'diplomat' | 'equipment' | 'mascot' | 'zero';
@@ -99,9 +100,14 @@ export function portrait(entry: HallEntry): string {
   return entry.photo || entry.avatar_url.replace('size=64', 'size=256');
 }
 
-/** "27. 10. – 2. 11. 2026" – a week of the fort destroyers; '' without both days */
-export function weekRange(from: string | null | undefined, to: string | null | undefined): string {
+/** "27. 10. – 2. 11. 2026", in English "27 Oct – 2 Nov 2026" – a week of the fort destroyers; '' without both days */
+export function weekRange(from: string | null | undefined, to: string | null | undefined, lang: Lang = 'sk'): string {
   if (!from || !to) return '';
+  if (lang === 'en') {
+    const day = (iso: string, year: boolean) =>
+      new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC', ...(year && { year: 'numeric' }) }).format(new Date(iso));
+    return `${day(from, from.slice(0, 4) !== to.slice(0, 4))} – ${day(to, true)}`;
+  }
   const [a, b] = [from, to].map((iso) => iso.split('-').map(Number));
   return `${a[2]}. ${a[1]}.${a[0] !== b[0] ? ` ${a[0]}` : ''} – ${b[2]}. ${b[1]}. ${b[0]}`;
 }

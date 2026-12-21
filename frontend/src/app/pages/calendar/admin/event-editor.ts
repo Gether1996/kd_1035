@@ -23,6 +23,7 @@ import {
   TimeBasis,
 } from '../../../core/events-admin-api';
 import { I18n } from '../../../core/i18n/i18n';
+import { dayMonthOfIso } from '../../../core/i18n/dates';
 import { EventIcon } from '../../../shared/event-icon';
 import { Icon } from '../../../shared/icon';
 import { EVENING_BEFORE, leadOrder, plural, reminderLabel } from '../../reminders/format';
@@ -148,7 +149,7 @@ export class EventEditor {
     const day =
       shown.date === this.date()
         ? ''
-        : `${Number(shown.date.slice(8))}. ${Number(shown.date.slice(5, 7))}. `;
+        : `${dayMonthOfIso(shown.date, this.i18n.locale())} `;
     const time = local ? `UTC ${day}${shown.time}` : `${day}${shown.time} ${t.zones.local}`;
     return t.other.replace('{time}', time);
   });

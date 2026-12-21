@@ -147,7 +147,7 @@
   flex-shrink: 0;
   padding: 1px 8px;
   border: 1px solid var(--gold-400);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--gold-100);

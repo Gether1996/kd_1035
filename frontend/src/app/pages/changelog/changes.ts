@@ -17,6 +17,13 @@ export interface Change {
 
 export const CHANGES: Change[] = [
   {
+    date: '2026-12-22',
+    version: '1.73.0',
+    sk: ['Názov aliancie na úvode je opäť čitateľný – medzi značkou a menom chýbala medzera.'],
+    cs: ['Název aliance na úvodu je opět čitelný – mezi značkou a jménem chyběla mezera.'],
+    en: ['Dates and numbers are written the English way everywhere.'],
+  },
+  {
     date: '2026-12-19',
     version: '1.72.0',
     sk: [
@@ -29,7 +36,7 @@ export const CHANGES: Change[] = [
       'Páry pro lučištníky, jízdu a pěchotu jsou aktualizované: Qin Shi Huang s Cleopatrou Prime je nejlepší armáda ve hře, Caesar se hodí za Achilla, Sun Tzu i Yi To.',
       'Web se načte rychleji – stáhne texty jen v jazyce, ve kterém ho čteš.',
     ],
-    en: ['The Kingdom 2492 website: calendar, guides, KvK sign-ups and Discord reminders, all in English.'],
+    en: ['The website is now in English: calendar, guides, KvK sign-ups and Discord reminders.'],
   },
   {
     date: '2026-12-09',

@@ -61,6 +61,9 @@ FORUM = {'title': 'Kto ide na rally?', 'body': 'Ahoj', 'website': '', 'elapsed':
 # fmt: off
 MATRIX = [
     # method   path                                         body     anon d_wait d_ok d_terms l_wait l_ok r4 eval revoked forged super
+    # -------- the look of the website: everyone sees it, the superadmin changes it
+    ('GET',    '/api/design/',                              None,    '200 200 200 200 200 200 200 200 200 200 200'),
+    ('PUT',    '/api/design/',                              {},      '403 403 403 403 403 403 403 403 403 403 400'),
     # -------- the own account
     ('GET',    '/api/auth/me/',                             None,    '200 200 200 200 200 200 200 200 200 200 200'),
     ('PATCH',  '/api/auth/me/',                             {},      '403 200 200 200 200 200 200 200 200 200 200'),
