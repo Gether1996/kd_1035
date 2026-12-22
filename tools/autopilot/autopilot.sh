@@ -16,6 +16,8 @@ TREE="$HOME_DIR/worktree"
 PROJECT=kdauto PORT=9025
 STALE_HOURS=3  # an older lock belongs to a round that died (app closed, PC off)
 export MSYS_NO_PATHCONV=1
+# this project belongs to Gether1996 – gh may have another account active for other projects (CLAUDE.md → Git)
+if token="$(gh auth token --user Gether1996 2>/dev/null)" && [ -n "$token" ]; then export GH_TOKEN="$token"; fi
 # the hooks export the dev database into the commit; the worktree never carries it
 git_() { git -c core.hooksPath=/dev/null "$@"; }
 alive() { [ ! -e "$HOME_DIR/STOP" ] || { echo "autopilot: STOPPED by Gether"; return 1; }; }

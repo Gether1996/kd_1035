@@ -150,6 +150,7 @@ Tieto pravidlá platia pri **každej** úlohe v tomto repozitári. Každé nové
 
 ## Git
 - Po každej dokončenej a overenej zmene rovno **commit + push** do `main` (github.com/Gether1996/kd_1035).
+- **GitHub účet tohto projektu je vždy len Gether1996** (Gether 22. 12. 2026) – `git` aj `gh`. Iný účet tu nepoužívaj ani neprihlasuj; keď `gh auth status` ukáže iný aktívny účet, daj `GH_TOKEN="$(gh auth token --user Gether1996)"`, a keď Gether1996 prihlásený nie je, povedz to Getherovi.
 - Malé, zrozumiteľné commity s anglickou správou.
 - **CI** (`.github/workflows/ci.yml`, 13. 10. 2026): každý PR a push do `main` – backend + frontend testy, produkčný build a e2e na produkčnom Docker stacku. Merge do `main` = nasadenie, preto len so zeleným CI; po nasadení ručne Actions → Live smoke (`docs/qa.md`).
 - Pred commitom musí bežať Docker (pre-commit hook exportuje databázu). Pred prácou s obsahom vždy najprv `git pull`.
