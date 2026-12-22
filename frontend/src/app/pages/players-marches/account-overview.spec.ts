@@ -138,33 +138,10 @@ describe('AccountOverview – "Prehľad účtu" on /marche (Gether 10. 11. 2026)
     for (const column of columns) expect(column.children.length).toBe(6);
   });
 
-  it('the showcase: the numbers of the whole account, the commanders with expertise once, the best items first (Gether 22. 12. 2026)', async () => {
-    const setup = render({ ...USER, avatar_url: 'https://cdn.discordapp.com/avatars/1/a.png?size=64' }, [
-      march(1, 1, {
-        gear: { weapon: { item: 'sacred-dominion', crit: false, iconic: 2 } },
-        formation: 'delta',
-        inscriptions: ['delta-emblem-relentless', 'delta-scroll-thrasher'],
-      }),
-      march(2, 2, { gear: { weapon: { item: 'sacred-dominion', crit: true, iconic: 5 } }, secondary_skills: '5555' }),
-    ]);
+  it('Discord\'s avatar in a size for the big frame', async () => {
+    const setup = render({ ...USER, avatar_url: 'https://cdn.discordapp.com/avatars/1/a.png?size=64' }, []);
     await load(setup);
-    const { el } = setup;
-    expect(Array.from(el.querySelectorAll('.ov-trophy'), text)).toEqual(['2 Expertise', '2 Legendary', '2 Iconic', '1 Crit', '1 Zlaté inscriptions']);
-    expect(Array.from(el.querySelectorAll('.ov-expert .ov-shelf__name'), text)).toEqual(['Attila', 'Takeda Shingen']);
-    // the same item in two marches: once, the more awakened one, with its crit
-    expect(el.querySelectorAll('.ov-piece').length).toBe(1);
-    expect(text(el.querySelector('.ov-piece__iconic'))).toBe('V');
-    expect(el.querySelector('.ov-piece__crit')!.getAttribute('src')).toBe('/static/guides/crit/cavalry.webp');
-    // Discord's avatar in a size for the big frame
-    expect(el.querySelector('.ov-head__avatar img')!.getAttribute('src')).toBe('https://cdn.discordapp.com/avatars/1/a.png?size=256');
-  });
-
-  it('nothing to show off yet: no empty numbers, no empty shelves', async () => {
-    const setup = render(USER, [march(1, 1, { primary_skills: '5511' })]);
-    await load(setup);
-    expect(setup.el.querySelector('.ov-trophies')).toBeNull();
-    expect(setup.el.querySelector('.ov-cabinet')).toBeNull();
-    expect(setup.el.querySelectorAll('.ov-march').length).toBe(1);
+    expect(setup.el.querySelector('.ov-head__avatar img')!.getAttribute('src')).toBe('https://cdn.discordapp.com/avatars/1/a.png?size=256');
   });
 
   it('a bonus as a bar towards its cap; HP and All DMG share the four armaments: 3 × 3.5 % + 1 × 2 % is full', async () => {

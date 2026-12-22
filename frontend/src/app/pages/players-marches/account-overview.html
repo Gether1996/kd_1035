@@ -36,17 +36,6 @@
       {{ updated() || x.notUpdated }}
       <a [routerLink]="i18n.path('account')" fragment="game-stats">{{ x.edit }}</a>
     </p>
-    @if (trophies().length) {
-      <ul class="ov-trophies" [attr.aria-label]="x.trophies.title">
-        @for (trophy of trophies(); track trophy.key) {
-          <li class="ov-trophy ov-trophy--{{ trophy.key }}">
-            <svg [appIcon]="trophy.icon"></svg>
-            <span class="ov-trophy__count">{{ trophy.count }}</span>&ngsp;
-            <span class="ov-trophy__label">{{ trophy.label }}</span>
-          </li>
-        }
-      </ul>
-    }
   </header>
 }
 
@@ -57,52 +46,6 @@
 } @else if (!columns().length) {
   <p class="ov-state">{{ x.empty }}</p>
 } @else {
-  <!-- the show cabinet: the commanders with expertise, the best items (Gether 22. 12. 2026) -->
-  @if (experts().length || pieces().length) {
-    <div class="ov-cabinet">
-      @if (experts().length) {
-        <section class="ov-shelf" aria-labelledby="ov-experts" appReveal>
-          <h3 class="ov-shelf__title" id="ov-experts">{{ x.commanders }}</h3>
-          <ul class="ov-shelf__row">
-            @for (cmd of experts(); track cmd.name) {
-              <li class="ov-expert">
-                <span class="ov-frame">
-                  @if (cmd.src) {
-                    <img [src]="cmd.src" alt="" width="96" height="96" loading="lazy" />
-                  } @else {
-                    <span class="ov-frame__text" aria-hidden="true">{{ initials(cmd.name) }}</span>
-                  }
-                </span>
-                <span class="ov-shelf__name">{{ cmd.name }}</span>
-              </li>
-            }
-          </ul>
-        </section>
-      }
-      @if (pieces().length) {
-        <section class="ov-shelf ov-shelf--gear" aria-labelledby="ov-pieces" [appReveal]="80">
-          <h3 class="ov-shelf__title" id="ov-pieces">{{ x.pieces }}</h3>
-          <ul class="ov-shelf__row">
-            @for (p of pieces(); track p.item.id) {
-              <li class="ov-piece">
-                <span class="ov-piece__stand">
-                  <span class="ov-piece__tile"><img [src]="p.item.icon" alt="" width="96" height="96" loading="lazy" /></span>
-                  @if (p.crit) {
-                    <img class="ov-piece__crit" src="/static/guides/crit/{{ p.crit }}.webp" [alt]="k.build.crit" [title]="k.build.crit" width="96" height="96" />
-                  }
-                  @if (p.iconic) {
-                    <span class="ov-piece__iconic" role="img" [attr.aria-label]="k.build.iconic + ' ' + p.numeral" [title]="k.build.iconic + ' ' + p.numeral">{{ p.numeral }}</span>
-                  }
-                </span>
-                <span class="ov-shelf__name">{{ p.item.name }}</span>
-              </li>
-            }
-          </ul>
-        </section>
-      }
-    </div>
-  }
-
   <!-- every march as a column, as many side by side as fit (Gether: "kľudne aj 7 marchov vedľa seba") -->
   <ol class="ov-marches" [style.--count]="columns().length" [attr.aria-label]="x.marches">
     @for (c of columns(); track c.march.id) {

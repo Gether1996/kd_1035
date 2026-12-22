@@ -616,10 +616,6 @@ export const sk = {
       power: 'Power',
       kp: 'Kill points',
       acclaim: 'Najvyšší acclaim',
-      // the showcase (Gether 22. 12. 2026): the numbers of the whole account and its best commanders and items
-      trophies: { title: 'Trofeje', expertise: 'Expertise', legendary: 'Legendary', iconic: 'Iconic', crit: 'Crit', gold: 'Zlaté inscriptions' },
-      commanders: 'Commanderi s expertise',
-      pieces: 'Najlepšie kúsky',
       updated: 'Údaje z {date}',
       notUpdated: 'VIP, kill points a najvyšší acclaim si zapíš na Môj účet.',
       edit: 'Upraviť údaje',

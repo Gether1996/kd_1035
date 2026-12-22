@@ -8,7 +8,7 @@
   gap: 18px;
 }
 
-// ---------------------------------------------------------------- the banner: who, the numbers, the trophies
+// ---------------------------------------------------------------- the banner: who and the numbers
 
 .ov-head {
   position: relative;
@@ -18,7 +18,7 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 14px 18px;
-  padding: clamp(18px, 2.4vw, 32px) clamp(14px, 2.4vw, 36px) 0;
+  padding: clamp(18px, 2.4vw, 32px) clamp(14px, 2.4vw, 36px) clamp(14px, 1.6vw, 22px);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   background: var(--bg-raised);
@@ -43,7 +43,7 @@
   &::before {
     content: '';
     position: absolute;
-    inset: 0 0 60px;
+    inset: 0;
     background: var(--art-castle) var(--art-castle-x) 52% / 800px auto no-repeat;
     mask-image: linear-gradient(90deg, transparent 28%, #000 40%, #000 58%, transparent 70%);
 
@@ -191,240 +191,6 @@
   a {
     margin-left: 8px;
     color: var(--gold-300);
-  }
-}
-
-// the numbers of the whole account along the bottom edge of the banner
-.ov-trophies {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  margin: 4px calc(-1 * clamp(14px, 2.4vw, 36px)) 0;
-  padding: 0;
-  border-top: 1px solid var(--line-strong);
-  background: rgba(var(--ink-rgb), 0.55);
-  list-style: none;
-}
-
-.ov-trophy {
-  --tone: var(--gold-300);
-  flex: 1 1 18%;
-  display: grid;
-  grid-template-columns: auto auto;
-  justify-content: center;
-  align-items: center;
-  column-gap: 10px;
-  padding: 14px 10px;
-  // the lines between them; the first of every row hides its own behind the edge
-  margin-left: -1px;
-  border-left: 1px solid var(--line);
-
-  .icon {
-    grid-row: span 2;
-    width: 28px;
-    height: 28px;
-    color: var(--tone);
-  }
-
-  @media (max-width: 599px) {
-    flex-basis: 33%;
-    padding: 12px 4px;
-    column-gap: 8px;
-
-    .icon {
-      width: 22px;
-      height: 22px;
-    }
-  }
-}
-
-.ov-trophy--legendary {
-  --tone: var(--rarity-legendary);
-}
-
-.ov-trophy--crit {
-  --tone: var(--red-300);
-}
-
-.ov-trophy--gold {
-  --tone: var(--insc-gold);
-}
-
-.ov-trophy__count {
-  font: 700 1.625rem / 1 var(--font-display);
-  color: var(--text);
-  font-variant-numeric: lining-nums tabular-nums;
-}
-
-.ov-trophy__label {
-  font-size: 0.8125rem;
-  line-height: 1.2;
-  color: var(--text-dim);
-}
-
-// ---------------------------------------------------------------- the show cabinet: commanders and the best items
-
-.ov-cabinet {
-  display: grid;
-  gap: 14px;
-
-  // both on one row: the commanders as wide as they need (up to a half), the items the rest
-  @media (min-width: 1200px) {
-    display: flex;
-  }
-}
-
-.ov-shelf {
-  flex: 0 1 auto;
-  min-width: 0;
-  padding: 18px clamp(12px, 1.6vw, 24px) 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--card-bg);
-}
-
-.ov-shelf--gear {
-  flex: 1 1 0;
-}
-
-.ov-shelf:not(.ov-shelf--gear):not(:last-child) {
-  @media (min-width: 1200px) {
-    max-width: 48%;
-  }
-}
-
-// alone (no items clicked together yet): the full width
-.ov-shelf:only-child {
-  flex-grow: 1;
-}
-
-.ov-shelf__title {
-  margin: 0 0 16px;
-  font: 700 1.125rem / 1.2 var(--font-display);
-  color: var(--gold-100);
-  text-align: center;
-}
-
-.ov-shelf__row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 16px 12px;
-
-  @media (max-width: 599px) {
-    column-gap: 8px;
-  }
-
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ov-expert,
-.ov-piece {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 8px;
-  width: 92px;
-  text-align: center;
-
-  // a phone: four in a row
-  @media (max-width: 599px) {
-    width: calc((100% - 3 * 8px) / 4);
-  }
-
-  // three on the smallest ones: "Conqueror" would break in the middle
-  @media (max-width: 359px) {
-    width: calc((100% - 2 * 8px) / 3);
-  }
-}
-
-// … and two rows of the items
-.ov-piece:nth-child(n + 9) {
-  @media (max-width: 599px) {
-    display: none;
-  }
-}
-
-.ov-piece:nth-child(n + 7) {
-  @media (max-width: 359px) {
-    display: none;
-  }
-}
-
-.ov-expert .ov-frame {
-  width: min(100%, 84px);
-  transition: translate 0.35s var(--ease-out);
-}
-
-.ov-shelf__name {
-  font-size: 0.8125rem;
-  line-height: 1.2;
-  color: var(--text-dim);
-  overflow-wrap: anywhere;
-}
-
-// a legendary item on its diamond, like on the equipment screen of the game but bigger
-.ov-piece__stand {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1;
-  transition: translate 0.35s var(--ease-out);
-}
-
-.ov-piece__tile {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: var(--rarity-legendary);
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 3px;
-    background: linear-gradient(180deg, var(--bg-raised) 25%, color-mix(in srgb, var(--rarity-legendary) 42%, var(--bg-raised)));
-    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-  }
-
-  img {
-    position: relative;
-    width: 60%;
-    height: 60%;
-    object-fit: contain;
-  }
-}
-
-.ov-piece__crit {
-  position: absolute;
-  right: 12%;
-  bottom: 12%;
-  width: 24%;
-  height: 24%;
-}
-
-.ov-piece__iconic {
-  position: absolute;
-  bottom: -7px;
-  left: 50%;
-  display: grid;
-  place-items: center;
-  min-width: 26px;
-  height: 18px;
-  padding: 0 6px;
-  translate: -50% 0;
-  border-radius: 3px;
-  background: var(--gilt);
-  color: var(--bg);
-  font: 700 0.75rem / 1 var(--font-display);
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .ov-expert:hover .ov-frame,
-  .ov-piece:hover .ov-piece__stand {
-    translate: 0 -5px;
   }
 }
 
@@ -733,8 +499,6 @@
     transition: none;
   }
 
-  .ov-expert .ov-frame,
-  .ov-piece__stand,
   .ov-face {
     transition: none;
   }
