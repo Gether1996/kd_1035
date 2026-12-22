@@ -4,6 +4,7 @@ import os
 import json
 import sqlite3
 import tempfile
+from contextlib import ExitStack
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from unittest import mock
@@ -1015,6 +1016,36 @@ class WorkerTests(TestCase):
         personal.assert_called_once_with()
         prune.assert_called_once_with()
 
+    def test_every_step_runs_once_a_round_also_when_all_of_them_fail(self):
+        """a step taken out of the loop would only be noticed by its silence: alarms not sent, data kept too long"""
+        from django.core.management import call_command
+
+        class Stop(Exception):
+            pass
+
+        worker = 'kingdom.management.commands.run_worker'
+        steps = [
+            'plan_reminders', 'send_due', 'send_personal_reminders', 'send_alarms', 'announce_new_players',
+            'send_welcomes', 'send_march_notices', 'backup_due', 'call_command', 'prune_sent', 'prune_alarms',
+            'prune_evaluation_history', 'prune_violations', 'sweep_files',
+        ]  # fmt: skip
+        for failing in (False, True):
+            with self.subTest(failing=failing), ExitStack() as stack:
+                called = {}
+                for step in steps:
+                    # prune_alarms shares its try with prune_sent
+                    fails = failing and step != 'prune_sent'
+                    patch = mock.patch(f'{worker}.{step}', side_effect=OSError('x') if fails else None, return_value=0)
+                    called[step] = stack.enter_context(patch)
+                stack.enter_context(mock.patch(f'{worker}.close_old_connections'))
+                heartbeat = stack.enter_context(mock.patch(f'{worker}.Heartbeat'))
+                stack.enter_context(mock.patch(f'{worker}.log'))
+                stack.enter_context(mock.patch('time.sleep', side_effect=Stop))
+                with self.assertRaises(Stop):
+                    call_command('run_worker')
+                self.assertEqual({step: m.call_count for step, m in called.items()}, dict.fromkeys(steps, 1))
+                heartbeat.return_value.tick.assert_called_once_with()
+
 
 class BackupTests(TransactionTestCase):
     # reloads the alliance seeded by migration 0002 – every TransactionTestCase flushes the database after itself
@@ -1062,10 +1093,17 @@ class BackupTests(TransactionTestCase):
                 safety = backups.pre_restore_copy(folder)
                 self.assertTrue(safety.name.startswith('pre-restore_kd1035_'))
                 old = folder / 'pre-restore_kd1035_2000-01-01_000000.sqlite3.gz'
-                old.write_bytes(b'')
-                os.utime(old, (0, 0))
+                old_photos = backups.files_archive(old, 'private')
+                for file in (old, old_photos):
+                    file.write_bytes(b'')
+                    os.utime(file, (0, 0))
                 backups.prune(folder, keep=2)
-                self.assertEqual([p.name for p in folder.glob('pre-restore_*')], [safety.name])
+                # with the photos: undoing a wrong restore brings back the ones the daily sweep deleted meanwhile
+                photos = backups.files_archive(safety, 'private')
+                self.assertEqual({p.name for p in folder.glob('pre-restore_*')}, {safety.name, photos.name})
+                self.assertEqual(photos.stat().st_mode & 0o777, 0o600)
+                (private / 'marches' / 'abc.webp').unlink()
+                self.assertEqual(backups.restore_files(photos, 'private'), 1)
                 self.assertEqual(len(list(folder.glob('kd1035_*.sqlite3.gz'))), 2)  # never counted as a backup
 
                 Alliance.objects.all().delete()

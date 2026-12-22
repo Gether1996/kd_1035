@@ -1,4 +1,5 @@
 from decimal import Decimal
+from functools import partial
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -877,11 +878,13 @@ class HallEntry(models.Model):
 
 @receiver(post_delete, sender=HallEntry)
 def _delete_hall_photo(sender, instance, **kwargs):
-    """the photo goes with its row – also when the account cascades it away"""
+    """the photo goes with its row – also when the account cascades it away; only once that is saved: a transaction
+    taken back brings the row back, a deleted file not"""
     if instance.photo:
         from . import hall
 
-        hall.remove_photo(instance.photo)
+        # robust: one file that cannot be deleted does not keep the others (the daily sweep takes it)
+        transaction.on_commit(partial(hall.remove_photo, instance.photo), robust=True)
 
 
 class HallArchive(models.Model):

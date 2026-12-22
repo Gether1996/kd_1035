@@ -8,7 +8,7 @@
     </div>
     <div class="panel__actions">
       @if (hasIrregular()) {
-        <button type="button" class="pill-btn" (click)="schedule.emit(null)">
+        <button type="button" class="pill-btn is-long" (click)="schedule.emit(null)">
           <svg appIcon="calendar-plus"></svg>{{ a.dateOf }}
         </button>
       }

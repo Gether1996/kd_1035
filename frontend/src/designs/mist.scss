@@ -52,6 +52,7 @@ html[data-design='mist'],
   --radius: 6px;
   --radius-sm: 4px;
   --radius-pill: 6px;
+  --radius-wrap: var(--radius-pill);
 
   @include m.derived;
   @include m.art('/img/designs/mist');

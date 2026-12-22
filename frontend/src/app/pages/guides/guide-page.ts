@@ -7,6 +7,7 @@ import {
   DestroyRef,
   ElementRef,
   PLATFORM_ID,
+  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -108,6 +109,7 @@ export class GuidePage {
 
   /** image from the article shown full screen – a modal dialog: above the header and the footer, Esc closes it */
   protected readonly lightbox = signal<string | null>(null);
+  private readonly prose = viewChild<ElementRef<HTMLElement>>('prose');
   private readonly lightboxDialog = viewChild<ElementRef<HTMLDialogElement>>('zoomed');
 
   protected zoom(event: MouseEvent): void {
@@ -125,6 +127,25 @@ export class GuidePage {
       // older test DOMs only know the attribute
       if (typeof dialog.showModal === 'function') dialog.showModal();
       else dialog.setAttribute('open', '');
+    });
+
+    // a table wider than the phone scrolls sideways – with the keyboard only when it can be focused (Safari)
+    afterRenderEffect((onCleanup) => {
+      this.content();
+      const prose = this.prose()?.nativeElement;
+      if (!prose) return;
+      const mark = () => {
+        for (const table of prose.querySelectorAll('table')) {
+          if (table.scrollWidth > table.clientWidth) table.tabIndex = 0;
+          else table.removeAttribute('tabindex');
+        }
+      };
+      mark();
+      if (typeof ResizeObserver === 'undefined') return;
+      // the phone turned
+      const observer = new ResizeObserver(mark);
+      observer.observe(prose);
+      onCleanup(() => observer.disconnect());
     });
 
     // a related guide opens in this same component: no copy feedback from the previous guide

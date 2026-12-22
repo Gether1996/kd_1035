@@ -143,7 +143,7 @@
       <p class="survey__hint">{{ k.survey.hint }}</p>
 
       <div class="form__actions">
-        <button type="submit" class="pill-btn" [attr.aria-disabled]="saving() || null">
+        <button type="submit" class="pill-btn is-long" [attr.aria-disabled]="saving() || null">
           {{ saving() ? k.saving : signup() ? k.save : k.submit }}
         </button>
         @if (signup()) {

@@ -1196,6 +1196,19 @@ p {
   }
 }
 
+// a button with a long label: two lines on a narrow phone instead of running out of the screen
+.btn.is-long,
+.pill-btn.is-long {
+  max-width: 100%;
+  padding-block: 8px;
+  line-height: 1.25;
+  white-space: normal;
+
+  .icon {
+    flex: none;
+  }
+}
+
 // ---------------------------------------------------------------- motion
 
 .reveal {

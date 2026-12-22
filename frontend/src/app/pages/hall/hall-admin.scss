@@ -2,6 +2,7 @@
 
 :host {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 28px;
 }
 
@@ -168,7 +169,8 @@
 }
 
 .week__range {
-  min-width: 11.5em;
+  // room for the buttons beside it on the narrowest phone
+  min-width: min(11.5em, 38vw);
   text-align: center;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -299,6 +301,7 @@
 // "Načítať z Top 5 equip": the winner of each troop type before it is written
 .fill {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   margin-bottom: 14px;
   padding: 14px 16px;

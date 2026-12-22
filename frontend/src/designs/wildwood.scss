@@ -53,6 +53,7 @@ html[data-design='wildwood'],
   --radius: 22px 8px;
   --radius-sm: 12px 5px;
   --radius-pill: 18px 6px;
+  --radius-wrap: var(--radius-pill);
 
   @include m.derived;
   @include m.art('/img/designs/wildwood');

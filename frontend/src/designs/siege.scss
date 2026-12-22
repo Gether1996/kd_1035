@@ -52,6 +52,7 @@ html[data-design='siege'],
   --radius: 2px;
   --radius-sm: 2px;
   --radius-pill: 2px;
+  --radius-wrap: var(--radius-pill);
 
   @include m.derived;
   @include m.art('/img/designs/siege');

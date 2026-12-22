@@ -1,13 +1,17 @@
 import io
 import json
+import os
 import tempfile
+import time
 from pathlib import Path
+from unittest import mock
 
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase, override_settings
 from PIL import Image
 
+from . import cleanup, hall, private_images
 from .models import HallEntry
 from .test_reminders import make_player
 
@@ -96,9 +100,31 @@ class Hall(HallBase):
         refused = self.as_admin.post('/api/hall/mascot/1/photo/', {'photo': not_image}, HTTP_X_CSRFTOKEN=self.as_admin.token)
         self.assertEqual(refused.status_code, 400)
         # the account goes – the place and its photo too
-        self.nelly.delete_account()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.nelly.delete_account()
         self.assertFalse(HallEntry.objects.exists())
         self.assertEqual(list((Path(self.media.name) / 'hall').iterdir()), [])
+
+    def test_the_daily_sweep_takes_only_photos_no_place_shows(self):
+        self.put(self.as_admin, '/api/hall/mascot/1/', {'player': self.nelly.pk})
+        self.as_admin.post('/api/hall/mascot/1/photo/', {'photo': jpeg()}, HTTP_X_CSRFTOKEN=self.as_admin.token)
+        shown = hall.root() / HallEntry.objects.get().photo
+        left = shown.with_name('forts-1-left.webp')
+        left.write_bytes(b'x')
+        old = time.time() - 2 * private_images.SWEEP_GRACE_SECONDS
+        for file in (shown, left):
+            os.utime(file, (old, old))
+        self.assertEqual(cleanup.sweep_files(), 1)
+        self.assertEqual((shown.exists(), left.exists()), (True, False))
+        # a file that cannot be deleted does not stop the sweep
+        for name in ('a', 'b'):
+            (shown.parent / name).write_bytes(b'x')
+            os.utime(shown.parent / name, (old, old))
+        with mock.patch.object(Path, 'unlink', side_effect=[OSError, None]), self.assertLogs(private_images.log, 'ERROR'):
+            self.assertEqual(cleanup.sweep_files(), 1)
+        # a photo another place shows by now is not deleted with the old one
+        hall.remove_photo(HallEntry.objects.get().photo)
+        self.assertTrue(shown.exists())
 
     def test_the_photo_stays_with_its_person_never_under_another_name(self):
         bob = make_player('4')

@@ -321,6 +321,7 @@
 // without Discord: "Prepojiť s Discordom" under the password
 .link-discord {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 8px;
   margin-bottom: 20px;

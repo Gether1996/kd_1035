@@ -170,7 +170,7 @@
                 <button type="button" class="pill-btn pill-btn--quiet" (click)="confirm.set(null)">{{ x.no }}</button>
               </span>
             } @else {
-              <button type="button" class="pill-btn" [disabled]="lock" (click)="confirm.set('publish')">
+              <button type="button" class="pill-btn is-long" [disabled]="lock" (click)="confirm.set('publish')">
                 <svg appIcon="send"></svg>{{ f.publish }}
               </button>
               <button type="button" class="pill-btn pill-btn--quiet" (click)="confirm.set('fortsArchive')">

@@ -85,7 +85,17 @@ describe('Reminders on /pripomienky', () => {
   const mine = (el: HTMLElement) => [...el.querySelectorAll('.mine__row')];
   const tiles = (el: HTMLElement) => [...el.querySelectorAll<HTMLButtonElement>('.tile')];
 
-  afterEach(() => http.verify());
+  // the dates below are of this year – the year is written only for another one
+  beforeEach(() => vi.useFakeTimers({ now: new Date('2026-10-08T12:00:00Z'), toFake: ['Date'] }));
+  afterEach(() => {
+    vi.useRealTimers();
+    http.verify();
+  });
+
+  it('a start in another year says the year', async () => {
+    const { el } = await render({ ...SETTINGS, events: [event(1, { next_start: '2027-01-05T12:00:00Z', offsets: [60] })] });
+    expect(text(mine(el)[0].querySelector('.mine__when'))).toBe('ut 5. 1. 2027');
+  });
 
   it('"Moje pripomienky" is one short line per event: what, when, how long before', async () => {
     const { el } = await render();

@@ -207,7 +207,7 @@
           @if (auth.discordLogin()) {
             <!-- the same account with Discord: the bot's reminders and messages (Gether 17. 10. 2026) -->
             <div class="link-discord">
-              <a class="btn btn--ghost" [href]="auth.linkUrl()"><svg appIcon="discord"></svg> {{ a.local.link }}</a>
+              <a class="btn btn--ghost is-long" [href]="auth.linkUrl()"><svg appIcon="discord"></svg> {{ a.local.link }}</a>
               <p class="hint">{{ a.local.linkHint }}</p>
             </div>
           }

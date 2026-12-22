@@ -79,11 +79,7 @@ def create_backup(folder: Path, keep: int) -> Path:
     if media.is_dir() and any(media.iterdir()):
         _write_tar(folder / f'{prefix()}{stamp}_uploads.tar.gz', media, 'uploads')
 
-    # the photos of the Hall of Fame and what is left of the old screenshots (already WebP – gzip gains little, but keeps one format)
-    private = Path(settings.PRIVATE_MEDIA_ROOT)
-    if private.is_dir() and any(private.rglob('*.webp')):
-        _write_tar(folder / f'{prefix()}{stamp}_private.tar.gz', private, 'private')
-
+    _write_private(archive)
     mark.unlink(missing_ok=True)
     prune(folder, keep)
     return archive
@@ -91,9 +87,20 @@ def create_backup(folder: Path, keep: int) -> Path:
 
 def pre_restore_copy(folder: Path) -> Path:
     """pre-restore_kd1035_<time>.sqlite3.gz: the live database before restore_db replaces it (a wrong backup picked
-    by mistake can be undone). Deleted with the backups of its age (prune)."""
+    by mistake can be undone), with _private.tar.gz: the daily sweep deletes the photos the restored database does not
+    know. Deleted with the backups of its age (prune)."""
     folder.mkdir(parents=True, exist_ok=True)
-    return _write_database(folder / f'{PRE_RESTORE}{prefix()}{_stamp()}.sqlite3.gz')
+    archive = _write_database(folder / f'{PRE_RESTORE}{prefix()}{_stamp()}.sqlite3.gz')
+    _write_private(archive)
+    return archive
+
+
+def _write_private(archive: Path) -> None:
+    """<archive>_private.tar.gz: the photos of the Hall of Fame and what is left of the old screenshots (already WebP –
+    gzip gains little, but keeps one format); none without such files"""
+    private = Path(settings.PRIVATE_MEDIA_ROOT)
+    if private.is_dir() and any(private.rglob('*.webp')):
+        _write_tar(files_archive(archive, 'private'), private, 'private')
 
 
 def _stamp() -> str:
@@ -156,7 +163,7 @@ def prune(folder: Path, keep: int) -> None:
     # a safety copy from restore_db never outlives the backups (the privacy page: gone within keep × interval) –
     # pruning runs once per interval, so the copy goes one interval early
     oldest = timezone.now() - timedelta(days=max(keep - 1, 1) * settings.BACKUP_INTERVAL_DAYS)
-    for copy in folder.glob(f'{PRE_RESTORE}*.sqlite3.gz'):
+    for copy in [*folder.glob(f'{PRE_RESTORE}*.sqlite3.gz'), *folder.glob(f'{PRE_RESTORE}*_private.tar.gz')]:
         if datetime.fromtimestamp(copy.stat().st_mtime, tz=timezone.get_current_timezone()) < oldest:
             copy.unlink()
 

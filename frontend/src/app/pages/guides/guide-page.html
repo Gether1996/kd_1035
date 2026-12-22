@@ -40,7 +40,7 @@
           <app-crystal-tech />
         }
       }
-      <div class="prose" [innerHTML]="content()" (click)="zoom($event)"></div>
+      <div #prose class="prose" [innerHTML]="content()" (click)="zoom($event)"></div>
     </div>
   }
 

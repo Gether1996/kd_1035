@@ -363,7 +363,7 @@
     grid-template-columns: repeat(2, 1fr);
     gap: 4px;
     width: 100%;
-    border-radius: 22px;
+    border-radius: var(--radius-wrap);
   }
 
   .tab {

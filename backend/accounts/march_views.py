@@ -81,7 +81,7 @@ def marches(request):
     most MAX_MARCHES). PATCH {public: bool}: every signed-in player may see them, or only R4 and the superuser."""
     player = request.user.player
     if request.method == 'PATCH':
-        public = request.data.get('public')
+        public = request.data.get('public') if isinstance(request.data, dict) else None
         if type(public) is not bool:
             return Response({'public': 'bool'}, status=400)
         player.marches_public = public

@@ -356,7 +356,7 @@ def thread(request, thread_id):
             }
         )
 
-    if request.method == 'PATCH' and 'pinned' in request.data:
+    if request.method == 'PATCH' and isinstance(request.data, dict) and 'pinned' in request.data:
         if not request.user.is_superuser:
             return Response({'detail': 'forbidden'}, status=403)
         item.pinned = request.data['pinned'] is True

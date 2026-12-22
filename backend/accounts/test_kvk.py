@@ -526,6 +526,8 @@ class MarchTests(KvkTestCase):
         self.assertEqual(res.json()['gear']['accessory1'], {'item': 'ring-of-doom', 'crit': False, 'iconic': 0})
         self.assertEqual(res.json()['inscriptions'], build['inscriptions'])
         # the other players see it with the march
+        # a body that is no object is refused, not an error 500
+        self.assertEqual(self.call('patch', '/api/me/marches/', []).status_code, 400)
         self.call('patch', '/api/me/marches/', {'public': True})
         other = self.login(make_player('42').user)
         self.assertEqual(other.get('/api/marches/').json()['players'][0]['marches'][0]['formation'], 'delta')

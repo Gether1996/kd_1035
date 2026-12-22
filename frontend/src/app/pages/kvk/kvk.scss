@@ -96,6 +96,7 @@
 
 .form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
   margin-top: 20px;
 
@@ -192,6 +193,10 @@
 
     @media (max-width: 480px) {
       padding: 0 11px;
+    }
+
+    @media (max-width: 339px) {
+      padding: 0 8px;
     }
   }
 }

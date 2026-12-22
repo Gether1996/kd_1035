@@ -6,6 +6,7 @@ from django.test import override_settings
 
 from kingdom.discord import UNCERTAIN, DiscordError
 
+from . import hall
 from .models import HallEntry, HallFortsWeek
 from .test_hall import HallBase, jpeg
 
@@ -57,6 +58,18 @@ class FortsWeekTests(HallBase):
             self.assertEqual((posted.json()['from'], posted.json()['to']), ('2026-11-09', '2026-11-15'))
             self.assertIn('9. 11.', send.call_args.args[0]['embeds'][0]['description'])
         self.assertEqual(self.week()['from'], '2026-11-09')
+
+    def test_an_archiving_taken_back_keeps_the_photos(self):
+        self.fill()
+        self.as_admin.post('/api/hall/forts/1/photo/', {'photo': jpeg()}, HTTP_X_CSRFTOKEN=self.as_admin.token)
+        file = hall.root() / HallEntry.objects.get(category='forts', place=1).photo
+        with mock.patch.object(HallFortsWeek, 'save', side_effect=OSError), self.assertRaises(OSError):
+            self.post(self.as_admin, '/api/hall/forts/archive/')
+        # the row came back with the transaction, its photo never left
+        self.assertTrue(HallEntry.objects.filter(category='forts', place=1).exists() and file.is_file())
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(self.post(self.as_admin, '/api/hall/forts/archive/').status_code, 201)
+        self.assertFalse(file.exists())
 
     def test_a_wrong_week_posts_nothing_and_a_second_click_meanwhile_is_refused(self):
         self.fill()
@@ -203,7 +216,8 @@ class FortsWeekTests(HallBase):
         self.put(self.as_admin, '/api/hall/forts/1/', {'player': self.nelly.pk, 'count': '200'})
         self.as_admin.post('/api/hall/forts/1/photo/', {'photo': jpeg()}, HTTP_X_CSRFTOKEN=self.as_admin.token)
         self.assertEqual(len(list(Path(self.media.name, 'hall').iterdir())), 1)
-        saved = self.post(self.as_admin, '/api/hall/forts/archive/').json()
+        with self.captureOnCommitCallbacks(execute=True):
+            saved = self.post(self.as_admin, '/api/hall/forts/archive/').json()
         self.assertEqual(saved['archive'][0]['label'], 'Ničitelia pevností')
         self.assertIsNone(saved['archive'][0]['week_from'])
         self.assertEqual(list(Path(self.media.name, 'hall').iterdir()), [])

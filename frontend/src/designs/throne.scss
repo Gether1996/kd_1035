@@ -52,6 +52,7 @@ html[data-design='throne'],
   --radius: 4px;
   --radius-sm: 3px;
   --radius-pill: 4px;
+  --radius-wrap: var(--radius-pill);
 
   @include m.derived;
   @include m.art('/img/designs/throne');

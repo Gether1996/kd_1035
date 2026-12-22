@@ -51,7 +51,7 @@ import { Reminders } from './reminders';
         <div class="state">
           <p>{{ r.local }}</p>
           @if (auth.discordLogin()) {
-            <a class="btn btn--gold" [href]="auth.linkUrl()"><svg appIcon="discord"></svg> {{ t().account.local.link }}</a>
+            <a class="btn btn--gold is-long" [href]="auth.linkUrl()"><svg appIcon="discord"></svg> {{ t().account.local.link }}</a>
           }
         </div>
       } @else if (auth.user()) {

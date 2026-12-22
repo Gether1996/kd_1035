@@ -273,6 +273,9 @@ class Forum(TestCase):
         self.assertEqual([t['title'] for t in listed], ['Rally', 'Pravidlá'])
         self.assertEqual((len(listed[0]['last']), listed[1]['last']), (90, 'Buďte slušní.'))
         self.assertEqual(self.send(self.as_nelly, 'patch', f'/api/forum/{old}/', {'pinned': True}).status_code, 403)
+        # a body that is no object is no error 500
+        raw = {'content_type': 'application/json', 'HTTP_X_CSRFTOKEN': self.as_admin.token}
+        self.assertEqual(self.as_admin.patch(f'/api/forum/{old}/', '["pinned"]', **raw).status_code, 403)
         self.assertTrue(self.send(self.as_admin, 'patch', f'/api/forum/{old}/', {'pinned': True}).json()['pinned'])
         self.assertEqual([t['title'] for t in self.as_eve.get('/api/forum/').json()['threads']], ['Pravidlá', 'Rally'])
 

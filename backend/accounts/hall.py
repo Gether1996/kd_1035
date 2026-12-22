@@ -56,6 +56,9 @@ def root() -> Path:
 
 
 def remove_photo(relative: str) -> None:
+    # moved to another place meanwhile (the whole ranking saved at the same moment)
+    if HallEntry.objects.filter(photo=relative).exists():
+        return
     # only a file of the hall's folder – never a path a row could point elsewhere
     path = (root() / relative).resolve()
     if path.parent == (root() / FOLDER).resolve():

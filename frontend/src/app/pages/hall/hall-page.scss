@@ -49,6 +49,14 @@
     linear-gradient(180deg, rgba(var(--bg-rgb), 0) 55%, rgba(var(--bg-rgb), 0.35)),
     var(--hall-arena) center top / cover no-repeat,
     var(--hall-ground);
+
+  // the superadmin's editor: small text over the whole scene – the arena only hints itself behind it
+  &.is-dim::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(var(--bg-rgb), 0.82);
+  }
 }
 
 // the hall stands right in the arena – no card of its own

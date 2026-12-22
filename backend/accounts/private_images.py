@@ -1,8 +1,9 @@
 """What is left of the players' private screenshots (KvK sign-ups, marches). Since 12. 10. 2026 nothing is uploaded –
 marches and sign-ups are clicked together (Gether) – and the daily sweep removes the old files from PRIVATE_MEDIA_ROOT
-(the folder stays in the weekly backup until it is empty). can_review: who sees every player's sign-up and marches.
+(the folder stays in the weekly backup until it is empty), with the photos of the Hall of Fame no place shows. can_review: who sees every player's sign-up and marches.
 """
 
+import logging
 import time
 from pathlib import Path
 
@@ -10,8 +11,10 @@ from django.conf import settings
 
 from .views import player_of
 
-# the folders the screenshots were stored in
-FOLDERS = ('kvk', 'marches')
+log = logging.getLogger(__name__)
+
+# the folders the screenshots were stored in, and the photos of the Hall of Fame (hall.py)
+FOLDERS = ('kvk', 'marches', 'hall')
 # a file younger than this was kept by the sweep (an upload whose row was not written yet)
 SWEEP_GRACE_SECONDS = 3600
 
@@ -43,6 +46,11 @@ def sweep(referenced: set[str], now: float | None = None) -> int:
             relative = f'{folder}/{file.name}'
             if relative in referenced or now - file.stat().st_mtime < SWEEP_GRACE_SECONDS:
                 continue
-            file.unlink(missing_ok=True)
+            try:
+                file.unlink(missing_ok=True)
+            except OSError:
+                # one file that cannot be deleted does not keep the rest
+                log.exception('Sweeping %s failed', relative)
+                continue
             deleted += 1
     return deleted
