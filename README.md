@@ -58,6 +58,8 @@ Ten istý kód, vlastný stack a vlastná databáza ([docs/multi-kd-plan.md](doc
 3. `docker compose up -d --build` – prvý štart založí eventy ako na 1035, alianciu Looney Tunes namiesto CS35 a ich kanálové správy v angličtine (`manage.py init_instance`).
 4. Caddy: blok `kd2492.eu, www.kd2492.eu { reverse_proxy 127.0.0.1:9012 }`, DNS rovnako ako pri kd1035.eu.
 
+**Marche hráča z jedného webu na druhý** (oba na tom istom serveri, hráč sa už prihlásil na oboch cez Discord): `bash tools/copy-marches.sh <priečinok 1035> <priečinok 2492> <Discord ID>`. Zdroj sa iba číta; kto už v cieli marche má, tomu sa nič nezmení, kým nepridáš `--replace` (prepíše ich).
+
 **Úplne nové KD** – balík vytvorí jeden príkaz (číslo a jazyky, prvý je predvolený), commitni ho a pokračuj krokmi vyššie:
 
 ```bash
