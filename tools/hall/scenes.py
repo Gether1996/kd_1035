@@ -5,9 +5,10 @@ pictures – the page's background, the decor behind the zero stones, the pavili
   oasis  a caravan camp at sunset: pavilions, palms, a mud-brick wall
   jade   the court of a mountain palace: gate pavilions, lanterns, a red balustrade
   siege  a war camp: tents, trebuchets and fires behind a palisade
-  throne    the gallery of a gothic hall: stained glass, banners, suits of armour
+  throne    the gallery of a dark hall: plain columns, one tall window, a carpet
   moonlit   a feast under the moon in the courtyard of the castle
   wildwood  a clearing in the forest: a stone circle, round tents, garlands of lanterns
+  mist      a meadow below the keep: ridges in the fog, a few pines
 Written to frontend/public/img/designs/<id>/hall/{arena,zero,mascots}.svg; the banners are CSS (hall-tournament.scss).
 Run from the repo root:
 docker run --rm -v "$PWD:/work" -w /work --entrypoint python kd1035-artgen tools/hall/scenes.py [fjord …]"""
@@ -376,39 +377,26 @@ def canopy(cx, base, w, h, a, b, gilt):
 
 
 def throne(rng):
-    defs = vgrad('sky', [(0, '#17090d'), (0.3, '#34141a'), (0.6, '#6a3228'), (1, '#6a3228')]) + vgrad('fl', [(0, '#7a4032'), (0.25, '#41201f'), (1, '#170b0f')])
-    defs += glow('g', '#ffb070', 0.5) + glow('fl2', '#ffb45c', 0.6) + glow('gl', '#ffd9a0', 0.55)
-    body = sky() + '<circle cx="800" cy="430" r="560" fill="url(#g)"/>'
-    # a row of bays: a stained window in every pointed arch, columns between them, a wheel window in the middle
+    defs = vgrad('sky', [(0, '#150a0e'), (0.35, '#2a141a'), (0.62, '#4a2427'), (1, '#4a2427')]) + vgrad('fl', [(0, '#4a2527'), (0.3, '#2a1419'), (1, '#170b0f')])
+    defs += glow('g', '#f0b98c', 0.4) + vgrad('l', [(0, '#fff3d8'), (0.6, '#f3cf9c'), (1, '#c98a66')]) + vgrad('ca', [(0, '#7a2a34'), (1, '#3a121c')])
+    body = sky()
+    # dark niches between plain columns, one tall window in the middle – the only light
     step = 200
     for i in range(-1, 9):
-        cx = i * step
-        main = i == 4
-        w, h = (150, 430) if main else (112, 356)
-        body += f'<path d="{m.gothic(cx - w / 2 - 14, 640, w + 28, h + 34, 0.6)}" fill="#24090f"/><path d="{m.gothic(cx - w / 2 - 14, 640, w + 28, h + 34, 0.6)}" fill="none" stroke="#c98a62" stroke-opacity="0.7" stroke-width="3"/>'
-        clip, panes = m.glass(rng, cx - w / 2, 560, w, h - 60, f'w{i + 1}', cell=20, dim=0.9)
-        defs += clip
-        body += f'<circle cx="{cx}" cy="{f(560 - h * 0.4)}" r="{f(h * 0.62)}" fill="url(#gl)" fill-opacity="0.5"/>' + panes
+        if i != 4:
+            body += d.path(m.gothic(i * step - 62, 640, 124, 400, 0.6), '#1b0d12')
+    body += '<circle cx="800" cy="400" r="460" fill="url(#g)"/>' + d.path(m.gothic(724, 576, 152, 420, 0.62), '#2a1015') + d.path(m.gothic(734, 566, 132, 400, 0.62), 'url(#l)')
+    body += d.path(rect(776, 210, 4, 356) + rect(820, 210, 4, 356) + rect(734, 380, 132, 4), '#2a1015')
     for i in range(-1, 9):
         x = i * step + 100
-        body += d.path(rect(x - 21, 150, 42, 500), '#4a2422') + d.path(rect(x - 21, 150, 12, 500), '#8a5040') + d.path(rect(x + 9, 150, 12, 500), '#2a1216')
-        body += d.path(rect(x - 29, 612, 58, 40) + f'M{x - 21},{196} L{x - 31},{166} H{x + 31} L{x + 21},{196} Z ', '#9a6248')
-        # the ribs of the vault spring from the capitals
-        body += d.line(f'M{x},168 C{x + 6},60 {x + 60},-20 {x + 100},-60 M{x},168 C{x - 6},60 {x - 60},-20 {x - 100},-60', '#8a5040', 0.9, 9) + d.line(f'M{x},168 C{x + 6},60 {x + 60},-20 {x + 100},-60 M{x},168 C{x - 6},60 {x - 60},-20 {x - 100},-60', '#e0a078', 0.4, 2)
-    for i, x in enumerate((100, 300, 500, 1100, 1300, 1500)):
-        body += m.hanging(x, 214, 74, 210, ('#a3263a', '#26468f')[i % 2], ('#5a0f1f', '#142654')[i % 2], (m.crown_mark, m.lily)[i % 2])
-    for x, y in ((400, 120), (800, 74), (1200, 120)):
-        body += m.chandelier(x, y, 1.0, -20).replace('url(#fl)', 'url(#fl2)')
-    body += f'<rect y="630" width="{W}" height="{H - 630}" fill="url(#fl)"/>' + floor_tiles(634, '#14080c')
-    body += '<path d="M720,634 H880 L1240,1000 H360 Z" fill="#8f1f2f"/><path d="M728,634 h8 L400,1000 h-22 Z M872,634 h-8 L1200,1000 h22 Z" fill="#e8b765" fill-opacity="0.75"/>'
-    for x, k in ((200, 1), (600, 1), (1000, -1), (1400, -1)):
-        body += f'<g transform="translate({x} 672)"><path d="M-34,6 h68 v14 h-68 Z" fill="#2a1216"/><path d="M-34,6 h68 v3 h-68 Z" fill="#c98a62"/></g>' + m.armour(x, 676, 1.25, k)
-    for x in (100, 300, 500, 1100, 1300, 1500):
-        body += m.candelabrum(x, 690, 0.8).replace('url(#fl)', 'url(#fl2)')
-    slab = '<path d="M0,300 V262 H600 V300 Z" fill="#3a1c1f"/><path d="M0,262 h600 v5 h-600 Z" fill="#a86a4c"/>'
-    zero = m.candelabrum(192, 262, 1.05) + m.candelabrum(384, 262, 1.05) + plinths('#a86a4c', '#4a282b') + slab
-    mascots = canopy(300, 336, 400, 290, '#a3263a', '#7a1828', '#e8b765') + '<path d="M40,360 V334 H560 V360 Z" fill="#3a1c1f"/><path d="M40,334 h520 v5 h-520 Z" fill="#a86a4c"/>'
-    return scene(body, defs, zero, mascots, d.spot('fl', '#ffb45c', 0.62))
+        body += d.path(rect(x - 20, 150, 40, 500), '#3a1c20') + d.path(rect(x + (8 if x < 800 else -20), 150, 12, 500), '#5a3030')
+        body += d.path(rect(x - 27, 618, 54, 34) + rect(x - 27, 150, 54, 18), '#4e2829')
+        body += d.line(f'M{x},150 C{x + 6},56 {x + 60},-20 {x + 100},-60 M{x},150 C{x - 6},56 {x - 60},-20 {x - 100},-60', '#5a3030', 0.8, 5)
+    body += f'<rect y="634" width="{W}" height="{H - 634}" fill="url(#fl)"/><path d="M736,634 H864 L1120,1000 H480 Z" fill="url(#ca)"/>'
+    slab = '<path d="M0,300 V262 H600 V300 Z" fill="#2c161a"/><path d="M0,262 h600 v4 h-600 Z" fill="#7a4a3a"/>'
+    zero = plinths('#7a4a3a', '#3a1e22') + slab
+    mascots = canopy(300, 336, 400, 290, '#6d2030', '#561826', '#a8764c') + '<path d="M40,360 V334 H560 V360 Z" fill="#2c161a"/><path d="M40,334 h520 v4 h-520 Z" fill="#7a4a3a"/>'
+    return scene(body, defs, zero, mascots)
 
 
 # ---------------------------------------------------------------- moonlit
@@ -529,7 +517,29 @@ def wildwood(rng):
     return scene(body, defs, zero, mascots, glow('lamp', '#ffe07a', 0.75))
 
 
-SCENES = {'fjord': (fjord, 3), 'oasis': (oasis, 5), 'jade': (jade, 8), 'siege': (siege, 4), 'throne': (throne, 6), 'moonlit': (moonlit, 9), 'wildwood': (wildwood, 12)}
+# ---------------------------------------------------------------- mist
+
+
+def mist(rng):
+    fog = '#c3c8cb'
+    defs = vgrad('sky', [(0, '#111418'), (0.28, '#23282e'), (0.5, '#4a525a'), (0.62, '#7d858b'), (1, '#7d858b')]) + d.rgrad('g', 800, 330, 520, [(0, '#f6f1e4', 0.42), (0.5, '#e5e1d6', 0.12), (1, '#e5e1d6', 0)])
+    defs += vgrad('a', [(0, fog, 0), (1, fog, 0.4)]) + vgrad('gr', [(0, '#2b3036'), (0.3, '#1e2227'), (1, '#121417')]) + glow('w', '#ffcf94', 0.5)
+    body = sky() + f'<rect width="{W}" height="700" fill="url(#g)"/><circle cx="800" cy="330" r="130" fill="#ebe6d8" fill-opacity="0.85"/>'
+    for y, amp, color in ((450, 60, '#717a81'), (520, 44, '#5c656c')):
+        body += d.path(smooth([(x, y + amp * 0.5 * math.sin(x / 210 + y) + rng.uniform(-6, 6)) for x in range(-40, W + 101, 70)]) + f' V700 H-40 Z', color)
+    body += '<rect y="430" width="1600" height="190" fill="url(#a)"/>'
+    hill = smooth([(x, 640 - m.mound(x, 800, 214, 160, 118)) for x in range(200, 1401, 30)])
+    walls, spots = m.keep(800, 528, 0.8)
+    body += d.path(walls, '#272b31') + d.path(hill + ' V700 H200 Z', '#2b3036') + d.lights(spots, 'w', '#f6d6a6', 13, 5, 11)
+    trees = ''.join(pine(rng, x, 664, h) for x, h in ((-10, 250), (70, 190), (150, 230), (236, 150), (318, 110), (1290, 120), (1370, 160), (1452, 220), (1530, 180), (1606, 260)))
+    body += d.path(trees, '#15181c') + ground(642, 'gr', 5, rng)
+    turf = '<path d="M0,300 V262 Q150,250 300,256 T600,260 V300 Z" fill="#1e2227"/>'
+    zero = d.path(pine(rng, 28, 268, 170) + pine(rng, 572, 268, 200), '#15181c') + plinths('#7f868b', '#353b41') + turf
+    mascots = canopy(300, 336, 390, 280, '#4a3034', '#38262a', '#a59d8a') + '<path d="M0,360 V334 Q160,324 300,331 T600,331 V360 Z" fill="#1e2227"/>'
+    return scene(body, defs, zero, mascots)
+
+
+SCENES = {'fjord': (fjord, 3), 'oasis': (oasis, 5), 'jade': (jade, 8), 'siege': (siege, 4), 'throne': (throne, 6), 'moonlit': (moonlit, 9), 'wildwood': (wildwood, 12), 'mist': (mist, 15)}
 
 
 def main():

@@ -61,7 +61,9 @@
               { "bundleName": "design-wildwood", "inject": false, "input": "@fontsource/alegreya-sans/400.css" },
               { "bundleName": "design-wildwood", "inject": false, "input": "@fontsource/alegreya-sans/500.css" },
               { "bundleName": "design-wildwood", "inject": false, "input": "@fontsource/alegreya-sans/700.css" },
-              { "bundleName": "design-wildwood", "inject": false, "input": "src/designs/wildwood.scss" }
+              { "bundleName": "design-wildwood", "inject": false, "input": "src/designs/wildwood.scss" },
+              { "bundleName": "design-mist", "inject": false, "input": "@fontsource-variable/eb-garamond/index.css" },
+              { "bundleName": "design-mist", "inject": false, "input": "src/designs/mist.scss" }
             ],
             "server": "src/main.server.ts",
             "outputMode": "static"

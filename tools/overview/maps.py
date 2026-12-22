@@ -4,9 +4,10 @@
   oasis  a caravan map: dunes, an oasis road between domed towns, an eight-pointed star
   jade   an ink landscape: limestone peaks, a wide river, pagodas, clouds and a seal
   siege  a siege plan: a star fort, trenches, arrows of the assault, trebuchets and embers
-  throne    a page of an illuminated atlas: castles and towns, roads, heraldic shields, a rose window as the compass
+  throne    an old map: a few castles and the roads between them
   moonlit   a chart of the night sky: constellations, the phases of the moon, a castle on its crag
   wildwood  a map of the forest: clumps of trees, a stream, ruins, a stone circle, the trail of a stag
+  mist      contour lines of a hilly country, a keep on the highest hill
 
 All quiet – one accent colour at a low opacity on the design's page colour, darker at the edges, so the cards stay
 readable. Written to frontend/public/img/designs/<id>/map.svg. Run in the artgen image (tools/background):
@@ -22,7 +23,7 @@ sys.path.insert(0, str(ROOT / 'tools' / 'background'))
 
 from designs import SOOT, WOOD, arch, camel, cypress_pine, karst, longship, minaret, onion, pagoda, palm, trebuchet  # noqa: E402
 from generate import merlons, pine, rect  # noqa: E402
-from medieval import bat, crag, crown_mark, fern, gothic, lily, spire, stag  # noqa: E402
+from medieval import bat, crag, fern, gothic, spire, stag  # noqa: E402
 from war_map import H, W, closed_curve, compass, f, hill, open_curve  # noqa: E402
 
 OUT = ROOT / 'frontend' / 'public' / 'img' / 'designs'
@@ -60,6 +61,10 @@ def grown(points, by):
         d = math.hypot(x - cx, y - cy)
         out.append((x + (x - cx) / d * by, y + (y - cy) / d * by))
     return out
+
+
+def quiet(body, opacity=0.6):
+    return f'<g opacity="{opacity}">{body}</g>'
 
 
 def sheet(name, top, bottom, body, defs=''):
@@ -283,39 +288,29 @@ def castle_mark(x, y, s, color, opacity):
     return fill(walls, color, opacity * 0.6) + fill(roofs, color, opacity) + fill(gothic(x - 7 * s, y, 14 * s, 18 * s, 0.5), '#000', 0.5)
 
 
-def shield_mark(x, y, s, color, opacity, mark):
-    outline = f'M{f(x - 30 * s)},{f(y - 36 * s)} h{f(60 * s)} v{f(34 * s)} C{f(x + 30 * s)},{f(y + 22 * s)} {f(x + 10 * s)},{f(y + 36 * s)} {f(x)},{f(y + 44 * s)} C{f(x - 10 * s)},{f(y + 36 * s)} {f(x - 30 * s)},{f(y + 22 * s)} {f(x - 30 * s)},{f(y - 2 * s)} Z'
-    return fill(outline, color, opacity * 0.35) + stroke(outline, color, opacity * 1.2, 1.8) + fill(mark(x, y + 10 * s, 1.4 * s), color, opacity)
-
-
 def throne():
     rng = random.Random(61)
-    gold, rose, blue = '#e8b765', '#c8323c', '#5a7ed0'
-    body = ''
-    # meadows and hills in rows, a river
-    for x, y, w in ((rng.uniform(40, W - 40), rng.uniform(120, H - 40), rng.uniform(50, 110)) for _ in range(54)):
-        body += stroke(f'M{f(x - w / 2)},{f(y)} q{f(w * 0.26)},{f(-w * 0.34)} {f(w * 0.52)},0 M{f(x + w * 0.06)},{f(y - w * 0.09)} q{f(w * 0.2)},{f(-w * 0.2)} {f(w * 0.4)},{f(w * 0.09)}', gold, 0.09, 1.5)
-    river = [(-40, 640), (240, 600), (470, 700), (760, 640), (980, 740), (1300, 690), (1540, 790), (1980, 740)]
-    body += stroke(open_curve(river), blue, 0.16, 46) + stroke(open_curve(river), '#1a0c12', 0.92, 41) + stroke(open_curve([(x, y + 6) for x, y in river]), blue, 0.16, 1.4, ' stroke-dasharray="26 18"')
-    towns = [(230, 400, 1.15), (610, 250, 0.9), (930, 470, 1.5), (1330, 300, 1.05), (1690, 480, 1.2), (420, 930, 1.05), (1120, 960, 0.95), (1560, 1000, 1.15)]
-    for i, j in ((0, 1), (1, 2), (2, 3), (3, 4), (0, 5), (5, 6), (6, 7), (4, 7), (2, 6)):
+    gold, body = '#d9a75f', ''
+    for x, y, w in ((rng.uniform(40, W - 40), rng.uniform(120, H - 40), rng.uniform(50, 110)) for _ in range(22)):
+        body += stroke(f'M{f(x - w / 2)},{f(y)} q{f(w * 0.26)},{f(-w * 0.34)} {f(w * 0.52)},0 M{f(x + w * 0.06)},{f(y - w * 0.09)} q{f(w * 0.2)},{f(-w * 0.2)} {f(w * 0.4)},{f(w * 0.09)}', gold, 0.07, 1.4)
+    towns = [(230, 400, 1.1), (930, 470, 1.4), (1690, 400, 1.1), (420, 930, 1.0), (1500, 960, 1.1)]
+    for i, j in ((0, 1), (1, 2), (0, 3), (1, 4)):
         (x0, y0, _), (x1, y1, _) = towns[i], towns[j]
-        body += dotted([(x0, y0 + 10), ((x0 * 2 + x1) / 3 + 20, (y0 * 2 + y1) / 3 + 34), ((x0 + x1 * 2) / 3 - 20, (y0 + y1 * 2) / 3 + 6), (x1, y1 + 10)], gold, 0.24, 2.6, '9 9')
-    body += ''.join(castle_mark(x, y, s, gold, 0.32) for x, y, s in towns)
-    for x, y, s, mark, c in ((720, 860, 1.0, crown_mark, rose), (1480, 160, 1.0, lily, blue), (60, 220, 1.0, lily, rose), (1840, 250, 1.1, crown_mark, blue)):
-        body += shield_mark(x, y, s, c, 0.5, mark)
-    # a rose window for the compass
-    cx, cy = 150, 850
-    for n, r0, r1 in ((16, 74, 116), (8, 26, 68)):
-        for i in range(n):
-            a, h = math.tau * i / n, math.pi / n * 0.8
-            p = lambda ang, rad: f'{f(cx + math.sin(ang) * rad)},{f(cy - math.cos(ang) * rad)}'  # noqa: E731, B023
-            petal = f'M{p(a - h, r0)} L{p(a - h, r1 * 0.9)} Q{p(a, r1 * 1.06)} {p(a + h, r1 * 0.9)} L{p(a + h, r0)} Z'
-            body += fill(petal, (rose, blue, gold)[i % 3], 0.26) + stroke(petal, gold, 0.26, 1.2)
-    body += f'<circle cx="{cx}" cy="{cy}" r="126" fill="none" stroke="{gold}" stroke-opacity="0.3" stroke-width="2"/><circle cx="{cx}" cy="{cy}" r="17" fill="{gold}" fill-opacity="0.34"/>'
-    # the illuminated frame: a double line with leaves in the corners
-    body += stroke(f'M26,26 H{W - 26} V{H - 26} H26 Z M36,36 H{W - 36} V{H - 36} H36 Z', gold, 0.2, 1.6)
-    sheet('throne', '#2a121a', '#150a0e', body)
+        body += dotted([(x0, y0 + 10), ((x0 * 2 + x1) / 3 + 20, (y0 * 2 + y1) / 3 + 34), ((x0 + x1 * 2) / 3 - 20, (y0 + y1 * 2) / 3 + 6), (x1, y1 + 10)], gold, 0.16, 2.2, '9 9')
+    body += ''.join(castle_mark(x, y, s, gold, 0.2) for x, y, s in towns)
+    sheet('throne', '#241118', '#150a0e', body)
+
+
+def mist():
+    """contour lines of a hilly country, a keep on the highest hill"""
+    rng = random.Random(81)
+    bone, body = '#c9c4b6', ''
+    for cx, cy, r, n in ((960, 560, 60, 9), (240, 260, 40, 6), (1680, 300, 50, 6), (330, 960, 50, 6), (1560, 960, 40, 7)):
+        ring = land(rng, cx, cy, r, 0.7, 0.16)
+        for k in range(n):
+            body += stroke(closed_curve(grown(ring, k * 38)), bone, 0.13 - k * 0.01, 1.4)
+    body += castle_mark(960, 580, 1.3, bone, 0.26)
+    sheet('mist', '#1a1d21', '#111316', body)
 
 
 def moonlit():
@@ -359,7 +354,7 @@ def moonlit():
     body += castle_mark(200, 936, 1.5, lilac, 0.42).replace('#000', '#ffcf8a')
     body += fill(''.join(bat(x, y, s, 8) for x, y, s in ((1180, 210, 0.8), (1250, 170, 0.55), (700, 930, 0.6), (1300, 960, 0.7))), lilac, 0.24)
     body += f'<circle cx="{cx}" cy="{cy}" r="44" fill="{warm}" fill-opacity="0.12" stroke="{warm}" stroke-opacity="0.3" stroke-width="1.5"/>' + stroke(''.join(f'M{f(cx + math.cos(a) * 52)},{f(cy + math.sin(a) * 52)} L{f(cx + math.cos(a) * (84 if i % 2 else 66))},{f(cy + math.sin(a) * (84 if i % 2 else 66))} ' for i, a in ((i, math.tau * i / 16) for i in range(16))), warm, 0.28, 2)
-    sheet('moonlit', '#1b1838', '#0d0c1a', body)
+    sheet('moonlit', '#1b1838', '#0d0c1a', quiet(body))
 
 
 def tree_mark(rng, x, y, s):
@@ -410,10 +405,10 @@ def wildwood():
     for fx, fy in ((150, 860), (196, 872), (232, 852)):
         body += fill(fern(rng, fx, fy, 60, rng.choice([-1, 1])), leaf, 0.42)
     body += f'<g fill="{moss}" fill-opacity="0.13" stroke="{moss}" stroke-opacity="0.3" stroke-width="1.5">{compass(1790, 560, 76)}</g>'
-    sheet('wildwood', '#1c2a17', '#0e140d', body)
+    sheet('wildwood', '#1c2a17', '#0e140d', quiet(body, 0.4))
 
 
 if __name__ == '__main__':
-    worlds = {'fjord': fjord, 'oasis': oasis, 'jade': jade, 'siege': siege, 'throne': throne, 'moonlit': moonlit, 'wildwood': wildwood}
+    worlds = {'fjord': fjord, 'oasis': oasis, 'jade': jade, 'siege': siege, 'throne': throne, 'moonlit': moonlit, 'wildwood': wildwood, 'mist': mist}
     for design in sys.argv[1:] or worlds:
         worlds[design]()

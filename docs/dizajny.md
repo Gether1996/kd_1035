@@ -1,6 +1,6 @@
 # Dizajny webu
 
-Gether 21. 12. 2026: „nech mám prepínanie na iný dizajn … 4 nové designy, čo sa týka pozadí, farieb, štýlov“. 22. 12. 2026: „ďalšie nové 3 dizajny … komplexnejšie … univerzálne, medieval alebo hrady“. Jeden kód, osem vzhľadov, všetky tmavé; vyberá superadmin na **`/dizajn`** (menu účtu).
+Gether 21. 12. 2026: „nech mám prepínanie na iný dizajn … 4 nové designy, čo sa týka pozadí, farieb, štýlov“. 22. 12. 2026: „ďalšie nové 3 dizajny … univerzálne, medieval alebo hrady“, potom „témy musia byť jednoduché a nedistractovať … nech ich máme dokopy 9“. Jeden kód, deväť vzhľadov, všetky tmavé; vyberá superadmin na **`/dizajn`** (menu účtu).
 
 | id | Svet | Farby a tvary | Sieň slávy |
 |---|---|---|---|
@@ -9,9 +9,12 @@ Gether 21. 12. 2026: „nech mám prepínanie na iný dizajn … 4 nové designy
 | `oasis` | púšť pri západe slnka: kupoly, palmy | slivka + šafran, Yeseva One, oblúky | karavána, pavilóny, kupolové náhrobky |
 | `jade` | hory v hmle: pagoda, červené slnko | nefrit + rumelka, Marcellus, text vľavo | cisársky dvor, lampióny, zástavy ako zvitky |
 | `siege` | horiaca pevnosť, trebuchety | sadze + žeravá oranžová, Big Shoulders, skosené rohy | vojnový tábor, roztrhané zástavy |
-| `throne` | gotická trónna sieň: vitráže, zástavy, sviečky | burgundská + zlato sviečok, Texturina, lomené oblúky, dvojité rámy | sieň s vitrážami, rytieri, baldachýn |
+| `throne` | tichá sieň: jedno okno, silueta trónu (prekreslené vo v1.76.0, vitráže boli „hrozne farebné a chaotické“) | tmavá burgundská + staré zlato, Texturina, lomené oblúky, tenké rámy | sieň so stĺpmi a jedným oknom |
 | `moonlit` | hrad s vežami pred obrovským mesiacom | indigová + strieborná, Cormorant, filigrán, kruhy | hradné nádvorie s lampami |
 | `wildwood` | starý les so zrúcaninou, jeleň | machová + meď, Kurale, tvary listov, úponky | slávnosť na čistinke, stany, menhiry |
+| `mist` | hrad na kopci nad hmlou | sivá + slonovinová, jedna červená, EB Garamond, bez ornamentov | lúka pod hradom, borovice |
+
+**Pokojné, nie farebné** (Gether 22. 12. 2026): pár veľkých tvarov, jeden odtieň + jeden akcent, žiadne vzory pod textom ani farebné sklá; nový dizajn sa drží toho istého.
 
 ## Ako to funguje
 - **Vyskúšať** = len v prehliadači toho, kto skúša (localStorage `kd1035.design`, `core/design.ts`), dole lišta „Skúšaš dizajn…“ (`shared/design-bar.ts`). **Zapnúť pre všetkých** = `PUT /api/design/` (iba superadmin) → `SiteSettings.design` v DB a súbor `uploads/site/design`.
@@ -22,7 +25,7 @@ Gether 21. 12. 2026: „nech mám prepínanie na iný dizajn … 4 nové designy
 - Tokeny a tvary: `dusk` a spoločné veľkosti vo `frontend/src/designs.scss`, ostatné v `frontend/src/designs/<id>.scss` (prvá časť farby, písma, grafika, `--hall-*`; druhá `html[data-design='…'] .trieda`), spoločné mixiny `designs/_mixins.scss`.
 - **Každý dizajn okrem `dusk` je samostatný súbor `design-<id>.css`** aj so svojimi písmami (`angular.json` → `styles`, `inject: false`): web stiahne len ten svoj. Do stránky ho dá SSI (`design-ssi.mjs`), pri skúšaní `core/design.ts` (vzhľad prepne až po načítaní), `/dizajn` načíta všetky kvôli kartám.
 - Komponenty používajú len tokeny, nikdy názov dizajnu. Pravidlo pre triedu z jednej stránky vždy zúž rodičom (`.pillars .pillar` – samotné `.pillar` rozhodilo aj zástavy v Sieni).
-- Grafika: `tools/background/designs.py` (hero, krajina, náhľad karty; stredoveké tri v `medieval.py`), `tools/background/ornaments.py` (ich rámy, deliče, vzory), `tools/hall/scenes.py` (Sieň slávy) → `frontend/public/img/designs/<id>/`. Meň skript, nie SVG. `dusk` ostáva v `generate.py` a `tools/hall/tournament.py`.
+- Grafika: `tools/background/designs.py` (hero, krajina, náhľad karty; stredoveké v `medieval.py`), `tools/background/ornaments.py` (rámy a deliče `throne`, `moonlit`, `wildwood`), `tools/hall/scenes.py` (Sieň slávy) → `frontend/public/img/designs/<id>/`. Meň skript, nie SVG. `dusk` ostáva v `generate.py` a `tools/hall/tournament.py`.
 - Texty: `pages/design/texts.ts`.
 
 ## Nový dizajn

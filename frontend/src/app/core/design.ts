@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { storageKey } from './storage';
 
 /** The looks of the website – the same ids in designs.scss, backend kingdom/models.py and scripts/instance.mjs. */
-export const DESIGNS = ['dusk', 'fjord', 'oasis', 'jade', 'siege', 'throne', 'moonlit', 'wildwood'] as const;
+export const DESIGNS = ['dusk', 'fjord', 'oasis', 'jade', 'siege', 'throne', 'moonlit', 'wildwood', 'mist'] as const;
 export type DesignId = (typeof DESIGNS)[number];
 
 const TRY_KEY = storageKey('design');

@@ -115,7 +115,6 @@ describe('AccountOverview – "Prehľad účtu" on /marche (Gether 10. 11. 2026)
     expect(first.querySelector<HTMLImageElement>('.ov-face img')!.getAttribute('src')).toBe('/static/attila.webp');
     // the commander without a portrait: initials
     expect(text(first.querySelector('.ov-face--second .ov-frame__text'))).toBe('TS');
-    expect(first.getAttribute('data-troop')).toBe('cavalry');
     expect(first.querySelector('app-gear-grid')).not.toBeNull();
     expect(Array.from(first.querySelectorAll('.ov-inscs .insc'), (i) => [text(i), i.className])).toEqual([
       ['Thrasher', 'insc insc--special'],

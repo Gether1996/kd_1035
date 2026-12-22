@@ -10,9 +10,9 @@ html[data-design='throne'],
   --panel-top-rgb: 92, 40, 46;
   --panel-crest-rgb: 108, 48, 50;
   --raised-rgb: 34, 18, 24;
-  --gold-rgb: 232, 183, 101;
-  --red-rgb: 200, 50, 60;
-  --haze-rgb: 58, 92, 170;
+  --gold-rgb: 217, 167, 95;
+  --red-rgb: 168, 52, 62;
+  --haze-rgb: 150, 92, 76;
   --dim-rgb: 204, 180, 172;
   --text-rgb: 248, 238, 230;
   --hero-rgb: 11, 4, 7;
@@ -26,9 +26,9 @@ html[data-design='throne'],
   --text-mute: #a98a84;
 
   --gold-100: #fff0d0;
-  --gold-300: #f7d391;
+  --gold-300: #ecc78c;
   --gold-600: #a8743a;
-  --gold-gradient: linear-gradient(180deg, #ffe6ae 0%, #ecbc68 50%, #bd8238 100%);
+  --gold-gradient: linear-gradient(180deg, #f3d59c 0%, #d9a75f 60%, #b57f3e 100%);
   --gold-edge: linear-gradient(180deg, #fff2d2, #9a6328);
   --on-gold: #2a0f0c;
   --red-300: #ff9f9f;
@@ -36,16 +36,16 @@ html[data-design='throne'],
   --red-700: #8a1c2a;
   --badge-bg: color-mix(in srgb, var(--red-500) 40%, var(--red-700));
 
-  --hero-number: linear-gradient(180deg, #fffaf0 10%, #ffe2a6 42%, #ecb45e 70%, #a8602c 100%);
+  --hero-number: linear-gradient(180deg, #fff6e6 20%, #f0cf98 100%);
   --hero-kingdom: #ffdca0;
   --crest-1: #ffe6ae;
   --crest-2: #ecbc68;
   --crest-3: #a8743a;
-  --crest-field: #1f356f;
-  --cloth-1: #6d1526;
-  --cloth-2: #a3263a;
-  --cloth-3: #861c2f;
-  --cloth-4: #b22f40;
+  --crest-field: #4a1822;
+  --cloth-1: #4a1620;
+  --cloth-2: #7a2433;
+  --cloth-3: #641c2a;
+  --cloth-4: #862b3a;
 
   --font-display: 'Texturina Variable', 'Cinzel Variable', Georgia, serif;
 
@@ -63,12 +63,12 @@ html[data-design='throne'],
   --hall-arena: url('/img/designs/throne/hall/arena.svg');
   --hall-zero: url('/img/designs/throne/hall/zero.svg');
   --hall-mascots: url('/img/designs/throne/hall/mascots.svg');
-  --hall-cloth-1: #8f1f2f;
-  --hall-cloth-1-dark: #6a1422;
-  --hall-cloth-2: #26468f;
-  --hall-cloth-2-dark: #1a3068;
-  --hall-cloth-3: #2a6b52;
-  --hall-cloth-3-dark: #1c4a38;
+  --hall-cloth-1: #7a2433;
+  --hall-cloth-1-dark: #5a1826;
+  --hall-cloth-2: #5c3329;
+  --hall-cloth-2-dark: #44251e;
+  --hall-cloth-3: #4c2a3a;
+  --hall-cloth-3-dark: #381e2b;
   --hall-wood-1: #9a6248;
   --hall-wood-2: #7a463a;
   --hall-wood-3: #5a3030;
@@ -83,10 +83,10 @@ html[data-design='throne'],
   --hall-stone-top: 48px;
   --hall-stone-1: linear-gradient(180deg, #7d5650, #4a2c30);
   --hall-stone-2: linear-gradient(180deg, #8a625a, #553438);
-  --hall-stone-rim: inset 0 0 0 4px rgba(232, 183, 101, 0.5);
+  --hall-stone-rim: inset 0 0 0 3px rgba(var(--gold-rgb), 0.35);
 }
 
-// ------------------------------------------------ throne: a gothic hall: stained glass, double frames with quatrefoils
+// ------------------------------------------------ throne: a dark hall with one window – pointed arches, thin plain frames
 
 html[data-design='throne'] {
   @include m.hall-gold;
@@ -113,7 +113,7 @@ html[data-design='throne'] {
     letter-spacing: 0.02em;
   }
 
-  // a stained-glass window behind the icons
+  // a pointed niche behind the icons
   .pillars .pillar__icon {
     width: 72px;
     height: 90px;
@@ -130,8 +130,6 @@ html[data-design='throne'] {
       width: 30px;
       height: 30px;
       margin-top: 10px;
-      color: #fff6df;
-      filter: drop-shadow(0 0 5px rgb(0 0 0 / 90%)) drop-shadow(0 0 2px rgb(0 0 0 / 90%));
     }
   }
 
@@ -144,7 +142,7 @@ html[data-design='throne'] {
     border-radius: 0;
     clip-path: polygon(50% 0, 66% 7%, 82% 18%, 94% 32%, 100% 48%, 100% 100%, 0 100%, 0 48%, 6% 32%, 18% 18%, 34% 7%);
     border: 0;
-    background: linear-gradient(180deg, rgba(var(--haze-rgb), 0.75), rgba(var(--red-rgb), 0.6));
+    background: rgba(var(--gold-rgb), 0.16);
     color: var(--gold-100);
   }
 
@@ -161,9 +159,16 @@ html[data-design='throne'] {
     scale: -1 1;
   }
 
-  // the rose window and the lancets are right behind the breadcrumbs and the eyebrow of the other pages
+  // the bright window is right behind the breadcrumbs and the eyebrow of the other pages
   .masthead__art div:nth-child(2) {
     opacity: 0.3;
+  }
+
+  // … and behind the numbers of the account overview on a phone
+  @media (max-width: 899px) {
+    .ov-head__art {
+      opacity: 0.35;
+    }
   }
 
   // an ornament under the titles
@@ -210,23 +215,5 @@ html[data-design='throne'] {
     background: var(--gold-400);
     transform: none;
     mask: url('/img/designs/throne/ornament/mark.svg') center / contain no-repeat;
-  }
-
-  // the page and its footer
-  body {
-    background-image: url('/img/designs/throne/ornament/pattern.svg');
-  }
-
-  app-footer {
-    position: relative;
-
-    &::before {
-      content: '';
-      position: absolute;
-      inset: auto 0 100%;
-      height: 20px;
-      background: url('/img/designs/throne/ornament/edge.svg') repeat-x left bottom;
-      pointer-events: none;
-    }
   }
 }

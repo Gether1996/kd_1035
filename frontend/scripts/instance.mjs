@@ -23,7 +23,7 @@ for (const lang of site.langs) if (!SUPPORTED.includes(lang)) throw new Error(`i
 if (!site.langs.includes(site.defaultLang)) throw new Error('instance: defaultLang must be one of langs');
 
 // the look until the superadmin picks another one on /dizajn (src/app/core/design.ts, docs/dizajny.md)
-const DESIGNS = ['dusk', 'fjord', 'oasis', 'jade', 'siege', 'throne', 'moonlit', 'wildwood'];
+const DESIGNS = ['dusk', 'fjord', 'oasis', 'jade', 'siege', 'throne', 'moonlit', 'wildwood', 'mist'];
 const design = site.design ?? DESIGNS[0];
 if (!DESIGNS.includes(design)) throw new Error(`instance: unknown design ${design}`);
 

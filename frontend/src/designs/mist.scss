@@ -1,0 +1,152 @@
+@use 'mixins' as m;
+
+html[data-design='mist'],
+[data-design='mist'] { // the second one: its card on /dizajn
+  --bg-rgb: 17, 19, 22;
+  --ink-rgb: 9, 10, 12;
+  --panel-rgb: 40, 44, 50;
+  --panel-hi-rgb: 46, 51, 57;
+  --panel-lo-rgb: 25, 28, 32;
+  --panel-top-rgb: 56, 61, 68;
+  --panel-crest-rgb: 64, 70, 77;
+  --raised-rgb: 26, 29, 33;
+  --gold-rgb: 214, 204, 182;
+  --red-rgb: 178, 62, 60;
+  --haze-rgb: 120, 134, 146;
+  --dim-rgb: 180, 185, 189;
+  --text-rgb: 240, 239, 235;
+  --hero-rgb: 10, 12, 14;
+  --sunset-rgb: 230, 222, 205;
+  --fog-rgb: 195, 200, 203;
+
+  --bg-raised: #1a1d21;
+
+  --text: #f0efeb;
+  --text-dim: #b4b9bd;
+  --text-mute: #92989d;
+
+  --gold-100: #f6f1e4;
+  --gold-300: #e4dbc5;
+  --gold-600: #8f8672;
+  --gold-gradient: linear-gradient(180deg, #efe9da 0%, #d6ccb6 100%);
+  --gold-edge: linear-gradient(180deg, #fbf8ef, #968d78);
+  --on-gold: #17191c;
+  --red-300: #eba09c;
+  --red-500: #b23e3c;
+  --red-700: #7a2827;
+  --badge-bg: color-mix(in srgb, var(--red-500) 40%, var(--red-700));
+
+  --hero-number: linear-gradient(180deg, #ffffff 20%, #d9d3c3 100%);
+  --hero-kingdom: #e9e2d0;
+  --crest-1: #f0eadb;
+  --crest-2: #cbc1aa;
+  --crest-3: #8f8672;
+  --crest-field: #2a2f35;
+  --cloth-1: #571f1f;
+  --cloth-2: #8a3231;
+  --cloth-3: #722827;
+  --cloth-4: #983a38;
+
+  --font-display: 'EB Garamond Variable', 'Cinzel Variable', Georgia, serif;
+
+  --radius: 6px;
+  --radius-sm: 4px;
+  --radius-pill: 6px;
+
+  @include m.derived;
+  @include m.art('/img/designs/mist');
+  --art-page-sky: url('/img/designs/mist/hero/sky-page.svg');
+  --page-veil: 0.6;
+
+  // the account overview and the Hall of Fame (pages/hall)
+  --portrait-shape: inset(0 round 8px);
+  --art-map: url('/img/designs/mist/map.svg');
+  --hall-arena: url('/img/designs/mist/hall/arena.svg');
+  --hall-zero: url('/img/designs/mist/hall/zero.svg');
+  --hall-mascots: url('/img/designs/mist/hall/mascots.svg');
+  --hall-cloth-1: #6d2a2a;
+  --hall-cloth-1-dark: #521f1f;
+  --hall-cloth-2: #3d464f;
+  --hall-cloth-2-dark: #2d343b;
+  --hall-cloth-3: #57534a;
+  --hall-cloth-3-dark: #413e37;
+  --hall-wood-1: #6f6a60;
+  --hall-wood-2: #57534b;
+  --hall-wood-3: #434039;
+  --hall-wood-4: #2f2d29;
+  --hall-wood-5: #1d1c1a;
+  --hall-plate: #57534b;
+  --hall-gilt-1: #f0eadb;
+  --hall-gilt-2: #968d78;
+  --hall-ground: #121417;
+  --hall-banner: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 30px), 0 100%);
+  --hall-stone: polygon(8% 0, 92% 0, 100% 8%, 100% 100%, 0 100%, 0 8%);
+  --hall-stone-top: 24px;
+  --hall-stone-1: linear-gradient(180deg, #747b81, #474d53);
+  --hall-stone-2: linear-gradient(180deg, #7f868c, #50565d);
+  --hall-stone-rim: none;
+}
+
+// ------------------------------------------------ mist: greys, bone and one red – no ornaments, thin lines
+
+html[data-design='mist'] {
+  @include m.hall-gold;
+  @include m.lining-figures;
+
+  --btn-clip: none;
+  --line: rgba(var(--fog-rgb), 0.14);
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .title,
+  .masthead__title {
+    font-size: clamp(2.125rem, 1.4rem + 3vw, 3.5rem);
+    line-height: 1.08;
+  }
+
+  .hero__number {
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .hero__kingdom {
+    font-weight: 600;
+  }
+
+  .brand__big {
+    font-size: 1.5rem;
+  }
+
+  .pillars .pillar::before,
+  .card::before {
+    display: none;
+  }
+
+  .pillars .pillar__icon::before {
+    border-radius: 50%;
+    transform: none;
+  }
+
+  .pillars .pillar:hover .pillar__icon::before {
+    transform: scale(1.06);
+  }
+
+  // the pale fog behind the text of the hero's lower half
+  .hero__tagline {
+    text-shadow: 0 1px 3px rgba(var(--ink-rgb), 0.95), 0 2px 18px rgba(var(--ink-rgb), 0.9);
+  }
+
+  // the sky of the arena is light where the text of an empty Hall stands
+  .hall__empty {
+    width: fit-content;
+    margin-inline: auto;
+    padding: 12px 24px;
+    border-radius: var(--radius-sm);
+    background: rgba(var(--ink-rgb), 0.82);
+  }
+}

@@ -229,9 +229,10 @@
 // six parts – faces, names, equipment, inscriptions, formation, bonuses – each a row shared with the other columns of
 // the grid's row (subgrid): the formation and the bonuses sit on one line whether a march has 4 or 8 inscriptions
 // (Gether 11. 11. 2026: "nech je to zarovnané všetko vždy tak isto")
-// the march in the colour of its troops: the band on top, the light behind the commanders, the bars
+// see-through and in the design's colours only, without the kind of the march (Gether 22. 12. 2026: "priesvitné, nepridávať
+// zbytočne ďalšie farby", "typ jednotiek všetci poznajú podľa commanderov")
 .ov-march {
-  --troop: var(--gold-400);
+  --tile-tint: 0%; // no rarity light inside the equipment either, the frame says it
   position: relative;
   overflow: hidden;
   display: grid;
@@ -241,30 +242,13 @@
   row-gap: 14px;
   min-width: 0;
   padding: 0 8px 18px;
-  border: 1px solid color-mix(in srgb, var(--troop) 34%, transparent);
-  border-top: 3px solid var(--troop);
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: linear-gradient(180deg, rgba(var(--panel-hi-rgb), 0.86), rgba(var(--panel-lo-rgb), 0.9));
+  background: rgba(var(--ink-rgb), 0.42);
   text-align: center;
 
   @media (min-width: 600px) {
     padding: 0 14px 20px;
-  }
-
-  &[data-troop='infantry'] {
-    --troop: var(--troop-infantry);
-  }
-
-  &[data-troop='cavalry'] {
-    --troop: var(--troop-cavalry);
-  }
-
-  &[data-troop='archer'] {
-    --troop: var(--troop-archer);
-  }
-
-  &[data-troop='engineering'] {
-    --troop: var(--troop-engineering);
   }
 }
 
@@ -272,12 +256,11 @@
 .ov-march__heads {
   position: relative;
   justify-self: stretch;
-  height: 134px;
+  height: 110px;
   margin: 0 -8px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--troop) 30%, transparent), transparent);
 
   @media (min-width: 600px) {
-    height: 150px;
+    height: 130px;
     margin: 0 -14px;
   }
 }
@@ -289,7 +272,6 @@
   left: 50%;
   width: 92px;
   margin-left: -62px;
-  background: color-mix(in srgb, var(--troop) 80%, var(--text));
   transition: translate 0.45s var(--ease-out);
 
   @media (min-width: 600px) {
@@ -318,14 +300,6 @@
   @media (min-width: 600px) {
     margin-left: -54px;
   }
-}
-
-.ov-march__kind {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  width: 30px;
-  height: 30px;
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -474,7 +448,7 @@
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: var(--troop);
+    background: rgba(var(--dim-rgb), 0.75);
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 0.9s var(--ease-out) 0.35s;

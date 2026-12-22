@@ -8,7 +8,7 @@ discord_id_validator = RegexValidator(r'^[0-9]{5,24}$', 'Iba číslice (Develope
 TWIN_EVENT_ERROR = 'Aktívny event s rovnakým názvom a prvým začiatkom už existuje – zmeň názov alebo čas.'
 
 # the looks of the website (docs/dizajny.md), the first is the default
-DESIGNS = ['dusk', 'fjord', 'oasis', 'jade', 'siege', 'throne', 'moonlit', 'wildwood']
+DESIGNS = ['dusk', 'fjord', 'oasis', 'jade', 'siege', 'throne', 'moonlit', 'wildwood', 'mist']
 
 # Not minutes: 18:00 in Bratislava on the day before the start (Gether, 10. 10. 2026). Game events start at 00:00 UTC,
 # so a fixed offset would ping at night – this one is 7 h before in winter and 8 h in summer. It sits among the minutes

@@ -1,9 +1,10 @@
-"""Three medieval worlds of the switchable designs (docs/dizajny.md; Gether 22. 12. 2026: "komplexnejšie … univerzálne,
-nie ku krajine, skôr medieval alebo hrady"):
+"""The medieval worlds of the switchable designs (docs/dizajny.md; Gether 22. 12. 2026: "univerzálne, nie ku krajine, skôr
+medieval alebo hrady", then "jednoduché a nedistractovať": few shapes, few colours):
 
-  throne    inside a gothic hall: ribbed vault, stained glass, banners, the throne at the end of a carpet
+  throne    a dark hall: plain arches, one tall window, the throne as a silhouette against it
   moonlit   a many-towered castle on a crag before a huge moon, a long stone bridge over the lake
   wildwood  an old forest: sun through the crowns, an overgrown ruin with a waterfall, a stag
+  mist      a keep on a hill above the fog: greys and one red pennant
 
 The same layers as the other designs; designs.py writes them (its docstring has the command).
 """
@@ -11,15 +12,13 @@ The same layers as the other designs; designs.py writes them (its docstring has 
 import math
 
 from designs import SIDES, TOWER_X, edge, edge_spots, lights, line, path, spot, stars
-from generate import CX, H, NH, NW, W, close_down, close_night, cone, f, merlons, nsvg, pine, poly, rect, rgrad, smooth, svg, vgrad
+from generate import CX, H, NH, NW, W, close_down, close_night, cone, f, merlons, nsvg, pine, poly, rect, rgrad, ridge, smooth, svg, vgrad
 
 # =============================================================== throne – one-point perspective of a gothic hall
 
 HY, EYE, F = 960, 1.7, 1000  # horizon, eye height and focal length of the hall
 NAVE, SPRING, CROWN = 6.2, 8.5, 14.5  # half width, height of the capitals, height of the vault
 BAYS = [4.6, 6.2, 8.2, 10.8, 14, 17.8, 22]
-GOLD, RUBY = '#e8b765', '#8f1f2f'
-GLASS = ['#c8323c', '#2f5fc4', '#e8a53a', '#2f8f6a', '#7a3fb0', '#d8622e', '#3f8fd0']
 
 
 def at(x, y, z):
@@ -53,348 +52,115 @@ def nave_arch(z, close=True):
     return d + (f'V{f(yb)} Z' if close else '')
 
 
+def crown_mark(cx, y, s):
+    return f'M{f(cx - 11 * s)},{f(y)} L{f(cx - 14 * s)},{f(y - 15 * s)} L{f(cx - 6 * s)},{f(y - 8 * s)} L{f(cx)},{f(y - 19 * s)} L{f(cx + 6 * s)},{f(y - 8 * s)} L{f(cx + 14 * s)},{f(y - 15 * s)} L{f(cx + 11 * s)},{f(y)} Z M{f(cx - 11 * s)},{f(y + 2.5 * s)} h{f(22 * s)} v{f(4 * s)} h{f(-22 * s)} Z '
+
+
 def mix(a, b, t):
     pa, pb = (tuple(int(c[i : i + 2], 16) for i in (1, 3, 5)) for c in (a, b))
     return '#' + ''.join(f'{round(x + (y - x) * t):02x}' for x, y in zip(pa, pb))
 
 
-def glass(rng, x, y, w, h, gid, cell=15, dim=1.0):
-    """A lancet of stained glass standing on y: coloured panes in lead, a medallion in the middle."""
-    clip = f'<clipPath id="{gid}"><path d="{gothic(x, y, w, h, 0.66)}"/></clipPath>'
-    panes = ''
-    rows, cols = int(h / cell) + 2, int(w / cell) + 2
-    for r in range(rows):
-        for c in range(cols):
-            px, py = x + c * cell + (cell / 2 if r % 2 else 0) - cell / 2, y - h + r * cell
-            color = GLASS[(r // 3 + (c * 2 if r % 3 else c + 3)) % 3] if rng.random() < 0.6 else rng.choice(GLASS)
-            panes += path(f'M{f(px)},{f(py - cell)} l{f(cell / 2)},{cell} l{f(-cell / 2)},{cell} l{f(-cell / 2)},{-cell} Z', color, f' fill-opacity="{rng.uniform(0.62, 1) * dim:.2f}"')
-    cx = x + w / 2
-    for k, my in enumerate((y - h * 0.24, y - h * 0.52)):
-        petals = ''.join(
-            f'M{f(cx)},{f(my)} C{f(cx + math.cos(a - 0.5) * w * 0.22)},{f(my + math.sin(a - 0.5) * w * 0.22)} {f(cx + math.cos(a - 0.3) * w * 0.3)},{f(my + math.sin(a - 0.3) * w * 0.3)} {f(cx + math.cos(a) * w * 0.29)},{f(my + math.sin(a) * w * 0.29)} '
-            f'C{f(cx + math.cos(a + 0.3) * w * 0.3)},{f(my + math.sin(a + 0.3) * w * 0.3)} {f(cx + math.cos(a + 0.5) * w * 0.22)},{f(my + math.sin(a + 0.5) * w * 0.22)} {f(cx)},{f(my)} Z '
-            for a in (math.tau * i / 6 for i in range(6))
-        )
-        panes += f'<circle cx="{f(cx)}" cy="{f(my)}" r="{f(w * 0.33)}" fill="{("#1f3f8f", "#8a1c2a")[k]}" stroke="#1a0a12" stroke-width="{f(max(1.2, w * 0.03))}"/>' + path(petals, ('#f0c060', '#ffd98a')[k]) + f'<circle cx="{f(cx)}" cy="{f(my)}" r="{f(w * 0.07)}" fill="#fff3cf"/>'
-    lead = f'M{f(cx)},{f(y)} V{f(y - h)}' + ''.join(f' M{f(x)},{f(y - h * t)} h{f(w)}' for t in (0.12, 0.38, 0.66))
-    return clip, f'<g clip-path="url(#{gid})"><rect x="{f(x)}" y="{f(y - h)}" width="{f(w)}" height="{f(h)}" fill="#1a0a12"/>{panes}<path d="{lead}" stroke="#1a0a12" stroke-width="3"/></g>'
-
-
-def rose(rng, cx, cy, r, dim=1.0):
-    """A rose window: petals in two rings around an eye."""
-    body = f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(r)}" fill="#1a0a12"/>'
-    for n, inner, outer, wide in ((16, 0.6, 0.94, 0.84), (8, 0.22, 0.56, 0.86)):
-        for i in range(n):
-            a, half = math.tau * i / n, math.pi / n * wide
-            p = lambda ang, rad: (cx + math.sin(ang) * r * rad, cy - math.cos(ang) * r * rad)  # noqa: E731
-            (x0, y0), (x1, y1), (x2, y2), (x3, y3) = p(a - half, inner), p(a - half, outer * 0.93), p(a + half, outer * 0.93), p(a + half, inner)
-            tx, ty = p(a, outer * 1.03)
-            body += path(f'M{f(x0)},{f(y0)} L{f(x1)},{f(y1)} Q{f(tx)},{f(ty)} {f(x2)},{f(y2)} L{f(x3)},{f(y3)} Z', GLASS[(i * (3 if n == 16 else 2)) % 5], f' fill-opacity="{rng.uniform(0.7, 1) * dim:.2f}"')
-    for i in range(16):
-        a = math.tau * (i + 0.5) / 16
-        body += f'<circle cx="{f(cx + math.sin(a) * r * 0.585)}" cy="{f(cy - math.cos(a) * r * 0.585)}" r="{f(r * 0.04)}" fill="#ffdf9a"/>'
-    return body + f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(r * 0.17)}" fill="#ffe2a0"/><circle cx="{f(cx)}" cy="{f(cy)}" r="{f(r)}" fill="none" stroke="#5a2f2c" stroke-width="{f(r * 0.09)}"/>'
-
-
-def crown_mark(cx, y, s):
-    return f'M{f(cx - 11 * s)},{f(y)} L{f(cx - 14 * s)},{f(y - 15 * s)} L{f(cx - 6 * s)},{f(y - 8 * s)} L{f(cx)},{f(y - 19 * s)} L{f(cx + 6 * s)},{f(y - 8 * s)} L{f(cx + 14 * s)},{f(y - 15 * s)} L{f(cx + 11 * s)},{f(y)} Z M{f(cx - 11 * s)},{f(y + 2.5 * s)} h{f(22 * s)} v{f(4 * s)} h{f(-22 * s)} Z '
-
-
-def lily(cx, y, s):
-    """A heraldic lily."""
-    side = lambda k: f'M{f(cx + k * 1.5 * s)},{f(y - 3 * s)} C{f(cx + k * 3 * s)},{f(y - 15 * s)} {f(cx + k * 14 * s)},{f(y - 17 * s)} {f(cx + k * 13 * s)},{f(y - 7 * s)} C{f(cx + k * 12 * s)},{f(y - 2 * s)} {f(cx + k * 7 * s)},{f(y - 5 * s)} {f(cx + k * 8 * s)},{f(y - 9 * s)} C{f(cx + k * 5 * s)},{f(y - 8 * s)} {f(cx + k * 4 * s)},{f(y - 4 * s)} {f(cx + k * 4 * s)},{f(y - 2 * s)} Z '  # noqa: E731
-    return (
-        f'M{f(cx)},{f(y - 24 * s)} C{f(cx + 6 * s)},{f(y - 15 * s)} {f(cx + 4 * s)},{f(y - 8 * s)} {f(cx + 1.6 * s)},{f(y - 2 * s)} h{f(-3.2 * s)} C{f(cx - 4 * s)},{f(y - 8 * s)} {f(cx - 6 * s)},{f(y - 15 * s)} {f(cx)},{f(y - 24 * s)} Z '
-        + side(1) + side(-1) + f'M{f(cx - 7 * s)},{f(y - 1.6 * s)} h{f(14 * s)} v{f(3 * s)} h{f(-14 * s)} Z M{f(cx - 2 * s)},{f(y + 2 * s)} h{f(4 * s)} l{f(2 * s)},{f(8 * s)} l{f(-4 * s)},{f(-2 * s)} l{f(-4 * s)},{f(2 * s)} Z '
-    )
-
-
-def hanging(cx, y, w, h, color, dark, mark):
-    """A swallow-tailed banner on a gilded rod, its half in the shade."""
-    d = f'M{f(cx - w / 2)},{f(y)} h{f(w)} v{f(h)} L{f(cx)},{f(y + h - w * 0.42)} L{f(cx - w / 2)},{f(y + h)} Z'
-    half = f'M{f(cx)},{f(y)} h{f(w / 2)} v{f(h)} L{f(cx)},{f(y + h - w * 0.42)} Z'
-    trim = f'M{f(cx - w * 0.41)},{f(y)} V{f(y + h * 0.95 - w * 0.09)} L{f(cx)},{f(y + h - w * 0.56)} L{f(cx + w * 0.41)},{f(y + h * 0.95 - w * 0.09)} V{f(y)}'
-    return (
-        path(d, color) + path(half, dark, ' fill-opacity="0.55"') + line(trim, GOLD, 0.8, f(max(1, w * 0.03)))
-        + path(mark(cx, y + h * 0.42, w / 42), GOLD) + path(rect(cx - w * 0.6, y - w * 0.06, w * 1.2, w * 0.08), GOLD)
-    )
-
-
-def candle(x, y, s, gid='fl'):
-    return (
-        f'<rect x="{f(x - 2.4 * s)}" y="{f(y - 15 * s)}" width="{f(4.8 * s)}" height="{f(15 * s)}" fill="#e9d9b8"/>'
-        f'<circle cx="{f(x)}" cy="{f(y - 21 * s)}" r="{f(24 * s)}" fill="url(#{gid})"/>'
-        + path(f'M{f(x)},{f(y - 30 * s)} C{f(x + 5 * s)},{f(y - 22 * s)} {f(x + 3 * s)},{f(y - 15 * s)} {f(x)},{f(y - 15 * s)} C{f(x - 3 * s)},{f(y - 15 * s)} {f(x - 5 * s)},{f(y - 22 * s)} {f(x)},{f(y - 30 * s)} Z', '#fff0bf')
-    )
-
-
-def chandelier(cx, y, s, top):
-    """An iron ring of candles on chains from the vault."""
-    iron = '#1d0c10'
-    body = line(f'M{f(cx)},{f(top)} V{f(y - 92 * s)} M{f(cx)},{f(y - 92 * s)} L{f(cx - 70 * s)},{f(y)} M{f(cx)},{f(y - 92 * s)} L{f(cx + 70 * s)},{f(y)} M{f(cx)},{f(y - 92 * s)} L{f(cx - 24 * s)},{f(y + 12 * s)} M{f(cx)},{f(y - 92 * s)} L{f(cx + 24 * s)},{f(y + 12 * s)}', iron, 1, f(2.4 * s))
-    back = ''.join(candle(cx + dx * s, y - 13 * s, 0.75 * s) for dx in (-44, 0, 44))
-    ring = f'<ellipse cx="{f(cx)}" cy="{f(y)}" rx="{f(72 * s)}" ry="{f(14 * s)}" fill="none" stroke="{iron}" stroke-width="{f(8 * s)}"/><ellipse cx="{f(cx)}" cy="{f(y - 2 * s)}" rx="{f(72 * s)}" ry="{f(14 * s)}" fill="none" stroke="{GOLD}" stroke-opacity="0.55" stroke-width="{f(1.6 * s)}"/>'
-    front = ''.join(candle(cx + dx * s, y + (13 if abs(dx) < 40 else 3 if abs(dx) > 60 else 9) * s, s) for dx in (-71, -42, 0, 42, 71))
-    return back + body + ring + front
-
-
 def throne_vault(rng):
-    """The hall itself: walls, vault, ribs."""
-    defs = vgrad('s', 0, 1100, [(0, '#0d0508'), (0.5, '#2a0f17'), (1, '#4c1e22')]) + rgrad('g', CX, 760, 760, [(0, '#ffc98a', 0.4), (0.4, '#d8683c', 0.16), (1, '#d8683c', 0)])
-    body = f'<rect width="{W}" height="{H}" fill="#0b0407"/>'
+    """The hall itself: plain pointed arches one behind the other, lighter towards the window at its end."""
+    defs = rgrad('g', CX, 760, 820, [(0, '#f0b98c', 0.3), (0.45, '#c06a50', 0.1), (1, '#c06a50', 0)])
+    body = f'<rect width="{W}" height="{H}" fill="#12080c"/>'
     for i, z in enumerate(BAYS):
         t = i / (len(BAYS) - 1)
-        body += path(nave_arch(z), mix('#1a0a10', '#5a2628', t ** 1.15))
-    # diagonal and cross ribs, the ridge of the vault
-    for i, z in enumerate(BAYS):
-        t = i / (len(BAYS) - 1)
-        color, width = mix('#4a2426', '#c47f56', t), 15 * 6.2 / z
-        if i + 1 < len(BAYS):
-            z2 = BAYS[i + 1]
-            zm = 2 * z * z2 / (z + z2)
-            (mx, my) = at(0, CROWN - 0.15, zm)
-            for a, b in ((z, z2), (z2, z)):
-                (x0, y0), (x1, y1) = at(-NAVE, SPRING, a), at(NAVE, SPRING, b)
-                body += line(f'M{f(x0)},{f(y0)} Q{f(x0 + (mx - x0) * 0.3)},{f(my + (y0 - my) * 0.16)} {f(mx)},{f(my)} Q{f(x1 + (mx - x1) * 0.3)},{f(my + (y1 - my) * 0.16)} {f(x1)},{f(y1)}', color, 0.6, f(width * 0.5))
-            body += f'<circle cx="{f(mx)}" cy="{f(my)}" r="{f(150 / z)}" fill="{GOLD}" fill-opacity="{0.25 + 0.5 * t:.2f}"/>'
-        body += line(nave_arch(z, False), color, 0.95, f(width)) + line(nave_arch(z, False), mix('#7a4438', '#ffcf96', t), 0.5, f(max(1.2, width * 0.18)))
-    body += line(f'M{CX},{f(at(0, CROWN, BAYS[0])[1])} V{f(at(0, CROWN, BAYS[-1])[1])}', '#8a5040', 0.5, 3)
+        body += path(nave_arch(z), mix('#190b10', '#4a2126', t)) + line(nave_arch(z, False), mix('#5a2f30', '#b9795c', t), 0.45, f(max(1.6, 14 / z)))
     return svg(body + f'<rect width="{W}" height="{H}" fill="url(#g)"/>', defs)
 
 
 def throne_dust(rng):
-    """Dust in the candlelight under the vault – it drifts with the clouds layer of the hero."""
+    """A little dust in the light – it drifts with the clouds layer of the hero."""
     return svg(''.join(
-        f'<circle cx="{f(rng.gauss(CX, 420))}" cy="{f(rng.uniform(150, 620))}" r="{rng.choice([1.1, 1.5, 2, 2.6])}" fill="#ffe0b0" fill-opacity="{rng.uniform(0.15, 0.6):.2f}"/>' for _ in range(110)
+        f'<circle cx="{f(rng.gauss(CX, 300))}" cy="{f(rng.uniform(320, 720))}" r="{rng.choice([1.2, 1.6, 2])}" fill="#ffe0b8" fill-opacity="{rng.uniform(0.12, 0.35):.2f}"/>' for _ in range(26)
     ))
 
 
-def shafts(rng):
-    """(defs, body) of the light falling from the windows on the left."""
-    defs, body = '', ''
-    for i, (x, y, w, lean, alpha) in enumerate(((330, 560, 150, 700, 0.2), (560, 610, 110, 560, 0.22), (742, 650, 80, 430, 0.24), (872, 690, 56, 330, 0.24))):
-        defs += f'<linearGradient id="r{i}" gradientUnits="userSpaceOnUse" x1="{x}" y1="{y}" x2="{x + lean}" y2="{y + lean * 0.86:.0f}"><stop offset="0" stop-color="#ffd9a0" stop-opacity="{alpha}"/><stop offset="1" stop-color="#ffb98a" stop-opacity="0"/></linearGradient>'
-        for k, part in ((0, 0.42), (0.55, 0.36)):
-            body += path(pts((x + w * k, y + 26 * k), (x + w * (k + part), y + 26 * k), (x + w * (k + part) * 1.5 + lean, y + lean * 0.86), (x + w * k * 1.5 + lean, y + lean * 0.86)), f'url(#r{i})')
-    for _ in range(70):
-        t = rng.random()
-        body += f'<circle cx="{f(420 + 560 * rng.random() + 420 * t)}" cy="{f(620 + 500 * t)}" r="{rng.choice([1.1, 1.5, 2, 2.6])}" fill="#ffe6bd" fill-opacity="{rng.uniform(0.2, 0.7):.2f}"/>'
-    return defs, body
-
-
 def throne_apse(rng):
-    """The end wall: a rose window over five lancets."""
-    x0, y0 = at(-NAVE, 0, 22)
-    defs = vgrad('w', 380, 1010, [(0, '#43191f'), (1, '#7a3a30')]) + rgrad('g', CX, 700, 420, [(0, '#ffe0a8', 0.75), (0.5, '#ff9a5a', 0.26), (1, '#ff9a5a', 0)])
-    body = path(nave_arch(22), 'url(#w)') + f'<circle cx="{CX}" cy="700" r="420" fill="url(#g)"/>'
-    for i, (dx, w, h) in enumerate(((-196, 58, 214), (-103, 64, 246), (0, 74, 274), (103, 64, 246), (196, 58, 214))):
-        body += path(gothic(CX + dx - w / 2 - 9, 894, w + 18, h + 20, 0.66), '#2c1015') + line(gothic(CX + dx - w / 2 - 9, 894, w + 18, h + 20, 0.66), '#d8955f', 0.7, 2.4)
-        clip, panes = glass(rng, CX + dx - w / 2, 888, w, h, f'l{i}')
-        defs += clip
-        body += panes
-    body += f'<circle cx="{CX}" cy="506" r="92" fill="#2c1015"/>' + rose(rng, CX, 506, 82)
-    # the altar rail and a gallery under the windows
-    rail = ''.join(gothic(x0 + 10 + i * 27.2, y0 - 26, 20, 52, 0.5) for i in range(20))
-    body += path(rect(x0, 908, 2 * (CX - x0), 100), '#54241f') + path(rail, '#24090f') + path(rect(x0, 902, 2 * (CX - x0), 9), '#c98a5a')
+    """The end wall with one tall window: the only light of the hall."""
+    defs = vgrad('w', 380, 1010, [(0, '#3a191f'), (1, '#5c2d2c')]) + rgrad('g', CX, 700, 400, [(0, '#ffe2b8', 0.55), (0.5, '#e89a6c', 0.16), (1, '#e89a6c', 0)])
+    defs += vgrad('l', 480, 900, [(0, '#fff3d8'), (0.6, '#f3cf9c'), (1, '#c98a66')])
+    w, h = 168, 420
+    frame, pane = gothic(CX - w / 2 - 12, 906, w + 24, h + 24, 0.62), gothic(CX - w / 2, 896, w, h, 0.62)
+    body = path(nave_arch(22), 'url(#w)') + f'<circle cx="{CX}" cy="700" r="400" fill="url(#g)"/>' + path(frame, '#2a1015') + path(pane, 'url(#l)')
+    body += path(rect(CX - 30, 520, 5, 376) + rect(CX + 25, 520, 5, 376) + rect(CX - w / 2, 700, w, 5), '#2a1015')
     return svg(body, defs)
 
 
 def throne_nave(rng):
-    """Arcades with the windows of the aisles behind them, columns, banners, the floor and the carpet."""
-    defs = vgrad('fl', 1000, H, [(0, '#7a3d30'), (0.14, '#4c2222'), (0.5, '#260f14'), (1, '#150a0e')]) + vgrad('ca', 1040, H, [(0, '#c23a42'), (0.35, '#8f1f2f'), (1, '#4a0f1a')])
-    defs += spot('gl', '#ffd9a0', 0.6) + spot('f', '#ffb45c', 0.55)
+    """The walls with their openings, plain columns, the floor and a narrow carpet; one pair of banners."""
+    defs = vgrad('fl', 1000, H, [(0, '#552a2a'), (0.2, '#351a1e'), (0.6, '#1c0d12'), (1, '#150a0e')]) + vgrad('ca', 1040, H, [(0, '#8f3038'), (0.4, '#641c28'), (1, '#2e0e16')])
+    defs += rgrad('p', CX, 1040, 520, [(0, '#f3cf9c', 0.3), (1, '#f3cf9c', 0)], sy=0.24)
     x0, yf = at(-NAVE, 0, 22)
-    floor = path(pts((x0, yf), (2 * CX - x0, yf), at(NAVE + 6, 0, 2), at(-NAVE - 6, 0, 2)), 'url(#fl)')
-    floor += f'<rect x="-60" y="1200" width="{W + 120}" height="{H - 1200}" fill="url(#fl)"/>'
-    # chequered marble
-    zs = [22, 19, 16.4, 14.2, 12.3, 10.6, 9.2, 8, 6.9, 6, 5.2, 4.5, 3.9, 3.4, 3]
-    dark = ''
-    for r, (a, b) in enumerate(zip(zs, zs[1:])):
-        for c in range(-5, 5):
-            if (r + c) % 2:
-                dark += pts(at(c * 1.24, 0, a), at((c + 1) * 1.24, 0, a), at((c + 1) * 1.24, 0, b), at(c * 1.24, 0, b))
-    floor += path(dark, '#170a0e', ' fill-opacity="0.42"')
-    # coloured light of the glass on the marble
-    for k, (x, z, color) in enumerate(((-4.6, 13, '#e8a53a'), (-3.6, 10, '#c8323c'), (-4.9, 8, '#3f6fd0'), (3.6, 12, '#d8622e'), (4.7, 9, '#7a4fc0'), (4.9, 6.6, '#2f8f6a'))):
-        for j in range(3):
-            for m in range(4):  # small panes, the outer ones paler
-                a, b = z - m * 0.34, z - m * 0.34 - 0.28
-                tint = (color, GLASS[(k + j + m) % 5])[(j + m) % 2]
-                floor += path(pts(at(x + j * 0.36 + m * 0.1, 0, a), at(x + 0.3 + j * 0.36 + m * 0.1, 0, a), at(x + 0.38 + j * 0.36 + m * 0.1, 0, b), at(x + 0.08 + j * 0.36 + m * 0.1, 0, b)), tint, f' fill-opacity="{0.3 if j == 1 else 0.2}"')
-    carpet = path(pts(at(-1.35, 0, 18), at(1.35, 0, 18), at(1.35, 0, 1.9), at(-1.35, 0, 1.9)), 'url(#ca)')
-    for s in (-1, 1):
-        carpet += path(pts(at(s * 1.24, 0, 18), at(s * 1.16, 0, 18), at(s * 1.16, 0, 1.9), at(s * 1.24, 0, 1.9)), GOLD, ' fill-opacity="0.75"')
-    body = floor + carpet
-
-    marks = (crown_mark, lily)
+    body = path(pts((x0, yf), (2 * CX - x0, yf), at(NAVE + 6, 0, 2), at(-NAVE - 6, 0, 2)), 'url(#fl)')
+    body += f'<rect x="-60" y="1200" width="{W + 120}" height="{H - 1200}" fill="url(#fl)"/>'
+    body += path(pts(at(-1.2, 0, 18), at(1.2, 0, 18), at(1.2, 0, 1.9), at(-1.2, 0, 1.9)), 'url(#ca)') + f'<ellipse cx="{CX}" cy="1040" rx="520" ry="125" fill="url(#p)"/>'
     for i in range(len(BAYS) - 1, 0, -1):
         z1, z0 = BAYS[i], BAYS[i - 1]  # far and near column of the bay
         t = (i - 1) / (len(BAYS) - 2)
-        wall, stone = mix('#1d0b11', '#6b3230', t), mix('#2c1318', '#93513f', t)
         for s in (-1, 1):
-            # the aisle behind: a lancet on its outer wall
-            body += path(pts(at(s * NAVE, 0, z1), at(s * NAVE, SPRING, z1), at(s * NAVE, SPRING, z0), at(s * NAVE, 0, z0)), mix('#16080d', '#3a171c', t))
-            zm = 2 * z0 * z1 / (z0 + z1)
-            (wx, wy), (_, wt) = at(s * NAVE, 1.5, zm), at(s * NAVE, 5.7, zm)
-            ww = abs(at(NAVE, 0, z1)[0] - at(NAVE, 0, z0)[0]) * 0.34
-            clip, panes = glass(rng, wx - ww / 2, wy, ww, wy - wt, f'a{i}{"lr"[s > 0]}', cell=max(12, 190 / zm), dim=0.82)
-            defs += clip
-            body += f'<circle cx="{f(wx)}" cy="{f((wy + wt) / 2)}" r="{f((wy - wt) * 0.8)}" fill="url(#gl)" fill-opacity="0.5"/>' + panes
-            # the wall of the nave with its pointed opening
-            zi, zo = z0 + (z1 - z0) * 0.1, z1 - (z1 - z0) * 0.1
+            zm, zi, zo = 2 * z0 * z1 / (z0 + z1), z0 + (z1 - z0) * 0.16, z1 - (z1 - z0) * 0.16
+            body += path(pts(at(s * NAVE, 0, z1), at(s * NAVE, SPRING, z1), at(s * NAVE, SPRING, z0), at(s * NAVE, 0, z0)), mix('#1c0d12', '#54292b', t))
             (ax, ay), (bx, by) = at(s * NAVE, 0, zi), at(s * NAVE, 0, zo)
-            sa, sb = at(s * NAVE, 4.6, zi)[1], at(s * NAVE, 4.6, zo)[1]
-            mx, my = at(s * NAVE, 7.1, zm)
-            hole = (
+            sa, sb = at(s * NAVE, 4.4, zi)[1], at(s * NAVE, 4.4, zo)[1]
+            mx, my = at(s * NAVE, 6.8, zm)
+            body += path(
                 f'M{f(ax)},{f(ay)} V{f(sa)} C{f(ax)},{f(sa - (sa - my) * 0.6)} {f(mx + (ax - mx) * 0.4)},{f(my + (sa - my) * 0.05)} {f(mx)},{f(my)} '
-                f'C{f(mx + (bx - mx) * 0.4)},{f(my + (sb - my) * 0.05)} {f(bx)},{f(sb - (sb - my) * 0.6)} {f(bx)},{f(sb)} V{f(by)} Z'
-            )
-            quad = pts(at(s * NAVE, 0, z1), at(s * NAVE, SPRING, z1), at(s * NAVE, SPRING, z0), at(s * NAVE, 0, z0))
-            body += path(quad + hole, wall, ' fill-rule="evenodd"') + line(hole, stone, 0.95, f(46 / zm)) + line(hole, '#ffcb94', round(0.1 + 0.3 * t, 2), f(14 / zm))
-            (cx0, cy0), (cx1, cy1) = at(s * NAVE, 7.7, z0), at(s * NAVE, 7.7, z1)
-            body += line(f'M{f(cx0)},{f(cy0)} L{f(cx1)},{f(cy1)}', stone, 1, f(34 / zm))
+                f'C{f(mx + (bx - mx) * 0.4)},{f(my + (sb - my) * 0.05)} {f(bx)},{f(sb - (sb - my) * 0.6)} {f(bx)},{f(sb)} V{f(by)} Z', mix('#12080c', '#34181d', t))
         for s in (-1, 1):
-            # the far column of the bay: a bundle of shafts
             (px, base), (_, cap) = at(s * NAVE, 0, z1), at(s * NAVE, SPRING, z1)
             u = F / z1
-            for k, (dx, w, shade) in enumerate(((-0.42, 0.3, 0.35), (-0.18, 0.4, 0.8), (0.16, 0.28, 0.45))):
-                x = px + (dx if s < 0 else -dx - w) * u
-                body += path(rect(x, cap, w * u, base - cap), mix('#2a1116', mix('#7a3f36', '#c98a62', t), shade))
-            body += path(rect(px - 0.56 * u, base - 0.5 * u, 1.12 * u, 0.5 * u) + rect(px - 0.62 * u, cap - 0.16 * u, 1.24 * u, 0.24 * u), mix('#3a1a1c', '#a86a4c', t))
-            body += path(f'M{f(px - 0.44 * u)},{f(cap + 0.7 * u)} L{f(px - 0.6 * u)},{f(cap + 0.08 * u)} H{f(px + 0.6 * u)} L{f(px + 0.44 * u)},{f(cap + 0.7 * u)} Z', mix('#5a3426', GOLD, 0.25 + 0.5 * t))
-            # a banner on every column
-            color, shadow = (('#a3263a', '#5a0f1f'), ('#26468f', '#142654'))[i % 2]
-            bx, byy = at(s * (NAVE - 0.95), 7.2, z1)
-            body += hanging(bx, byy, 1.0 * u, 3.3 * u, mix('#2a0d14', color, 0.55 + 0.45 * t), shadow, marks[i % 2])
+            lit = px + (0.1 if s < 0 else -0.4) * u  # the side facing the window
+            body += path(rect(px - 0.4 * u, cap, 0.8 * u, base - cap), mix('#241116', '#6e3a35', t)) + path(rect(lit, cap, 0.3 * u, base - cap), mix('#331a1c', '#96573f', t))
+            body += path(rect(px - 0.56 * u, base - 0.4 * u, 1.12 * u, 0.4 * u) + rect(px - 0.56 * u, cap - 0.1 * u, 1.12 * u, 0.3 * u), mix('#331a1c', '#8a5040', t))
+            if i == 2:
+                (cx, y), w, h = at(s * (NAVE - 0.9), 7.4, z1), 1.1 * u, 3.6 * u
+                body += path(f'M{f(cx - w / 2)},{f(y)} h{f(w)} v{f(h)} l{f(-w / 2)},{f(-w * 0.3)} l{f(-w / 2)},{f(w * 0.3)} Z', '#6d2030') + path(rect(cx - w * 0.58, y - 0.07 * u, w * 1.16, 0.07 * u), '#a8764c')
     return svg(body, defs)
-
-
-def armour(x, y, s, flip=1):
-    """A suit of armour leaning on its sword."""
-    def p(dx, dy):
-        return f'{f(x + dx * s * flip)},{f(y + dy * s)}'
-
-    steel, dark, lit = '#5d4a50', '#2b1a20', '#e0b38a'
-    legs = f'M{p(-15, 0)} L{p(-13, -52)} L{p(-2, -52)} L{p(-3, 0)} Z M{p(3, 0)} L{p(2, -52)} L{p(13, -52)} L{p(15, 0)} Z M{p(-20, 0)} h{f(17 * s * flip)} v{f(5 * s)} h{f(-17 * s * flip)} Z M{p(3, 0)} h{f(17 * s * flip)} v{f(5 * s)} h{f(-17 * s * flip)} Z '
-    torso = f'M{p(-16, -50)} L{p(-20, -88)} Q{p(0, -102)} {p(20, -88)} L{p(16, -50)} Q{p(0, -42)} {p(-16, -50)} Z '
-    arms = f'M{p(-19, -92)} Q{p(-34, -88)} {p(-30, -66)} L{p(-10, -46)} L{p(-4, -52)} L{p(-19, -70)} Z M{p(19, -92)} Q{p(34, -88)} {p(30, -66)} L{p(10, -46)} L{p(4, -52)} L{p(19, -70)} Z '
-    helm = f'M{p(-10, -98)} L{p(-11, -114)} Q{p(0, -130)} {p(11, -114)} L{p(10, -98)} Q{p(0, -92)} {p(-10, -98)} Z '
-    plume = f'M{p(0, -124)} Q{p(-6, -146)} {p(-24, -140)} Q{p(-12, -134)} {p(-4, -119)} Z '
-    blade = f'M{p(-2.4, 4)} L{p(-2.4, -46)} L{p(2.4, -46)} L{p(2.4, 4)} L{p(0, 10)} Z M{p(-12, -46)} h{f(24 * s * flip)} v{f(-4 * s)} h{f(-24 * s * flip)} Z M{p(-1.8, -50)} L{p(1.8, -50)} L{p(1.8, -64)} L{p(-1.8, -64)} Z '
-    return (
-        path(plume, '#a3263a') + path(legs + torso, steel) + path(helm, steel) + path(f'M{p(-9, -111)} h{f(18 * s * flip)} v{f(3.4 * s)} h{f(-18 * s * flip)} Z', dark)
-        + path(f'M{p(0, -50)} L{p(0, -96)} Q{p(12, -95)} {p(20, -88)} L{p(16, -50)} Z', dark, ' fill-opacity="0.45"') + path(blade, '#cbb9ae') + path(arms, '#6f585c')
-        + line(f'M{p(-20, -88)} Q{p(0, -102)} {p(20, -88)} M{p(-11, -114)} Q{p(0, -130)} {p(11, -114)}', lit, 0.8, f(1.8 * s))
-    )
-
-
-def candelabrum(x, y, s):
-    iron = '#1f0d11'
-    arms = f'M{f(x)},{f(y)} V{f(y - 150 * s)} M{f(x - 34 * s)},{f(y - 142 * s)} Q{f(x - 32 * s)},{f(y - 112 * s)} {f(x)},{f(y - 112 * s)} Q{f(x + 32 * s)},{f(y - 112 * s)} {f(x + 34 * s)},{f(y - 142 * s)} M{f(x)},{f(y - 16 * s)} L{f(x - 22 * s)},{f(y)} M{f(x)},{f(y - 16 * s)} L{f(x + 22 * s)},{f(y)}'
-    return line(arms, iron, 1, f(5 * s)) + line(arms, GOLD, 0.35, f(1.2 * s)) + ''.join(candle(x + dx * s, y - dy * s, 1.2 * s, 'fl') for dx, dy in ((-34, 142), (0, 152), (34, 142)))
 
 
 def throne_seat(rng):
-    """The dais with the throne, armour on both sides, candles along the carpet, chandeliers."""
-    defs = spot('fl', '#ffb45c', 0.62) + rgrad('aura', CX, 880, 320, [(0, '#ffe0a4', 0.62), (0.45, '#ff9f55', 0.24), (1, '#ff9f55', 0)])
-    defs += vgrad('st', 1000, 1076, [(0, '#8a4a3c'), (1, '#3a191c')]) + vgrad('bk', 700, 990, [(0, '#f6d48e'), (0.5, '#b87a34'), (1, '#6e3d1f')])
-    body = f'<circle cx="{CX}" cy="880" r="320" fill="url(#aura)"/>'
-    for i, (w, y) in enumerate(((470, 1052), (400, 1030), (330, 1008))):
-        body += path(rect(CX - w / 2, y, w, 24), 'url(#st)') + path(rect(CX - w / 2, y, w, 4), '#d79a68') + path(rect(CX - 78 + i * 6, y, 156 - i * 12, 24), '#a3263a') + path(rect(CX - 78 + i * 6, y, 156 - i * 12, 4), '#e0606a')
-    g = 1008
-    # the drapery behind the throne, held by a gilded crown
-    drape = ''
-    for s in (-1, 1):
-        drape += path(f'M{CX},726 C{f(CX + s * 34)},744 {f(CX + s * 96)},770 {f(CX + s * 118)},{g} H{f(CX + s * 74)} C{f(CX + s * 76)},860 {f(CX + s * 40)},790 {CX},752 Z', '#8f1f2f')
-        for k in (0.35, 0.7):
-            drape += line(f'M{f(CX + s * 8)},736 C{f(CX + s * (34 + 26 * k))},{f(748 + 20 * k)} {f(CX + s * (76 + 38 * k))},{f(800 - 24 * k)} {f(CX + s * (74 + 42 * k))},{g}', '#5a0f1f', 0.8, 3)
-        drape += line(f'M{CX},726 C{f(CX + s * 34)},744 {f(CX + s * 96)},770 {f(CX + s * 118)},{g}', GOLD, 0.9, 2.6)
-    body += drape + path(crown_mark(CX, 738, 2.0), GOLD)
-    back = f'M{CX - 46},{g - 30} V{g - 158} L{CX - 38},{g - 172} L{CX - 30},{g - 158} V{g - 166} Q{CX - 26},{g - 196} {CX},{g - 214} Q{CX + 26},{g - 196} {CX + 30},{g - 166} V{g - 158} L{CX + 38},{g - 172} L{CX + 46},{g - 158} V{g - 30} Z'
-    body += path(back, 'url(#bk)') + line(back, '#fff0c4', 0.65, 2) + path(f'M{CX - 28},{g - 40} V{g - 146} Q{CX - 22},{g - 176} {CX},{g - 188} Q{CX + 22},{g - 176} {CX + 28},{g - 146} V{g - 40} Z', '#8f1f2f') + path(lily(CX, g - 104, 1.5), GOLD)
-    body += path(rect(CX - 60, g - 62, 120, 20), 'url(#bk)') + path(rect(CX - 48, g - 52, 96, 16), '#b22f40') + path(rect(CX - 60, g - 62, 18, 62) + rect(CX + 42, g - 62, 18, 62) + rect(CX - 60, g - 22, 120, 9), 'url(#bk)')
-    body += ''.join(f'<circle cx="{CX + s * 51}" cy="{g - 68}" r="10" fill="#f6d48e"/><circle cx="{CX + s * 38}" cy="{g - 176}" r="5" fill="#fff0c4"/>' for s in (-1, 1)) + f'<circle cx="{CX}" cy="{g - 218}" r="7" fill="#fff0c4"/>'
-    for s in (-1, 1):
-        body += armour(CX + s * 172, 1042, 1.15, -s)
-    for z in (13.4, 9.6, 7.1):
-        for s in (-1, 1):
-            x, y = at(s * 3.05, 0, z)
-            body += candelabrum(x, y, 15.4 / z)
-    for x, y, s in ((3.4, 8.1, 13.4), (3.5, 7.7, 8.6)):
-        for side in (-1, 1):
-            cx, cy = at(side * x, y, s)
-            body += chandelier(cx, cy, 12 / s, at(0, CROWN - 2, s)[1])
-    more, light = shafts(rng)
-    return svg(light + body, defs + more)
-
-
-def halberdier(x, y, s, flip=1):
-    """A guard from behind: a kettle hat, a cape over the mail, a halberd."""
-    def p(dx, dy):
-        return f'{f(x + dx * s * flip)},{f(y + dy * s)}'
-
-    cape = f'M{p(-46, 60)} C{p(-56, -60)} {p(-52, -132)} {p(-27, -156)} Q{p(0, -170)} {p(27, -156)} C{p(52, -132)} {p(56, -60)} {p(48, 60)} Z '
-    neck = f'M{p(-13, -154)} L{p(-14, -186)} H{f(x + 14 * s * flip)} L{p(13, -154)} Z '
-    hat = f'M{p(-34, -180)} Q{p(-18, -188)} {p(-16, -196)} Q{p(-14, -218)} {p(0, -221)} Q{p(14, -218)} {p(16, -196)} Q{p(18, -188)} {p(34, -180)} Q{p(0, -170)} {p(-34, -180)} Z '
-    pole = f'M{p(66, 60)} L{p(66, -300)} L{p(71, -300)} L{p(72, 60)} Z '
-    head = f'M{p(65, -292)} L{p(68.5, -398)} L{p(72, -292)} Z M{p(71, -318)} L{p(96, -334)} C{p(116, -312)} {p(116, -276)} {p(96, -254)} L{p(71, -270)} Z M{p(66, -304)} L{p(38, -292)} L{p(66, -282)} Z '
-    folds = ''.join(f'M{p(k * 15, -140 + abs(k) * 8)} Q{p(k * 19, -40)} {p(k * 20, 60)} ' for k in (-2, -1, 0, 1, 2))
-    return (
-        path(pole, '#0c0507') + path(head, '#1a0c10') + line(f'M{p(96, -334)} C{p(116, -312)} {p(116, -276)} {p(96, -254)} M{p(68.5, -398)} L{p(72, -292)}', '#f0b27c', 0.75, 2.4)
-        + path(cape, '#1c090f') + path(neck, '#0c0507') + path(hat, '#160a0e') + line(folds, '#070304', 0.9, 4)
-        + line(f'M{p(-34, -180)} Q{p(-18, -188)} {p(-16, -196)} Q{p(-14, -218)} {p(0, -221)} Q{p(14, -218)} {p(16, -196)} Q{p(18, -188)} {p(34, -180)} M{p(-46, 60)} C{p(-56, -60)} {p(-52, -132)} {p(-27, -156)} M{p(27, -156)} C{p(52, -132)} {p(56, -60)} {p(48, 60)}', '#e08d5e', 0.6, 2.4)
-    )
-
-
-def throne_near(rng):
-    """Two great columns with curtains at the edges, guards, the last steps."""
-    defs = vgrad('n', 1180, H, [(0, '#241016'), (0.5, '#1a0b10'), (1, '#150a0e')]) + vgrad('cu', 0, 1300, [(0, '#3a0d18'), (0.6, '#6a1626'), (1, '#24090f')])
-    defs += '<linearGradient id="co" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c0407"/><stop offset=".62" stop-color="#1f0c11"/><stop offset=".86" stop-color="#5a2a28"/><stop offset="1" stop-color="#2a1115"/></linearGradient>'
-    body = ''
-    for s in (-1, 1):
-        edge_x = -60 if s < 0 else W + 60
-        out = lambda dx: edge_x - s * dx  # noqa: E731
-        shaft = rect(min(out(0), out(250)), -20, 250, 1290)
-        body += f'<g{"" if s < 0 else f""" transform="translate({W} 0) scale(-1 1)" """}>' + path(rect(-60, -20, 250, 1290), 'url(#co)') + ''.join(line(f'M{x},-20 V1270', c, 0.5, 3) for x, c in ((60, '#050203'), (118, '#8a4a3c'), (158, '#0a0305'))) + path(rect(-60, 1160, 286, 60) + rect(-60, 1210, 320, 70), '#1a0a0e') + '</g>'
-        # a curtain gathered on the column
-        c = lambda dx, y: f'{f(out(dx))},{y}'  # noqa: E731
-        folds = ''.join(line(f'M{c(200 + k * 46, -20)} C{c(230 + k * 40, 260)} {c(230 + k * 26, 470)} {c(186 + k * 8, 640)}', '#24060d', 0.85, 6) for k in range(1, 5))
-        body += path(f'M{c(150, -20)} H{f(out(470))} C{c(440, 260)} {c(330, 480)} {c(236, 640)} C{c(300, 820)} {c(286, 1010)} {c(296, 1240)} H{f(out(150))} Z', 'url(#cu)') + folds
-        body += ''.join(line(f'M{c(200 + k * 12, 650)} C{c(210 + k * 24, 830)} {c(204 + k * 24, 1040)} {c(206 + k * 24, 1236)}', '#24060d', 0.8, 5) for k in range(4))
-        body += line(f'M{c(470, -20)} C{c(440, 260)} {c(330, 480)} {c(236, 640)} C{c(300, 820)} {c(286, 1010)} {c(296, 1240)}', GOLD, 0.7, 5)
-        body += path(f'M{c(150, 628)} Q{c(200, 668)} {c(250, 628)} L{c(250, 652)} Q{c(200, 692)} {c(150, 652)} Z', GOLD) + path(f'M{c(236, 650)} L{c(254, 740)} L{c(226, 740)} Z', GOLD)
-        assert shaft
-    floor = poly([(-60, 1262), (420, 1256), (1280, 1300), (2140, 1256), (W + 60, 1262)])
-    body += path(close_down(floor), 'url(#n)') + line(floor, '#d8835a', 0.3, 3)
-    body += halberdier(560, 1296, 1.15, -1) + halberdier(W - 560, 1296, 1.15, 1)
+    """The throne on its steps, a silhouette against the window."""
+    defs = vgrad('st', 1000, 1076, [(0, '#6a3834'), (1, '#331a1d')])
+    body, g = '', 1008
+    for w, y in ((440, 1052), (370, 1030), (300, 1008)):
+        body += path(rect(CX - w / 2, y, w, 24), 'url(#st)') + path(rect(CX - w / 2, y, w, 3), '#c98f68', ' fill-opacity="0.8"')
+    back = f'M{CX - 50},{g} V{g - 190} L{CX - 42},{g - 208} L{CX - 34},{g - 190} V{g - 196} Q{CX - 28},{g - 232} {CX},{g - 254} Q{CX + 28},{g - 232} {CX + 34},{g - 196} V{g - 190} L{CX + 42},{g - 208} L{CX + 50},{g - 190} V{g} Z'
+    seat = rect(CX - 70, g - 72, 20, 72) + rect(CX + 50, g - 72, 20, 72) + rect(CX - 70, g - 40, 140, 40)
+    body += path(back + ' ' + seat, '#2a1016') + path(f'M{CX - 26},{g - 44} V{g - 180} Q{CX - 20},{g - 208} {CX},{g - 222} Q{CX + 20},{g - 208} {CX + 26},{g - 180} V{g - 44} Z', '#6d2030')
+    body += line(back, '#f0c48c', 0.6, 2) + path(rect(CX - 74, g - 78, 28, 7) + rect(CX + 46, g - 78, 28, 7), '#c98f5c')
     return svg(body, defs)
 
 
-def throne_night_far(rng):
-    """Behind the pages: a dark arcade, one window with light at the landmark."""
-    defs = vgrad('f', 250, NH, [(0, '#1c0d13'), (1, '#241117')]) + rgrad('g', TOWER_X, 420, 230, [(0, '#ff9a5a', 0.2), (1, '#ff9a5a', 0)])
+def throne_near(rng):
+    """A plain column at each edge and the last of the floor."""
+    defs = vgrad('n', 1180, H, [(0, '#1c0d12'), (1, '#150a0e')])
+    defs += '<linearGradient id="co" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d0508"/><stop offset=".7" stop-color="#1c0c11"/><stop offset="1" stop-color="#34191c"/></linearGradient>'
     body = ''
-    step = 256
+    for s in (-1, 1):
+        flip = '' if s < 0 else f' transform="translate({W} 0) scale(-1 1)"'
+        body += f'<g{flip}>' + path(rect(-60, -20, 250, 1290), 'url(#co)') + path(rect(-60, 1190, 276, 90), '#1c0c11') + '</g>'
+    floor = poly([(-60, 1262), (420, 1256), (1280, 1300), (2140, 1256), (W + 60, 1262)])
+    return svg(body + path(close_down(floor), 'url(#n)'), defs)
+
+
+def throne_night_far(rng):
+    """Behind the pages: a dark arcade, a dim window at the landmark."""
+    defs = rgrad('g', TOWER_X, 440, 230, [(0, '#e89a6c', 0.13), (1, '#e89a6c', 0)])
+    body, step = '', 256
     for i in range(-1, 11):
         x = TOWER_X - 128 + (i - 8) * step
-        body += path(gothic(x + 34, NH, step - 68, 500, 0.62), '#1f0f15') + line(gothic(x + 34, NH, step - 68, 500, 0.62), '#c98a6a', 0.1, 3)
-        body += line(gothic(x + 62, NH, step - 124, 440, 0.62), '#c98a6a', 0.06, 2)
-        body += path(rect(x - 13, 300, 26, NH - 300), '#1a0c12') + path(rect(x - 21, 392, 42, 12), '#2a151b') + line(f'M{x - 13},404 V{NH} M{x + 13},404 V{NH}', '#c98a6a', 0.08, 2)
-    clip, panes = glass(rng, TOWER_X - 42, 590, 84, 300, 'w', cell=17, dim=0.4)
-    body += f'<circle cx="{TOWER_X}" cy="420" r="230" fill="url(#g)"/>' + f'<g opacity="0.34">{panes}</g>'
-    return nsvg(body, defs + clip)
+        body += path(gothic(x + 34, NH, step - 68, 500, 0.62), '#1b0e13') + line(gothic(x + 34, NH, step - 68, 500, 0.62), '#c98a6a', 0.07, 2)
+    body += f'<circle cx="{TOWER_X}" cy="440" r="230" fill="url(#g)"/>' + path(gothic(TOWER_X - 36, 580, 72, 270, 0.62), '#e8b98c', ' fill-opacity="0.12"')
+    return nsvg(body, defs)
 
 
 def throne_night_near(rng):
-    """A balustrade of small arches with a few candles; ends in the footer's colour."""
-    defs = vgrad('n', 600, NH, [(0, '#1b0d12'), (1, '#221218')]) + spot('fl', '#ffb45c', 0.3)
-    top, rail = 612, ''
-    for x in range(-20, NW + 40, 46):
-        rail += gothic(x, top + 62, 32, 58, 0.5)
-    body = path(rect(-60, top, NW + 120, 70), '#1c0e13') + path(rail, '#0f080b') + path(rect(-60, top - 12, NW + 120, 14), '#1d0e13') + line(f'M-60,{top - 12} H{NW + 60}', '#c98a6a', 0.14, 2) + path(rect(-60, top + 60, NW + 120, NH), 'url(#n)')
-    for x in (70, 112, 480, 1890, 2480, 2516):
-        body += f'<g opacity="0.5">{candle(x, top - 11, 1.2)}</g>'
-    return nsvg(body, defs)
+    """A low wall along the bottom; ends in the footer's colour."""
+    defs = vgrad('n', 600, NH, [(0, '#1b0d12'), (1, '#221218')])
+    return nsvg(path(rect(-60, 612, NW + 120, NH), 'url(#n)') + line(f'M-60,612 H{NW + 60}', '#c98a6a', 0.1, 2), defs)
 
 
 # =============================================================== moonlit – a castle of many towers before a huge moon
@@ -904,6 +670,85 @@ def wild_night_near(rng):
     return nsvg(path(big, '#0b120a') + path(ferns, '#0c140b') + path(close_night(d), 'url(#n)') + line(d, '#c9d36b', 0.08, 2) + flies, defs)
 
 
+# =============================================================== mist – a keep on a hill above the fog
+
+FOG, STONE = '#c3c8cb', '#24282e'
+
+
+def haze(gid, y0, y1, opacity):
+    """(defs, body) of fog lying in a valley: thickest at y1."""
+    return vgrad(gid, y0, y1, [(0, FOG, 0), (1, FOG, opacity)]), f'<rect y="{y0}" width="{W}" height="{H - y0}" fill="url(#{gid})"/>'
+
+
+def mist_sky(rng):
+    defs = vgrad('s', 0, H, [(0, '#111418'), (0.26, '#23282e'), (0.46, '#4a525a'), (0.6, '#858d93'), (0.7, '#b9bebf'), (1, '#c9cccb')])
+    defs += rgrad('g', CX, 700, 620, [(0, '#f6f1e4', 0.5), (0.5, '#e5e1d6', 0.14), (1, '#e5e1d6', 0)]) + rgrad('sun', CX, 700, 190, [(0, '#fbf6e8', 0.9), (0.94, '#f3eee0', 0.75), (1, '#f3eee0', 0)])
+    return svg(f'<rect width="{W}" height="{H}" fill="url(#s)"/><rect width="{W}" height="{H}" fill="url(#g)"/><circle cx="{CX}" cy="700" r="190" fill="url(#sun)"/>', defs)
+
+
+def mist_veils(rng):
+    """Long thin veils of fog – they drift with the clouds layer of the hero."""
+    defs = '<radialGradient id="v"><stop offset="0" stop-color="#dfe2e2" stop-opacity=".34"/><stop offset="1" stop-color="#dfe2e2" stop-opacity="0"/></radialGradient>'
+    return svg(''.join(f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="url(#v)"/>' for x, y, rx, ry in ((520, 600, 760, 46), (1980, 660, 820, 52), (1240, 780, 900, 44), (2300, 470, 560, 30))), defs)
+
+
+def mist_far(rng):
+    d0, b0 = haze('a', 760, 980, 0.6)
+    back, front = poly(ridge(rng, 740, 110, 0.5, 7)), poly(ridge(rng, 850, 80, 0.5, 7))
+    return svg(path(close_down(back), '#949ca2') + path(close_down(front), '#79828a') + b0, d0)
+
+
+def mist_mid(rng):
+    points = smooth([(x, 960 + 34 * math.sin(x / 300 + 1.2) + 26 * math.sin(x / 137)) for x in range(-60, W + 121, 90)])
+    trees = ''.join(pine(rng, x, 975 + 34 * math.sin(x / 300 + 1.2) + 26 * math.sin(x / 137), rng.uniform(46, 84)) for x in [*range(-20, 760, 38), *range(1820, W + 20, 38)])
+    d0, b0 = haze('a', 930, 1130, 0.5)
+    return svg(path(close_down(points) + trees, '#5a636b') + b0, d0)
+
+
+def mound(x, cx, flat, slope, height):
+    """The height of a hill with a level top `flat` to either side – the whole castle stands on it."""
+    return height * math.exp(-((max(0, abs(x - cx) - flat) / slope) ** 2))
+
+
+def keep(x, g, s):
+    """A square keep between two lower towers: (walls, windows)."""
+    walls = ''
+    for dx, w, h in ((-150, 74, 170), (76, 74, 150), (-52, 104, 290)):
+        walls += rect(x + dx * s, g - h * s, w * s, h * s + 40) + rect(x + (dx - 7) * s, g - (h + 18) * s, (w + 14) * s, 20 * s) + merlons(x + (dx - 7) * s, g - (h + 17) * s, (w + 14) * s, 15 * s, 10 * s, 14 * s)
+    walls += rect(x - 230 * s, g - 84 * s, 460 * s, 84 * s + 40) + merlons(x - 230 * s, g - 83 * s, 460 * s, 15 * s, 11 * s, 13 * s) + rect(x + 14 * s, g - 356 * s, 28 * s, 60 * s)
+    return walls, [(x + dx * s, g - h * s) for dx, h in ((-22, 220), (10, 220), (-6, 150), (-118, 122), (108, 104))]
+
+
+def mist_keep(rng):
+    """The hill with the keep, the path up to its gate."""
+    hill = smooth([(x, 1330 - mound(x, CX, 270, 300, 370) + (rng.uniform(-6, 6) if abs(x - CX) > 330 else 0)) for x in range(300, 2301, 40)])
+    walls, spots = keep(CX, 966, 1)
+    d0, b0 = haze('a', 1080, 1330, 0.42)
+    defs = d0 + vgrad('h', 950, 1330, [(0, '#30363c'), (1, '#1d2126')]) + spot('w', '#ffcf94', 0.5) + rgrad('fog', CX, 1290, 1000, [(0, FOG, 0.34), (1, FOG, 0)], sy=0.16)
+    body = path(walls, STONE) + line(f'M{CX + 46},612 V566', STONE, 1, 3) + path(f'M{CX + 46},568 l44,10 l-44,13 Z', '#a83a3a')
+    body += path(f'{hill} V{H} H300 Z', 'url(#h)') + path(gothic(CX - 20, 966, 40, 58, 0.5), '#12151a') + lights(spots, 'w', '#f6d6a6', 17, 7, 15)
+    trees = ''.join(pine(rng, x, 1340 - mound(x, CX, 270, 300, 370), rng.uniform(56, 96)) for x in (720, 770, 826, 880, 930, 1630, 1690, 1740, 1800, 1850))
+    return svg(body + path(trees, '#1a1e23') + f'<ellipse cx="{CX}" cy="1290" rx="1000" ry="160" fill="url(#fog)"/>', defs.replace(d0, ''))
+
+
+def mist_near(rng):
+    d = smooth([(x, 1250 + 40 * math.cos((x - CX) / 420 + math.pi) + rng.uniform(-6, 6)) for x in range(-60, W + 121, 110)])
+    trees = ''.join(pine(rng, x, 1284 + 40 * math.cos((x - CX) / 420 + math.pi), 130 + 250 * k * rng.uniform(0.8, 1)) for x, k in edge_spots(rng, ((-30, 560, 11, 0), (2000, W + 30, 11, W))))
+    return svg(path(trees, '#0e1114') + path(close_down(d), 'url(#n)'), vgrad('n', 1200, H, [(0, '#15181c'), (1, '#111316')]))
+
+
+def mist_night_far(rng):
+    defs = vgrad('b', 330, NH, [(0, '#20242a'), (1, '#14171a')]) + vgrad('h', 500, NH, [(0, '#191c21'), (1, '#121417')]) + spot('w', '#ffcf94', 0.24)
+    back = poly(ridge(rng, 440, 70, 0.5, 6, -60, NW + 60))
+    hill = smooth([(x, 620 - mound(x, TOWER_X, 140, 150, 86)) for x in range(-60, NW + 121, 30)])
+    walls, spots = keep(TOWER_X, 540, 0.52)
+    return nsvg(path(close_night(back), 'url(#b)') + path(walls, '#0d0f12') + path(close_night(hill), 'url(#h)') + line(hill, FOG, 0.05, 2) + lights(spots[:3], 'w', '#e8c79a', 11, 4, 8), defs)
+
+
+def mist_trees(rng, ground):
+    return ''.join(pine(rng, x, ground(x) + 10, 80 + 140 * t * rng.uniform(0.75, 1)) for x, t in edge_spots(rng, SIDES))
+
+
 MEDIEVAL = {
     'throne': {
         'page': '#150a0e',
@@ -922,5 +767,11 @@ MEDIEVAL = {
         'hero': [wild_sky, wild_birds, wild_far, wild_mid, wild_ruin, wild_near],
         'far': wild_night_far,
         'near': wild_night_near,
+    },
+    'mist': {
+        'page': '#111316',
+        'hero': [mist_sky, mist_veils, mist_far, mist_mid, mist_keep, mist_near],
+        'far': mist_night_far,
+        'near': (mist_trees, '#15181c', '#1a1d21', '#0c0e10', FOG),
     },
 }

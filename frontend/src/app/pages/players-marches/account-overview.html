@@ -50,7 +50,7 @@
   <ol class="ov-marches" [style.--count]="columns().length" [attr.aria-label]="x.marches">
     @for (c of columns(); track c.march.id) {
       @let mr = c.march;
-      <li class="ov-march" [attr.data-troop]="mr.kind || null" [appReveal]="($index % 7) * 70">
+      <li class="ov-march" [appReveal]="($index % 7) * 70">
         <div class="ov-march__heads">
           @for (cmd of c.commanders; track $index) {
             @if (cmd.src) {
@@ -62,9 +62,6 @@
                 <span class="ov-frame__text">{{ initials(cmd.name) }}</span>
               </span>
             }
-          }
-          @if (mr.kind) {
-            <img class="ov-march__kind" [src]="icon(mr.kind)" [alt]="k.kinds[mr.kind]" [title]="k.kinds[mr.kind]" width="96" height="96" />
           }
         </div>
         <h3 class="ov-march__names">

@@ -5,9 +5,10 @@
 //   oasis     desert sunset: domes and palms, plum and saffron, round arches
 //   jade      mountains in the mist: a pagoda, jade and vermilion, thin double frames, text on the left
 //   siege     a burning fortress: soot and embers, condensed capitals, cut corners
-//   throne    a gothic hall: stained glass, burgundy and candle gold, pointed arches
+//   throne    a dark hall with one tall window: burgundy and old gold, pointed arches
 //   moonlit   a castle before a huge moon: indigo and silver, filigree
 //   wildwood  an old forest with a ruin: moss and sunlight, leaves
+//   mist      a keep on a hill above the fog: greys, bone, one red
 // This file has the original and what all share. The others are in designs/<id>.scss – stylesheets of their own
 // (angular.json), which only a website in that design loads (scripts/design-ssi.mjs, core/design.ts).
 // Artwork: tools/background/generate.py (dusk), designs.py + medieval.py (the rest). Components use only tokens; what a
@@ -65,11 +66,6 @@
   --rarity-elite: var(--insc-blue);
   --rarity-advanced: #74c98d;
   --rarity-common: #8a97ad;
-  // the troops in the colours of their tags in the game (marchIcon in core/kvk-api.ts); the rest of the marches: gold
-  --troop-infantry: #5aa2ff;
-  --troop-cavalry: #62c27e;
-  --troop-archer: #f0685c;
-  --troop-engineering: #d8a45c;
 
   // "1035" and "Kingdom" in the hero, the crest (shared/logo.ts) and the alliance's banner
   --hero-number: linear-gradient(180deg, #fff3cf 8%, #ffd97a 40%, #f0b23a 66%, #a86f1f 100%);

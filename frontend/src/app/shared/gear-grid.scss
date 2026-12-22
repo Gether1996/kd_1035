@@ -75,7 +75,7 @@
     position: absolute;
     inset: var(--frame);
     // the rarity tint rises from the bottom, like the item frames in the game
-    background: linear-gradient(180deg, var(--bg-raised) 30%, color-mix(in srgb, var(--tone) 34%, var(--bg-raised)));
+    background: linear-gradient(180deg, var(--bg-raised) 30%, color-mix(in srgb, var(--tone) var(--tile-tint, 34%), var(--bg-raised)));
     clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
   }
 }

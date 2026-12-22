@@ -4,6 +4,7 @@ Udržiava ho workflow `kd-improve` (fáza Backlog). Stav k 19. 10. 2026 – v1.3
 
 ## Hotové
 
+- **22. 12. 2026 – v1.76.0:** Trónna sieň prekreslená na pokojnú, deviaty dizajn Hrad v hmle (`mist`, migrácia `kingdom/0033`), bez vzorov pod textom v Mesačnom hrade a Hvozde; karty v Prehľade účtu priesvitné, bez farieb a ikony typu jednotiek.
 - **22. 12. 2026 – v1.75.0:** tri nové všeobecné stredoveké dizajny – Trónna sieň, Mesačný hrad, Kráľovský hvozd (`docs/dizajny.md`); každý dizajn okrem pôvodného má vlastný CSS súbor; všetko špecifické pre 1035 je v `instances/kd1035` a nový web (`tools/new-kd.sh`) začína všeobecne; Podmienky opravené (prihlásenie aj bez Discordu), hráči ich potvrdia znova.
 - **22. 12. 2026 – v1.74.3:** Prehľad účtu bez pásu trofejí, commanderov s expertise a najlepších kúskov (Gether: „toto daj preč“).
 - **22. 12. 2026 – v1.74.2, hĺbková kontrola celého projektu** (15 oblastí, každý nález overil druhý agent; ~65 opravených): fotka v Sieni slávy po výmene hráča, súbeh formulárov KvK, zmeškané pripomienky do kanála, `restore_db` spúšťa migrácie, gzip za Caddy, slovenské názvy na KD 2492, súkromie (avatar vo fóre len pre prihlásených, história v admine), kontrasty v dizajnoch, texty. Podmienky o prihlásení aj menom v hre sú opravené 22. 12. 2026 (nový `TERMS_VERSION`, hráči potvrdia znova).
