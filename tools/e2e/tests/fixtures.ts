@@ -34,13 +34,17 @@ export const test = base.extend<{ guard: Guard }>({
           problems.push(`request failed: ${r.url()} ${why}`);
         }
       });
-      const host = new URL(testInfo.project.use.baseURL ?? 'http://localhost').hostname;
+      const { host: address, hostname: host } = new URL(testInfo.project.use.baseURL ?? 'http://localhost');
+      // the same in WebKit: a fetch of our own cut short by the next navigation is a page error there ("/<host>/api/… due
+      // to access control checks.") – e.g. a player with an SK profile opening /cz/marche is moved to SK (app.ts). Only
+      // our own address: a request to another origin blocked by CORS stays a problem.
+      allowed.push(new RegExp(`^page error: (https?:/)?/${address.replaceAll('.', '\\.')}/\\S* due to access control checks\\.$`));
       if (PROD && /^(localhost|127\.|host\.docker\.internal$)/.test(host)) {
         // our own production stack (CI, run.sh --prod): nginx limits the API per client address and takes it from
         // X-Forwarded-For of a private network – every test gets its own (TEST-NET-3) address, so parallel tests from
         // one machine are not throttled into 429s. Never sent to the live site, where the limits must hold.
-        const address = (testInfo.workerIndex * 37 + tests++) % 254;
-        await page.context().setExtraHTTPHeaders({ 'X-Forwarded-For': `203.0.113.${address + 1}` });
+        const visitor = (testInfo.workerIndex * 37 + tests++) % 254;
+        await page.context().setExtraHTTPHeaders({ 'X-Forwarded-For': `203.0.113.${visitor + 1}` });
       }
       // only the signed-in tests; everything else is an anonymous visitor
       if (SESSION && testInfo.tags.includes('@player')) {

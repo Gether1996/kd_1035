@@ -20,6 +20,9 @@ export const DESIGN_TEXTS = {
       oasis: { name: 'Oáza', text: 'Púšť pri západe slnka: kupoly, palmy, oblúky a šafranová.' },
       jade: { name: 'Jadeit', text: 'Hory v hmle: pagoda, zelená s rumelkou, tenké rámy, text vľavo.' },
       siege: { name: 'Obliehanie', text: 'Horiaca pevnosť: sadze a žeravá oranžová, hranaté tvary, veľké písmo.' },
+      throne: { name: 'Trónna sieň', text: 'Gotická sieň s vitrážami: burgundská, zlato sviečok, zástavy a trón.' },
+      moonlit: { name: 'Mesačný hrad', text: 'Hrad s množstvom veží pred obrovským mesiacom: indigová a strieborná.' },
+      wildwood: { name: 'Kráľovský hvozd', text: 'Starý les so zarastenou zrúcaninou: machová zelená, slnko v korunách a lístie.' },
     },
   },
   cs: {
@@ -41,6 +44,9 @@ export const DESIGN_TEXTS = {
       oasis: { name: 'Oáza', text: 'Poušť při západu slunce: kupole, palmy, oblouky a šafránová.' },
       jade: { name: 'Nefrit', text: 'Hory v mlze: pagoda, zelená s rumělkou, tenké rámy, text vlevo.' },
       siege: { name: 'Obléhání', text: 'Hořící pevnost: saze a žhavá oranžová, hranaté tvary, velké písmo.' },
+      throne: { name: 'Trůnní sál', text: 'Gotický sál s vitrážemi: burgundská, zlato svíček, zástavy a trůn.' },
+      moonlit: { name: 'Měsíční hrad', text: 'Hrad s mnoha věžemi před obrovským měsícem: indigová a stříbrná.' },
+      wildwood: { name: 'Královský hvozd', text: 'Starý les se zarostlou zříceninou: mechová zelená, slunce v korunách a listí.' },
     },
   },
   en: {
@@ -62,6 +68,9 @@ export const DESIGN_TEXTS = {
       oasis: { name: 'Oasis', text: 'The desert at sunset: domes, palms, arches and saffron.' },
       jade: { name: 'Jade', text: 'Mountains in the mist: a pagoda, green with vermilion, thin frames, text on the left.' },
       siege: { name: 'Siege', text: 'A burning fortress: soot and glowing orange, angular shapes, big lettering.' },
+      throne: { name: 'Throne Hall', text: 'A gothic hall with stained glass: burgundy, candle gold, banners and a throne.' },
+      moonlit: { name: 'Moonlit Castle', text: 'A castle of many towers before a huge moon: indigo and silver.' },
+      wildwood: { name: 'Royal Wildwood', text: 'An old forest with an overgrown ruin: moss green, sun through the crowns and leaves.' },
     },
   },
 };

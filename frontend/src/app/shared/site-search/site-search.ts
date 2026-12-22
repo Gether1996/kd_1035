@@ -14,6 +14,7 @@ import {
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { I18n, Page } from '../../core/i18n/i18n';
+import { INSTANCE } from '../../core/instance';
 import { Icon } from '../icon';
 import { fold } from '../search';
 import { SEARCH_TEXTS } from './texts';
@@ -91,7 +92,7 @@ export class SiteSearch {
     const lang = this.i18n.lang();
     const cs = lang === 'cs';
     const t = this.i18n.t();
-    const pages: Source[] = PAGES.map((page) => ({
+    const pages: Source[] = PAGES.filter((page) => page !== 'changelog' || INSTANCE.news).map((page) => ({
       title: this.pageTitle(page),
       detail: '',
       link: this.i18n.path(page),

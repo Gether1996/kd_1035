@@ -12,10 +12,11 @@ from urllib.parse import urlencode
 
 from django.conf import settings
 
+from config import site
+
 AUTHORIZE_URL = 'https://discord.com/oauth2/authorize'
 API = 'https://discord.com/api/v10'
 # Discord rejects the default Python user agent
-USER_AGENT = 'KD1035Bot (https://github.com/Gether1996/kd_1035, 1.0)'
 DISCORD_ID = re.compile(r'[0-9]{5,24}')
 
 
@@ -43,7 +44,7 @@ def authorize_url(state: str, redirect_uri: str) -> str:
 
 
 def _call(request: urllib.request.Request) -> dict:
-    request.add_header('User-Agent', USER_AGENT)
+    request.add_header('User-Agent', site.user_agent())
     request.add_header('Accept', 'application/json')
     try:
         with urllib.request.urlopen(request, timeout=15) as response:

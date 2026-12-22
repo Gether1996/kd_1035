@@ -7,8 +7,6 @@ export interface InstanceConfig {
   id: string;
   /** the kingdom's number, also the {kd} placeholder of the dictionaries */
   kd: string;
-  /** 'czsk' = the Czech-Slovak kingdom (KD 1035): its own texts and joke; '' = any other one */
-  community: string;
   /** languages of this website; the default one lives at the root of the URL, the others under their prefix */
   langs: readonly Lang[];
   defaultLang: Lang;
@@ -22,13 +20,25 @@ export interface InstanceConfig {
   orgName: string;
   /** the words running across the home page */
   marquee: readonly string[];
+  /** the kingdom's own picture on the home page with the players' reactions (target of /api/reactions/), or none */
+  joke: {
+    image: string;
+    width: number;
+    height: number;
+    target: string;
+    title: Partial<Record<Lang, string>>;
+    alt: Partial<Record<Lang, string>>;
+  } | null;
+  /** the day the website started (YYYY-MM-DD): /novinky shows what came later; '' = everything (KD 1035) */
+  launched: string;
+  /** /novinky has something to show – the footer and the search link to it */
+  news: boolean;
 }
 
 /* instance-json */
 export const INSTANCE: InstanceConfig = {
   "id": "kd1035",
   "kd": "1035",
-  "community": "czsk",
   "langs": [
     "sk",
     "cs"
@@ -49,11 +59,25 @@ export const INSTANCE: InstanceConfig = {
     "CZ",
     "SK",
     "Rise of Kingdoms"
-  ]
+  ],
+  "joke": {
+    "image": "/img/fun/brana-8.webp",
+    "width": 736,
+    "height": 236,
+    "target": "brana-8",
+    "title": {
+      "sk": "Múdrosť kráľovstva",
+      "cs": "Moudrost království"
+    },
+    "alt": {
+      "sk": "Správa nad mestom na mape v hre: „hraj s rozumem, šetři se na bránu 8“",
+      "cs": "Zpráva nad městem na mapě ve hře: „hraj s rozumem, šetři se na bránu 8“"
+    }
+  },
+  "launched": "",
+  "news": true
 };
 /* /instance-json */
 
 /** The dictionary of the default language is part of the initial bundle, the others load on demand (I18n). */
-export { sk as DEFAULT_DICT } from './i18n/sk';
-/** The dictionaries as they are: this is the Czech-Slovak kingdom (`community` of the pack, i18n/general.ts). */
-export const TEXT_OVERRIDES: Partial<Record<Lang, object>> = {};
+export { dict as DEFAULT_DICT, texts as DEFAULT_TEXTS } from './i18n/pack/sk';

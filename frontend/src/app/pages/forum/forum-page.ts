@@ -23,6 +23,7 @@ import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
 import { KINGDOM_ZONE } from '../../core/kingdom-zone';
 import { Seo } from '../../core/seo';
+import { storageKey } from '../../core/storage';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { plural } from '../reminders/format';
@@ -90,7 +91,7 @@ const API = '/api/forum/';
 /** the open room asks for new messages this often (only while the tab is visible) */
 const POLL_MS = 10_000;
 /** what is typed in a thread and not sent yet – kept while the tab lives (the 5-minute pause, a look elsewhere) */
-const DRAFT_KEY = 'kd1035.forum.draft.';
+const DRAFT_KEY = storageKey('forum.draft.');
 /** the list asks again this often while it is open and the tab visible */
 const LIST_POLL_MS = 30_000;
 /** the message box counts the characters from here on */

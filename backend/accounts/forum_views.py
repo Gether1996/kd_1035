@@ -34,6 +34,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 
+from config import site
+
 from .local_auth import MIN_ELAPSED_MS, Csrf
 from .models import MAX_FORUM_POST, MAX_FORUM_TITLE, ForumPost, ForumThread
 from .reminder_views import iso
@@ -43,7 +45,6 @@ MAX_THREADS = 200
 MAX_POSTS = 300
 COOLDOWN = timedelta(minutes=5)
 
-COOKIE = 'kd1035_forum'
 COOKIE_AGE = 60 * 60 * 24 * 90
 SALT = 'accounts.forum'
 # what the cookie remembers at most – the newest win (a browser cookie holds about 4 kB)
@@ -58,6 +59,11 @@ BUSY_POSTS = 120
 BUSY_THREADS = 15
 # what a spam bot posts: an address, a Discord invite, a domain
 LINK = re.compile(r'https?://|www\.|discord\.gg|\b[\w-]+\.(?:com|net|org|ru|xyz|io|me|link|top|sk|cz|eu)\b', re.I)
+
+
+def cookie_name() -> str:
+    """kd1035_forum – every kingdom has its own (the privacy page names it)"""
+    return f"{site.instance()['id']}_forum"
 
 
 class ForumIpThrottle(SimpleRateThrottle):
@@ -128,7 +134,7 @@ class Mine:
     def __init__(self, request):
         self.user = request.user.pk
         try:
-            data = signing.loads(request.COOKIES.get(COOKIE, ''), salt=SALT)
+            data = signing.loads(request.COOKIES.get(cookie_name(), ''), salt=SALT)
         except signing.BadSignature:
             data = {}
         if not isinstance(data, dict) or data.get('u') != self.user:
@@ -171,7 +177,7 @@ class Mine:
             compress=True,
         )
         response.set_cookie(
-            COOKIE,
+            cookie_name(),
             value,
             max_age=COOKIE_AGE,
             httponly=True,

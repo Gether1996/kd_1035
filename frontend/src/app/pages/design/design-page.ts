@@ -88,6 +88,9 @@ export class DesignPage {
     const seo = inject(Seo);
     effect(() => seo.set({ title: `${this.x().title} | ${INSTANCE.shortName}`, description: this.x().lead, noindex: true }));
     inject(DestroyRef).onDestroy(() => seo.set(null));
+    effect(() => {
+      if (this.auth.user()?.is_superuser) this.design.loadAll();
+    });
   }
 
   protected tryOn(id: DesignId): void {

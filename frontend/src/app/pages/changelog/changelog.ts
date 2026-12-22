@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { I18n } from '../../core/i18n/i18n';
 import { PageHeader } from '../../shared/page-header';
-import { CHANGES } from './changes';
+import { INSTANCE } from '../../core/instance';
+import { changesFor } from './changes';
 
 /** /novinky – what is new on the website, one block per day (Slim 30. 10. 2026: "changelog do footra"); prerendered,
  * linked from the version in the footer */
@@ -26,6 +27,8 @@ import { CHANGES } from './changes';
               }
             </ul>
           </li>
+        } @empty {
+          <li>{{ c.empty }}</li>
         }
       </ol>
     </div>
@@ -46,8 +49,7 @@ export class Changelog {
   protected readonly days = computed(() => {
     const lang = this.i18n.lang();
     const format = new Intl.DateTimeFormat(this.i18n.locale(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-    // a day written before a language existed on the web has no lines in it – left out there
-    return CHANGES.filter((change) => change[lang]?.length).map((change) => ({
+    return changesFor(lang, INSTANCE.launched).map((change) => ({
       date: change.date,
       version: change.version,
       label: format.format(new Date(`${change.date}T12:00:00Z`)),

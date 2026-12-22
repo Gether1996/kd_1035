@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { INSTANCE } from '../../core/instance';
 import { SITE_VERSION } from '../../core/version';
 import { Footer } from './footer';
 
@@ -45,6 +46,18 @@ describe('Footer', () => {
       // what is new on the website (Slim 30. 10. 2026)
       ['/novinky', 'Novinky'],
     ]);
+  });
+
+  it('does not link to the news of a website that has none yet (another kingdom right after its start)', async () => {
+    const instance = INSTANCE as { news: boolean };
+    instance.news = false;
+    try {
+      const el = await render(() => undefined);
+      expect(el.querySelector('.footer__links a[href="/novinky"]')).toBeNull();
+      expect(el.querySelectorAll('.footer__links a').length).toBe(2);
+    } finally {
+      instance.news = true;
+    }
   });
 
   it('hides the line when the API fails', async () => {

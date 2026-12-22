@@ -13,11 +13,24 @@ from django.conf import settings
 from django.db import connection
 from django.utils import timezone
 
-PREFIX = 'kd1035_'
-# the live database just before restore_db replaced it (outside the PREFIX pattern: never counted as a backup)
+from config import site
+
+# the live database just before restore_db replaced it (outside the prefix pattern: never counted as a backup)
 PRE_RESTORE = 'pre-restore_'
 # backups hold personal data: only the owner (app) may read them
 MODE = 0o600
+
+
+def prefix() -> str:
+    """kd1035_ – the backups of this kingdom"""
+    return f"{site.instance()['id']}_"
+
+
+def databases(folder: Path) -> list[Path]:
+    """The database backups in the folder, oldest first – also the kd1035_ ones another kingdom wrote before its backups
+    had its own name, so they are pruned too. Each website has its own folder (BACKUP_PATH)."""
+    names = {path for start in (prefix(), f'{site.HOME}_') for path in folder.glob(f'{start}*.sqlite3.gz')}
+    return sorted(names, key=lambda path: path.name.split('_', 1)[1])
 
 
 def _connect_db() -> sqlite3.Connection:
@@ -27,7 +40,7 @@ def _connect_db() -> sqlite3.Connection:
 
 
 def latest_backup_time(folder: Path) -> datetime | None:
-    files = sorted(folder.glob(f'{PREFIX}*.sqlite3.gz'))
+    files = databases(folder)
     if not files:
         return None
     return datetime.fromtimestamp(files[-1].stat().st_mtime, tz=timezone.get_current_timezone())
@@ -43,16 +56,16 @@ def create_backup(folder: Path, keep: int) -> Path:
     old ones."""
     folder.mkdir(parents=True, exist_ok=True)
     stamp = _stamp()
-    archive = _write_database(folder / f'{PREFIX}{stamp}.sqlite3.gz')
+    archive = _write_database(folder / f'{prefix()}{stamp}.sqlite3.gz')
 
     media = Path(settings.MEDIA_ROOT)
     if media.is_dir() and any(media.iterdir()):
-        _write_tar(folder / f'{PREFIX}{stamp}_uploads.tar.gz', media, 'uploads')
+        _write_tar(folder / f'{prefix()}{stamp}_uploads.tar.gz', media, 'uploads')
 
     # the screenshots of marches and KvK sign-ups (already WebP – gzip gains little, but keeps one format)
     private = Path(settings.PRIVATE_MEDIA_ROOT)
     if private.is_dir() and any(private.rglob('*.webp')):
-        _write_tar(folder / f'{PREFIX}{stamp}_private.tar.gz', private, 'private')
+        _write_tar(folder / f'{prefix()}{stamp}_private.tar.gz', private, 'private')
 
     prune(folder, keep)
     return archive
@@ -62,7 +75,7 @@ def pre_restore_copy(folder: Path) -> Path:
     """pre-restore_kd1035_<time>.sqlite3.gz: the live database before restore_db replaces it (a wrong backup picked
     by mistake can be undone). Deleted with the backups of its age (prune)."""
     folder.mkdir(parents=True, exist_ok=True)
-    return _write_database(folder / f'{PRE_RESTORE}{PREFIX}{_stamp()}.sqlite3.gz')
+    return _write_database(folder / f'{PRE_RESTORE}{prefix()}{_stamp()}.sqlite3.gz')
 
 
 def _stamp() -> str:
@@ -113,14 +126,15 @@ def prune(folder: Path, keep: int) -> None:
     """The last `keep` database backups stay, with the uploads and screenshots archives of the same time; an archive
     of an older backup goes even when no newer archive was written (no screenshots left), so deleted data leaves the
     backups within keep × interval (the privacy page)."""
-    databases = sorted(folder.glob(f'{PREFIX}*.sqlite3.gz'))
-    for old in databases[:-keep]:
+    backups = databases(folder)
+    for old in backups[:-keep]:
         old.unlink()
-    kept = {path.name.removesuffix('.sqlite3.gz') for path in databases[-keep:]} if keep else set()
+    kept = {path.name.removesuffix('.sqlite3.gz') for path in backups[-keep:]} if keep else set()
     for suffix in ('_uploads.tar.gz', '_private.tar.gz'):
-        for archive in folder.glob(f'{PREFIX}*{suffix}'):
-            if archive.name.removesuffix(suffix) not in kept:
-                archive.unlink()
+        for start in {prefix(), f'{site.HOME}_'}:
+            for archive in folder.glob(f'{start}*{suffix}'):
+                if archive.name.removesuffix(suffix) not in kept:
+                    archive.unlink()
     # a safety copy from restore_db never outlives the backups (the privacy page: gone within keep × interval) –
     # pruning runs once per interval, so the copy goes one interval early
     oldest = timezone.now() - timedelta(days=max(keep - 1, 1) * settings.BACKUP_INTERVAL_DAYS)

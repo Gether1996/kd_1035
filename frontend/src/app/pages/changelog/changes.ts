@@ -11,15 +11,24 @@ export interface Change {
   version: string;
   sk: string[];
   cs: string[];
-  /** English – only on websites of other kingdoms; days before it existed have none */
+  /** English – websites of other kingdoms; days before the first one started have none */
   en?: string[];
+}
+
+/**
+ * The blocks one website shows in a language: KD 1035 all of them (`launched` ''), another kingdom only what came after
+ * the day it started – older news are the history of KD 1035. A day without lines in the language is left out.
+ */
+export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: readonly Change[] = CHANGES): Change[] {
+  return changes.filter((change) => change.date > launched && change[lang]?.length);
 }
 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-22',
-    version: '1.74.3',
+    version: '1.75.0',
     sk: [
+      'Podmienky používania už správne uvádzajú aj prihlásenie menom v hre a heslom – prihlásený hráč ich raz potvrdí znova.',
       'Prihláška na KvK: rozpísané formuláre sa už nestrácajú po uložení alebo zrušení inej prihlášky.',
       'Fórum: po odoslaní správy hneď uvidíš aj správy, ktoré medzitým napísali ostatní.',
       'Hľadanie otvorí najbližší termín eventu, nie ten, čo už skončil, a desiatky ďalších drobných opráv.',
@@ -29,6 +38,7 @@ export const CHANGES: Change[] = [
       'Názov aliancie na úvode je opäť čitateľný – medzi značkou a menom chýbala medzera.',
     ],
     cs: [
+      'Podmínky používání už správně uvádějí i přihlášení jménem ve hře a heslem – přihlášený hráč je jednou potvrdí znovu.',
       'Přihláška na KvK: rozepsané formuláře se už neztrácejí po uložení nebo zrušení jiné přihlášky.',
       'Fórum: po odeslání zprávy hned uvidíš i zprávy, které mezitím napsali ostatní.',
       'Hledání otevře nejbližší termín eventu, ne ten, co už skončil, a desítky dalších drobných oprav.',

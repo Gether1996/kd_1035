@@ -5,6 +5,9 @@ import { Design } from './design';
 
 describe('Design', () => {
   const html = document.documentElement;
+  // jsdom loads no stylesheets: say that the design's own one is here
+  const stylesheetsLoaded = () =>
+    document.head.querySelectorAll('link[data-design]:not([data-ready])').forEach((link) => link.dispatchEvent(new Event('load')));
 
   function create(): { design: Design; http: HttpTestingController } {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
@@ -17,6 +20,7 @@ describe('Design', () => {
   });
   afterEach(() => {
     localStorage.clear();
+    document.head.querySelectorAll('link[data-design]').forEach((link) => link.remove());
     delete html.dataset['design'];
   });
 
@@ -30,10 +34,13 @@ describe('Design', () => {
   it('shows a tried design only in this browser and remembers it', () => {
     const { design } = create();
     design.tryOn('jade');
+    expect(html.dataset['design']).toBe('fjord'); // not before its stylesheet is loaded
+    stylesheetsLoaded();
     expect(html.dataset['design']).toBe('jade');
     expect(localStorage.getItem('kd1035.design')).toBe('jade');
     expect(design.published()).toBe('fjord');
     design.tryOn(null);
+    stylesheetsLoaded();
     expect(html.dataset['design']).toBe('fjord');
     expect(localStorage.getItem('kd1035.design')).toBeNull();
   });
@@ -58,6 +65,7 @@ describe('Design', () => {
   it('publishes for everyone and ends the trying', async () => {
     const { design, http } = create();
     design.tryOn('siege');
+    stylesheetsLoaded();
     const done = design.publish('siege');
     const request = http.expectOne((r) => r.method === 'PUT' && r.url === '/api/design/');
     expect(request.request.body).toEqual({ design: 'siege' });
@@ -66,6 +74,23 @@ describe('Design', () => {
     expect(design.published()).toBe('siege');
     expect(design.tried()).toBeNull();
     expect(html.dataset['design']).toBe('siege');
+  });
+
+  it('keeps the look when the stylesheet of the tried design does not load', () => {
+    const { design } = create();
+    design.tryOn('throne');
+    document.head.querySelector('link[href="design-throne.css"]')!.dispatchEvent(new Event('error'));
+    expect(html.dataset['design']).toBe('fjord');
+    expect(document.head.querySelector('link[href="design-throne.css"]')).toBeNull();
+  });
+
+  it('uses the stylesheet nginx already put into the page', () => {
+    const link = document.createElement('link');
+    link.setAttribute('href', 'design-fjord.css');
+    document.head.append(link);
+    create();
+    expect(document.head.querySelectorAll('link[href="design-fjord.css"]')).toHaveLength(1);
+    link.remove();
   });
 
   it('a refused publish changes nothing', async () => {

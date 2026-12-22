@@ -5,29 +5,29 @@ export const cs: Dict = {
     guides: 'návody pro Rise of Kingdoms | KD {kd}',
     // also in backend/guides/views.py SITE_META (link previews of missing guides)
     home: {
-      title: 'KD {kd} · České a slovenské království v Rise of Kingdoms',
+      title: 'KD {kd} · Království {kd} v Rise of Kingdoms',
       description:
-        'Kingdom {kd} je jediné čistě CZ/SK království v Rise of Kingdoms. Hrajeme česky a slovensky – společné KvK, Discord a pomoc nováčkům.',
+        'Kingdom {kd} v Rise of Kingdoms – KvK jako jeden tým, komunita na Discordu a pomoc nováčkům.',
     },
     about: {
-      title: 'O nás · Jediné CZ/SK království v Rise of Kingdoms | KD {kd}',
+      title: 'O nás · Kingdom {kd} v Rise of Kingdoms',
       description:
-        'Hledáš české nebo slovenské KD v Rise of Kingdoms? KD {kd} je jediný kingdom ve hře složený výhradně z Čechů a Slováků. Zjisti, jak se k nám přidat.',
+        'Kdo jsme, jak hrajeme v Kingdom {kd} v Rise of Kingdoms a jak se k nám přidat.',
     },
     calendar: {
-      title: 'Kalendář eventů · KD {kd} Rise of Kingdoms CZ/SK',
+      title: 'Kalendář eventů · Rise of Kingdoms KD {kd}',
       description:
-        'Všechny eventy česko-slovenského království KD {kd} v Rise of Kingdoms na jednom místě – ve tvém čase i v herním čase UTC.',
+        'Všechny eventy království KD {kd} v Rise of Kingdoms na jednom místě – ve tvém čase i v herním čase UTC.',
     },
     terms: {
       title: 'Podmínky užívání | KD {kd}',
       description:
-        'Podmínky užívání neoficiální fanouškovské stránky česko-slovenského království KD {kd} v Rise of Kingdoms. Web není propojen se společností Lilith Games.',
+        'Podmínky užívání neoficiální fanouškovské stránky království KD {kd} v Rise of Kingdoms. Web není propojen se společností Lilith Games.',
     },
     privacy: {
       title: 'Ochrana údajů | KD {kd}',
       description:
-        'Jaké údaje ukládá fanouškovská stránka česko-slovenského království KD {kd} v Rise of Kingdoms po přihlášení přes Discord, kdo je vidí a jak je smažeš.',
+        'Jaké údaje ukládá fanouškovská stránka království KD {kd} v Rise of Kingdoms po přihlášení, kdo je vidí a jak je smažeš.',
     },
     account: {
       title: 'Můj účet | KD {kd}',
@@ -67,17 +67,17 @@ export const cs: Dict = {
     },
     changelog: {
       title: 'Novinky na webu · KD {kd}',
-      description: 'Co přibylo a co jsme vylepšili na webu česko-slovenského království KD {kd} v Rise of Kingdoms.',
+      description: 'Co přibylo a co jsme vylepšili na webu království KD {kd} v Rise of Kingdoms.',
     },
     glossary: {
       title: 'Slovník pojmů Rise of Kingdoms – KvK, MGE, KP, rally · KD {kd}',
       description:
-        'Co znamená KvK, MGE, KP, DKP, rally nebo garrison? Zkratky a pojmy z Rise of Kingdoms česky od hráčů česko-slovenského království KD {kd}.',
+        'Co znamená KvK, MGE, KP, DKP, rally nebo garrison? Zkratky a pojmy z Rise of Kingdoms od hráčů království KD {kd}.',
     },
     guideHub: {
-      title: 'Návody pro Rise of Kingdoms · KD {kd} CZ/SK',
+      title: 'Návody pro Rise of Kingdoms · KD {kd}',
       description:
-        'Návody na commandery, výbavu a eventy v Rise of Kingdoms od hráčů česko-slovenského království KD {kd} – vše na jednom místě.',
+        'Návody na commandery, výbavu a eventy v Rise of Kingdoms od hráčů království KD {kd} – vše na jednom místě.',
     },
   },
   update: { text: 'Web má novou verzi.', reload: 'Načíst', close: 'Zavřít' },
@@ -132,7 +132,7 @@ export const cs: Dict = {
     checkOps: 'Provoz: zkontroluj admin',
   },
   hero: {
-    tagline: 'Jediné čistě česko-slovenské království ve hře.',
+    tagline: 'Jedno království, jeden tým.',
     cta: 'Přidej se k nám',
     ctaSecondary: 'Návody',
     countdown: {
@@ -145,27 +145,22 @@ export const cs: Dict = {
   },
   intro: {
     eyebrow: 'O království',
-    title: 'Jedno království. Dva národy.',
-    lead: 'KD {kd} je jediné království v Rise of Kingdoms, kde hrají výhradně Češi a Slováci.',
+    title: 'Jedno království. Jeden tým.',
+    lead: 'KD {kd} je království v Rise of Kingdoms, kde spolu hrají hráči z různých zemí.',
     more: 'Více o nás',
     guides: 'Otevřít návody',
-    // a screenshot from the map, the kingdom's own joke (Gether 4. 11. 2026)
-    wisdom: {
-      title: 'Moudrost království',
-      alt: 'Zpráva nad městem na mapě ve hře: „hraj s rozumem, šetři se na bránu 8“',
-      // likes and hearts of the players (Gether 4. 11. 2026)
-      reactions: {
-        label: 'Reakce hráčů',
-        like: 'Líbí se mi',
-        heart: 'Srdíčko',
-        signIn: 'přihlas se a přidej reakci',
-        who: 'Kdo reagoval',
-        nobody: 'zatím nikdo',
-      },
+    // likes and hearts of the players on the kingdom's own joke (`joke` of the pack; Gether 4. 11. 2026)
+    reactions: {
+      label: 'Reakce hráčů',
+      like: 'Líbí se mi',
+      heart: 'Srdíčko',
+      signIn: 'přihlas se a přidej reakci',
+      who: 'Kdo reagoval',
+      nobody: 'zatím nikdo',
     },
     pillars: [
-      { title: 'Bez překladače', text: 'Na mapě i na Discordu si rozumíme.' },
-      { title: 'Jedno časové pásmo', text: 'Rally i eventy v čase, kdy jsou vzhůru všichni.' },
+      { title: 'Jasná komunikace', text: 'Na mapě i na Discordu si rozumíme.' },
+      { title: 'Společné plánování', text: 'Rally i eventy v čase, který týmu vyhovuje.' },
       { title: 'Pomoc nováčkům', text: 'Poradíme s commandery, výbavou i eventy.' },
     ],
   },
@@ -224,7 +219,7 @@ export const cs: Dict = {
         title: 'Commandeři',
         text: 'Nejlepší kombinace a talenty.',
         description:
-          'Nejlepší páry commanderů a talenty v Rise of Kingdoms – návody od hráčů česko-slovenského KD {kd}.',
+          'Nejlepší páry commanderů a talenty v Rise of Kingdoms – návody od hráčů KD {kd}.',
       },
       vybava: {
         title: 'Výbava',
@@ -235,13 +230,13 @@ export const cs: Dict = {
         title: 'Eventy',
         text: 'Jak z eventů vytěžit maximum.',
         description:
-          'Jak hrát eventy v Rise of Kingdoms naplno – tipy a návody od česko-slovenského království KD {kd}.',
+          'Jak hrát eventy v Rise of Kingdoms naplno – tipy a návody od hráčů KD {kd}.',
       },
       tipy: {
         title: 'Tipy a triky',
         text: 'Triky, které ušetří speedupy a suroviny.',
         description:
-          'Tipy a triky do Rise of Kingdoms, které šetří speedupy a suroviny – od hráčů česko-slovenského KD {kd}.',
+          'Tipy a triky do Rise of Kingdoms, které šetří speedupy a suroviny – od hráčů KD {kd}.',
       },
     },
     empty: 'Návody se připravují. Podívej se sem brzy.',
@@ -812,6 +807,7 @@ export const cs: Dict = {
     eyebrow: 'Web',
     title: 'Novinky',
     intro: 'Co přibylo a co jsme vylepšili na webu.',
+    empty: 'Zatím nic nového.',
   },
   glossary: {
     eyebrow: 'Návody',
@@ -855,33 +851,33 @@ export const cs: Dict = {
   },
   aboutPage: {
     eyebrow: 'O nás · KD {kd}',
-    title: 'České a slovenské království v Rise of Kingdoms',
+    title: 'Kingdom {kd} v Rise of Kingdoms',
     intro:
-      'Kingdom {kd} je jediné království v Rise of Kingdoms, které tvoří výhradně čeští a slovenští hráči. Pokud hledáš ROK KD pro Čechy a Slováky, kde se na mapě, v aliančním chatu i během KvK mluví česky a slovensky, jsi na správném místě.',
+      'Kingdom {kd} je království v Rise of Kingdoms, kde hráči z různých zemí hrají jako jeden tým. Pokud hledáš KD s jednou hlavní aliancí, plánem na KvK a komunitou na Discordu, jsi na správném místě.',
     sections: [
       {
-        title: 'Jediný čistě CZ/SK kingdom ve hře',
+        title: 'Jedno království, jeden tým',
         paragraphs: [
-          'V Rise of Kingdoms jsou stovky království a většina z nich je mezinárodní. Hráči z Česka a Slovenska se v nich obvykle rozptýlí mezi cizí aliance a domlouvají se přes překladač. KD {kd} je jiné – celé království je česko-slovenské. Společný jazyk, společný humor a společný cíl.',
-          'Ať už hledáš české KD, slovenské KD nebo prostě CZ/SK kingdom, kde budeš rozumět každé zprávě, KD {kd} je jediná volba.',
+          'V Rise of Kingdoms jsou stovky království. V KD {kd} hrajeme spolu – jedna hlavní aliance, jedno vedení a společný cíl.',
+          'Ať jsi ve hře nový, nebo hledáš nové království jako zkušený hráč, poznej nás na Discordu.',
         ],
         list: [],
       },
       {
-        title: 'Proč hrát v CZ/SK království',
+        title: 'Proč hrát s námi',
         paragraphs: [],
         list: [
-          'Žádná jazyková bariéra – strategii, rally i obranu řešíme v rodném jazyce.',
-          'Rychlá koordinace v KvK – když jde o vteřiny, rozumí každý.',
-          'Stejné časové pásmo – hrajeme ve stejných hodinách.',
+          'Rychlá koordinace v KvK – když jde o vteřiny, každý zná plán.',
+          'Plány předem – KvK a eventy oznamujeme na Discordu.',
           'Komunita na Discordu – rady, oznámení i pokec mimo hru.',
           'Pomoc pro nové hráče – kombinace commanderů, výbava i eventy.',
+          'Tento web – kalendář eventů, připomínky na Discordu a návody na jednom místě.',
         ],
       },
       {
         title: 'Jak to u nás funguje',
         paragraphs: [
-          'Království má jednu hlavní alianci – [CS35] CZ/SK Legends. Vede ji vůdce spolu se svými R4. Důležité informace, plány na KvK a eventy sdílíme na Discordu, aby měl každý přehled i tehdy, když zrovna není ve hře.',
+          'Království má jednu hlavní alianci. Vede ji vůdce spolu se svými R4. Důležité informace, plány na KvK a eventy sdílíme na Discordu, aby měl každý přehled i tehdy, když zrovna není ve hře.',
         ],
         list: [],
       },
@@ -1079,7 +1075,7 @@ export const cs: Dict = {
     sections: [
       {
         title: 'Neoficiální fanouškovská stránka',
-        text: 'Web vytvořili a spravují hráči království {kd} ve hře Rise of Kingdoms. Je bezplatný a nekomerční – nic neprodáváme, nepřijímáme platby a nezobrazujeme reklamy.',
+        text: 'Toto je fanouškovský web pro hráče království {kd} ve hře Rise of Kingdoms. Je bezplatný a nekomerční – nic neprodáváme, nepřijímáme platby a nezobrazujeme reklamy.',
         list: [],
       },
       {
@@ -1099,7 +1095,7 @@ export const cs: Dict = {
       },
       {
         title: 'Účet a obsah od hráčů',
-        text: 'Přihlásit se dá jen přes Discord. Za to, co na web zadáš (jméno ve hře, marche, přihlášky na KvK, poznámky), odpovídáš ty.',
+        text: 'Přihlásit se dá přes Discord nebo jménem ve hře a heslem. Za to, co na web zadáš (jméno ve hře, marche, přihlášky na KvK, poznámky), odpovídáš ty.',
         list: [
           'Nepiš urážky, spam ani cizí osobní údaje.',
           'Nového hráče schvaluje superadmin. Obsah, který porušuje tyto podmínky, může skrýt nebo smazat a účet zablokovat.',
@@ -1126,7 +1122,7 @@ export const cs: Dict = {
     sections: [
       {
         title: 'Kdo web provozuje',
-        text: 'Web provozuje Gether, R4 království {kd}, jako soukromou nekomerční fanouškovskou stránku. Ozvi se mu na Discordu.',
+        text: 'Web provozuje Gether jako soukromou nekomerční fanouškovskou stránku. Ozvat se mu můžeš na Discordu.',
         list: [],
       },
       {
@@ -1134,11 +1130,11 @@ export const cs: Dict = {
         text: 'Nepoužíváme analytiku, reklamy ani sledovací cookies.',
         list: [
           'Cookie csrftoken – chrání formuláře před podvrženými požadavky, platí přibližně 1 rok.',
-          'Zvolený jazyk v úložišti prohlížeče (kd1035.lang) – když použiješ přepínač jazyka, a po přihlášení i jazyk tvého účtu; zůstane tam i po odhlášení.',
-          'Commandeři, které si označíš v „Co můžu postavit“ (kd1035.commanders) – jen v úložišti tvého prohlížeče, na server se neposílají.',
+          'Zvolený jazyk v úložišti prohlížeče ({id}.lang) – když použiješ přepínač jazyka, a po přihlášení i jazyk tvého účtu; zůstane tam i po odhlášení.',
+          'Commandeři, které si označíš v „Co můžu postavit“ ({id}.commanders) – jen v úložišti tvého prohlížeče, na server se neposílají.',
           'Písma, obrázky a skripty webu jdou z našeho serveru, ne z cizích služeb.',
           'Fórum: příspěvky jsou anonymní – u vlákna ani zprávy neukládáme účet, IP ani nic, co by prozradilo autora (jen text, čas, „Anonym 1, 2…“ ve vlákně a počet lajků). Zůstávají, dokud je nesmaže autor nebo superadmin; smazání účtu je nesmaže, protože s ním nejsou propojené. Výjimka: když schválený hráč zapne přepínač „Pod jménem“, zprávu uložíme s jeho účtem a všichni u ní vidí jeho jméno ve hře, přihlášení hráči i avatar z Discordu; po smazání účtu zůstane zpráva bez jména.',
-          'Cookie kd1035_forum – jen když na fóru něco napíšeš nebo lajkneš: které zprávy a vlákna jsou tvoje (abys je mohl upravit a smazat), které se ti líbí a kdy jsi psal naposledy (5minutová pauza). Je podepsaná, je jen v tvém prohlížeči, server si ji neukládá, platí 90 dní. Přečtená vlákna (kd1035.forum.seen) a rozepsané zprávy jsou jen v úložišti prohlížeče.',
+          'Cookie {id}_forum – jen když na fóru něco napíšeš nebo lajkneš: které zprávy a vlákna jsou tvoje (abys je mohl upravit a smazat), které se ti líbí a kdy jsi psal naposledy (5minutová pauza). Je podepsaná, je jen v tvém prohlížeči, server si ji neukládá, platí 90 dní. Přečtená vlákna ({id}.forum.seen) a rozepsané zprávy jsou jen v úložišti prohlížeče.',
           'Proti spamu fórum počítá zprávy z jedné IP adresy jen v paměti serveru za běhu – nikam ji nezapisuje.',
         ],
       },

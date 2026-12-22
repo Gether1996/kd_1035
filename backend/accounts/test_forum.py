@@ -4,7 +4,7 @@ from unittest import mock
 
 from django.core.cache import cache
 from django.test import Client, TestCase
-from .forum_views import COOKIE
+from .forum_views import cookie_name
 from .models import ForumPost, ForumThread
 from .test_reminders import make_player
 
@@ -176,10 +176,10 @@ class Forum(TestCase):
         other = self.login(self.nelly)
         self.assertEqual(self.thread(other, title='Z mobilu').status_code, 201)
         # a cookie of another account in the same browser counts for nothing
-        self.as_bob.cookies[COOKIE] = self.as_nelly.cookies[COOKIE].value
+        self.as_bob.cookies[cookie_name()] = self.as_nelly.cookies[cookie_name()].value
         self.assertEqual(self.thread(self.as_bob, title='Bob').status_code, 201)
         # an unsigned cookie claims nothing
-        self.as_bob.cookies[COOKIE] = '{"u": %d, "p": [1, 2, 3], "t": [1]}' % self.nelly.user.pk
+        self.as_bob.cookies[cookie_name()] = '{"u": %d, "p": [1, 2, 3], "t": [1]}' % self.nelly.user.pk
         self.assertFalse(any(t['mine'] for t in self.as_bob.get('/api/forum/').json()['threads']))
 
     def test_the_superadmin_writes_without_a_pause(self):

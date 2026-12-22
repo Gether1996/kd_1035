@@ -111,7 +111,7 @@ def send(payload: dict, url: str) -> None:
         headers={
             'Content-Type': 'application/json',
             # Discord rejects the default Python user agent
-            'User-Agent': 'KD1035Bot (https://github.com/Gether1996/kd_1035, 1.0)',
+            'User-Agent': site.user_agent(),
         },
         method='POST',
     )

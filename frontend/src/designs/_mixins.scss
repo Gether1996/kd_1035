@@ -1,0 +1,72 @@
+// what follows from a design's palette – repeated in every design, because a custom property is resolved where it is set
+@mixin derived {
+  --bg: rgb(var(--bg-rgb));
+  --panel: rgba(var(--panel-rgb), 0.55);
+  --panel-strong: rgba(var(--panel-hi-rgb), 0.85);
+  --line: rgba(var(--gold-rgb), 0.14);
+  --line-strong: rgba(var(--gold-rgb), 0.45);
+  --gold-400: rgb(var(--gold-rgb));
+  --card-bg: linear-gradient(180deg, rgba(var(--panel-hi-rgb), 0.55), rgba(var(--panel-lo-rgb), 0.6));
+  --field-bg: rgba(var(--ink-rgb), 0.6);
+  --field-line: rgba(var(--dim-rgb), 0.28);
+  --field-line-hover: rgba(var(--dim-rgb), 0.5);
+}
+
+@mixin art($path) {
+  --art-sky: url('#{$path}/hero/sky.svg');
+  // the header of the other pages; a design with the sun in the middle has a sky without it
+  --art-page-sky: var(--art-sky);
+  // the page colour over that header's landscape, for its text to stay readable
+  --page-veil: 0;
+  --art-clouds: url('#{$path}/hero/clouds.svg');
+  --art-far: url('#{$path}/hero/far.svg');
+  --art-mid: url('#{$path}/hero/mid.svg');
+  --art-castle: url('#{$path}/hero/castle.svg');
+  // the landmark in the middle of an 800 px wide castle layer (the banner of the account overview)
+  --art-castle-x: 50%;
+  --art-near: url('#{$path}/hero/near.svg');
+  --art-night-far: url('#{$path}/scenery/far.svg');
+  --art-night-near: url('#{$path}/scenery/near.svg');
+}
+
+// The Hall of Fame has a world of its own – a wooden tournament stand with gold (hall-tournament.scss): it keeps the
+// gold palette in every design, only the lettering follows the design.
+@mixin hall-gold {
+  .is-hall {
+    --gold-rgb: 245, 196, 81;
+    --gold-100: #fff0c4;
+    --gold-300: #ffd97a;
+    --gold-600: #c8902a;
+    --on-gold: #1d1405;
+    --gold-gradient: linear-gradient(180deg, #ffe7a3 0%, #f5c451 50%, #c8902a 100%);
+    --gold-edge: linear-gradient(180deg, #fff0bf, #b07a22);
+
+    @include derived;
+  }
+}
+
+// Fonts whose own figures are old-style (1035 would hang below the line). `!important`: every `font:` shorthand of a
+// component resets it. Figures in the text keep one width (countdowns, tables), in the titles they do not.
+@mixin lining-figures {
+  *,
+  *::before,
+  *::after {
+    font-variant-numeric: lining-nums tabular-nums !important;
+  }
+
+  :is(h1, h2, h3, .hero__number, .brand__big, .marquee .row) {
+    font-variant-numeric: lining-nums proportional-nums !important;
+  }
+}
+
+// The pictures of these designs reach the very top of their layers; where a page ends or begins with them, the layers
+// fade out instead of a straight cut.
+@mixin soft-art-top {
+  .art div {
+    mask: linear-gradient(transparent, #000 45%);
+  }
+
+  .masthead__art div + div {
+    mask: linear-gradient(transparent, #000 30%);
+  }
+}

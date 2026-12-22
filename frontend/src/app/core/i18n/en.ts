@@ -155,19 +155,14 @@ export const en: Dict = {
     lead: 'KD {kd} is a Rise of Kingdoms kingdom where players from different countries play together.',
     more: 'More about us',
     guides: 'Open guides',
-    // a screenshot from the map, the kingdom's own joke
-    wisdom: {
-      title: 'Kingdom wisdom',
-      alt: 'A message above a city on the game map: “play smart, save yourself for gate 8”',
-      // likes and hearts of the players
-      reactions: {
-        label: 'Player reactions',
-        like: 'Like',
-        heart: 'Heart',
-        signIn: 'sign in to react',
-        who: 'Who reacted',
-        nobody: 'nobody yet',
-      },
+    // likes and hearts of the players on the kingdom's own joke (`joke` of the pack)
+    reactions: {
+      label: 'Player reactions',
+      like: 'Like',
+      heart: 'Heart',
+      signIn: 'sign in to react',
+      who: 'Who reacted',
+      nobody: 'nobody yet',
     },
     pillars: [
       { title: 'Clear communication', text: 'We understand each other on the map and on Discord.' },
@@ -851,6 +846,7 @@ export const en: Dict = {
     eyebrow: 'Website',
     title: 'What’s new',
     intro: 'What we added and improved on the website.',
+    empty: 'Nothing new yet.',
   },
   glossary: {
     eyebrow: 'Guides',
@@ -1174,11 +1170,11 @@ export const en: Dict = {
         text: 'We use no analytics, no ads and no tracking cookies.',
         list: [
           'Cookie csrftoken – protects forms against forged requests, valid for about 1 year.',
-          'The chosen language in browser storage (kd1035.lang) – if you use the language switch, and after signing in also the language of your account; it stays there after you sign out.',
-          'Commanders you mark in “What can I build” (kd1035.commanders) – only in your browser’s storage, never sent to the server.',
+          'The chosen language in browser storage ({id}.lang) – if you use the language switch, and after signing in also the language of your account; it stays there after you sign out.',
+          'Commanders you mark in “What can I build” ({id}.commanders) – only in your browser’s storage, never sent to the server.',
           'Fonts, images and scripts of the website come from our server, not from third-party services.',
           'Forum: posts are anonymous – with a thread or message we store no account, no IP and nothing that would reveal the author (only the text, the time, “Anonymous 1, 2…” in the thread and the number of likes). They stay until the author or the superadmin deletes them; deleting your account does not delete them, because they are not linked to it. Exception: if an approved player switches to posting under their own name, we store the message with their account and everyone sees their in-game name with it, signed-in players also their Discord avatar; after the account is deleted, the message stays without a name.',
-          'Cookie kd1035_forum – only if you post or like something on the forum: which messages and threads are yours (so you can edit and delete them), which you liked and when you last posted (the 5-minute pause). It is signed, lives only in your browser, the server does not store it, and it is valid for 90 days. Read threads (kd1035.forum.seen) and unsent drafts are only in browser storage.',
+          'Cookie {id}_forum – only if you post or like something on the forum: which messages and threads are yours (so you can edit and delete them), which you liked and when you last posted (the 5-minute pause). It is signed, lives only in your browser, the server does not store it, and it is valid for 90 days. Read threads ({id}.forum.seen) and unsent drafts are only in browser storage.',
           'To fight spam, the forum counts messages from one IP address only in the server’s memory while it runs – it never writes the address anywhere.',
         ],
       },

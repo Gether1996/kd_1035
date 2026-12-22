@@ -1,0 +1,226 @@
+{
+  "sk": {
+    "seo": {
+      "home": {
+        "title": "KD {kd} · Slovenské a české kráľovstvo v Rise of Kingdoms",
+        "description": "Kingdom {kd} je jediné čisto CZ/SK kráľovstvo v Rise of Kingdoms. Hráme po slovensky a po česky – spoločné KvK, Discord a pomoc nováčikom."
+      },
+      "about": {
+        "title": "O nás · Jediné CZ/SK kráľovstvo v Rise of Kingdoms | KD {kd}",
+        "description": "Hľadáš slovenské alebo české KD v Rise of Kingdoms? KD {kd} je jediný kingdom v hre zložený výhradne zo Slovákov a Čechov. Zisti, ako sa k nám pridať."
+      },
+      "calendar": {
+        "title": "Kalendár eventov · KD {kd} Rise of Kingdoms CZ/SK",
+        "description": "Všetky eventy slovensko-českého kráľovstva KD {kd} v Rise of Kingdoms na jednom mieste – v tvojom čase aj v hernom čase UTC."
+      },
+      "terms": {
+        "description": "Podmienky používania neoficiálnej fanúšikovskej stránky slovensko-českého kráľovstva KD {kd} v Rise of Kingdoms. Web nie je prepojený so spoločnosťou Lilith Games."
+      },
+      "privacy": {
+        "description": "Aké údaje ukladá fanúšikovská stránka slovensko-českého kráľovstva KD {kd} v Rise of Kingdoms po prihlásení, kto ich vidí a ako ich zmažeš."
+      },
+      "changelog": {
+        "description": "Čo pribudlo a čo sme zlepšili na webe slovensko-českého kráľovstva KD {kd} v Rise of Kingdoms."
+      },
+      "glossary": {
+        "description": "Čo znamená KvK, MGE, KP, DKP, rally či garrison? Skratky a pojmy z Rise of Kingdoms po slovensky od hráčov slovensko-českého kráľovstva KD {kd}."
+      },
+      "guideHub": {
+        "title": "Návody pre Rise of Kingdoms · KD {kd} CZ/SK",
+        "description": "Návody na commanderov, výbavu a eventy v Rise of Kingdoms od hráčov slovensko-českého kráľovstva KD {kd} – všetko na jednom mieste."
+      }
+    },
+    "hero": {
+      "tagline": "Jediné čisto slovensko-české kráľovstvo v hre."
+    },
+    "intro": {
+      "title": "Jedno kráľovstvo. Dva národy.",
+      "lead": "KD {kd} je jediné kráľovstvo v Rise of Kingdoms, kde hrajú výhradne Slováci a Česi.",
+      "pillars": [
+        {
+          "title": "Bez prekladača",
+          "text": "Na mape aj na Discorde si rozumieme."
+        },
+        {
+          "title": "Jedno časové pásmo",
+          "text": "Rally aj eventy v čase, keď sú hore všetci."
+        },
+        {
+          "title": "Pomoc nováčikom",
+          "text": "Poradíme s commandermi, výbavou aj eventmi."
+        }
+      ]
+    },
+    "guides": {
+      "categories": {
+        "commanderi": {
+          "description": "Najlepšie páry commanderov a talenty v Rise of Kingdoms – návody od hráčov slovensko-českého KD {kd}."
+        },
+        "eventy": {
+          "description": "Ako hrať eventy v Rise of Kingdoms naplno – tipy a návody od slovensko-českého kráľovstva KD {kd}."
+        },
+        "tipy": {
+          "description": "Tipy a triky do Rise of Kingdoms, ktoré šetria speedupy a suroviny – od hráčov slovensko-českého KD {kd}."
+        }
+      }
+    },
+    "aboutPage": {
+      "title": "Slovenské a české kráľovstvo v Rise of Kingdoms",
+      "intro": "Kingdom {kd} je jediné kráľovstvo v Rise of Kingdoms, ktoré tvoria výhradne slovenskí a českí hráči. Ak hľadáš ROK KD pre Slovákov a Čechov, kde sa na mape, v aliančnom chate aj počas KvK hovorí po slovensky a po česky, si na správnom mieste.",
+      "sections": [
+        {
+          "title": "Jediný čisto CZ/SK kingdom v hre",
+          "paragraphs": [
+            "V Rise of Kingdoms sú stovky kráľovstiev a väčšina z nich je medzinárodná. Hráči zo Slovenska a Česka sa v nich zvyčajne rozptýlia medzi cudzie aliancie a dorozumievajú sa cez prekladač. KD {kd} je iné – celé kráľovstvo je česko-slovenské. Spoločný jazyk, spoločný humor a spoločný cieľ.",
+            "Či už hľadáš slovenské KD, české KD alebo jednoducho CZ/SK kingdom, kde budeš rozumieť každej správe, KD {kd} je jediná voľba."
+          ],
+          "list": []
+        },
+        {
+          "title": "Prečo hrať v CZ/SK kráľovstve",
+          "paragraphs": [],
+          "list": [
+            "Žiadna jazyková bariéra – stratégiu, rally aj obranu riešime v rodnom jazyku.",
+            "Rýchla koordinácia v KvK – keď ide o sekundy, rozumie každý.",
+            "Rovnaké časové pásmo – hráme v rovnakých hodinách.",
+            "Komunita na Discorde – rady, oznamy a pokec mimo hry.",
+            "Pomoc pre nových hráčov – kombinácie commanderov, výbava aj eventy."
+          ]
+        },
+        {
+          "title": "Ako to u nás funguje",
+          "paragraphs": [
+            "Kráľovstvo má jednu hlavnú alianciu – [CS35] CZ/SK Legends. Vedie ju vodca spolu so svojimi R4. Dôležité informácie, plány na KvK a eventy zdieľame na Discorde, aby mal každý prehľad aj vtedy, keď práve nie je v hre."
+          ],
+          "list": []
+        }
+      ]
+    },
+    "termsPage": {
+      "sections": {
+        "0": {
+          "text": "Web vytvorili a spravujú hráči kráľovstva {kd} v hre Rise of Kingdoms. Je bezplatný a nekomerčný – nič nepredávame, neprijímame platby a nezobrazujeme reklamy."
+        }
+      }
+    },
+    "privacyPage": {
+      "sections": {
+        "0": {
+          "text": "Web prevádzkuje Gether, R4 kráľovstva {kd}, ako súkromnú nekomerčnú fanúšikovskú stránku. Ozvi sa mu na Discorde."
+        }
+      }
+    }
+  },
+  "cs": {
+    "seo": {
+      "home": {
+        "title": "KD {kd} · České a slovenské království v Rise of Kingdoms",
+        "description": "Kingdom {kd} je jediné čistě CZ/SK království v Rise of Kingdoms. Hrajeme česky a slovensky – společné KvK, Discord a pomoc nováčkům."
+      },
+      "about": {
+        "title": "O nás · Jediné CZ/SK království v Rise of Kingdoms | KD {kd}",
+        "description": "Hledáš české nebo slovenské KD v Rise of Kingdoms? KD {kd} je jediný kingdom ve hře složený výhradně z Čechů a Slováků. Zjisti, jak se k nám přidat."
+      },
+      "calendar": {
+        "title": "Kalendář eventů · KD {kd} Rise of Kingdoms CZ/SK",
+        "description": "Všechny eventy česko-slovenského království KD {kd} v Rise of Kingdoms na jednom místě – ve tvém čase i v herním čase UTC."
+      },
+      "terms": {
+        "description": "Podmínky užívání neoficiální fanouškovské stránky česko-slovenského království KD {kd} v Rise of Kingdoms. Web není propojen se společností Lilith Games."
+      },
+      "privacy": {
+        "description": "Jaké údaje ukládá fanouškovská stránka česko-slovenského království KD {kd} v Rise of Kingdoms po přihlášení, kdo je vidí a jak je smažeš."
+      },
+      "changelog": {
+        "description": "Co přibylo a co jsme vylepšili na webu česko-slovenského království KD {kd} v Rise of Kingdoms."
+      },
+      "glossary": {
+        "description": "Co znamená KvK, MGE, KP, DKP, rally nebo garrison? Zkratky a pojmy z Rise of Kingdoms česky od hráčů česko-slovenského království KD {kd}."
+      },
+      "guideHub": {
+        "title": "Návody pro Rise of Kingdoms · KD {kd} CZ/SK",
+        "description": "Návody na commandery, výbavu a eventy v Rise of Kingdoms od hráčů česko-slovenského království KD {kd} – vše na jednom místě."
+      }
+    },
+    "hero": {
+      "tagline": "Jediné čistě česko-slovenské království ve hře."
+    },
+    "intro": {
+      "title": "Jedno království. Dva národy.",
+      "lead": "KD {kd} je jediné království v Rise of Kingdoms, kde hrají výhradně Češi a Slováci.",
+      "pillars": [
+        {
+          "title": "Bez překladače",
+          "text": "Na mapě i na Discordu si rozumíme."
+        },
+        {
+          "title": "Jedno časové pásmo",
+          "text": "Rally i eventy v čase, kdy jsou vzhůru všichni."
+        },
+        {
+          "title": "Pomoc nováčkům",
+          "text": "Poradíme s commandery, výbavou i eventy."
+        }
+      ]
+    },
+    "guides": {
+      "categories": {
+        "commanderi": {
+          "description": "Nejlepší páry commanderů a talenty v Rise of Kingdoms – návody od hráčů česko-slovenského KD {kd}."
+        },
+        "eventy": {
+          "description": "Jak hrát eventy v Rise of Kingdoms naplno – tipy a návody od česko-slovenského království KD {kd}."
+        },
+        "tipy": {
+          "description": "Tipy a triky do Rise of Kingdoms, které šetří speedupy a suroviny – od hráčů česko-slovenského KD {kd}."
+        }
+      }
+    },
+    "aboutPage": {
+      "title": "České a slovenské království v Rise of Kingdoms",
+      "intro": "Kingdom {kd} je jediné království v Rise of Kingdoms, které tvoří výhradně čeští a slovenští hráči. Pokud hledáš ROK KD pro Čechy a Slováky, kde se na mapě, v aliančním chatu i během KvK mluví česky a slovensky, jsi na správném místě.",
+      "sections": [
+        {
+          "title": "Jediný čistě CZ/SK kingdom ve hře",
+          "paragraphs": [
+            "V Rise of Kingdoms jsou stovky království a většina z nich je mezinárodní. Hráči z Česka a Slovenska se v nich obvykle rozptýlí mezi cizí aliance a domlouvají se přes překladač. KD {kd} je jiné – celé království je česko-slovenské. Společný jazyk, společný humor a společný cíl.",
+            "Ať už hledáš české KD, slovenské KD nebo prostě CZ/SK kingdom, kde budeš rozumět každé zprávě, KD {kd} je jediná volba."
+          ],
+          "list": []
+        },
+        {
+          "title": "Proč hrát v CZ/SK království",
+          "paragraphs": [],
+          "list": [
+            "Žádná jazyková bariéra – strategii, rally i obranu řešíme v rodném jazyce.",
+            "Rychlá koordinace v KvK – když jde o vteřiny, rozumí každý.",
+            "Stejné časové pásmo – hrajeme ve stejných hodinách.",
+            "Komunita na Discordu – rady, oznámení i pokec mimo hru.",
+            "Pomoc pro nové hráče – kombinace commanderů, výbava i eventy."
+          ]
+        },
+        {
+          "title": "Jak to u nás funguje",
+          "paragraphs": [
+            "Království má jednu hlavní alianci – [CS35] CZ/SK Legends. Vede ji vůdce spolu se svými R4. Důležité informace, plány na KvK a eventy sdílíme na Discordu, aby měl každý přehled i tehdy, když zrovna není ve hře."
+          ],
+          "list": []
+        }
+      ]
+    },
+    "termsPage": {
+      "sections": {
+        "0": {
+          "text": "Web vytvořili a spravují hráči království {kd} ve hře Rise of Kingdoms. Je bezplatný a nekomerční – nic neprodáváme, nepřijímáme platby a nezobrazujeme reklamy."
+        }
+      }
+    },
+    "privacyPage": {
+      "sections": {
+        "0": {
+          "text": "Web provozuje Gether, R4 království {kd}, jako soukromou nekomerční fanouškovskou stránku. Ozvi se mu na Discordu."
+        }
+      }
+    }
+  }
+}

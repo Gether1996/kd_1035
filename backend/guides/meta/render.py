@@ -5,11 +5,14 @@ Blocks: ('p', text) · ('h2', text) · ('ul', [text, …]) · ('note',) · ('pai
 – a source with url '' (e.g. confirmed in game by Gether) is plain text.
 · ('rewards', [(item, text), …]) – game items with their icons (guides/static/guides/items/<item>.webp)
 · ('figure', file, caption) – a picture from guides/static/guides/figures/ with its caption (also its alt text).
-A text is t(sk, cs, en) or a plain string; a missing English text falls back to Slovak.
+A text is t(sk, cs, en) or a plain string; a missing English text falls back to Slovak. PerKingdom(home, other) is a text
+that differs on KD 1035 and elsewhere.
 """
 
 import re
 from pathlib import Path
+
+from config import site
 
 # Icons (game art used with Gether's consent): one 96×96 webp per item or commander in guides/static/guides/<kind>/,
 # named slug(name). Items come from codexhelper.com, commander portraits from rokstats.online. Every item named in an
@@ -50,7 +53,16 @@ def t(sk, cs, en=''):
     return {'sk': sk, 'cs': cs, 'en': en}
 
 
+class PerKingdom:
+    """Two versions of a text: `home` on KD 1035 (its players as the source), `other` on every other website."""
+
+    def __init__(self, home, other):
+        self.home, self.other = home, other
+
+
 def text(value, lang):
+    if isinstance(value, PerKingdom):
+        value = value.home if site.is_home() else value.other
     if not isinstance(value, dict):
         return value
     return value.get(lang) or value['sk']
@@ -298,7 +310,7 @@ def render(blocks, lang, note):
         elif kind == 'rewards':
             html.append(_rewards(block[1], lang))
         elif kind == 'figure':
-            html.append(_figure(block[1], block[2], lang))
+            html.append(_figure(text(block[1], lang), block[2], lang))
         elif kind == 'table':
             html.append(_table(block[1], block[2], lang))
         elif kind == 'sources':

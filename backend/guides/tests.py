@@ -166,7 +166,7 @@ class MetaGuidesTests(TestCase):
                 self.assertNotRegex(visible, r'\(\d\d/20\d\d\)|20\d\d')
 
     def test_every_reward_item_and_figure_exists(self):
-        from .meta.render import FIGURE_DIR, ITEM_DIR
+        from .meta.render import FIGURE_DIR, ITEM_DIR, PerKingdom
 
         for module in MODULES:
             for guide in module.GUIDES:
@@ -175,7 +175,8 @@ class MetaGuidesTests(TestCase):
                         for item, _ in block[1]:
                             self.assertTrue((ITEM_DIR / f'{item}.webp').exists(), item)
                     if block[0] == 'figure':
-                        self.assertTrue((FIGURE_DIR / block[1]).exists(), block[1])
+                        for file in [block[1].home, block[1].other] if isinstance(block[1], PerKingdom) else [block[1]]:
+                            self.assertTrue((FIGURE_DIR / file).exists(), file)
         html = render([('rewards', [('gold-key', {'sk': 'Gold key', 'cs': 'Gold key'})])], 'sk', {})
         self.assertEqual(clean_html(html), html)
         self.assertIn('src="/static/guides/items/gold-key.webp"', html)

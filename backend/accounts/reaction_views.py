@@ -9,11 +9,17 @@ from rest_framework.permissions import SAFE_METHODS
 from rest_framework.response import Response
 from rest_framework.throttling import UserRateThrottle
 
+from config import site
+
 from .models import Reaction
 from .views import player_of
 
-# the pictures players may react to – a reaction never creates a target
-REACTION_TARGETS = frozenset({'brana-8'})
+
+def reaction_targets() -> set[str]:
+    """The pictures players may react to: the kingdom's own joke on the home page (`joke` of its pack), if it has one –
+    a reaction never creates a target."""
+    joke = site.instance().get('joke')
+    return {joke['target']} if joke else set()
 
 
 class ReactionThrottle(UserRateThrottle):
@@ -52,7 +58,7 @@ def state(target: str, player, superuser: bool = False) -> dict:
 def reactions(request, target):
     """GET → {like, heart, mine: [kinds of the signed-in player], who (the superadmin: {like: [names], heart: […]})}; POST {kind} adds the player's reaction, or takes it
     back when it is there – the same answer. Anonymous visitors only read (403 {detail: 'sign_in'} on POST)."""
-    if target not in REACTION_TARGETS:
+    if target not in reaction_targets():
         return Response({'detail': 'not_found'}, status=404)
     player = player_of(request.user)
     if request.method == 'POST':

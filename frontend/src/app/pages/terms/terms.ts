@@ -23,6 +23,6 @@ export class Terms {
   ]);
   // change it when the terms change – and TERMS_VERSION in
   // backend/accounts/models.py, so every signed-in player agrees to the new terms (shared/terms-gate.ts)
-  private readonly since = '2026-10-12';
+  private readonly since = '2026-12-22';
   protected readonly validFrom = computed(() => ({ iso: this.since, text: dayMonthOfIso(this.since, this.i18n.locale(), true) }));
 }

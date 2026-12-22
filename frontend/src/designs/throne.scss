@@ -1,0 +1,232 @@
+@use 'mixins' as m;
+
+html[data-design='throne'],
+[data-design='throne'] { // the second one: its card on /dizajn
+  --bg-rgb: 21, 10, 14;
+  --ink-rgb: 11, 5, 8;
+  --panel-rgb: 62, 28, 36;
+  --panel-hi-rgb: 70, 32, 40;
+  --panel-lo-rgb: 36, 18, 24;
+  --panel-top-rgb: 92, 40, 46;
+  --panel-crest-rgb: 108, 48, 50;
+  --raised-rgb: 34, 18, 24;
+  --gold-rgb: 232, 183, 101;
+  --red-rgb: 200, 50, 60;
+  --haze-rgb: 58, 92, 170;
+  --dim-rgb: 204, 180, 172;
+  --text-rgb: 248, 238, 230;
+  --hero-rgb: 11, 4, 7;
+  --sunset-rgb: 255, 196, 120;
+  --fog-rgb: 255, 200, 150;
+
+  --bg-raised: #221218;
+
+  --text: #f8eee6;
+  --text-dim: #ccb4ac;
+  --text-mute: #a98a84;
+
+  --gold-100: #fff0d0;
+  --gold-300: #f7d391;
+  --gold-600: #a8743a;
+  --gold-gradient: linear-gradient(180deg, #ffe6ae 0%, #ecbc68 50%, #bd8238 100%);
+  --gold-edge: linear-gradient(180deg, #fff2d2, #9a6328);
+  --on-gold: #2a0f0c;
+  --red-300: #ff9f9f;
+  --red-500: #c8323c;
+  --red-700: #8a1c2a;
+  --badge-bg: color-mix(in srgb, var(--red-500) 40%, var(--red-700));
+
+  --hero-number: linear-gradient(180deg, #fffaf0 10%, #ffe2a6 42%, #ecb45e 70%, #a8602c 100%);
+  --hero-kingdom: #ffdca0;
+  --crest-1: #ffe6ae;
+  --crest-2: #ecbc68;
+  --crest-3: #a8743a;
+  --crest-field: #1f356f;
+  --cloth-1: #6d1526;
+  --cloth-2: #a3263a;
+  --cloth-3: #861c2f;
+  --cloth-4: #b22f40;
+
+  --font-display: 'Texturina Variable', 'Cinzel Variable', Georgia, serif;
+
+  --radius: 4px;
+  --radius-sm: 3px;
+  --radius-pill: 4px;
+
+  @include m.derived;
+  @include m.art('/img/designs/throne');
+  --page-veil: 0.62;
+
+  // the account overview and the Hall of Fame (pages/hall)
+  --portrait-shape: polygon(50% 0, 66% 7%, 82% 18%, 94% 32%, 100% 48%, 100% 100%, 0 100%, 0 48%, 6% 32%, 18% 18%, 34% 7%);
+  --art-map: url('/img/designs/throne/map.svg');
+  --hall-arena: url('/img/designs/throne/hall/arena.svg');
+  --hall-zero: url('/img/designs/throne/hall/zero.svg');
+  --hall-mascots: url('/img/designs/throne/hall/mascots.svg');
+  --hall-cloth-1: #8f1f2f;
+  --hall-cloth-1-dark: #6a1422;
+  --hall-cloth-2: #26468f;
+  --hall-cloth-2-dark: #1a3068;
+  --hall-cloth-3: #2a6b52;
+  --hall-cloth-3-dark: #1c4a38;
+  --hall-wood-1: #9a6248;
+  --hall-wood-2: #7a463a;
+  --hall-wood-3: #5a3030;
+  --hall-wood-4: #40201f;
+  --hall-wood-5: #260f14;
+  --hall-plate: #7a463a;
+  --hall-gilt-1: #ffe6ae;
+  --hall-gilt-2: #b9823a;
+  --hall-ground: #170b0f;
+  --hall-banner: polygon(0 0, 100% 0, 100% 100%, 75% calc(100% - 34px), 50% 100%, 25% calc(100% - 34px), 0 100%);
+  --hall-stone: polygon(50% 0, 64% 6%, 80% 15%, 93% 27%, 100% 41%, 100% 100%, 0 100%, 0 41%, 7% 27%, 20% 15%, 36% 6%);
+  --hall-stone-top: 48px;
+  --hall-stone-1: linear-gradient(180deg, #7d5650, #4a2c30);
+  --hall-stone-2: linear-gradient(180deg, #8a625a, #553438);
+  --hall-stone-rim: inset 0 0 0 4px rgba(232, 183, 101, 0.5);
+}
+
+// ------------------------------------------------ throne: a gothic hall: stained glass, double frames with quatrefoils
+
+html[data-design='throne'] {
+  @include m.hall-gold;
+  @include m.lining-figures;
+  @include m.soft-art-top;
+
+  --btn-clip: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%);
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .hero__number {
+    margin-top: -0.12em;
+    font-size: min(26vw, 15.5svh, 12rem);
+    font-weight: 900;
+    letter-spacing: 0;
+  }
+
+  .brand__big {
+    letter-spacing: 0.02em;
+  }
+
+  // a stained-glass window behind the icons
+  .pillars .pillar__icon {
+    width: 72px;
+    height: 90px;
+
+    &::before {
+      inset: 0;
+      border: 0;
+      border-radius: 0;
+      background: url('/img/designs/throne/ornament/icon.svg') center / contain no-repeat;
+      transform: none;
+    }
+
+    .icon {
+      width: 30px;
+      height: 30px;
+      margin-top: 10px;
+      color: #fff6df;
+      filter: drop-shadow(0 0 5px rgb(0 0 0 / 90%)) drop-shadow(0 0 2px rgb(0 0 0 / 90%));
+    }
+  }
+
+  .pillars .pillar:hover .pillar__icon::before {
+    transform: scale(1.06);
+  }
+
+  .guide__icon {
+    height: 62px;
+    border-radius: 0;
+    clip-path: polygon(50% 0, 66% 7%, 82% 18%, 94% 32%, 100% 48%, 100% 100%, 0 100%, 0 48%, 6% 32%, 18% 18%, 34% 7%);
+    border: 0;
+    background: linear-gradient(180deg, rgba(var(--haze-rgb), 0.75), rgba(var(--red-rgb), 0.6));
+    color: var(--gold-100);
+  }
+
+  // the charge of the design in place of the lines beside a label
+  .eyebrow::before,
+  .eyebrow::after {
+    width: 15px;
+    height: 17px;
+    background: var(--gold-400);
+    mask: url('/img/designs/throne/ornament/mark.svg') center / contain no-repeat;
+  }
+
+  .eyebrow::after {
+    scale: -1 1;
+  }
+
+  // the rose window and the lancets are right behind the breadcrumbs and the eyebrow of the other pages
+  .masthead__art div:nth-child(2) {
+    opacity: 0.3;
+  }
+
+  // an ornament under the titles
+  :is(.section-head .title, .masthead__title)::after {
+    content: '';
+    display: block;
+    width: min(300px, 78%);
+    height: 34px;
+    margin: 14px auto 0;
+    background: url('/img/designs/throne/ornament/divider.svg') center / contain no-repeat;
+  }
+
+  // framed cards; the frame reaches inwards, its colours are drawn in the picture
+  :is(.pillars .pillar, .grid .guide, .teaser, .profile) {
+    border-image: url('/img/designs/throne/ornament/frame.svg') 40 / 40px;
+  }
+
+  @media (min-width: 640px) {
+    .modal {
+      border-image: url('/img/designs/throne/ornament/frame.svg') 40 / 40px;
+    }
+  }
+
+  .pillars .pillar::before {
+    display: none;
+  }
+
+  :is(.pillars .pillar, .grid .guide):hover {
+    background-color: rgba(var(--gold-rgb), 0.05);
+  }
+
+  // the sky of these arenas is bright where the text of an empty Hall stands
+  .hall__empty {
+    width: fit-content;
+    margin-inline: auto;
+    padding: 12px 24px;
+    border-radius: var(--radius-sm);
+    background: rgba(var(--ink-rgb), 0.82);
+  }
+
+  .marquee .row i {
+    width: 0.3em;
+    height: 0.34em;
+    background: var(--gold-400);
+    transform: none;
+    mask: url('/img/designs/throne/ornament/mark.svg') center / contain no-repeat;
+  }
+
+  // the page and its footer
+  body {
+    background-image: url('/img/designs/throne/ornament/pattern.svg');
+  }
+
+  app-footer {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: auto 0 100%;
+      height: 20px;
+      background: url('/img/designs/throne/ornament/edge.svg') repeat-x left bottom;
+      pointer-events: none;
+    }
+  }
+}

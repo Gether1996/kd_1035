@@ -11,6 +11,9 @@ import { DESIGN_TEXTS } from './texts';
 
 describe('Website design (/dizajn) and the bar while trying one', () => {
   const html = document.documentElement;
+  // jsdom loads no stylesheets: say that the design's own one is here
+  const stylesheetsLoaded = () =>
+    document.head.querySelectorAll('link[data-design]:not([data-ready])').forEach((link) => link.dispatchEvent(new Event('load')));
   const user = signal<{ is_superuser: boolean } | null>({ is_superuser: true });
 
   function setup() {
@@ -26,6 +29,7 @@ describe('Website design (/dizajn) and the bar while trying one', () => {
     const bar = TestBed.createComponent(DesignBar);
     // not whenStable(): the dev build's own question for the published design stays open here
     const settle = async () => {
+      stylesheetsLoaded();
       await new Promise((done) => setTimeout(done));
       page.detectChanges();
       bar.detectChanges();
@@ -50,6 +54,7 @@ describe('Website design (/dizajn) and the bar while trying one', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     localStorage.clear();
+    document.head.querySelectorAll('link[data-design]').forEach((link) => link.remove());
     delete html.dataset['design'];
   });
 

@@ -2,7 +2,8 @@
 // include of /_design (nginx/default.conf.template), which serves the file Django writes when the superadmin publishes a
 // design on /dizajn. The page has the right look with its first byte, without a request to Django and also when it is down.
 // `ng build` inlines the critical CSS of the pages as they were prerendered – in the kingdom's default design; the rest of
-// the stylesheet loads later. In another design that would flash, so there the stylesheet blocks the first paint.
+// the stylesheet loads later. Every design but dusk has a stylesheet of its own on top (design-<id>.css, angular.json): it
+// would flash, so there both stylesheets block the first paint.
 // Run after `ng build`, before guide-shell.mjs (frontend/Dockerfile).
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -28,7 +29,7 @@ for (const page of pages) {
       .replace(attribute, '$1<!--# echo var="design" default="' + design + '" -->$3')
       .replace(
         preload,
-        `<!--# if expr="$design = ${design}" -->${design === 'dusk' ? preload : ''}<!--# else --><link rel="stylesheet" href="${styles}"><!--# endif -->`,
+        `<!--# if expr="$design = dusk" -->${preload}<!--# else --><link rel="stylesheet" href="${styles}"><link rel="stylesheet" href="design-<!--# echo var="design" default="${design}" -->.css"><!--# endif -->`,
       ),
   );
 }

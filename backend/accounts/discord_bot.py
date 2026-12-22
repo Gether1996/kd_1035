@@ -11,7 +11,9 @@ import urllib.request
 
 from django.conf import settings
 
-from .discord_oauth import API, DISCORD_ID, USER_AGENT
+from config import site
+
+from .discord_oauth import API, DISCORD_ID
 
 # Discord error code: the user blocks DMs or shares no server with the bot
 CANNOT_MESSAGE_USER = 50007
@@ -47,7 +49,7 @@ def _post(path: str, payload: dict) -> dict:
         headers={
             'Authorization': f'Bot {settings.DISCORD_BOT_TOKEN}',
             'Content-Type': 'application/json',
-            'User-Agent': USER_AGENT,
+            'User-Agent': site.user_agent(),
         },
         method='POST',
     )

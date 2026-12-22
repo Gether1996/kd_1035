@@ -27,6 +27,12 @@ from .serializers import GuideDetailSerializer, GuideListSerializer
 # prefix – /cz on KD 1035, config/site.py)
 STATIC_PAGES = ['', '/o-nas', '/kalendar', '/podmienky', '/ochrana-udajov', '/navody', '/slovnik', '/novinky'] + [f'/navody/{c}' for c in Guide.Category.values]
 
+
+def static_pages():
+    """Another kingdom's /novinky is empty until the first news after its start (`launched` of the pack) – not for Google."""
+    return [page for page in STATIC_PAGES if page != '/novinky' or not site.instance().get('launched')]
+
+
 # Guide address without the language prefix (config.site.split_path): navody/<category>/<slug>
 GUIDE_PATH = re.compile(r'^navody/([a-z]+)/([-\w]+)/?$')
 
@@ -130,7 +136,7 @@ class Armory(APIView):
 def sitemap(request):
     """sitemap.xml with every page in every language of the website (hreflang alternates), with published guides."""
     origin = settings.SITE_URL or f'{request.scheme}://{request.get_host()}'
-    entries = [(path, None) for path in STATIC_PAGES]
+    entries = [(path, None) for path in static_pages()]
     entries += [(g.get_absolute_url(), g.updated_at) for g in Guide.objects.filter(is_published=True)]
 
     def url(path, prefix=''):

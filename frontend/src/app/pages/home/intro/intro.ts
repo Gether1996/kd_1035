@@ -40,20 +40,20 @@ import { Reactions } from './reactions';
           }
         </div>
 
-        <!-- KD 1035's own joke: a Czech screenshot from the map (Gether 4. 11. 2026), pinned slightly askew -->
-        @if (czsk) {
+        <!-- the kingdom's own joke, pinned slightly askew (KD 1035: a Czech screenshot from the map, Gether 4. 11. 2026) -->
+        @if (joke; as joke) {
           <figure class="wisdom" appReveal>
             <img
               class="wisdom__shot"
-              src="/img/fun/brana-8.webp"
-              [alt]="t().intro.wisdom.alt"
-              width="736"
-              height="236"
+              [src]="joke.image"
+              [alt]="joke.alt[i18n.lang()]"
+              [attr.width]="joke.width"
+              [attr.height]="joke.height"
               loading="lazy"
               decoding="async"
             />
-            <figcaption class="wisdom__caption">{{ t().intro.wisdom.title }}</figcaption>
-            <app-reactions target="brana-8" />
+            <figcaption class="wisdom__caption">{{ joke.title[i18n.lang()] }}</figcaption>
+            <app-reactions [target]="joke.target" />
           </figure>
         }
 
@@ -71,6 +71,6 @@ import { Reactions } from './reactions';
 export class Intro {
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
-  protected readonly czsk = INSTANCE.community === 'czsk';
+  protected readonly joke = INSTANCE.joke;
   protected readonly icons: IconName[] = ['languages', 'calendar-days', 'hand-helping'];
 }

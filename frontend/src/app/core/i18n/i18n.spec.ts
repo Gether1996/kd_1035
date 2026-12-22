@@ -2,8 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { cs } from './cs';
 import { en } from './en';
-import { GENERAL } from './general';
 import { I18n, loadDict, parseUrl, withOverrides } from './i18n';
+import { texts as csOf1035 } from './pack/cs';
+import { texts as skOf1035 } from './pack/sk';
 import { pick } from './pick';
 import { sk } from './sk';
 
@@ -55,17 +56,30 @@ describe('dictionaries', () => {
     expect(shape(en)).toEqual(shape(sk));
   });
 
-  it('another kingdom reads nothing about Slovaks and Czechs, nor the number 1035 (general.ts)', () => {
-    const general = { sk: withOverrides(sk, GENERAL.sk), cs: withOverrides(cs, GENERAL.cs), en };
-    expect(shape(general.sk)).toEqual(shape(sk));
-    expect(shape(general.cs)).toEqual(shape(sk));
+  it('are true of any kingdom: nothing about Slovaks and Czechs, KD 1035 or its people', () => {
+    // such a sentence belongs to the pack: instances/kd1035/texts.json (then node scripts/instance.mjs ../instances/kd1035)
     // the languages by name are fine (the switch, the event's "Názov (CZ)", the data protection offices)
-    const claims = /CZ\/SK|CS35|Slovák|Slovac|Čech[^a-z]|Češi|Czechs?\b|slovensk\S*[ -](a |či |alebo )?česk|česk\S*[ -](a |nebo )?slovensk|překladač|prekladač|(?<!kd)\b1035\b/;
+    const claims = /CZ\/SK|CS35|Slovák|Slovac|Čech[^a-z]|Češi|Czechs?\b|slovensk\S*[ -](a |či |alebo )?česk|česk\S*[ -](a |nebo )?slovensk|překladač|prekladač|1035|R4 kráľovstva \{kd\}|R4 království \{kd\}/;
     const found = (value: unknown): string[] =>
       typeof value === 'string'
         ? claims.test(value) ? [value] : []
         : value && typeof value === 'object' ? Object.values(value).flatMap(found) : [];
-    for (const lang of ['sk', 'cs', 'en'] as const) expect(found(general[lang]), lang).toEqual([]);
+    for (const lang of ['sk', 'cs', 'en'] as const) expect(found({ sk, cs, en }[lang]), lang).toEqual([]);
+  });
+
+  it('KD 1035 says its own over them (instances/kd1035/texts.json)', async () => {
+    expect(shape(withOverrides(sk, skOf1035))).toEqual(shape(sk));
+    expect(shape(withOverrides(cs, csOf1035))).toEqual(shape(sk));
+    const [slovak, czech] = [await loadDict('sk'), await loadDict('cs')];
+    expect(slovak.hero.tagline).toBe('Jediné čisto slovensko-české kráľovstvo v hre.');
+    expect(czech.intro.title).toBe('Jedno království. Dva národy.');
+    expect(JSON.stringify(slovak.aboutPage.sections)).toContain('[CS35] CZ/SK Legends');
+    // one item of a list by its index, the rest of the list stays
+    expect(slovak.privacyPage.sections[0].text).toContain('Gether, R4 kráľovstva 1035');
+    expect(slovak.privacyPage.sections.length).toBe(sk.privacyPage.sections.length);
+    expect(czech.privacyPage.sections[1].text).toBe(cs.privacyPage.sections[1].text);
+    expect(JSON.stringify(slovak.privacyPage)).toContain('kd1035.lang');
+    expect(JSON.stringify(czech)).not.toMatch(/\{(kd|id)\}/);
   });
 
   it('have no empty texts', () => {
@@ -81,8 +95,7 @@ describe('dictionaries', () => {
   });
 
   it('English names the kingdom only through {kd}', () => {
-    // the names of the browser storage and the forum cookie (privacy page) are the same on every website
-    expect(JSON.stringify(en).replace(/kd1035[._]/g, '')).not.toContain('1035');
+    expect(JSON.stringify(en)).not.toContain('1035');
     expect(JSON.stringify(en)).toContain('{kd}');
   });
 

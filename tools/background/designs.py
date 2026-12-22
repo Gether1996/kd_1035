@@ -5,7 +5,7 @@ Outputs (into frontend/public/img/designs/<id>/):
   preview.jpg                                 the card on /dizajn (for the default design too)
   scenery/{far,near}.svg                      quiet landscape behind every page, 2560x720 viewBox
 
-The default design (dusk) stays in generate.py → img/hero, img/scenery. The page colours of a design live in
+The designs from throne on are drawn in medieval.py. The default design (dusk) stays in generate.py → img/hero, img/scenery. The page colours of a design live in
 frontend/src/designs.scss; the scenery's near layer ends in its --bg-raised, where the footer starts.
 
 Run from the repo root:
@@ -956,6 +956,9 @@ def main():
     parser.add_argument('designs', nargs='*', help='only these (default: all)')
     parser.add_argument('--preview', action='store_true', help='render JPG previews into tools/background/.cache')
     args = parser.parse_args()
+    from medieval import MEDIEVAL  # it draws with this module's helpers
+
+    DESIGNS.update(MEDIEVAL)
     for index, (name, design) in enumerate(DESIGNS.items()):
         if args.designs and name not in args.designs:
             continue
@@ -964,9 +967,12 @@ def main():
         for i, build in enumerate(design['hero']):
             docs['hero'].append((HERO[i], build(random.Random(5000 + index * 100 + i))))
         docs['scenery'].append(('far', design['far'](random.Random(5050 + index * 100))))
-        docs['scenery'].append(('near', night_near(random.Random(5051 + index * 100), *design['near'])))
+        near = design['near']  # trees for the common low ground, or a drawing of its own
+        near_rng = random.Random(5051 + index * 100)
+        docs['scenery'].append(('near', near(near_rng) if callable(near) else night_near(near_rng, *near)))
         # the header of the other pages has its text in the middle of the sky: the same sky without the sun
         without_sun = re.sub(r'<circle [^>]*fill="url\(#sun\)"/>', '', docs['hero'][0][1])
+        without_sun = without_sun.replace('<g id="moon">', '<g transform="translate(1480 280) scale(0.42)" opacity="0.85">')  # aside
         if without_sun != docs['hero'][0][1]:
             docs['hero'].append(('sky-page', without_sun))
         for folder, files in docs.items():

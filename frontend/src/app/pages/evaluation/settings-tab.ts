@@ -14,6 +14,7 @@ import {
 import { ArmoryIndex, InscriptionRarity } from '../../core/armory';
 import { I18n } from '../../core/i18n/i18n';
 import { MARCH_KINDS, MarchKind, March } from '../../core/kvk-api';
+import { storageKey } from '../../core/storage';
 import { Icon } from '../../shared/icon';
 import { fold } from '../../shared/search';
 import {
@@ -56,7 +57,7 @@ type InscriptionShow = 'top' | 'special' | 'rare' | 'common' | 'tiered';
 const RARITY_ORDER: Record<InscriptionRarity, number> = { special: 0, rare: 1, common: 2 };
 
 /** the sections opened last time (a per-viewer convenience: the page works without it) */
-const OPEN_KEY = 'kd1035.evaluation.open';
+const OPEN_KEY = storageKey('evaluation.open');
 
 function readOpen(): Set<string> {
   try {

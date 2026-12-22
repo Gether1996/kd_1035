@@ -1,0 +1,235 @@
+@use 'mixins' as m;
+
+html[data-design='siege'],
+[data-design='siege'] { // the second one: its card on /dizajn
+  --bg-rgb: 20, 16, 14;
+  --ink-rgb: 11, 8, 7;
+  --panel-rgb: 52, 38, 31;
+  --panel-hi-rgb: 58, 42, 34;
+  --panel-lo-rgb: 30, 23, 20;
+  --panel-top-rgb: 70, 47, 36;
+  --panel-crest-rgb: 82, 48, 34;
+  --raised-rgb: 31, 25, 22;
+  --gold-rgb: 255, 146, 72;
+  --red-rgb: 196, 52, 32;
+  --haze-rgb: 170, 66, 28;
+  --dim-rgb: 188, 173, 163;
+  --text-rgb: 245, 237, 230;
+  --hero-rgb: 11, 8, 7;
+  --sunset-rgb: 255, 120, 50;
+  --fog-rgb: 120, 70, 48;
+
+  --bg-raised: #1f1916;
+
+  --text: #f5ede6;
+  --text-dim: #bcada3;
+  --text-mute: #95857a;
+
+  --gold-100: #ffe8d4;
+  --gold-300: #ffbd8a;
+  --gold-600: #c05a24;
+  --gold-gradient: linear-gradient(180deg, #ffa85c 0%, #ff8232 60%, #e8621a 100%);
+  --gold-edge: linear-gradient(180deg, #ffd2a4, #a83f0e);
+  --on-gold: #1c0b03;
+  --red-300: #ff9f8a;
+  --red-500: #cf3a24;
+  --red-700: #8a2013;
+  --badge-bg: color-mix(in srgb, var(--red-500) 40%, var(--red-700));
+
+  --hero-number: linear-gradient(180deg, #fff1dc 15%, #ffb469 55%, #f2641c 100%);
+  --hero-kingdom: #ffcfa3;
+  --crest-1: #ffd2a4;
+  --crest-2: #ff9248;
+  --crest-3: #b34a16;
+  --crest-field: #1f1916;
+  --cloth-1: #5e140c;
+  --cloth-2: #a92a19;
+  --cloth-3: #851d11;
+  --cloth-4: #b5301d;
+
+  --font-display: 'Big Shoulders Variable', 'Barlow', Impact, sans-serif;
+
+  --radius: 2px;
+  --radius-sm: 2px;
+  --radius-pill: 2px;
+
+  @include m.derived;
+  @include m.art('/img/designs/siege');
+  --page-veil: 0.25;
+
+  // the Hall of Fame (pages/hall): the arena behind it, the banners, the stones of the zero, the wood
+  --portrait-shape: polygon(16% 0, 100% 0, 100% 84%, 84% 100%, 0 100%, 0 16%);
+  --art-castle-x: calc(50% - 160px);
+  --art-map: url('/img/designs/siege/map.svg');
+  --hall-arena: url('/img/designs/siege/hall/arena.svg');
+  --hall-zero: url('/img/designs/siege/hall/zero.svg');
+  --hall-mascots: url('/img/designs/siege/hall/mascots.svg');
+  --hall-cloth-1: #7f2015;
+  --hall-cloth-1-dark: #5c150e;
+  --hall-cloth-2: #3a2a24;
+  --hall-cloth-2-dark: #281c18;
+  --hall-cloth-3: #7a4316;
+  --hall-cloth-3-dark: #5a300e;
+  --hall-wood-1: #6b4431;
+  --hall-wood-2: #50331f;
+  --hall-wood-3: #3a241a;
+  --hall-wood-4: #2c1b14;
+  --hall-wood-5: #180e0a;
+  --hall-plate: #50331f;
+  --hall-gilt-1: #ffcf9c;
+  --hall-gilt-2: #c05a24;
+  --hall-ground: #120b09;
+  --hall-banner: polygon(0 0, 100% 0, 100% calc(100% - 30px), 92% calc(100% - 8px), 86% calc(100% - 26px), 74% calc(100% - 2px), 66% calc(100% - 34px), 55% calc(100% - 14px), 47% 100%, 38% calc(100% - 28px), 27% calc(100% - 6px), 18% calc(100% - 38px), 8% calc(100% - 12px), 0 calc(100% - 24px));
+  --hall-stone: polygon(0 0, 36% 0, 43% 8%, 51% 0, 100% 0, 100% 42%, 92% 49%, 97% 58%, 50% 100%, 0 58%);
+  --hall-stone-top: 24px;
+  --hall-stone-1: linear-gradient(90deg, #7f2015 50%, #5c150e 50%);
+  --hall-stone-2: linear-gradient(90deg, #4a3932 50%, #352822 50%);
+  --hall-stone-rim: inset 0 0 0 5px var(--gold-600);
+}
+
+// ------------------------------------------------ siege: condensed capitals, cut corners, slanted buttons
+
+html[data-design='siege'] {
+  @include m.hall-gold;
+
+  --btn-clip: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 800;
+    letter-spacing: 0.015em;
+    text-transform: uppercase;
+  }
+
+  // guides are long reading: their inner headings stay in sentence case
+  .prose :is(h1, h2, h3) {
+    text-transform: none;
+  }
+
+  .title {
+    font-size: clamp(2.375rem, 1.4rem + 3.8vw, 4rem);
+    line-height: 1;
+  }
+
+  .hero__number {
+    font-size: min(38vw, 25svh, 19rem);
+    font-weight: 900;
+    line-height: 0.86;
+    letter-spacing: -0.01em;
+  }
+
+  .brand__big {
+    font-size: 1.625rem;
+    font-weight: 800;
+  }
+
+  // three slashes
+  .eyebrow::before {
+    width: 20px;
+    height: 11px;
+    background: repeating-linear-gradient(110deg, var(--gold-400) 0 3px, transparent 3px 7px);
+  }
+
+  .eyebrow::after {
+    display: none;
+  }
+
+  .nav__link::after {
+    height: 3px;
+  }
+
+  .pillars .pillar::before {
+    left: 0;
+    right: auto;
+    width: 56px;
+    height: 3px;
+    background: var(--gold-400);
+  }
+
+  .pillars .pillar__icon::before {
+    inset: 5px;
+    border: 0;
+    border-radius: 0;
+    background: rgba(var(--gold-rgb), 0.16);
+    transform: none;
+    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  }
+
+  .pillars .pillar:hover .pillar__icon::before {
+    transform: none;
+    background: rgba(var(--gold-rgb), 0.28);
+  }
+
+  // cut corners where the browser can draw them, square elsewhere
+  @supports (corner-shape: bevel) {
+    :is(.pillars .pillar, .guide, .link, .card, .teaser, .modal) {
+      border-radius: 0 18px 0 18px;
+      corner-shape: bevel;
+    }
+  }
+
+  .marquee .row {
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  @media (min-width: 900px) {
+    .hero__content {
+      justify-content: flex-end;
+      align-items: flex-start;
+      gap: clamp(14px, 2.6svh, 28px);
+      text-align: left;
+    }
+
+    .hero__title {
+      align-items: flex-start;
+    }
+
+    .hero__eyebrow,
+    .hero__kingdom {
+      padding-left: 0;
+    }
+
+    .hero__tagline {
+      max-width: 40ch;
+      margin-inline: 0;
+    }
+
+    .hero__actions {
+      justify-content: flex-start;
+    }
+
+    .section-head {
+      max-width: none;
+      margin-inline: 0;
+      text-align: left;
+
+      .lead {
+        max-width: 60ch;
+      }
+    }
+
+    // what follows the left-aligned heads starts at the same edge
+    .section .more {
+      text-align: left;
+    }
+
+    #community .links {
+      margin-inline: 0;
+    }
+
+    .pillars .pillar {
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .pillars .pillar__icon {
+      margin-inline: -5px 0;
+    }
+  }
+
+  @media (max-aspect-ratio: 1/1) {
+    --hero-x: 80%;
+  }
+}

@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
+import { storageKey } from '../../core/storage';
 import { Icon } from '../../shared/icon';
 import { fold } from '../../shared/search';
 import { CommanderRef, IndexedCommander, Pair, commanderKey, pairsOf } from '../../core/commander-index';
@@ -18,7 +19,7 @@ import { shownCommander } from '../../core/hidden-commanders';
 import { pick } from '../../core/i18n/pick';
 
 /** The owned commanders (their keys) – only in this browser, never sent anywhere (privacy page). */
-export const OWNED_KEY = 'kd1035.commanders';
+export const OWNED_KEY = storageKey('commanders');
 /** how many "one commander missing" suggestions are shown */
 const SUGGESTIONS = 6;
 

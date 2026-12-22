@@ -1,0 +1,240 @@
+@use 'mixins' as m;
+
+html[data-design='jade'],
+[data-design='jade'] { // the second one: its card on /dizajn
+  --bg-rgb: 11, 21, 18;
+  --ink-rgb: 5, 12, 10;
+  --panel-rgb: 27, 52, 44;
+  --panel-hi-rgb: 30, 58, 49;
+  --panel-lo-rgb: 15, 30, 25;
+  --panel-top-rgb: 36, 68, 57;
+  --panel-crest-rgb: 42, 80, 66;
+  --raised-rgb: 18, 34, 28;
+  --gold-rgb: 214, 184, 118;
+  --red-rgb: 200, 68, 44;
+  --haze-rgb: 84, 140, 112;
+  --dim-rgb: 166, 188, 174;
+  --text-rgb: 235, 241, 230;
+  --hero-rgb: 8, 21, 18;
+  --sunset-rgb: 228, 110, 76;
+  --fog-rgb: 207, 224, 205;
+
+  --bg-raised: #12221c;
+
+  --text: #ebf1e6;
+  --text-dim: #a6bcae;
+  --text-mute: #7d9587;
+
+  --gold-100: #f5ecd2;
+  --gold-300: #ead6a4;
+  --gold-600: #9c8148;
+  --gold-gradient: linear-gradient(180deg, #d9543a 0%, #c23f28 100%); // the vermilion of the pagoda
+  --gold-edge: linear-gradient(180deg, #f08a6c, #8f2c1b);
+  --on-gold: #ffffff;
+  --red-300: #f5a08c;
+  --red-500: #c8442c;
+  --red-700: #862a1a;
+  --badge-bg: color-mix(in srgb, var(--red-500) 40%, var(--red-700));
+
+  --hero-number: linear-gradient(180deg, #fdf8e8 20%, #e9dcb4 100%);
+  --hero-kingdom: #ffcbb8;
+  --crest-1: #f5ecd2;
+  --crest-2: #d6b876;
+  --crest-3: #9c8148;
+  --crest-field: #17382e;
+  --cloth-1: #12382d;
+  --cloth-2: #2d6e58;
+  --cloth-3: #205443;
+  --cloth-4: #357a63;
+
+  --font-display: 'Marcellus', 'Cinzel Variable', Georgia, serif;
+  --font-body: 'Alegreya Sans', 'Barlow', system-ui, sans-serif;
+
+  --radius: 2px;
+  --radius-sm: 2px;
+  --radius-pill: 2px;
+
+  @include m.derived;
+  @include m.art('/img/designs/jade');
+  --art-page-sky: url('/img/designs/jade/hero/sky-page.svg');
+  --page-veil: 0.5;
+
+  // the Hall of Fame (pages/hall): the arena behind it, the banners, the stones of the zero, the wood
+  --portrait-shape: inset(0 round 4px);
+  --art-castle-x: calc(50% - 160px);
+  --art-map: url('/img/designs/jade/map.svg');
+  --hall-arena: url('/img/designs/jade/hall/arena.svg');
+  --hall-zero: url('/img/designs/jade/hall/zero.svg');
+  --hall-mascots: url('/img/designs/jade/hall/mascots.svg');
+  --hall-cloth-1: #8e2f20;
+  --hall-cloth-1-dark: #6c2217;
+  --hall-cloth-2: #1f4a3e;
+  --hall-cloth-2-dark: #15352c;
+  --hall-cloth-3: #2c3f5a;
+  --hall-cloth-3-dark: #1f2d42;
+  --hall-wood-1: #c44e35;
+  --hall-wood-2: #a03a27;
+  --hall-wood-3: #7d2a1b;
+  --hall-wood-4: #4a1f17;
+  --hall-wood-5: #2f130e;
+  --hall-plate: #a03a27;
+  --hall-gilt-1: #f5e2a8;
+  --hall-gilt-2: #b8923f;
+  --hall-ground: #152b24;
+  --hall-banner: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  --hall-stone: polygon(8% 0, 92% 0, 100% 8%, 100% 100%, 0 100%, 0 8%);
+  --hall-stone-top: 24px;
+  --hall-stone-1: linear-gradient(180deg, #5f7a6c, #3a5247);
+  --hall-stone-2: linear-gradient(180deg, #6b8778, #445e52);
+  --hall-stone-rim: inset 0 0 0 4px rgba(var(--gold-rgb), 0.55);
+}
+
+// ------------------------------------------------ jade: text on the left, thin double frames, a vermilion seal
+
+html[data-design='jade'] {
+  @include m.hall-gold;
+  font-synthesis-weight: none; // the display font has one weight, a browser-made bold would smear it
+
+  // the banners of the hall are hanging scrolls: a roller at the bottom instead of a pole
+  .hall .pillar .pillar__base.pillar__base {
+    width: 94%;
+    height: 11px;
+    margin-top: -5px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, var(--hall-wood-1), var(--hall-wood-3));
+  }
+
+  .hall .pillar .pillar__shaft.pillar__shaft {
+    padding-bottom: 26px;
+  }
+
+  --btn-clip: none;
+  --line: rgba(169, 200, 178, 0.2);
+  --line-strong: rgba(var(--gold-rgb), 0.5);
+
+  body {
+    font-size: 1.125rem;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: 0.01em;
+  }
+
+  // a seal stamped before the label
+  .eyebrow::before {
+    width: 12px;
+    height: 12px;
+    background: var(--red-500);
+    box-shadow: inset 0 0 0 2px var(--red-500), inset 0 0 0 3px var(--gold-100);
+  }
+
+  .eyebrow::after {
+    display: none;
+  }
+
+  // the inner frame; the focus ring takes its place on links
+  :is(.pillars .pillar, .guide, .link, .card):not(:focus-visible) {
+    outline: 1px solid rgba(169, 200, 178, 0.1);
+    outline-offset: -7px;
+  }
+
+  .pillars .pillar::before,
+  .card::before {
+    display: none;
+  }
+
+  .pillars .pillar__icon::before {
+    inset: 7px;
+    border-radius: 50%;
+    transform: none;
+  }
+
+  .pillars .pillar:hover .pillar__icon::before {
+    transform: scale(1.08);
+  }
+
+  .guide__icon {
+    border-radius: 50%;
+  }
+
+  .btn--gold {
+    letter-spacing: 0.12em;
+  }
+
+  @media (min-width: 900px) {
+    .hero__content {
+      justify-content: center;
+      align-items: flex-start;
+      gap: clamp(20px, 4svh, 44px);
+      text-align: left;
+    }
+
+    // the text stands on pale mountains: a shade from the left keeps it readable
+    .hero__content::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 50%;
+      z-index: -1;
+      width: 100vw;
+      translate: -50% 0;
+      background: linear-gradient(90deg, rgba(var(--bg-rgb), 0.72), rgba(var(--bg-rgb), 0.5) 32%, transparent 58%);
+    }
+
+    .hero__title {
+      align-items: flex-start;
+    }
+
+    .hero__eyebrow,
+    .hero__kingdom {
+      padding-left: 0;
+    }
+
+    .hero__tagline {
+      max-width: 34ch;
+      margin-inline: 0;
+    }
+
+    .hero__actions {
+      justify-content: flex-start;
+    }
+
+    .section-head {
+      max-width: none;
+      margin-inline: 0;
+      text-align: left;
+
+      .lead {
+        max-width: 60ch;
+      }
+    }
+
+    // what follows the left-aligned heads starts at the same edge
+    .section .more {
+      text-align: left;
+    }
+
+    #community .links {
+      margin-inline: 0;
+    }
+
+    .pillars .pillar {
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .pillars .pillar__icon {
+      margin-inline: -4px 0;
+    }
+  }
+
+  .hero__number {
+    letter-spacing: 0.02em;
+  }
+
+  // the pagoda stands right of the centre – phones and tablets move the window over it
+  @media (max-aspect-ratio: 1/1) {
+    --hero-x: 80%;
+  }
+}

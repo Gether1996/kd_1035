@@ -1,0 +1,148 @@
+@use 'mixins' as m;
+
+html[data-design='oasis'],
+[data-design='oasis'] { // the second one: its card on /dizajn
+  --bg-rgb: 26, 15, 28;
+  --ink-rgb: 15, 7, 17;
+  --panel-rgb: 64, 32, 68;
+  --panel-hi-rgb: 72, 36, 74;
+  --panel-lo-rgb: 36, 20, 40;
+  --panel-top-rgb: 92, 44, 82;
+  --panel-crest-rgb: 104, 50, 84;
+  --raised-rgb: 38, 22, 41;
+  --gold-rgb: 244, 176, 92;
+  --red-rgb: 226, 96, 79;
+  --haze-rgb: 46, 146, 154;
+  --dim-rgb: 199, 174, 194;
+  --text-rgb: 250, 238, 234;
+  --hero-rgb: 28, 16, 48;
+  --sunset-rgb: 255, 150, 96;
+  --fog-rgb: 255, 190, 150;
+
+  --bg-raised: #261629;
+
+  --text: #faeeea;
+  --text-dim: #c7aec2;
+  --text-mute: #a084a0;
+
+  --gold-100: #ffeed2;
+  --gold-300: #ffd193;
+  --gold-600: #bd7534;
+  --gold-gradient: linear-gradient(180deg, #ffe2b3 0%, #f7b565 50%, #dd8443 100%);
+  --gold-edge: linear-gradient(180deg, #fff0d6, #b7622f);
+  --on-gold: #2b1016;
+  --red-300: #ffa596;
+  --red-500: #e2604f;
+  --red-700: #94302f;
+  --badge-bg: color-mix(in srgb, var(--red-500) 40%, var(--red-700));
+
+  --hero-number: linear-gradient(180deg, #fff6e2 8%, #ffd9a0 45%, #f7a25c 75%, #d9694f 100%);
+  --hero-kingdom: #ffd9b0;
+  --crest-1: #ffe2b3;
+  --crest-2: #f7b565;
+  --crest-3: #bd7534;
+  --crest-field: #1c4a63;
+  --cloth-1: #17485a;
+  --cloth-2: #2f8d95;
+  --cloth-3: #226d78;
+  --cloth-4: #389aa1;
+
+  --font-display: 'Yeseva One', 'Cinzel Variable', Georgia, serif;
+  --font-body: 'Alegreya Sans', 'Barlow', system-ui, sans-serif;
+
+  --radius: 26px;
+  --radius-sm: 14px;
+
+  @include m.derived;
+  @include m.art('/img/designs/oasis');
+  --art-page-sky: url('/img/designs/oasis/hero/sky-page.svg');
+  --page-veil: 0.42;
+
+  // the Hall of Fame (pages/hall): the arena behind it, the banners, the stones of the zero, the wood
+  --portrait-shape: inset(0 round 50% 50% 14% 14% / 42% 42% 14% 14%);
+  --art-map: url('/img/designs/oasis/map.svg');
+  --hall-arena: url('/img/designs/oasis/hall/arena.svg');
+  --hall-zero: url('/img/designs/oasis/hall/zero.svg');
+  --hall-mascots: url('/img/designs/oasis/hall/mascots.svg');
+  --hall-cloth-1: #8f3350;
+  --hall-cloth-1-dark: #6c243c;
+  --hall-cloth-2: #1c6166;
+  --hall-cloth-2-dark: #13464b;
+  --hall-cloth-3: #5a3272;
+  --hall-cloth-3-dark: #412353;
+  --hall-wood-1: #b8784a;
+  --hall-wood-2: #8f5540;
+  --hall-wood-3: #6b3a38;
+  --hall-wood-4: #4f2a34;
+  --hall-wood-5: #321a26;
+  --hall-plate: #8a5140;
+  --hall-gilt-1: #ffe7b8;
+  --hall-gilt-2: #d9853c;
+  --hall-ground: #3a1c33;
+  --hall-banner: polygon(0 0, 100% 0, 100% calc(100% - 46px), 90% calc(100% - 32px), 72% calc(100% - 23px), 57% calc(100% - 12px), 50% 100%, 43% calc(100% - 12px), 28% calc(100% - 23px), 10% calc(100% - 32px), 0 calc(100% - 46px));
+  --hall-stone: polygon(0 36%, 3% 26%, 12% 16%, 30% 9%, 43% 4%, 50% 0, 57% 4%, 70% 9%, 88% 16%, 97% 26%, 100% 36%, 100% 100%, 0 100%);
+  --hall-stone-top: 46px;
+  --hall-stone-1: linear-gradient(180deg, #a5674f, #6d3b40);
+  --hall-stone-2: linear-gradient(180deg, #b27558, #7a4443);
+  --hall-stone-rim: inset 0 0 22px rgb(60 20 40 / 45%);
+}
+
+// ------------------------------------------------ oasis: round arches, pills, eight-pointed stars
+
+html[data-design='oasis'] {
+  @include m.hall-gold;
+  font-synthesis-weight: none; // the display font has one weight, a browser-made bold would smear it
+
+  --btn-clip: none;
+
+  body {
+    font-size: 1.125rem; // Alegreya Sans runs small
+  }
+
+  .eyebrow::before,
+  .eyebrow::after {
+    width: 11px;
+    height: 11px;
+    background: var(--gold-400);
+    clip-path: polygon(
+      50% 0, 63% 19%, 85% 15%, 81% 37%, 100% 50%, 81% 63%, 85% 85%, 63% 81%, 50% 100%, 37% 81%, 15% 85%, 19% 63%, 0 50%, 19% 37%, 15% 15%, 37% 19%
+    );
+  }
+
+  .btn::before,
+  .btn::after {
+    border-radius: 999px;
+  }
+
+  // a door arch around the pillars and the guide categories
+  .pillars .pillar {
+    padding-top: clamp(40px, 5vw, 56px);
+    border-radius: 160px 160px var(--radius) var(--radius);
+
+    &::before {
+      display: none;
+    }
+  }
+
+  .pillars .pillar__icon::before {
+    inset: 6px 9px 0;
+    border-radius: 999px 999px 6px 6px;
+    transform: none;
+  }
+
+  .pillars .pillar:hover .pillar__icon::before {
+    transform: translateY(-3px);
+  }
+
+  .guide__icon {
+    border-radius: 999px 999px 8px 8px;
+  }
+
+  .hero__number {
+    letter-spacing: 0.01em;
+  }
+
+  .marquee .row i {
+    border-radius: 50%;
+  }
+}

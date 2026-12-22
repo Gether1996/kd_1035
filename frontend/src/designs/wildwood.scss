@@ -1,0 +1,235 @@
+@use 'mixins' as m;
+
+html[data-design='wildwood'],
+[data-design='wildwood'] { // the second one: its card on /dizajn
+  --bg-rgb: 14, 20, 13;
+  --ink-rgb: 7, 11, 6;
+  --panel-rgb: 38, 54, 31;
+  --panel-hi-rgb: 43, 61, 35;
+  --panel-lo-rgb: 23, 34, 20;
+  --panel-top-rgb: 54, 76, 41;
+  --panel-crest-rgb: 64, 90, 47;
+  --raised-rgb: 25, 36, 24;
+  --gold-rgb: 201, 211, 107;
+  --red-rgb: 206, 96, 52;
+  --haze-rgb: 110, 150, 64;
+  --dim-rgb: 180, 192, 160;
+  --text-rgb: 240, 243, 226;
+  --hero-rgb: 8, 14, 8;
+  --sunset-rgb: 240, 226, 140;
+  --fog-rgb: 226, 226, 150;
+
+  --bg-raised: #192418;
+
+  --text: #f0f3e2;
+  --text-dim: #b4c0a0;
+  --text-mute: #87966f;
+
+  --gold-100: #f6f8d4;
+  --gold-300: #e2e99a;
+  --gold-600: #8b9740;
+  --gold-gradient: linear-gradient(180deg, #f1c98c 0%, #dc9a50 52%, #b06c2c 100%);
+  --gold-edge: linear-gradient(180deg, #ffe2b4, #8a4c1a);
+  --on-gold: #241204;
+  --red-300: #ffa98a;
+  --red-500: #ce6034;
+  --red-700: #87381a;
+  --badge-bg: color-mix(in srgb, var(--red-500) 40%, var(--red-700));
+
+  --hero-number: linear-gradient(180deg, #fffef0 12%, #f6f0b0 44%, #dcd06a 70%, #a08a34 100%);
+  --hero-kingdom: #eef0b0;
+  --crest-1: #f6f8d4;
+  --crest-2: #c9d36b;
+  --crest-3: #8b9740;
+  --crest-field: #22361c;
+  --cloth-1: #24401c;
+  --cloth-2: #47702e;
+  --cloth-3: #365824;
+  --cloth-4: #558238;
+
+  --font-display: 'Kurale', 'Cinzel Variable', Georgia, serif;
+  --font-body: 'Alegreya Sans', 'Barlow', system-ui, sans-serif;
+
+  --radius: 22px 8px;
+  --radius-sm: 12px 5px;
+  --radius-pill: 18px 6px;
+
+  @include m.derived;
+  @include m.art('/img/designs/wildwood');
+  --page-veil: 0.55;
+
+  // the account overview and the Hall of Fame (pages/hall)
+  --portrait-shape: polygon(50% 0, 72% 6%, 90% 20%, 100% 42%, 98% 66%, 86% 86%, 66% 97%, 50% 100%, 34% 97%, 14% 86%, 2% 66%, 0 42%, 10% 20%, 28% 6%);
+  --art-map: url('/img/designs/wildwood/map.svg');
+  --hall-arena: url('/img/designs/wildwood/hall/arena.svg');
+  --hall-zero: url('/img/designs/wildwood/hall/zero.svg');
+  --hall-mascots: url('/img/designs/wildwood/hall/mascots.svg');
+  --hall-cloth-1: #47602a;
+  --hall-cloth-1-dark: #324520;
+  --hall-cloth-2: #8f4a26;
+  --hall-cloth-2-dark: #6b341a;
+  --hall-cloth-3: #2f5a48;
+  --hall-cloth-3-dark: #204033;
+  --hall-wood-1: #8a6a40;
+  --hall-wood-2: #6b5030;
+  --hall-wood-3: #503a22;
+  --hall-wood-4: #3a2a19;
+  --hall-wood-5: #22190e;
+  --hall-plate: #6b5030;
+  --hall-gilt-1: #f6eebc;
+  --hall-gilt-2: #a89a3c;
+  --hall-ground: #131d11;
+  --hall-banner: polygon(0 0, 100% 0, 100% calc(100% - 26px), 91.7% 100%, 83.3% calc(100% - 26px), 75% calc(100% - 8px), 66.7% calc(100% - 26px), 58.3% 100%, 50% calc(100% - 26px), 41.7% 100%, 33.3% calc(100% - 26px), 25% calc(100% - 8px), 16.7% calc(100% - 26px), 8.3% 100%, 0 calc(100% - 26px));
+  --hall-stone: polygon(8% 22%, 22% 7%, 44% 0, 70% 3%, 88% 14%, 97% 34%, 100% 100%, 0 100%, 3% 46%);
+  --hall-stone-top: 42px;
+  --hall-stone-1: linear-gradient(180deg, #7d9a3c 0, #6f7a56 26%, #46543a 100%);
+  --hall-stone-2: linear-gradient(180deg, #8ba544 0, #7a8560 22%, #505e42 100%);
+  --hall-stone-rim: inset 0 0 24px rgb(16 24 10 / 40%);
+}
+
+// ------------------------------------------------ wildwood: vines around the cards, shapes of leaves, a wreath behind the icons
+
+html[data-design='wildwood'] {
+  @include m.hall-gold;
+  @include m.lining-figures;
+  @include m.soft-art-top;
+
+  --btn-clip: none;
+  font-synthesis-weight: none; // the display font has one weight, a browser-made bold would smear it
+
+  body {
+    font-size: 1.125rem; // Alegreya Sans runs small
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: 0;
+  }
+
+  .hero__number {
+    font-size: min(27vw, 16svh, 12.5rem);
+    letter-spacing: 0;
+  }
+
+  // the shape of a leaf
+  .btn::before,
+  .btn::after {
+    border-radius: 26px 8px;
+  }
+
+  // a wreath around the icons
+  .pillars .pillar__icon {
+    width: 88px;
+    height: 88px;
+
+    &::before {
+      inset: 0;
+      border: 0;
+      border-radius: 50%;
+      background: url('/img/designs/wildwood/ornament/icon.svg') center / contain no-repeat;
+      transform: none;
+    }
+
+    .icon {
+      width: 28px;
+      height: 28px;
+      color: var(--gold-100);
+    }
+  }
+
+  .pillars .pillar:hover .pillar__icon::before {
+    transform: rotate(30deg);
+  }
+
+  .guide__icon {
+    border-radius: 24px 8px;
+    background: rgba(var(--haze-rgb), 0.28);
+  }
+
+  // the stag and the ruin stand right of the centre
+  @media (max-aspect-ratio: 1/1) {
+    --hero-x: 60%;
+  }
+
+  .hero__tagline {
+    text-shadow: 0 1px 3px rgba(var(--ink-rgb), 0.95), 0 2px 18px rgba(var(--ink-rgb), 0.9);
+  }
+
+  // the charge of the design in place of the lines beside a label
+  .eyebrow::before,
+  .eyebrow::after {
+    width: 15px;
+    height: 17px;
+    background: var(--gold-400);
+    mask: url('/img/designs/wildwood/ornament/mark.svg') center / contain no-repeat;
+  }
+
+  .eyebrow::after {
+    scale: -1 1;
+  }
+
+  // an ornament under the titles
+  :is(.section-head .title, .masthead__title)::after {
+    content: '';
+    display: block;
+    width: min(300px, 78%);
+    height: 34px;
+    margin: 14px auto 0;
+    background: url('/img/designs/wildwood/ornament/divider.svg') center / contain no-repeat;
+  }
+
+  // framed cards; the frame reaches inwards, its colours are drawn in the picture
+  :is(.pillars .pillar, .grid .guide, .teaser, .profile) {
+    border-image: url('/img/designs/wildwood/ornament/frame.svg') 40 / 40px;
+  }
+
+  @media (min-width: 640px) {
+    .modal {
+      border-image: url('/img/designs/wildwood/ornament/frame.svg') 40 / 40px;
+    }
+  }
+
+  .pillars .pillar::before {
+    display: none;
+  }
+
+  :is(.pillars .pillar, .grid .guide):hover {
+    background-color: rgba(var(--gold-rgb), 0.05);
+  }
+
+  // the sky of these arenas is bright where the text of an empty Hall stands
+  .hall__empty {
+    width: fit-content;
+    margin-inline: auto;
+    padding: 12px 24px;
+    border-radius: var(--radius-sm);
+    background: rgba(var(--ink-rgb), 0.82);
+  }
+
+  .marquee .row i {
+    width: 0.3em;
+    height: 0.34em;
+    background: var(--gold-400);
+    transform: none;
+    mask: url('/img/designs/wildwood/ornament/mark.svg') center / contain no-repeat;
+  }
+
+  // the page and its footer
+  body {
+    background-image: url('/img/designs/wildwood/ornament/pattern.svg');
+  }
+
+  app-footer {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: auto 0 100%;
+      height: 26px;
+      background: url('/img/designs/wildwood/ornament/edge.svg') repeat-x left bottom;
+      pointer-events: none;
+    }
+  }
+}

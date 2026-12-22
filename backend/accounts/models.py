@@ -25,7 +25,7 @@ def validate_offsets(value):
 
 # the terms of use the players agree to after signing in (Gether 12. 10. 2026): the date "Platné od" of the terms page
 # (frontend pages/terms/terms.ts validFrom) – change both together, every player is then asked again
-TERMS_VERSION = '2026-10-12'
+TERMS_VERSION = '2026-12-22'
 
 # players whose marches and KvK sign-ups the web shows: approved, or the superadmin themself. A player the superadmin
 # un-approves keeps everything in the database, but nobody sees it – the superadmin neither – until approved again
@@ -939,7 +939,7 @@ class Reaction(models.Model):
         HEART = 'heart', 'srdiečko'
 
     player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name='reactions', verbose_name='hráč')
-    # what was reacted to – one of REACTION_TARGETS (reaction_views.py)
+    # what was reacted to – one of reaction_targets() (reaction_views.py)
     target = models.CharField('obrázok', max_length=40)
     kind = models.CharField('reakcia', max_length=10, choices=Kind.choices)
     created_at = models.DateTimeField('pridané', auto_now_add=True)

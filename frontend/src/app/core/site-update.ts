@@ -1,6 +1,7 @@
 import { DOCUMENT, Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { NavigationError, NavigationStart, Router } from '@angular/router';
+import { storageKey } from './storage';
 
 /** the app shell of the deployed build (served with no-cache) – it names the current main-<hash>.js */
 const SHELL = '/index.csr.html';
@@ -10,7 +11,7 @@ const QUIET_MS = 60_000;
 const EVERY_MS = 10 * 60_000;
 /** a failed lazy chunk loads its page fresh at most once per address within this time (no reload loop) */
 const RETRY_MS = 10_000;
-const RETRY_KEY = 'kd1035.reloaded';
+const RETRY_KEY = storageKey('reloaded');
 
 /**
  * Old tabs after a deploy (Gether 11. 10. 2026: a player's open tab still offered the armaments screenshot the server

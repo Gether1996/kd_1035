@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import meta
 from .meta import commanders
-from .meta.render import find_icons, slug, text
+from .meta.render import PerKingdom, find_icons, slug, text
 from .models import Guide
 
 # (meta.LAST_UPDATE, published slugs) → index; rebuilt only when one of them changes
@@ -105,6 +105,8 @@ def _texts(value):
     elif isinstance(value, (list, tuple)):
         for item in value:
             yield from _texts(item)
+    elif isinstance(value, PerKingdom):
+        yield from _texts([value.home, value.other])
 
 
 def mentioned_commanders(guides=None) -> dict[str, set[str]]:

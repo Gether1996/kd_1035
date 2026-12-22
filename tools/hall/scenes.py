@@ -5,6 +5,9 @@ pictures – the page's background, the decor behind the zero stones, the pavili
   oasis  a caravan camp at sunset: pavilions, palms, a mud-brick wall
   jade   the court of a mountain palace: gate pavilions, lanterns, a red balustrade
   siege  a war camp: tents, trebuchets and fires behind a palisade
+  throne    the gallery of a gothic hall: stained glass, banners, suits of armour
+  moonlit   a feast under the moon in the courtyard of the castle
+  wildwood  a clearing in the forest: a stone circle, round tents, garlands of lanterns
 Written to frontend/public/img/designs/<id>/hall/{arena,zero,mascots}.svg; the banners are CSS (hall-tournament.scss).
 Run from the repo root:
 docker run --rm -v "$PWD:/work" -w /work --entrypoint python kd1035-artgen tools/hall/scenes.py [fjord …]"""
@@ -18,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'tools' / 'background'), str(ROOT / 'tools' / 'hall')]
 
 import designs as d  # noqa: E402
+import medieval as m  # noqa: E402
 from generate import merlons, pine, rect, smooth  # noqa: E402
 from tournament import f, svg  # noqa: E402
 
@@ -55,6 +59,11 @@ def scene(arena, defs, zero, mascots, small_defs=''):
         'zero.svg': svg(600, 300, zero, small_defs, 'xMidYMax meet'),
         'mascots.svg': svg(600, 360, mascots, small_defs, 'xMidYMax meet'),
     }
+
+
+def plinths(light, dark):
+    """what the three gravestones (hall-corners.scss) stand on"""
+    return ''.join(f'<path d="M{x - 66},204 h132 v44 h12 v20 h-156 v-20 h12 Z" fill="{dark}"/><path d="M{x - 78},248 h156 v4 h-156 Z" fill="{light}"/>' for x in (97, 287, 480))
 
 
 def cloth_panel(x0, x1, top, bottom, n, a, b, sag=0.0):
@@ -335,7 +344,192 @@ def siege(rng):
     return scene(body, defs, zero, mascots, glow('fire', '#ff9a45', 0.7))
 
 
-SCENES = {'fjord': (fjord, 3), 'oasis': (oasis, 5), 'jade': (jade, 8), 'siege': (siege, 4)}
+# ---------------------------------------------------------------- throne
+
+
+def floor_tiles(top, dark, cx=W / 2, rows=(0, 26, 62, 112, 182, 280, 420)):
+    """a chequered marble floor in perspective from `top` down"""
+    out, far = '', 150
+    for r, (a, b) in enumerate(zip(rows, rows[1:])):
+        for c in range(-9, 9):
+            if (r + c) % 2:
+                ka, kb = far * (1 + a / 150), far * (1 + b / 150)
+                out += f'M{f(cx + c * ka)},{f(top + a)} L{f(cx + (c + 1) * ka)},{f(top + a)} L{f(cx + (c + 1) * kb)},{f(top + b)} L{f(cx + c * kb)},{f(top + b)} Z '
+    return d.path(out, dark, ' fill-opacity="0.4"')
+
+
+def canopy(cx, base, w, h, a, b, gilt):
+    """a velvet canopy over a dark doorway: a scalloped valance, curtains tied to the sides"""
+    top = base - h
+    out = f'<path d="M{f(cx - w * 0.48)},{f(base)} V{f(top + h * 0.12)} H{f(cx + w * 0.48)} V{f(base)} Z" fill="#0c0608"/>'
+    for s in (-1, 1):
+        for k in range(3):
+            x0, x1 = cx + s * w * (0.46 - k * 0.075), cx + s * w * (0.46 - (k + 1) * 0.075)
+            out += f'<path d="M{f(x0)},{f(top + h * 0.18)} H{f(x1)} C{f(x1)},{f(top + h * 0.5)} {f(cx + s * w * (0.42 - k * 0.012))},{f(top + h * 0.58)} {f(cx + s * w * (0.41 - k * 0.012))},{f(top + h * 0.64)} C{f(cx + s * w * (0.41 - k * 0.03))},{f(top + h * 0.8)} {f(cx + s * w * (0.42 - k * 0.04))},{f(top + h * 0.9)} {f(cx + s * w * (0.42 - k * 0.045))},{base} H{f(x0)} Z" fill="{b if k % 2 else a}"/>'
+        out += f'<rect x="{f(cx + s * w * 0.43 - w * 0.045)}" y="{f(top + h * 0.62)}" width="{f(w * 0.09)}" height="{f(h * 0.035)}" rx="3" fill="{gilt}"/>'
+        out += f'<rect x="{f(cx + s * w * 0.48 - 6)}" y="{f(top + h * 0.12)}" width="12" height="{f(h * 0.88)}" fill="{gilt}"/><circle cx="{f(cx + s * w * 0.48)}" cy="{f(top + h * 0.1)}" r="10" fill="{gilt}"/>'
+    n, vw = 8, w / 8
+    for i in range(n):
+        out += f'<path d="M{f(cx - w / 2 + i * vw)},{f(top + h * 0.1)} h{f(vw)} v{f(h * 0.13)} q{f(-vw / 2)},{f(h * 0.1)} {f(-vw)},0 Z" fill="{b if i % 2 else a}"/>'
+    out += f'<path d="M{f(cx - w / 2)},{f(top + h * 0.12)} Q{f(cx - w * 0.2)},{f(top + h * 0.08)} {cx},{f(top - h * 0.06)} Q{f(cx + w * 0.2)},{f(top + h * 0.08)} {f(cx + w / 2)},{f(top + h * 0.12)} Z" fill="{b}"/><rect x="{f(cx - w / 2 - 4)}" y="{f(top + h * 0.1)}" width="{f(w + 8)}" height="7" rx="3" fill="{gilt}"/>'
+    return out
+
+
+def throne(rng):
+    defs = vgrad('sky', [(0, '#17090d'), (0.3, '#34141a'), (0.6, '#6a3228'), (1, '#6a3228')]) + vgrad('fl', [(0, '#7a4032'), (0.25, '#41201f'), (1, '#170b0f')])
+    defs += glow('g', '#ffb070', 0.5) + glow('fl2', '#ffb45c', 0.6) + glow('gl', '#ffd9a0', 0.55)
+    body = sky() + '<circle cx="800" cy="430" r="560" fill="url(#g)"/>'
+    # a row of bays: a stained window in every pointed arch, columns between them, a wheel window in the middle
+    step = 200
+    for i in range(-1, 9):
+        cx = i * step
+        main = i == 4
+        w, h = (150, 430) if main else (112, 356)
+        body += f'<path d="{m.gothic(cx - w / 2 - 14, 640, w + 28, h + 34, 0.6)}" fill="#24090f"/><path d="{m.gothic(cx - w / 2 - 14, 640, w + 28, h + 34, 0.6)}" fill="none" stroke="#c98a62" stroke-opacity="0.7" stroke-width="3"/>'
+        clip, panes = m.glass(rng, cx - w / 2, 560, w, h - 60, f'w{i + 1}', cell=20, dim=0.9)
+        defs += clip
+        body += f'<circle cx="{cx}" cy="{f(560 - h * 0.4)}" r="{f(h * 0.62)}" fill="url(#gl)" fill-opacity="0.5"/>' + panes
+    for i in range(-1, 9):
+        x = i * step + 100
+        body += d.path(rect(x - 21, 150, 42, 500), '#4a2422') + d.path(rect(x - 21, 150, 12, 500), '#8a5040') + d.path(rect(x + 9, 150, 12, 500), '#2a1216')
+        body += d.path(rect(x - 29, 612, 58, 40) + f'M{x - 21},{196} L{x - 31},{166} H{x + 31} L{x + 21},{196} Z ', '#9a6248')
+        # the ribs of the vault spring from the capitals
+        body += d.line(f'M{x},168 C{x + 6},60 {x + 60},-20 {x + 100},-60 M{x},168 C{x - 6},60 {x - 60},-20 {x - 100},-60', '#8a5040', 0.9, 9) + d.line(f'M{x},168 C{x + 6},60 {x + 60},-20 {x + 100},-60 M{x},168 C{x - 6},60 {x - 60},-20 {x - 100},-60', '#e0a078', 0.4, 2)
+    for i, x in enumerate((100, 300, 500, 1100, 1300, 1500)):
+        body += m.hanging(x, 214, 74, 210, ('#a3263a', '#26468f')[i % 2], ('#5a0f1f', '#142654')[i % 2], (m.crown_mark, m.lily)[i % 2])
+    for x, y in ((400, 120), (800, 74), (1200, 120)):
+        body += m.chandelier(x, y, 1.0, -20).replace('url(#fl)', 'url(#fl2)')
+    body += f'<rect y="630" width="{W}" height="{H - 630}" fill="url(#fl)"/>' + floor_tiles(634, '#14080c')
+    body += '<path d="M720,634 H880 L1240,1000 H360 Z" fill="#8f1f2f"/><path d="M728,634 h8 L400,1000 h-22 Z M872,634 h-8 L1200,1000 h22 Z" fill="#e8b765" fill-opacity="0.75"/>'
+    for x, k in ((200, 1), (600, 1), (1000, -1), (1400, -1)):
+        body += f'<g transform="translate({x} 672)"><path d="M-34,6 h68 v14 h-68 Z" fill="#2a1216"/><path d="M-34,6 h68 v3 h-68 Z" fill="#c98a62"/></g>' + m.armour(x, 676, 1.25, k)
+    for x in (100, 300, 500, 1100, 1300, 1500):
+        body += m.candelabrum(x, 690, 0.8).replace('url(#fl)', 'url(#fl2)')
+    slab = '<path d="M0,300 V262 H600 V300 Z" fill="#3a1c1f"/><path d="M0,262 h600 v5 h-600 Z" fill="#a86a4c"/>'
+    zero = m.candelabrum(192, 262, 1.05) + m.candelabrum(384, 262, 1.05) + plinths('#a86a4c', '#4a282b') + slab
+    mascots = canopy(300, 336, 400, 290, '#a3263a', '#7a1828', '#e8b765') + '<path d="M40,360 V334 H560 V360 Z" fill="#3a1c1f"/><path d="M40,334 h520 v5 h-520 Z" fill="#a86a4c"/>'
+    return scene(body, defs, zero, mascots, d.spot('fl', '#ffb45c', 0.62))
+
+
+# ---------------------------------------------------------------- moonlit
+
+
+def iron_lamp(x, y, h, s=1.0):
+    """a lantern on a wrought-iron post"""
+    top = y - h
+    return (
+        f'<circle cx="{f(x)}" cy="{f(top)}" r="{f(62 * s)}" fill="url(#lamp)"/>' + d.path(rect(x - 2.6 * s, top + 14 * s, 5.2 * s, h - 14 * s) + rect(x - 10 * s, y - 8 * s, 20 * s, 8 * s), '#0c0a1a')
+        + d.path(f'M{f(x - 11 * s)},{f(top - 12 * s)} h{f(22 * s)} l{f(-4 * s)},{f(26 * s)} h{f(-14 * s)} Z', '#ffd694') + d.path(f'M{f(x - 15 * s)},{f(top - 12 * s)} L{f(x)},{f(top - 30 * s)} L{f(x + 15 * s)},{f(top - 12 * s)} Z ' + rect(x - 9 * s, top + 13 * s, 18 * s, 5 * s) + rect(x - 1.2 * s, top - 12 * s, 2.4 * s, 26 * s), '#0c0a1a')
+    )
+
+
+def iron_fence(x0, x1, base, h, gap=17):
+    bars = ''.join(rect(x, base - h, 3.4, h) + f'M{f(x + 1.7)},{f(base - h - 13)} l5,11 l-5,5 l-5,-5 Z ' for x in range(x0, x1, gap))
+    return bars + rect(x0, base - h + 9, x1 - x0, 4) + rect(x0, base - 13, x1 - x0, 4)
+
+
+def moonlit(rng):
+    defs = vgrad('sky', [(0, '#0a0922'), (0.25, '#1f1b48'), (0.45, '#4b3f86'), (0.62, '#9484bb'), (1, '#9484bb')]) + vgrad('court', [(0, '#4a4180'), (0.25, '#2a2450'), (1, '#0f0d1f')])
+    defs += d.rgrad('g', 800, 300, 700, [(0, '#e8ddff', 0.7), (0.35, '#b9a4ea', 0.3), (1, '#7c68c4', 0)]) + d.rgrad('mo', 740, 230, 300, [(0, '#fffdf6', 1), (0.6, '#eee4fb', 1), (1, '#c6b5e8', 1)]) + glow('lamp', '#ffb45c', 0.7) + vgrad('tw', [(0, '#262050'), (1, '#1a1638')])
+    body = sky() + ''.join(f'<circle cx="{f(rng.uniform(0, W))}" cy="{f(rng.uniform(0, 380))}" r="{rng.choice([0.9, 1.2, 1.8])}" fill="#f4eeff" fill-opacity="{rng.uniform(0.3, 0.9):.2f}"/>' for _ in range(150))
+    body += f'<rect width="{W}" height="700" fill="url(#g)"/><circle cx="800" cy="300" r="190" fill="url(#mo)"/>' + ''.join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#b9a6e0" fill-opacity="0.35"/>' for x, y, r in ((730, 260, 34), (850, 220, 22), (880, 350, 40), (760, 390, 20), (690, 340, 14), (820, 300, 12)))
+    # the castle around the court
+    walls, roofs, spots = '', '', []
+    for x, w, h, roof in ((60, 62, 330, 130), (200, 44, 250, 100), (330, 56, 380, 150), (470, 40, 260, 96), (640, 34, 190, 80), (960, 34, 190, 80), (1130, 40, 270, 96), (1270, 56, 400, 150), (1400, 44, 256, 100), (1540, 62, 340, 130)):
+        a, b = m.spire(x, 640, w, h, roof)
+        walls += a
+        roofs += b
+        spots += [(x - 3.5, 640 - h + k) for k in range(56, int(h) - 90, 62)]
+    walls += rect(-10, 500, 660, 150) + merlons(-10, 500, 660, 18, 13, 18) + rect(950, 500, 660, 150) + merlons(950, 500, 660, 18, 13, 18)
+    walls += rect(620, 540, 360, 110) + merlons(620, 540, 360, 15, 11, 15)
+    body += d.path(walls, 'url(#tw)') + d.path(roofs, '#120f28') + d.line(''.join(f'M{x},500 h{w} ' for x, w in ((-10, 660), (950, 660))), '#cdbef0', 0.35, 2)
+    spots += [(x, 560) for x in (24, 118, 260, 394, 540, 1050, 1196, 1332, 1462, 1572)]
+    body += d.lights(spots, 'lamp', '#ffcf8a', 19, 7, 15)
+    body += d.path(m.gothic(752, 648, 96, 96, 0.5), '#0c0a1a') + d.path(m.gothic(766, 648, 68, 78, 0.5), '#ffb763', ' fill-opacity="0.55"') + d.line('M783,560 V648 M800,556 V648 M817,560 V648 M760,600 h80 M760,624 h80', '#0c0a1a', 0.9, 3)
+    body += ''.join(d.path(m.bat(x, y, s, lift), '#1a1538') for x, y, s, lift in ((640, 180, 0.7, 10), (700, 140, 0.5, -2), (960, 200, 0.62, 6), (1030, 150, 0.44, 14), (560, 230, 0.44, 4)))
+    body += f'<rect y="640" width="{W}" height="{H - 640}" fill="url(#court)"/>' + floor_tiles(644, '#0d0b1c')
+    for i, (x0, x1) in enumerate(((60, 330), (330, 640), (960, 1270), (1270, 1540))):  # strings of pennants between the towers
+        n = 9
+        y0, sag = 452, 62
+        pt = lambda t: (x0 + (x1 - x0) * t, y0 + sag * 4 * t * (1 - t))  # noqa: E731, B023
+        body += d.line('M' + ' L'.join(f'{f(px)},{f(py)}' for px, py in (pt(k / 16) for k in range(17))), '#0c0a1a', 1, 2)
+        for k in range(n):
+            (ax, ay), (bx, by) = pt((k + 0.15) / n), pt((k + 0.85) / n)
+            body += f'<path d="M{f(ax)},{f(ay)} L{f(bx)},{f(by)} L{f((ax + bx) / 2)},{f((ay + by) / 2 + 27)} Z" fill="{("#b23a63", "#b9b4ee", "#4b3f9a")[(k + i) % 3]}"/>'
+    for x in (30, 230, 430, 640, 960, 1170, 1370, 1570):
+        body += iron_lamp(x, 700, 104)
+    body += d.path(iron_fence(0, W, 706, 52), '#0c0a1a')
+    turf = '<path d="M0,300 V262 Q150,246 300,254 T600,258 V300 Z" fill="#262048"/>'
+    zero = f'<g>{d.path(m.bare_tree(rng, 60, 266, 400, 0.1, 5) + m.bare_tree(rng, 546, 266, 360, -0.12, 5), "#0f0c20")}</g>' + d.path(iron_fence(0, 600, 262, 34, 20), '#0f0c20') + plinths('#8f82c4', '#332c5c') + d.path(m.raven(150, 200, 0.9), '#0a0818') + turf
+    mascots = canopy(300, 336, 390, 280, '#4b3f9a', '#332a70', '#cfc9f5') + iron_lamp(48, 338, 150) + iron_lamp(552, 338, 150) + '<path d="M0,360 V334 Q160,322 300,330 T600,330 V360 Z" fill="#262048"/>'
+    return scene(body, defs, zero, mascots, glow('lamp', '#ffb45c', 0.7))
+
+
+# ---------------------------------------------------------------- wildwood
+
+
+def paper_lamp(x, y, r=9):
+    return f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r * 3.4)}" fill="url(#lamp)"/><ellipse cx="{f(x)}" cy="{f(y)}" rx="{f(r * 0.8)}" ry="{f(r)}" fill="#ffe9a0"/><path d="M{f(x - r * 0.5)},{f(y - r - 2)} h{f(r)} v3 h{f(-r)} Z" fill="#4a3a1c"/>'
+
+
+def menhir(x, base, w, h, lean=0.0):
+    """a standing stone with moss on its head and a carved spiral"""
+    t = h * lean
+    d0 = f'M{f(x - w / 2)},{f(base)} L{f(x - w * 0.46 + t * 0.6)},{f(base - h * 0.62)} Q{f(x - w * 0.42 + t)},{f(base - h * 0.96)} {f(x - w * 0.06 + t)},{f(base - h)} Q{f(x + w * 0.36 + t)},{f(base - h * 0.98)} {f(x + w * 0.42 + t * 0.7)},{f(base - h * 0.6)} L{f(x + w / 2)},{f(base)} Z'
+    moss = f'M{f(x - w * 0.43 + t * 0.9)},{f(base - h * 0.76)} Q{f(x - w * 0.36 + t)},{f(base - h * 0.98)} {f(x - w * 0.06 + t)},{f(base - h * 1.01)} Q{f(x + w * 0.32 + t)},{f(base - h)} {f(x + w * 0.42 + t)},{f(base - h * 0.72)} Q{f(x + w * 0.2 + t)},{f(base - h * 0.86)} {f(x + w * 0.04 + t)},{f(base - h * 0.76)} T{f(x - w * 0.43 + t * 0.9)},{f(base - h * 0.76)} Z'
+    cx, cy, r = x + t * 0.5, base - h * 0.42, w * 0.2
+    spiral = f'M{f(cx)},{f(cy)} q{f(r * 0.5)},{f(-r * 0.6)} {f(r * 0.7)},{f(r * 0.1)} q0,{f(r * 0.8)} {f(-r * 0.8)},{f(r * 0.7)} q{f(-r)},{f(-r * 0.2)} {f(-r * 0.8)},{f(-r)} q{f(r * 0.3)},{f(-r)} {f(r * 1.3)},{f(-r * 0.8)}'
+    return f'<path d="{d0}" fill="#6f7a56"/><path d="M{f(x + t * 0.8)},{f(base - h)} Q{f(x + w * 0.36 + t)},{f(base - h * 0.98)} {f(x + w * 0.42 + t * 0.7)},{f(base - h * 0.6)} L{f(x + w / 2)},{f(base)} H{f(x + w * 0.12)} Z" fill="#46543a"/><path d="{moss}" fill="#7f9a3c"/><path d="{spiral}" fill="none" stroke="#d9d98a" stroke-opacity="0.75" stroke-width="{f(max(1.6, w * 0.05))}" stroke-linecap="round"/>'
+
+
+def leaf_tent(cx, base, w, h, a, b):
+    """a round tent of the wood: a domed roof with leaf-shaped edge, a doorway full of light"""
+    wall = base - h * 0.44
+    out = cloth_panel(cx - w * 0.42, cx + w * 0.42, wall, base, 8, a, b)
+    out += f'<path d="{m.gothic(cx - w * 0.13, base, w * 0.26, h * 0.4, 0.45)}" fill="#141c0e"/><path d="{m.gothic(cx - w * 0.08, base, w * 0.16, h * 0.3, 0.45)}" fill="#ffdf8a" fill-opacity="0.55"/>'
+    n, e = 8, w * 0.52
+    for i in range(n):
+        xa, xb = cx - e + 2 * e * i / n, cx - e + 2 * e * (i + 1) / n
+        out += f'<path d="M{f(cx)},{f(base - h)} C{f(cx + (xa - cx) * 0.6)},{f(base - h * 0.92)} {f(xa)},{f(base - h * 0.66)} {f(xa)},{f(wall)} L{f((xa + xb) / 2)},{f(wall + h * 0.1)} L{f(xb)},{f(wall)} C{f(xb)},{f(base - h * 0.66)} {f(cx + (xb - cx) * 0.6)},{f(base - h * 0.92)} {f(cx)},{f(base - h)} Z" fill="{b if i % 2 else a}"/>'
+    return out
+
+
+def wildwood(rng):
+    defs = vgrad('sky', [(0, '#0c180e'), (0.22, '#27432a'), (0.42, '#6f8b48'), (0.58, '#d3cd80'), (1, '#e8dea0')]) + vgrad('turf', [(0, '#8a9a48'), (0.2, '#4d6a32'), (1, '#131d11')]) + glow('g', '#fff3b0', 0.75) + glow('lamp', '#ffe07a', 0.75)
+    defs += vgrad('t1', [(0, '#5f7f44'), (1, '#b3b468')]) + vgrad('t2', [(0, '#1f3a22'), (1, '#4c6a35')])
+    body = sky() + '<circle cx="800" cy="420" r="560" fill="url(#g)"/>'
+    far = ''.join(m.trunk(rng, x, 640, rng.uniform(16, 28), -20, rng.uniform(-0.03, 0.03), 0.5) for x in (60, 150, 250, 340, 450, 540, 640, 720, 880, 960, 1060, 1150, 1260, 1350, 1450, 1540))
+    near = ''.join(m.trunk(rng, x, 660, w, -20, rng.uniform(-0.03, 0.03), 0.7) for x, w in ((20, 74), (200, 46), (420, 34), (1180, 34), (1400, 46), (1580, 74)))
+    # the ruin of the castle in the light
+    ruin = f'M560,640 V470 l14,-16 l12,10 l16,-26 l20,12 l14,-10 V640 Z M960,640 V430 l12,-20 l14,12 l16,-30 l18,14 l16,-8 l12,24 V640 Z M636,640 V540 h70 v-40 l20,-26 L800,430 L874,474 l20,26 v40 h70 V640 Z '
+    body += d.path(far, 'url(#t1)') + d.path(ruin + m.gothic(752, 640, 96, 150, 0.5), '#5d6d3e', ' fill-rule="evenodd"') + d.path(near, 'url(#t2)')
+    crowns = ''.join(m.crown(rng, x, y, r) for x, y, r in ((rng.uniform(-40, W + 40), rng.uniform(-60, 110), rng.uniform(80, 140)) for _ in range(30)))
+    crowns += ''.join(m.crown(rng, x, y, r) for x, y, r in ((60, 200, 110), (240, 170, 84), (1540, 200, 110), (1370, 170, 84), (440, 140, 74), (1170, 140, 74)))
+    body += d.path(crowns + rect(-10, -10, W + 20, 110), '#152a18') + d.path(''.join(m.ivy(rng, x, 150 + rng.uniform(0, 60), n) for x, n in ((90, 190), (170, 120), (300, 130), (470, 90), (1120, 100), (1290, 130), (1430, 120), (1500, 190))), '#2f4f28')
+    for x0, x1, y in ((-20, 420, 330), (420, 800, 300), (800, 1180, 300), (1180, 1620, 330)):
+        sag = 40
+        body += f'<path d="M{x0},{y} Q{(x0 + x1) / 2},{y + sag * 2} {x1},{y}" fill="none" stroke="#1c2a14" stroke-width="2.4"/>'
+        for k in range(1, 7):
+            t = k / 7
+            body += paper_lamp(x0 + (x1 - x0) * t, y + sag * 4 * t * (1 - t) + 12)
+    body += ground(636, 'turf', 5, rng)
+    cloth = [('#6b7a2e', '#d8cf8a'), ('#a5562c', '#ecd9a0'), ('#2f5a3a', '#b9c27a')]
+    for i, (x, w, h) in enumerate(((120, 190, 150), (330, 150, 118), (540, 130, 100), (1060, 130, 100), (1270, 150, 118), (1480, 190, 150))):
+        body += leaf_tent(x, 654, w, h, *cloth[i % 3])
+    for x, w, h, k in ((676, 34, 74, 0.05), (742, 40, 96, 0), (858, 40, 96, 0), (924, 34, 74, -0.05), (226, 30, 62, 0.04), (436, 28, 56, -0.05), (1164, 28, 56, 0.05), (1374, 30, 62, -0.04)):
+        body += menhir(x, 672, w, h, k)
+    deer, horn = m.stag(1010, 676, 0.62, -1)
+    body += d.path(deer, '#2b2415') + d.line(horn, '#2b2415', 1, 3)
+    body += d.path(''.join(m.fern(rng, x, 690 + rng.uniform(-6, 10), rng.uniform(36, 70), rng.choice([-1, -0.6, 0.6, 1])) for x in range(-10, W + 20, 34)), '#25421f')
+    body += ''.join(m.mushroom(x, 700, s) for x, s in ((186, 0.7), (212, 0.5), (610, 0.6), (996, 0.55), (1340, 0.7), (1362, 0.5)))
+    turf = '<path d="M0,300 V262 Q150,240 300,252 T600,256 V300 Z" fill="#33491f"/>'
+    ferns = d.path(''.join(m.fern(rng, x, 268, h, k) for x, h, k in ((22, 110, 1), (60, 80, -0.6), (182, 60, 0.6), (420, 60, -0.6), (540, 80, 0.6), (580, 110, -1))), '#2b4a22')
+    zero = plinths('#7d9a3c', '#3c4a31') + ferns + turf + m.mushroom(196, 262, 1.0) + m.mushroom(222, 264, 0.7, '#e8a24a') + m.mushroom(406, 262, 0.9, '#e8a24a')
+    mascots = leaf_tent(300, 338, 410, 290, '#6b7a2e', '#d8cf8a') + ''.join(paper_lamp(300 + s * x, y, 11) for s in (-1, 1) for x, y in ((250, 150), (262, 220))) + '<path d="M0,360 V334 Q160,320 300,330 T600,330 V360 Z" fill="#33491f"/>'
+    return scene(body, defs, zero, mascots, glow('lamp', '#ffe07a', 0.75))
+
+
+SCENES = {'fjord': (fjord, 3), 'oasis': (oasis, 5), 'jade': (jade, 8), 'siege': (siege, 4), 'throne': (throne, 6), 'moonlit': (moonlit, 9), 'wildwood': (wildwood, 12)}
 
 
 def main():

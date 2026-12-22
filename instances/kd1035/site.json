@@ -1,7 +1,6 @@
 {
   "id": "kd1035",
   "kd": "1035",
-  "community": "czsk",
   "langs": ["sk", "cs"],
   "defaultLang": "sk",
   "timeZone": "Europe/Bratislava",
@@ -11,6 +10,18 @@
   "alternateNames": ["KD 1035", "Rise of Kingdoms KD 1035", "CZ/SK Kingdom 1035"],
   "orgName": "Kingdom 1035 – Rise of Kingdoms CZ/SK",
   "marquee": ["Kingdom 1035", "CZ", "SK", "Rise of Kingdoms"],
+  "ownFiles": ["img/fun", "img/hero/castle.svg", "img/designs/dusk/preview.jpg", "og-image.jpg"],
+  "joke": {
+    "image": "/img/fun/brana-8.webp",
+    "width": 736,
+    "height": 236,
+    "target": "brana-8",
+    "title": { "sk": "Múdrosť kráľovstva", "cs": "Moudrost království" },
+    "alt": {
+      "sk": "Správa nad mestom na mape v hre: „hraj s rozumem, šetři se na bránu 8“",
+      "cs": "Zpráva nad městem na mapě ve hře: „hraj s rozumem, šetři se na bránu 8“"
+    }
+  },
   "art": { "towerFlags": ["sk", "cz"] },
   "seo": {
     "sk": {

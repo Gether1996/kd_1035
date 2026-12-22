@@ -58,7 +58,13 @@ Ten istý kód, vlastný stack a vlastná databáza ([docs/multi-kd-plan.md](doc
 3. `docker compose up -d --build` – prvý štart založí eventy ako na 1035, alianciu Looney Tunes namiesto CS35 a ich kanálové správy v angličtine (`manage.py init_instance`).
 4. Caddy: blok `kd2492.eu, www.kd2492.eu { reverse_proxy 127.0.0.1:9006 }`, DNS rovnako ako pri kd1035.eu.
 
-V `site.json` ešte: `design` = predvolený dizajn (superadmin ho zmení na `/dizajn`, [docs/dizajny.md](docs/dizajny.md)), `community: "czsk"` = texty a SEO o slovensko-českom kráľovstve (len 1035; bez neho všeobecné texty v každom jazyku).
+**Úplne nové KD** – balík vytvorí jeden príkaz (číslo a jazyky, prvý je predvolený), commitni ho a pokračuj krokmi vyššie:
+
+```bash
+tools/new-kd.sh 3000 en
+```
+
+Začína všeobecne: návody, kalendár s eventmi, prázdna databáza, neutrálny hrad. Nič z 1035 sa doň nedostane. V `site.json` potom doplň, čo vieš: `seed` = aliancia (`{"tag": "", "name": "…"}`), vedenie a odkazy na prvý štart (alebo neskôr v admine), `kvkStart` = odpočet do KvK, `launched` = deň spustenia (Novinky ukazujú len to, čo pribudlo po ňom), `design` = predvolený dizajn (superadmin ho zmení na `/dizajn`, [docs/dizajny.md](docs/dizajny.md)). Vlastné vety namiesto všeobecných: `texts.json` ako v `instances/kd1035/`.
 
 Grafika KD: `docker run --rm -v "$PWD:/work" kd1035-artgen --instance instances/kd2492 --raster --discord` (do balíka idú len súbory, ktoré sa od 1035 líšia).
 

@@ -13,6 +13,8 @@ from pathlib import Path
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
+# the pack whose seed (kingdom migration 0002), guide sources and pictures are in the shared code
+HOME = 'kd1035'
 SUPPORTED_LANGS = ('sk', 'cs', 'en')
 # URL segment of a language that is not the default one (Czech kept the /cz the web started with)
 SEGMENTS = {'sk': 'sk', 'cs': 'cz', 'en': 'en'}
@@ -21,7 +23,7 @@ OG_LOCALES = {'sk': 'sk_SK', 'cs': 'cs_CZ', 'en': 'en_GB'}
 
 def load_instance(base_dir: Path) -> dict:
     """site.json of KD_INSTANCE (default kd1035) from INSTANCES_DIR, <backend>/instances or <repo>/instances."""
-    name = os.environ.get('KD_INSTANCE') or 'kd1035'
+    name = os.environ.get('KD_INSTANCE') or HOME
     folders = [os.environ.get('INSTANCES_DIR'), base_dir / 'instances', base_dir.parent / 'instances']
     for folder in filter(None, folders):
         path = Path(folder) / name / 'site.json'
@@ -41,6 +43,16 @@ def load_instance(base_dir: Path) -> dict:
 
 def instance() -> dict:
     return settings.INSTANCE
+
+
+def is_home() -> bool:
+    """KD 1035, where the web started: what the shared code says about it alone is true only here."""
+    return settings.INSTANCE['id'] == HOME
+
+
+def user_agent() -> str:
+    """How the bot introduces itself to Discord, which rejects the default Python one."""
+    return f"{settings.INSTANCE['id'].upper()}Bot (https://github.com/Gether1996/kd_1035, 1.0)"
 
 
 def langs() -> list[str]:

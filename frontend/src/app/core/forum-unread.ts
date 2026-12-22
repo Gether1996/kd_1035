@@ -4,6 +4,7 @@ import { Injectable, PLATFORM_ID, effect, inject, signal } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, firstValueFrom } from 'rxjs';
 import { Auth } from './auth';
+import { storageKey } from './storage';
 
 /** what this browser saw of a forum thread: the time of its last message and how many there were (-1: not known) */
 export interface ForumSeen {
@@ -19,7 +20,7 @@ export interface ForumActivity {
 }
 
 /** when this browser last read each thread – the forum page writes it, the account menu counts from it */
-export const FORUM_SEEN_KEY = 'kd1035.forum.seen';
+export const FORUM_SEEN_KEY = storageKey('forum.seen');
 /** the account menu asks again this often while the tab is visible */
 const REFRESH_MS = 60_000;
 

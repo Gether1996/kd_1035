@@ -1,0 +1,245 @@
+@use 'mixins' as m;
+
+html[data-design='moonlit'],
+[data-design='moonlit'] { // the second one: its card on /dizajn
+  --bg-rgb: 13, 12, 26;
+  --ink-rgb: 7, 6, 16;
+  --panel-rgb: 42, 37, 80;
+  --panel-hi-rgb: 48, 42, 90;
+  --panel-lo-rgb: 24, 21, 48;
+  --panel-top-rgb: 62, 54, 114;
+  --panel-crest-rgb: 76, 66, 136;
+  --raised-rgb: 24, 21, 48;
+  --gold-rgb: 185, 180, 238;
+  --red-rgb: 204, 70, 116;
+  --haze-rgb: 104, 84, 190;
+  --dim-rgb: 178, 174, 210;
+  --text-rgb: 240, 237, 252;
+  --hero-rgb: 6, 6, 22;
+  --sunset-rgb: 201, 186, 240;
+  --fog-rgb: 190, 176, 234;
+
+  --bg-raised: #181530;
+
+  --text: #f0edfc;
+  --text-dim: #b2aed2;
+  --text-mute: #8a86b2;
+
+  --gold-100: #f0edff;
+  --gold-300: #d6d1f8;
+  --gold-600: #7a72b8;
+  --gold-gradient: linear-gradient(180deg, #f3f0ff 0%, #c9c3f3 55%, #958cd4 100%);
+  --gold-edge: linear-gradient(180deg, #ffffff, #6a61ac);
+  --on-gold: #17132f;
+  --red-300: #ff9dbd;
+  --red-500: #c24672;
+  --red-700: #7f2549;
+  --badge-bg: color-mix(in srgb, var(--red-500) 40%, var(--red-700));
+
+  --hero-number: linear-gradient(180deg, #ffffff 12%, #e9e4ff 46%, #b9b0ee 74%, #8076c4 100%);
+  --hero-kingdom: #dcd6ff;
+  --crest-1: #f3f0ff;
+  --crest-2: #c9c3f3;
+  --crest-3: #7a72b8;
+  --crest-field: #221d48;
+  --cloth-1: #2a2358;
+  --cloth-2: #4b3f9a;
+  --cloth-3: #392f7a;
+  --cloth-4: #5a4db0;
+
+  --font-display: 'Cormorant Variable', 'Cinzel Variable', Georgia, serif;
+  --font-body: 'Alegreya Sans', 'Barlow', system-ui, sans-serif;
+
+  --radius: 18px;
+  --radius-sm: 12px;
+  --radius-pill: 999px;
+
+  @include m.derived;
+  @include m.art('/img/designs/moonlit');
+  --art-page-sky: url('/img/designs/moonlit/hero/sky-page.svg'); // the moon beside the text, not behind it
+  --page-veil: 0.35;
+
+  // the account overview and the Hall of Fame (pages/hall)
+  --portrait-shape: circle(50%);
+  --art-map: url('/img/designs/moonlit/map.svg');
+  --hall-arena: url('/img/designs/moonlit/hall/arena.svg');
+  --hall-zero: url('/img/designs/moonlit/hall/zero.svg');
+  --hall-mascots: url('/img/designs/moonlit/hall/mascots.svg');
+  --hall-cloth-1: #4b3f9a;
+  --hall-cloth-1-dark: #352b74;
+  --hall-cloth-2: #8a2c55;
+  --hall-cloth-2-dark: #651d3d;
+  --hall-cloth-3: #2c4a78;
+  --hall-cloth-3-dark: #1e3557;
+  --hall-wood-1: #7a70a8;
+  --hall-wood-2: #5a5088;
+  --hall-wood-3: #433b6c;
+  --hall-wood-4: #302a52;
+  --hall-wood-5: #1c1834;
+  --hall-plate: #5a5088;
+  --hall-gilt-1: #eceaff;
+  --hall-gilt-2: #8f87cc;
+  --hall-ground: #0f0d1f;
+  --hall-banner: polygon(0 0, 100% 0, 100% calc(100% - 40px), 86% calc(100% - 28px), 72% calc(100% - 36px), 62% calc(100% - 14px), 50% 100%, 38% calc(100% - 14px), 28% calc(100% - 36px), 14% calc(100% - 28px), 0 calc(100% - 40px));
+  --hall-stone: polygon(0 34%, 2% 23%, 8% 13%, 18% 6%, 32% 1.5%, 50% 0, 68% 1.5%, 82% 6%, 92% 13%, 98% 23%, 100% 34%, 100% 100%, 0 100%);
+  --hall-stone-top: 40px;
+  --hall-stone-1: linear-gradient(180deg, #645a92, #383062);
+  --hall-stone-2: linear-gradient(180deg, #7067a0, #423a6e);
+  --hall-stone-rim: inset 0 0 26px rgb(10 8 26 / 45%);
+}
+
+// ------------------------------------------------ moonlit: silver filigree, round shapes, the moon behind the icons
+
+html[data-design='moonlit'] {
+  @include m.hall-gold;
+  @include m.lining-figures;
+
+  --btn-clip: none;
+
+  body {
+    font-size: 1.125rem; // Alegreya Sans runs small
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .title,
+  .masthead__title {
+    font-size: clamp(2.25rem, 1.4rem + 3.4vw, 3.75rem);
+    line-height: 1.05;
+  }
+
+  .hero__number {
+    font-size: min(30vw, 18svh, 14rem);
+    letter-spacing: 0;
+  }
+
+  .hero__kingdom {
+    font-weight: 700;
+  }
+
+  .brand__big {
+    font-size: 1.5rem;
+  }
+
+  .btn::before,
+  .btn::after {
+    border-radius: 999px;
+  }
+
+  // the moon behind the icons
+  .pillars .pillar__icon {
+    width: 84px;
+    height: 84px;
+
+    &::before {
+      inset: 0;
+      border: 0;
+      border-radius: 50%;
+      background: url('/img/designs/moonlit/ornament/icon.svg') center / contain no-repeat;
+      transform: none;
+    }
+
+    .icon {
+      width: 28px;
+      height: 28px;
+      color: #ffffff;
+    }
+  }
+
+  .pillars .pillar:hover .pillar__icon::before {
+    transform: rotate(-24deg);
+  }
+
+  .guide__icon {
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, rgba(var(--gold-rgb), 0.4), rgba(var(--haze-rgb), 0.24) 70%);
+    color: var(--gold-100);
+  }
+
+  // the pale moon behind the text of the hero's lower half
+  .hero__tagline {
+    text-shadow: 0 1px 3px rgba(var(--ink-rgb), 0.95), 0 2px 18px rgba(var(--ink-rgb), 0.9);
+  }
+
+  // the charge of the design in place of the lines beside a label
+  .eyebrow::before,
+  .eyebrow::after {
+    width: 15px;
+    height: 17px;
+    background: var(--gold-400);
+    mask: url('/img/designs/moonlit/ornament/mark.svg') center / contain no-repeat;
+  }
+
+  .eyebrow::after {
+    scale: -1 1;
+  }
+
+  // an ornament under the titles
+  :is(.section-head .title, .masthead__title)::after {
+    content: '';
+    display: block;
+    width: min(300px, 78%);
+    height: 34px;
+    margin: 14px auto 0;
+    background: url('/img/designs/moonlit/ornament/divider.svg') center / contain no-repeat;
+  }
+
+  // framed cards; the frame reaches inwards, its colours are drawn in the picture
+  :is(.pillars .pillar, .grid .guide, .teaser, .profile) {
+    border-image: url('/img/designs/moonlit/ornament/frame.svg') 40 / 40px;
+  }
+
+  @media (min-width: 640px) {
+    .modal {
+      border-image: url('/img/designs/moonlit/ornament/frame.svg') 40 / 40px;
+    }
+  }
+
+  .pillars .pillar::before {
+    display: none;
+  }
+
+  :is(.pillars .pillar, .grid .guide):hover {
+    background-color: rgba(var(--gold-rgb), 0.05);
+  }
+
+  // the sky of these arenas is bright where the text of an empty Hall stands
+  .hall__empty {
+    width: fit-content;
+    margin-inline: auto;
+    padding: 12px 24px;
+    border-radius: var(--radius-sm);
+    background: rgba(var(--ink-rgb), 0.82);
+  }
+
+  .marquee .row i {
+    width: 0.3em;
+    height: 0.34em;
+    background: var(--gold-400);
+    transform: none;
+    mask: url('/img/designs/moonlit/ornament/mark.svg') center / contain no-repeat;
+  }
+
+  // the page and its footer
+  body {
+    background-image: url('/img/designs/moonlit/ornament/pattern.svg');
+  }
+
+  app-footer {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: auto 0 100%;
+      height: 24px;
+      background: url('/img/designs/moonlit/ornament/edge.svg') repeat-x left bottom;
+      pointer-events: none;
+    }
+  }
+}

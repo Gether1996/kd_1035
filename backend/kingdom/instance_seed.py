@@ -1,9 +1,9 @@
 """The first start of another kingdom's website (docs/multi-kd-plan.md): its own alliance, leadership and links.
 
-Migration 0002 seeds the alliance, leadership and links of KD 1035 into every new database. A kingdom whose pack
-(instances/<id>/site.json) has a `seed` replaces them with its own, and its events get the channel text in the
-website's language. KD 1035's pack has no seed: nothing changes there. Runs once, on a brand-new database
-(entrypoint.sh) – afterwards everything lives in the admin.
+Migration 0002 seeds the alliance, leadership and links of KD 1035 into every new database. Any other kingdom gets rid
+of them and starts with what its pack (instances/<id>/site.json) has in `seed`, if anything; its events get the channel
+text in the website's language. Nothing changes on KD 1035. Runs once, on a brand-new database (entrypoint.sh) –
+afterwards everything lives in the admin.
 """
 
 from django.db import transaction
@@ -21,10 +21,10 @@ KD1035_LINKS = ('https://www.facebook.com/groups/550189483954751', 'https://disc
 
 @transaction.atomic
 def apply_seed() -> list[str]:
-    """Replaces KD 1035's seed rows with the pack's own. Returns what it did (empty for a pack without a seed)."""
-    seed = site.instance().get('seed')
-    if not seed:
+    """Replaces KD 1035's seed rows with the pack's own, if it has any. Returns what it did (nothing on KD 1035)."""
+    if site.is_home():
         return []
+    seed = site.instance().get('seed') or {}
     done = []
     tag, name = KD1035_ALLIANCE
     removed, _ = Alliance.objects.filter(tag=tag, name=name).delete()

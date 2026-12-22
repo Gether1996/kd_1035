@@ -92,7 +92,7 @@ export class Reactions {
   private readonly http = inject(HttpClient);
   protected readonly auth = inject(Auth);
   private readonly i18n = inject(I18n);
-  protected readonly t = computed(() => this.i18n.t().intro.wisdom.reactions);
+  protected readonly t = computed(() => this.i18n.t().intro.reactions);
   protected readonly kinds = KINDS;
   protected readonly state = signal<ReactionState | null>(null);
   private busy = false;

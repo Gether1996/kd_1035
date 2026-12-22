@@ -24,12 +24,19 @@ Rozhodnuté Claudom (bypass, Gether skontroluje): adresy ostávajú slovenské a
 Oproti plánu nižšie (sekcia 3) je jednoduchšie: **v `.env` je len `KD_INSTANCE`** (+ `COMPOSE_PROJECT_NAME`, `WEB_PORT`, doména a tajomstvá). Všetko o KD – číslo, jazyky, predvolený jazyk, časové pásmo, začiatok KvK, názvy, marquee, SEO texty servera, grafika a seed – je v balíku `instances/<id>/site.json` (+ `public/`, `discord/`).
 - **Frontend:** `frontend/scripts/instance.mjs <balík>` zapíše `core/instance.ts`, `index.html`, manifest a skopíruje `public/` balíka (Docker build podľa `KD_INSTANCE`; súbory 1035 sú v gite, CI ich kontroluje `--check` a buildí aj KD 2492). Slovník sa načíta len pre jazyk stránky (úvodný bundle 619 → 562 kB), `{kd}` v `en.ts` doplní číslo KD, texty z DB cez `pick()` (jazyk → predvolený → sk → cs → en).
 - **Backend:** `config/site.py` (číta ten istý `site.json`, `INSTANCES_DIR=/instances` v compose) – sitemap, stránky a náhľady návodov a eventov, iCal, správy bota (EN texty), jazyk pri prihlásení, `Player.lang`. Kanál Discordu hovorí predvoleným jazykom KD.
-- **Vzhľad a SK/CZ texty** (22. 12. 2026): `design` v `site.json` = predvolený z piatich dizajnov, superadmin ho mení na `/dizajn` (`docs/dizajny.md`). `community: "czsk"` = texty a SEO o slovensko-českom kráľovstve, iba 1035. Je to nastavenie balíka, nie tlačidlo na webe: titulky a texty musia byť v hotovom HTML, ktoré číta Google.
+- **Vzhľad** (22. 12. 2026): `design` v `site.json` = predvolený dizajn, superadmin ho mení na `/dizajn` (`docs/dizajny.md`).
+- **Čo je len 1035, ostáva v 1035** (Gether 22. 12. 2026): nový web začína všeobecne – návody, kalendár, prázdna databáza.
+  - Texty: `sk.ts`, `cs.ts` a `en.ts` platia pre každé KD (stráži `i18n.spec.ts`). Vety o jedinom CZ/SK kráľovstve, SEO, O nás a prevádzkovateľ sú v `instances/kd1035/texts.json`; `instance.mjs` z neho zapíše `core/i18n/pack/<jazyk>.ts` (položku zoznamu prepíše aj index: `"sections": {"0": {"text": "…"}}`, neznámy kľúč zhodí build). Po zmene spusti `node scripts/instance.mjs ../instances/kd1035` vo `frontend/`.
+  - Obrázky: `ownFiles` v `instances/kd1035/site.json` (hrad s vlajkami, og-image, vtip, náhľad dizajnu dusk) sa z iného webu zmažú, neutrálne sú v `instances/_general/public`, balík môže mať vlastné. Vtip na úvode (`joke`) má len 1035.
+  - Návody: `PerKingdom(home, other)` v `guides/meta` = iný text alebo obrázok na 1035 a inde.
+  - Novinky: `launched` v `site.json` = deň spustenia; web ukáže len to, čo vyšlo po ňom a má riadky v jeho jazyku, dovtedy odkaz v pätičke, hľadaní a sitemap chýba.
+  - Názvy podľa `id` balíka: `localStorage` (`storageKey()`), cookie fóra, prefix záloh, User-Agent bota.
+  - Nový balík: `tools/new-kd.sh <číslo> <jazyky>` (README → Ďalšie kráľovstvo).
 - **DB:** stĺpce `_en` (návody, eventy, typy eventov, vedenie; migrácie len pridávajú), `_sk` ostáva povinný. Meta návody sa ukladajú v EN len na anglickom webe. `Alliance.tag` môže byť prázdny (Looney Tunes ešte nemá tag – karta ukáže meno, zástava iniciály).
-- **Prvý štart iného KD:** `manage.py init_instance` (entrypoint) zmaže seed 1035 z migrácie 0002, založí alianciu zo `seed` a preloží predvolený text eventov do jazyka KD.
+- **Prvý štart iného KD:** `manage.py init_instance` (entrypoint) zmaže seed 1035 z migrácie 0002 – aj keď balík nemá `seed` –, založí alianciu, vedenie a odkazy zo `seed` a preloží predvolený text eventov do jazyka KD.
 - **Grafika:** `generate.py --instance instances/kd2492` (číslo, praporce namiesto vlajok SK/CZ, tagline); v balíku len súbory odlišné od 1035.
 - **Ostáva od Gethera:** tag aliancie, vedenie (mená, funkcie, Discord ID), odkazy (Discord, Facebook), dátum KvK (`kvkStart` v `site.json`), Discord aplikácia a webhooky pre kd2492.eu, DNS + Caddy, `.env` (README → Ďalšie kráľovstvo).
-- **Vedome nedotiahnuté:** zdroje v meta návodoch ostávajú „Gether, R4 KD 1035“ a veta o Season of Conquest spomína KD 1035 (fakty o pôvode rady); admin je po slovensky; Sieň slávy zapisuje dôvody len SK/CZ (na webe sa nezobrazujú).
+- **Vedome nedotiahnuté:** admin je po slovensky; Sieň slávy zapisuje dôvody len SK/CZ (na webe sa nezobrazujú); video „Smrťák: RoK…“ ostáva ako zdroj návodu.
 
 ## 1. Architektúra
 
@@ -73,7 +80,7 @@ Prečo nie všetko v DB: stránky sa **prerendrujú pri builde bez API** – jaz
 - `KVK_START` v `home/hero/kvk-countdown.ts` → (a) `KVK_START` (build, prázdne = bez odpočtu).
 - Discord: meno webhooku „Kingdom 1035“, pätičky „KD 1035 · …“ (`accounts/alarms.py`, `reminders.py`, `notices.py`, `newcomers.py`, `hall.py`, `kingdom/discord.py`), Django admin hlavička (`config/urls.py`), iCal `PRODID`, `FEED_NAME`, „Kingdom 1035: …“ (`kingdom/views.py`, `ical.py`, `event-dialog.ts`) → `siteName`/`shortName` z (p).
 - Discord kľúče, webhooky, `DISCORD_ADMIN_IDS` (Gether v oboch) → už (a).
-- Interné názvy `localStorage` `kd1035.*`, cookie `kd1035_forum`, prefix záloh `kd1035_`, iCal UID `@kd1035`, User-Agent bota → (c) **nemeniť** (koncepty, zálohy, `restore_db`; iná doména má vlastný `localStorage`).
+- `localStorage`, cookie fóra, prefix záloh a User-Agent bota → podľa `id` balíka (22. 12. 2026, na 1035 bez zmeny).
 
 **Dáta a seed**
 - Migrácia `kingdom/0002_seed_main_alliance.py` ([CS35], vedenie s Discord ID, odkazy) → nová inštancia ju dostane tiež. Migráciu **nemeniť**; nová inštancia seed pri prvom štarte nahradí seedom z (p) (etapa 7).

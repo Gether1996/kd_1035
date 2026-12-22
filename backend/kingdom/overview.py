@@ -19,7 +19,7 @@ from django.utils import timezone
 
 from accounts.models import SentReminder
 
-from .backups import PREFIX
+from .backups import databases
 from .models import EventNotification
 
 log = logging.getLogger(__name__)
@@ -72,7 +72,7 @@ class Heartbeat:
 
     def _adopt_latest(self, folder: Path) -> None:
         try:
-            files = sorted(folder.glob(f'{PREFIX}*.sqlite3.gz'))
+            files = databases(folder)
             if not files:
                 return
             at = datetime.fromtimestamp(files[-1].stat().st_mtime, tz=timezone.get_current_timezone())

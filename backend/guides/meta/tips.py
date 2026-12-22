@@ -5,7 +5,7 @@ Write every text yourself in SK and CZ – facts from the sources listed in each
 named only in the sources list, never in the text (Gether, 10. 10. 2026).
 """
 
-from .render import t
+from .render import PerKingdom, t
 
 CATEGORY = 'tipy'
 # no "Stav k …" and no dates in tips and tricks (Gether, 10. 10. 2026)
@@ -34,8 +34,10 @@ CHIS_SLEEPER = ('Chisgule Gaming: Sleeper Accounts in Rise of Kingdoms', YT + 'W
 CHIS_SPEEDUPS = ('Chisgule Gaming: All ways to get Speedups in Rise of Kingdoms', YT + '3avRwxToaVU')
 CHIS_NEW = ('Chisgule Gaming: 16+ New Player Tips and Tricks', YT + 'UDZOvNAra8s')
 # no published source – Gether's own routine, confirmed in game (10. 10. 2026)
-GETHER = (t('Gether, R4 KD 1035 – overené v hre', 'Gether, R4 KD 1035 – ověřeno ve hře',
-            'Gether, R4 KD 1035 – tested in game'), '')
+GETHER = (PerKingdom(
+    t('Gether, R4 KD 1035 – overené v hre', 'Gether, R4 KD 1035 – ověřeno ve hře', 'Gether, R4 KD 1035 – tested in game'),
+    t('Overené v hre', 'Ověřeno ve hře', 'Tested in game'),
+), '')  # fmt: skip
 
 GUIDES = [
     {
@@ -122,11 +124,11 @@ GUIDES = [
                   '<strong>Farma zakládá:</strong> farma pošle 20 000 jednotek, main přidá 240 000.',
                   '<strong>Farm starts:</strong> the farm sends 20,000 troops, the main adds 240,000.'),
             ]),
-            # Gether's screenshots from the game (10. 10. 2026)
-            ('figure', 'fort-rally-main-zaklada.webp', t('Main zakladá: main 216 300 jednotiek, farma 16 000.',
+            # Gether's screenshots from the game (10. 10. 2026); -general = without the alliance tag of KD 1035
+            ('figure', PerKingdom('fort-rally-main-zaklada.webp', 'fort-rally-main-zaklada-general.webp'), t('Main zakladá: main 216 300 jednotiek, farma 16 000.',
                                                        'Main zakládá: main 216 300 jednotek, farma 16 000.',
                                                        'Main starts: main 216,300 troops, farm 16,000.')),
-            ('figure', 'fort-rally-farma-zaklada.webp', t('Farma zakladá: farma 20 000 jednotiek, main 246 000.',
+            ('figure', PerKingdom('fort-rally-farma-zaklada.webp', 'fort-rally-farma-zaklada-general.webp'), t('Farma zakladá: farma 20 000 jednotiek, main 246 000.',
                                                         'Farma zakládá: farma 20 000 jednotek, main 246 000.',
                                                         'Farm starts: farm 20,000 troops, main 246,000.')),
             ('h2', t('Na čo si dať pozor', 'Na co si dát pozor', 'Watch out for')),
@@ -670,8 +672,11 @@ GUIDES = [
             ]),
             ('sources', [
                 ('Smrťák: RoK – Jak nastavit armády na těžbu', YT + 'kzv6DXkipiE'),
-                (t('Smrťák, KD 1035 – rady na Discorde', 'Smrťák, KD 1035 – rady na Discordu',
-                   'Smrťák, KD 1035 – advice on Discord'), ''),
+                (PerKingdom(
+                    t('Smrťák, KD 1035 – rady na Discorde', 'Smrťák, KD 1035 – rady na Discordu',
+                      'Smrťák, KD 1035 – advice on Discord'),
+                    t('Rady autora videa na Discorde', 'Rady autora videa na Discordu', 'The video author’s advice on Discord'),
+                ), ''),
             ]),
         ],
     },
@@ -747,7 +752,10 @@ GUIDES = [
                 ('Sttuu: How to Get the MOST Out of Crystal Tech in KvK', YT + '-q2RV0v9ODo'),
                 ('Omniarch: BEST Crystal Tech ORDER for F2P &amp; Low Spend', YT + 'lhifRjHFQdc'),
                 ('Rise of Kingdoms Technology Simulator', 'https://rok-technology-simulator.netlify.app/'),
-                (t('KD 1035 – fórum', 'KD 1035 – fórum', 'KD 1035 – forum'), ''),
+                (PerKingdom(
+                    t('KD 1035 – fórum', 'KD 1035 – fórum', 'KD 1035 – forum'),
+                    t('Skúsenosti hráčov', 'Zkušenosti hráčů', 'Players’ experience'),
+                ), ''),
             ]),
         ],
     },
@@ -783,9 +791,14 @@ GUIDES = [
                 t('<strong>Oplatí sa.</strong> V eventoch stojí zlatá hlava bežne okolo 1 000 gemov, tu desatinu.',
                   '<strong>Vyplatí se.</strong> V eventech stojí zlatá hlava běžně kolem 1 000 gemů, tady desetinu.',
                   '<strong>It’s worth it.</strong> In events a gold head usually costs around 1,000 gems, here a tenth of that.'),
-                t('<strong>Kedy:</strong> presný termín ešte nie je. Návrat ohlásili na stretnutí hráčov v Paríži, minule trval dva týždne od konca januára a bol len v kráľovstvách Season of Conquest – to je aj KD 1035.',
-                  '<strong>Kdy:</strong> přesný termín ještě není. Návrat ohlásili na setkání hráčů v Paříži, minule trval dva týdny od konce ledna a byl jen v královstvích Season of Conquest – to je i KD 1035.',
-                  '<strong>When:</strong> there’s no exact date yet. Its return was announced at the player gathering in Paris; last time it ran for two weeks from the end of January and only in Season of Conquest kingdoms.'),
+                PerKingdom(
+                    t('<strong>Kedy:</strong> presný termín ešte nie je. Návrat ohlásili na stretnutí hráčov v Paríži, minule trval dva týždne od konca januára a bol len v kráľovstvách Season of Conquest – to je aj KD 1035.',
+                      '<strong>Kdy:</strong> přesný termín ještě není. Návrat ohlásili na setkání hráčů v Paříži, minule trval dva týdny od konce ledna a byl jen v královstvích Season of Conquest – to je i KD 1035.',
+                      '<strong>When:</strong> there’s no exact date yet. Its return was announced at the player gathering in Paris; last time it ran for two weeks from the end of January and only in Season of Conquest kingdoms.'),
+                    t('<strong>Kedy:</strong> presný termín ešte nie je. Návrat ohlásili na stretnutí hráčov v Paríži, minule trval dva týždne od konca januára a bol len v kráľovstvách Season of Conquest.',
+                      '<strong>Kdy:</strong> přesný termín ještě není. Návrat ohlásili na setkání hráčů v Paříži, minule trval dva týdny od konce ledna a byl jen v královstvích Season of Conquest.',
+                      '<strong>When:</strong> there’s no exact date yet. Its return was announced at the player gathering in Paris; last time it ran for two weeks from the end of January and only in Season of Conquest kingdoms.'),
+                ),
             ]),
             # Gether's own screenshot (9. 12. 2026): "v tomto prípade by sa mi vrátilo 84 QSH hláv a 606 univerzálnych"
             ('figure', 'reset-qin-shi-huang.webp', t(
