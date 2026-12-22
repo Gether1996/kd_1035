@@ -65,6 +65,14 @@ def channel_text(variant, field: str, lang: str) -> str:
     return getattr(variant, f'{field}_{lang}', '') or getattr(variant, f'{field}_sk')
 
 
+def generated(notification: EventNotification) -> bool:
+    """A reminder of an event with the text it was planned with – not one edited by hand"""
+    event, start, offset = notification.event, notification.occurrence_start, notification.offset_minutes
+    if not event or not start or offset is None:
+        return False
+    return notification.message.strip() == render(event, start, send_time(start, offset)).strip()
+
+
 def message_text(notification: EventNotification) -> str:
     """The row's own text. It was rendered for the planned send time; sent early (admin "Odoslať hneď") or late (Discord
     or the worker was down) its "(o 7 h)" would be wrong, so it is rendered again. A text edited by hand stays."""
@@ -221,14 +229,24 @@ def send_due(now=None) -> int:
     """
     now = now or timezone.now()
     due = EventNotification.objects.filter(status=EventNotification.Status.PENDING, send_at__lte=now)
+    rows = list(due.select_related('event').order_by('send_at', 'pk'))
+    # two reminders of the same run due at once (the worker was down, or both times fall on the same minute): one line
+    # with @everyone is enough, the one closest to the start
+    last = {(n.event_id, n.occurrence_start): n.pk for n in rows if generated(n)}
     count = 0
-    for notification in due.order_by('send_at'):
+    for notification in rows:
         gone = outdated(notification, now)
         if gone or notification.send_at < now - MAX_DELAY:
             reason = ': '.join(filter(None, [gone, notification.error])) or 'worker v tom čase nebežal'
             missed = EventNotification.objects.filter(pk=notification.pk, status=EventNotification.Status.PENDING)
             if missed.update(status=EventNotification.Status.FAILED, error=f'Zmeškaná – {reason}'[:500]):
                 count += 1
+            continue
+        closest = last.get((notification.event_id, notification.occurrence_start), notification.pk)
+        if closest != notification.pk and generated(notification):
+            EventNotification.objects.filter(pk=notification.pk, status=EventNotification.Status.PENDING).update(
+                status=EventNotification.Status.CANCELLED, error='Vynechaná – naraz s ňou išla neskoršia pripomienka'
+            )
             continue
         try:
             if deliver(notification, retry=True):

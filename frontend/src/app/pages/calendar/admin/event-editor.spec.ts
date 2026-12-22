@@ -129,4 +129,33 @@ describe('EventEditor', () => {
     moved.type(moved.el.querySelector<HTMLInputElement>('input[type="time"]')!, '21:00');
     expect(moved.saved().body).toEqual({ starts_at: '2026-12-29T20:00:00Z' });
   });
+
+  it('Esc drops changes only when the superadmin agrees; an untouched form closes at once', () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const { el, names, type } = render(EVENT);
+    const stays = () => !el.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
+    expect(stays()).toBe(false);
+    expect(confirm).not.toHaveBeenCalled();
+    const closing = () => !dispatchEvent(new Event('beforeunload', { cancelable: true }));
+    TestBed.tick();
+    expect(closing()).toBe(false);
+    type(names()[0], 'MGE 2');
+    TestBed.tick();
+    expect(closing()).toBe(true); // the browser tab too
+    expect(stays()).toBe(true);
+    expect(confirm).toHaveBeenCalledWith('Máš tu neuložené zmeny. Zahodiť ich?');
+    confirm.mockReturnValue(true);
+    expect(stays()).toBe(false);
+    confirm.mockRestore();
+  });
+
+  it('an event deleted in another tab is gone here too', async () => {
+    const { el } = render(EVENT);
+    const remove = () => el.querySelector<HTMLButtonElement>('.danger')!.click();
+    remove();
+    remove();
+    http.expectOne((r) => r.method === 'DELETE').flush(null, { status: 404, statusText: '' });
+    await vi.waitFor(() => expect(el.querySelector('dialog')?.open ?? false).toBe(false));
+    expect(el.querySelector('[role="alert"], .is-error')).toBeNull();
+  });
 });

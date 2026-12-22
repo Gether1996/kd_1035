@@ -115,6 +115,8 @@ export class Reminders {
   /** "Zrušiť" in the overview: the events being stopped, and whether the last try failed */
   protected readonly stopping = signal<ReadonlySet<number>>(new Set());
   protected readonly stopFailed = signal(false);
+  /** shown in the dialog of the event */
+  protected readonly everyoneFailed = signal(false);
 
   // ---------------------------------------------------------------- the dialog with the times
 
@@ -317,11 +319,12 @@ export class Reminders {
   /** the channel tab: @everyone on or off for the event's messages */
   protected async setEveryone(id: number, on: boolean): Promise<void> {
     this.everyone.update((map) => new Map(map).set(id, on));
+    this.everyoneFailed.set(false);
     try {
       await this.api.setEveryone(id, on);
     } catch {
       this.everyone.update((map) => new Map(map).set(id, !on));
-      this.stopFailed.set(true);
+      this.everyoneFailed.set(true);
     }
   }
 

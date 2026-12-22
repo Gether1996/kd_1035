@@ -643,8 +643,10 @@ export class ForumPage {
   }
 
   private setWait(seconds: number | undefined): void {
-    this.now.set(Date.now());
-    this.until.set(seconds ? Date.now() + seconds * 1000 : 0);
+    // one moment for both: a millisecond between them rounds 5:00 up to 5:01
+    const now = Date.now();
+    this.now.set(now);
+    this.until.set(seconds ? now + seconds * 1000 : 0);
     if (!seconds && this.error() === 'cooldown') this.error.set(null);
   }
 

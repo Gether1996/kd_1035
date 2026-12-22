@@ -26,8 +26,11 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-22',
-    version: '1.76.8',
+    version: '1.76.9',
     sk: [
+      'Na výbavu sa dá kliknúť aj myšou v strede každého kúska, nielen pri okraji.',
+      'Keď odídeš z rozpísaného marchu alebo sa ti skončí prihlásenie, web sa opýta alebo to povie – nič sa nestratí potichu.',
+      'Keď ti nepríde budík, dozvieš sa to na stránke Pripomienky, rovnako ako pri evente.',
       'Na najmenších mobiloch sa dlhé tlačidlá a prihláška na KvK zmestia na obrazovku a v širokej tabuľke návodu sa dá posúvať aj klávesnicou.',
       'Ovládanie klávesnicou a čítačkou: pri formulároch a otázkach „Naozaj zmazať?“ sa už nestratí miesto na stránke a „Preskočiť na obsah“ ostane na tej istej stránke.',
       'Podmienky používania už správne uvádzajú aj prihlásenie menom v hre a heslom – prihlásený hráč ich raz potvrdí znova.',
@@ -47,6 +50,9 @@ export const CHANGES: Change[] = [
       'Názov aliancie na úvode je opäť čitateľný – medzi značkou a menom chýbala medzera.',
     ],
     cs: [
+      'Na výbavu jde kliknout i myší uprostřed každého kousku, nejen u okraje.',
+      'Když odejdeš od rozepsaného marche nebo ti skončí přihlášení, web se zeptá nebo to řekne – nic se neztratí potichu.',
+      'Když ti nepřijde budík, dozvíš se to na stránce Připomínky, stejně jako u eventu.',
       'Na nejmenších mobilech se dlouhá tlačítka a přihláška na KvK vejdou na obrazovku a v široké tabulce návodu se dá posouvat i klávesnicí.',
       'Ovládání klávesnicí a čtečkou: u formulářů a otázek „Opravdu smazat?“ se už neztratí místo na stránce a „Přeskočit na obsah“ zůstane na stejné stránce.',
       'Podmínky používání už správně uvádějí i přihlášení jménem ve hře a heslem – přihlášený hráč je jednou potvrdí znovu.',
@@ -66,6 +72,9 @@ export const CHANGES: Change[] = [
       'Název aliance na úvodu je opět čitelný – mezi značkou a jménem chyběla mezera.',
     ],
     en: [
+      'A click in the middle of an item opens its slot, not only one near the edge.',
+      'Leaving a half-filled march asks first, and the site says when you have been signed out – nothing is lost silently.',
+      'When an alarm does not reach you, the Reminders page tells you, the same as for an event.',
       'On the smallest phones long buttons and the KvK sign-up fit the screen, and a wide table in a guide can be scrolled with the keyboard too.',
       'Keyboard and screen readers: forms and “Really delete?” questions no longer lose your place on the page, and “Skip to content” stays on the same page.',
       'KvK sign-up: a form you are filling in is no longer lost when you save or withdraw another sign-up, and a double click on withdraw never takes the second one too.',

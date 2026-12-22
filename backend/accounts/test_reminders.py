@@ -18,7 +18,7 @@ from kingdom import snapshot
 from kingdom.models import EVENING_BEFORE, KingdomEvent
 
 from . import discord_bot, reminders
-from .models import TERMS_VERSION, EventReminder, Player, SentReminder, validate_offsets
+from .models import TERMS_VERSION, Alarm, EventReminder, Player, SentReminder, validate_offsets
 from .reminder_views import TestMessageThrottle, WriteThrottle, last_delivery
 
 BOT = {'DISCORD_BOT_TOKEN': 'bot-secret-token'}
@@ -388,6 +388,15 @@ class LastDeliveryTests(ApiTestCase):
 
     def last(self):
         return self.client.get(self.url).json()['last_delivery']
+
+    def test_an_alarm_that_did_not_arrive(self):
+        self.event = make_event()
+        self.log(self.player, utc(2026, 10, 1, 18), ok=True)
+        at = utc(2026, 10, 2, 18)
+        alarm = Alarm.objects.create(player=self.player, target_at=at, remind_at=at)
+        self.assertTrue(self.last()['ok'])  # it still waits
+        Alarm.objects.filter(pk=alarm.pk).update(sent_at=at, error=discord_bot.BLOCKED_MESSAGE)
+        self.assertEqual(self.last(), {'ok': False, 'blocked': True, 'at': '2026-10-02T18:00:00Z'})
 
     def test_newest_reminder_of_any_event(self):
         self.event = make_event()

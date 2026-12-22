@@ -457,6 +457,28 @@ class EventNotificationAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
             obj.status, obj.error = EventNotification.Status.PENDING, ''
         super().save_model(request, obj, form, change)
 
+    # the worker plans a missing reminder of a run again within minutes: deleted before its time it would go out anyway
+    # (a sent one a second time), so its row stays and says no
+    def delete_model(self, request, obj):
+        self.delete_queryset(request, EventNotification.objects.filter(pk=obj.pk))
+
+    def delete_queryset(self, request, queryset):
+        # by ids: a changelist filtered by status would no longer match the rows once they are cancelled
+        chosen = EventNotification.objects.filter(pk__in=list(queryset.values_list('pk', flat=True)))
+        ahead = chosen.filter(event__isnull=False, send_at__gt=timezone.now())
+        kept = list(ahead.values_list('pk', flat=True))
+        ahead.filter(status__in=[EventNotification.Status.PENDING, EventNotification.Status.FAILED]).update(
+            status=EventNotification.Status.CANCELLED
+        )
+        chosen.exclude(pk__in=kept).delete()
+        if kept:
+            self.message_user(
+                request,
+                f'Ponechané v zozname, ale nepošlú sa: {len(kept)}. Pripomienku eventu, ktorej čas ešte len príde, by '
+                'worker po zmazaní naplánoval znova.',
+                messages.WARNING,
+            )
+
     @admin.action(description='Odoslať na Discord hneď')
     def send_now(self, request, queryset):
         # a bulk selection never sends a sent or cancelled notification again; at most SEND_NOW_MAX at once – each is

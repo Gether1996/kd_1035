@@ -50,6 +50,10 @@ def default_player_reminders():
     return [EVENING_BEFORE, 180]
 
 
+# a year; no event of the game is longer
+MAX_DURATION_MINUTES = 365 * 24 * 60
+
+
 def is_reminder_minutes(value) -> bool:
     """Whole minutes 0–10080 or EVENING_BEFORE (bool is an int in Python, so it is checked by type)."""
     return type(value) is int and (0 <= value <= MAX_REMINDER_MINUTES or value == EVENING_BEFORE)
@@ -62,7 +66,7 @@ def lead_order(minutes: int) -> int:
 
 def is_minutes_list(value) -> bool:
     """A list of unique reminder times (is_reminder_minutes)."""
-    return isinstance(value, list) and len(set(value)) == len(value) and all(map(is_reminder_minutes, value))
+    return isinstance(value, list) and all(map(is_reminder_minutes, value)) and len(set(value)) == len(value)
 
 
 def validate_player_reminders(value):
@@ -286,7 +290,10 @@ class KingdomEvent(models.Model):
             errors['until'] = 'Dátum je pred prvým začiatkom.'
         if self.irregular and self.repeat_days:
             errors['repeat_days'] = 'Nepravidelný event nemá cyklus – nechaj 0 a pred každým konaním zmeň termín.'
-        if '{end}' in self.message and not self.duration_minutes:
+        if self.duration_minutes > MAX_DURATION_MINUTES:
+            # its end would leave the calendar of the computer and take the whole calendar page down
+            errors['duration_minutes'] = 'Najviac rok (525 600 minút).'
+        elif '{end}' in self.message and not self.duration_minutes:
             errors['message'] = 'Pri trvaní 0 nemá event koniec – odstráň {end} z textu.'
         elif self.starts_at:
             # the generated notification keeps the expanded text ({start} → <t:1760000000:F>)

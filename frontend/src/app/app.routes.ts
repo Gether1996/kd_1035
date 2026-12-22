@@ -3,6 +3,7 @@ import { PREFIXED_LANGS, langReady } from './core/i18n/i18n';
 import { About } from './pages/about/about';
 import { leaveEvaluation } from './pages/evaluation/leave-guard';
 import { Home } from './pages/home/home';
+import { leaveUnsaved } from './core/unsaved';
 import { leaveKvk } from './pages/kvk/leave-guard';
 import { NotFound } from './pages/not-found/not-found';
 import { Privacy } from './pages/privacy/privacy';
@@ -14,7 +15,11 @@ const pages = (): Routes => [
   { path: 'o-nas', component: About },
   // pages with a lot of code of their own are loaded on demand: the initial bundle stays within its 600 kB budget
   // (angular.json); they are prerendered all the same
-  { path: 'kalendar', loadComponent: () => import('./pages/calendar/calendar').then((m) => m.Calendar) },
+  {
+    path: 'kalendar',
+    loadComponent: () => import('./pages/calendar/calendar').then((m) => m.Calendar),
+    canDeactivate: [leaveUnsaved],
+  },
   { path: 'podmienky', component: Terms },
   { path: 'ochrana-udajov', component: Privacy },
   { path: 'ucet', loadComponent: () => import('./pages/account/account').then((m) => m.Account) },
@@ -25,6 +30,7 @@ const pages = (): Routes => [
   {
     path: 'marche',
     loadComponent: () => import('./pages/players-marches/players-marches').then((m) => m.PlayersMarches),
+    canDeactivate: [leaveUnsaved],
   },
   {
     path: 'kvk',
@@ -36,7 +42,11 @@ const pages = (): Routes => [
   // the anonymous forum (Gether 25. 10. 2026): in the account menu, the link works for everyone
   { path: 'forum', loadComponent: () => import('./pages/forum/forum-page').then((m) => m.ForumPage) },
   // the Hall of Fame – approved players (Gether 28. 10. 2026)
-  { path: 'sien-slavy', loadComponent: () => import('./pages/hall/hall-page').then((m) => m.HallPage) },
+  {
+    path: 'sien-slavy',
+    loadComponent: () => import('./pages/hall/hall-page').then((m) => m.HallPage),
+    canDeactivate: [leaveUnsaved],
+  },
   { path: 'hraci', loadComponent: () => import('./pages/players/players-page').then((m) => m.PlayersPage) },
   // the superadmin picks the look of the website (Gether 21. 12. 2026)
   { path: 'dizajn', loadComponent: () => import('./pages/design/design-page').then((m) => m.DesignPage) },

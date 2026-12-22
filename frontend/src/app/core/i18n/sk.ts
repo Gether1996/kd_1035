@@ -80,6 +80,8 @@ export const sk = {
   },
   // a newer version of the site is deployed than the one open in the tab
   update: { text: 'Web má novú verziu.', reload: 'Načítať', close: 'Zavrieť' },
+  signedOut: { text: 'Prihlásenie sa skončilo. Prihlás sa v novej karte, rozpísané tu ostane.', signIn: 'Prihlásiť sa' },
+  leaveUnsaved: 'Máš tu neuložené zmeny. Zahodiť ich?',
   // after signing in, once per version of the terms (shared/terms-gate.ts)
   termsGate: {
     eyebrow: 'Pred pokračovaním',
@@ -1100,8 +1102,9 @@ export const sk = {
     close: 'Zavrieť',
     delete: 'Zmazať event',
     confirmDelete: 'Naozaj zmazať',
-    deleteHint: 'Zmaže aj pripomienky, ktoré si hráči nastavili ({players}). Nedá sa to vrátiť.',
+    deleteHint: 'Zmaže aj pripomienky, ktoré si hráči nastavili ({players}), poznámky k eventu a jeho minulé termíny. Nedá sa to vrátiť.',
     required: 'Povinné.',
+    outOfRange: 'Termín musí byť v budúcnosti, najviac o rok.',
     invalid: 'Neplatná hodnota.',
     failed: 'Nepodarilo sa uložiť – oprav označené polia.',
     error: 'Nepodarilo sa uložiť. Skús to znova.',

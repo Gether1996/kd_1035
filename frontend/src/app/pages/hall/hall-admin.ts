@@ -6,8 +6,10 @@ import { ArmoryData, armoryIndex } from '../../core/armory';
 import { cs } from '../../core/i18n/cs';
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
+import { gone } from '../../core/gone';
 import { sk } from '../../core/i18n/sk';
 import { marchIcon } from '../../core/kvk-api';
+import { UnsavedWork } from '../../core/unsaved';
 import { Icon } from '../../shared/icon';
 import { KeepFocus, focusWhenLost } from '../../shared/keep-focus';
 import { plural } from '../reminders/format';
@@ -179,6 +181,12 @@ export class HallAdmin {
   );
 
   constructor() {
+    inject(UnsavedWork).watch(() =>
+      Object.keys(this.drafts()).some((key) => {
+        const at = key.lastIndexOf('-');
+        return this.unsaved(key.slice(0, at) as HallCategory, Number(key.slice(at + 1)));
+      }),
+    );
     if (isPlatformBrowser(inject(PLATFORM_ID))) void this.load();
   }
 
@@ -424,7 +432,7 @@ export class HallAdmin {
   protected async deleteArchive(id: number): Promise<void> {
     this.confirm.set(null);
     await this.runArchive(`archive-${id}`, async () => {
-      await firstValueFrom(this.http.delete(`/api/hall/archive/${id}/`));
+      await gone(firstValueFrom(this.http.delete(`/api/hall/archive/${id}/`)));
       const index = this.archives().findIndex((a) => a.id === id);
       this.archives.update((list) => list.filter((a) => a.id !== id));
       // the row went with its button: on to the next one

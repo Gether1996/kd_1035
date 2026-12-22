@@ -1,6 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
-import { Injectable, PLATFORM_ID, computed, effect, inject, signal, untracked } from '@angular/core';
+import { DOCUMENT, Injectable, PLATFORM_ID, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { I18n, Lang } from './i18n/i18n';
 
@@ -128,7 +128,35 @@ export class Auth {
     return !!user && (!!user.evaluation_settings || !!user.evaluation_overview || !!user.reviewer || user.is_superuser);
   });
 
+  /** any newer answer about the player (signed out here, signed in again) starts it over */
+  private readonly lost = linkedSignal({ source: () => (this.me.hasValue() ? this.me.value() : null), computation: () => false });
+  /** the server does not know the signed-in player any more (signed out in another tab, an expired session). The page
+   * stays as it is – what is typed would go with it – until the player signs in again in another tab. */
+  readonly signedOut = computed(() => this.lost() && !!this.user());
+  private asking = false;
+
+  /** after a refused request: still signed in? */
+  checkSession(): void {
+    if (this.asking || !this.user()) return;
+    this.asking = true;
+    this.http.get<Me>('/api/auth/me/').subscribe({
+      next: (me) => {
+        this.asking = false;
+        if (me.user && this.lost()) this.me.set(me);
+        this.lost.set(!me.user);
+      },
+      error: () => (this.asking = false),
+    });
+  }
+
   constructor() {
+    if (this.isBrowser) {
+      // back from the tab where the player signed in again
+      const doc = inject(DOCUMENT);
+      doc.addEventListener('visibilitychange', () => {
+        if (doc.visibilityState === 'visible' && this.signedOut()) this.checkSession();
+      });
+    }
     // a language picked while loading goes to the profile once the player is known (nothing for a visitor)
     effect(() => {
       const picked = this.picked();

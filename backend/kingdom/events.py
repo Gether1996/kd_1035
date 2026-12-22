@@ -206,9 +206,19 @@ def replan(event: KingdomEvent, now=None) -> int:
     """After an edit: drops the event's future PENDING reminders and plans them again from the new definition.
 
     Sent, failed and cancelled rows stay (a cancelled reminder is therefore not recreated). Without a webhook the
-    outdated rows are still removed, only nothing new is planned.
+    outdated rows are still removed, only nothing new is planned. A row already due that still waits (Discord is down)
+    goes out with the new name and text, or not at all when its time was taken off; a moved or cancelled run and an
+    event switched off are caught when it is sent (discord.outdated).
     """
     now = now or timezone.now()
     with transaction.atomic():
-        event.notifications.filter(status=EventNotification.Status.PENDING, send_at__gt=now).delete()
+        pending = event.notifications.filter(status=EventNotification.Status.PENDING)
+        pending.filter(send_at__gt=now).delete()
+        for row in pending.filter(occurrence_start__isnull=False, offset_minutes__isnull=False):
+            if row.offset_minutes in (event.reminders or []):
+                fresh = notification_for(event, row.occurrence_start, row.offset_minutes)
+                changes = {name: getattr(fresh, name) for name in ('title', 'message', 'mention_role', 'mention_role_id')}
+            else:
+                changes = {'status': EventNotification.Status.CANCELLED, 'error': 'Čas pripomienky bol zrušený'}
+            pending.filter(pk=row.pk).update(**changes)
         return plan_reminders(now=now, events=KingdomEvent.objects.filter(pk=event.pk))

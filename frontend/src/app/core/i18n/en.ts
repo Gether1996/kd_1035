@@ -83,6 +83,8 @@ export const en: Dict = {
   },
   // a newer version of the site is deployed than the one open in the tab
   update: { text: 'A new version of the site is out.', reload: 'Reload', close: 'Close' },
+  signedOut: { text: 'You are signed out. Sign in again in a new tab – what you typed stays here.', signIn: 'Sign in' },
+  leaveUnsaved: 'You have unsaved changes here. Discard them?',
   // after signing in, once per version of the terms (shared/terms-gate.ts)
   termsGate: {
     eyebrow: 'Before you continue',
@@ -1103,8 +1105,9 @@ export const en: Dict = {
     close: 'Close',
     delete: 'Delete event',
     confirmDelete: 'Really delete',
-    deleteHint: 'Also deletes the reminders players have set ({players}). This cannot be undone.',
+    deleteHint: 'Also deletes the reminders players have set ({players}), the notes to the event and its past dates. This cannot be undone.',
     required: 'Required.',
+    outOfRange: 'The date must be in the future, at most a year ahead.',
     invalid: 'Invalid value.',
     failed: 'Could not save – fix the marked fields.',
     error: 'Could not save. Try again.',

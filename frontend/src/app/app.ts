@@ -1,6 +1,6 @@
 import { ViewportScroller } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DOCUMENT, afterNextRender, effect, inject } from '@angular/core';
-import { NavigationEnd, NavigationStart, Router, RouterOutlet, Scroll } from '@angular/router';
+import { NavigationEnd, NavigationStart, Router, RouterLink, RouterOutlet, Scroll } from '@angular/router';
 import { Auth } from './core/auth';
 import { Design } from './core/design';
 import { I18n, parseUrl } from './core/i18n/i18n';
@@ -15,7 +15,7 @@ import { TermsGate } from './shared/terms-gate';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Header, Footer, Icon, ScrollFx, TermsGate, DesignBar],
+  imports: [RouterLink, RouterOutlet, Header, Footer, Icon, ScrollFx, TermsGate, DesignBar],
   template: `
     <!-- a bare #main belongs to <base href="/">: without the handler it would open the home page -->
     <a class="skip-link" href="#main" (click)="$event.preventDefault(); main.focus()">{{ i18n.t().nav.skip }}</a>
@@ -36,7 +36,13 @@ import { TermsGate } from './shared/terms-gate';
     @defer (when design.tried()) {
       <app-design-bar />
     }
-    @if (update.available() && !update.dismissed()) {
+    @if (auth.signedOut()) {
+      <!-- in a new tab: what is typed on this page stays -->
+      <div class="update-bar" role="alert">
+        <span>{{ i18n.t().signedOut.text }}</span>
+        <a class="pill-btn" [routerLink]="i18n.path('account')" target="_blank">{{ i18n.t().signedOut.signIn }}</a>
+      </div>
+    } @else if (update.available() && !update.dismissed()) {
       <div class="update-bar" role="status">
         <span>{{ i18n.t().update.text }}</span>
         <button type="button" class="pill-btn" (click)="update.reload()">{{ i18n.t().update.reload }}</button>
@@ -52,6 +58,7 @@ import { TermsGate } from './shared/terms-gate';
 export class App {
   protected readonly i18n = inject(I18n);
   protected readonly update = inject(SiteUpdate);
+  protected readonly auth = inject(Auth);
   protected readonly design = inject(Design);
 
   constructor() {
@@ -132,7 +139,7 @@ export class App {
     // saves the profile too – Auth.followLang – so they only disagree when that failed). The browser remembers it like the switch, so the next visit starts in it at once
     // (above); this first time the page loads again in that language – a router navigation started while the page
     // still hydrates never finished
-    const auth = inject(Auth);
+    const auth = this.auth;
     let followed = false;
     effect(() => {
       if (followed || !auth.ready()) return;

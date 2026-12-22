@@ -9,6 +9,7 @@ import { cs } from '../../core/i18n/cs';
 import { sk } from '../../core/i18n/sk';
 import { March } from '../../core/kvk-api';
 import { PLAYERS_TEXTS } from '../players/texts';
+import { UnsavedWork } from '../../core/unsaved';
 import { Marches } from './marches';
 import { PlayersAdmin } from '../players/players-admin';
 
@@ -449,6 +450,14 @@ describe('Marches', () => {
     pencil().click();
     await tick(fixture);
     expect(document.activeElement?.classList.contains('march__title')).toBe(true);
+    // leaving the page asks only once something is changed in the form
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const work = TestBed.inject(UnsavedWork);
+    expect(work.canLeave()).toBe(true);
+    fixture.componentInstance['update']({ ...fixture.componentInstance['draft']()!, primary: 'Attila' });
+    await tick(fixture);
+    expect(work.canLeave()).toBe(false);
+    confirm.mockRestore();
     el.querySelector<HTMLElement>('.march--editing .form__actions .pill-btn--quiet')!.click();
     await tick(fixture);
     expect(document.activeElement).toBe(pencil());

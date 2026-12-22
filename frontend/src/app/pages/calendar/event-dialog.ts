@@ -78,6 +78,8 @@ export class EventDialog {
   readonly changed = output<{ id: number; offsets: number[] | null }>();
   /** the channel tab: @everyone switched for this event */
   readonly everyone = output<{ id: number; on: boolean }>();
+  /** the switch was not saved */
+  readonly everyoneFailed = input(false);
   /** superuser: the event as managed (its types of runs), null = not loaded or not a superuser */
   readonly managed = input<ManagedEvent | null>(null);
   /** superuser: open the event editor / the date of an irregular event */

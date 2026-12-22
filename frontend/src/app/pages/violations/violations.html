@@ -90,7 +90,7 @@
                 <button type="button" class="pill-btn pill-btn--quiet" (click)="addLevel()"><svg appIcon="plus"></svg>{{ x.rules.addLevel }}</button>
               }
               <span class="rules__spacer"></span>
-              <button type="button" class="pill-btn pill-btn--quiet" (click)="editing.set(false)">{{ x.rules.cancel }}</button>
+              <button type="button" class="pill-btn pill-btn--quiet" (click)="editing.set(false); rulesState.set(null)">{{ x.rules.cancel }}</button>
               <button type="submit" class="btn btn--gold" [disabled]="savingRules()">{{ x.rules.save }}</button>
             </div>
           </form>

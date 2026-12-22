@@ -30,6 +30,7 @@ Stav k **10. 10. 2026** (v1.6.3, po 6. kole agentov). Kritik v 5. aj 6. kole uvi
 ## 5. Rozhodnutia, ktoré čakajú na teba
 
 - **Priestupok zmazaný uprostred série strikov:** keď hráč porušuje pravidlá tak často, že sa strike nestihne vynulovať, a prvý priestupok série je starší než „Uchovať priestupky“ (predvolene 365 dní), worker ho zmaže a z 3. striku sa stane 2. S predvolenými pravidlami treba rok bez prestávky, s krátkym uchovávaním stačia týždne. Oprava = priestupky platnej série nemazať, kým strike platí, čiže ich uchovať dlhšie, než dnes sľubuje Ochrana údajov (zmena textu a dátumu) – áno/nie.
+- **Discord odpovie 500/502/504 na správu do kanála:** dnes sa posiela znova (`docs/eventy.md`), lebo väčšinou neprešla. Zriedka však prejsť mohla a @everyone by prišlo dvakrát. Druhá možnosť je neopakovať ju, potom sa však správa pri výpadku Discordu stratí. Odporúčame nechať tak – áno/nie.
 - **CI pre KD 2492:** workflow ho len zostaví. Autopilot do `.github/` nesiaha – navrhuje pridať po builde krátku kontrolu HTML (`lang="en"`, žiadne `/cz`, žiadne „1035“) – áno/nie.
 - **Staré záznamy v histórii adminu** o poznámkach k eventom a archívoch Siene slávy (spred v1.76.7) môžu obsahovať mená hráčov, vidíš ich len ty. Nové už nevznikajú; staré môže zmazať migrácia – áno/nie.
 - **Týždenný prehľad eventov na Discorde** (napr. pondelok 9:00) – áno/nie.

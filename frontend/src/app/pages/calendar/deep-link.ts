@@ -46,6 +46,11 @@ export function validDay(value: string | undefined | null): DayKey | null {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value ? value : null;
 }
 
+/** Whether a run starts on `day` (the kingdom's days). */
+export function startsOn(item: Occurrence, day: DayKey): boolean {
+  return dayKey(new Date(item.start), KINGDOM_ZONE) === day;
+}
+
 /** Whether a run takes place on `day` (the kingdom's days, from its start to its exact end). */
 export function runsOn(item: Occurrence, day: DayKey): boolean {
   const first = dayKey(new Date(item.start), KINGDOM_ZONE);

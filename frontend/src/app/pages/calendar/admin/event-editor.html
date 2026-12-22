@@ -1,7 +1,7 @@
 @let a = t();
 @let k = kind();
 
-<dialog #dialog class="modal modal--wide" aria-labelledby="editor-title" (close)="closed.emit()">
+<dialog #dialog class="modal modal--wide" aria-labelledby="editor-title" (cancel)="discard($event)" (close)="closed.emit()">
   <form class="modal__body" novalidate (submit)="save($event)">
     <header class="modal__head">
       <app-event-icon class="editor__pic" [src]="iconUrl()" [name]="title()" />
@@ -9,7 +9,7 @@
         <h2 class="modal__title" id="editor-title">{{ title() }}</h2>
         <p class="modal__eyebrow">{{ event() ? a.editTitle : a.newTitle }}</p>
       </div>
-      <button type="button" class="modal__close" [attr.aria-label]="a.close" (click)="close()">
+      <button type="button" class="modal__close" [attr.aria-label]="a.close" (click)="discard()">
         <svg appIcon="x"></svg>
       </button>
     </header>
@@ -401,7 +401,7 @@
         </div>
       }
       <div class="actions__main">
-        <button type="button" class="pill-btn pill-btn--quiet" (click)="close()">
+        <button type="button" class="pill-btn pill-btn--quiet" (click)="discard()">
           {{ a.cancel }}
         </button>
         <button type="submit" class="btn btn--gold" [disabled]="busy()">

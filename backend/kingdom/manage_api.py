@@ -7,6 +7,8 @@ rest of the site's API. Every change that alters the schedule plans the Discord 
 """
 
 import copy
+import functools
+import re
 from datetime import UTC, datetime, timedelta
 
 from django.conf import settings
@@ -14,7 +16,7 @@ from django.core.exceptions import NON_FIELD_ERRORS
 from django.core.exceptions import ValidationError as ModelValidationError
 from django.db.models import Count
 from django.shortcuts import get_object_or_404
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.utils.dateparse import parse_datetime
 from django.views.decorators.cache import never_cache
 from rest_framework import serializers, status
@@ -24,13 +26,74 @@ from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
 from rest_framework.settings import api_settings
 
+from config import site
 from guides.models import Guide
 
 from . import event_icons, events, history
 from .admin import plan_fields
 from .event_templates import NOT_PLANNED
-from .models import REMINDER_CHOICES, EventRun, KingdomEvent
+from .models import REMINDER_CHOICES, TWIN_EVENT_ERROR, EventRun, KingdomEvent, discord_id_validator
 from .views import iso, variant_data
+
+
+# the models' and this file's reasons in English: on a website without Slovak the calendar shows them to the superadmin
+# (the admin itself stays in Slovak); numbers inside are kept
+ENGLISH = [
+    ('Vyber aspoň jednu pripomienku alebo vypni posielanie na Discord.', 'Pick at least one reminder or turn off Discord.'),
+    ('Dátum a čas v ISO 8601 s časovým pásmom.', 'Enter a valid date and time.'),
+    ('Termín musí byť v budúcnosti, najviac o rok.', 'The date must be in the future, at most a year ahead.'),
+    ('Event v tomto čase nezačína.', 'The event does not start at this time.'),
+    ('Vyber typ tohto eventu.', 'Pick a type of this event.'),
+    ('Dátum je pred prvým začiatkom.', 'The date is before the first start.'),
+    (
+        'Nepravidelný event nemá cyklus – nechaj 0 a pred každým konaním zmeň termín.',
+        'An irregular event has no cycle – keep 0 and set the date before every run.',
+    ),
+    ('Najviac rok (525 600 minút).', 'At most a year (525,600 minutes).'),
+    (
+        'Pri trvaní 0 nemá event koniec – odstráň {end} z textu.',
+        'With a duration of 0 the event has no end – take {end} out of the text.',
+    ),
+    (
+        r'Po doplnení časov je text dlhší ako (\d+) znakov – skráť ho.',
+        r'With the times filled in the text is longer than \1 characters – shorten it.',
+    ),
+    (
+        r'Najviac (\d+) rôznych čísel od 0 do (\d+) \(minúty\) alebo (-?\d+) \(deň vopred o 18:00\).',
+        r'At most \1 different numbers from 0 to \2 (minutes) or \3 (the day before at 18:00).',
+    ),
+    (TWIN_EVENT_ERROR, 'An active event with the same name and first start already exists – change the name or the time.'),
+    (discord_id_validator.message, 'Digits only (Developer Mode → right click → Copy ID).'),
+]
+
+
+def in_english(detail):
+    if isinstance(detail, dict):
+        return {key: in_english(value) for key, value in detail.items()}
+    if isinstance(detail, list):
+        return [in_english(value) for value in detail]
+    for slovak, english in ENGLISH:
+        if detail == slovak:
+            return english
+        if '\\d' in slovak and (match := re.fullmatch(slovak, detail)):
+            return match.expand(english)
+    return detail
+
+
+def in_site_language(view):
+    """The reasons of a refused change in the language of the website: Slovak, or English where there is no Slovak."""
+
+    @functools.wraps(view)
+    def wrapped(*args, **kwargs):
+        if 'sk' in site.langs():
+            return view(*args, **kwargs)
+        with translation.override('en'):  # the framework's own messages
+            try:
+                return view(*args, **kwargs)
+            except ValidationError as error:
+                raise ValidationError(in_english(error.detail)) from error
+
+    return wrapped
 
 
 class IsSuperuser(BasePermission):
@@ -97,7 +160,7 @@ class EventSerializer(serializers.ModelSerializer):
         for key, value in attrs.items():
             setattr(event, key, value)
         if event.notify_discord and not event.reminders:
-            raise ValidationError({'reminders': 'Vyber aspoň jednu pripomienku alebo vypni posielanie na Discord.'})
+            raise ValidationError({'reminders': ['Vyber aspoň jednu pripomienku alebo vypni posielanie na Discord.']})
         try:
             event.clean()
         except ModelValidationError as error:
@@ -150,6 +213,7 @@ def answer(event: KingdomEvent, code=status.HTTP_200_OK) -> Response:
 @never_cache
 @api_view(['GET', 'POST'])
 @permission_classes([IsSuperuser])
+@in_site_language
 def event_list(request):
     """GET: all events (inactive drafts too) and what the editor offers; POST: a new event."""
     if request.method == 'POST':
@@ -184,6 +248,7 @@ def event_list(request):
 @never_cache
 @api_view(['GET', 'PATCH', 'DELETE'])
 @permission_classes([IsSuperuser])
+@in_site_language
 def event_detail(request, pk):
     event = get_object_or_404(managed_events(), pk=pk)
     if request.method == 'DELETE':
@@ -200,6 +265,7 @@ def event_detail(request, pk):
 @never_cache
 @api_view(['PUT', 'DELETE'])
 @permission_classes([IsSuperuser])
+@in_site_language
 def irregular_date(request, pk):
     """PUT {start: ISO 8601}: the next date of an irregular event (it replaces the one set before);
     DELETE: no date (players keep their choice for the next one). Discord reminders are planned again."""
@@ -212,9 +278,9 @@ def irregular_date(request, pk):
         except ValueError:  # well-formed, but no such day or hour
             start = None
         if not start or not timezone.is_aware(start):
-            raise ValidationError({'start': 'Dátum a čas v ISO 8601 s časovým pásmom.'})
+            raise ValidationError({'start': ['Dátum a čas v ISO 8601 s časovým pásmom.']})
         if start <= now or start > now + timedelta(days=366):
-            raise ValidationError({'start': 'Termín musí byť v budúcnosti, najviac o rok.'})
+            raise ValidationError({'start': ['Termín musí byť v budúcnosti, najviac o rok.']})
         event.starts_at = start.astimezone(UTC)
     elif planned(event, now):
         event.starts_at = unplanned(event)
@@ -232,6 +298,7 @@ def irregular_date(request, pk):
 @never_cache
 @api_view(['PUT', 'DELETE'])
 @permission_classes([IsSuperuser])
+@in_site_language
 def run_variant(request, pk):
     """PUT {start: ISO 8601, variant: id}: the type of the run starting at `start` (it replaces the one set before);
     DELETE {start}: the run has no type again. Answers {start, variant: id | null}."""
@@ -242,16 +309,16 @@ def run_variant(request, pk):
     except ValueError:  # well-formed, but no such day or hour
         start = None
     if not start or not timezone.is_aware(start):
-        raise ValidationError({'start': 'Dátum a čas v ISO 8601 s časovým pásmom.'})
+        raise ValidationError({'start': ['Dátum a čas v ISO 8601 s časovým pásmom.']})
     start = start.astimezone(UTC)
     if next(events.occurrences(event, start, start + timedelta(microseconds=1)), None) != start:
-        raise ValidationError({'start': 'Event v tomto čase nezačína.'})
+        raise ValidationError({'start': ['Event v tomto čase nezačína.']})
     if request.method == 'DELETE':
         EventRun.objects.filter(event=event, start=start).delete()
         return Response({'start': iso(start), 'variant': None})
     chosen = data.get('variant')
     variant = event.variants.filter(pk=chosen).first() if type(chosen) is int else None
     if not variant:
-        raise ValidationError({'variant': 'Vyber typ tohto eventu.'})
+        raise ValidationError({'variant': ['Vyber typ tohto eventu.']})
     EventRun.objects.update_or_create(event=event, start=start, defaults={'variant': variant})
     return Response({'start': iso(start), 'variant': variant.pk})

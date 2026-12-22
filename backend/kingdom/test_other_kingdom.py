@@ -1,5 +1,6 @@
 """What another, English-only kingdom's website sends to Discord and to calendars (Gether 22. 12. 2026)."""
 
+import json
 import re
 from datetime import UTC, date, datetime, timedelta
 from importlib import import_module
@@ -9,6 +10,7 @@ from unittest import mock
 from django.apps import apps
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
+from django.utils import timezone
 
 from accounts.hall import forts_payload
 from accounts.notices import over_cap_text
@@ -29,6 +31,36 @@ START = datetime(2026, 12, 12, 19, tzinfo=UTC)
 class EnglishKingdomTests(TestCase):
     def event(self, **fields) -> KingdomEvent:
         return KingdomEvent.objects.create(name_sk='Lov na draka', name_en='Dragon hunt', starts_at=START, **fields)
+
+    def test_reasons_of_a_refused_event_are_english(self):
+        self.client.force_login(User.objects.create_superuser('gether', password='x'))
+        start = timezone.now() + timedelta(days=3)
+        event = KingdomEvent.objects.create(name_sk='Ruins', starts_at=start, irregular=True)
+        url = f'/api/events/manage/{event.pk}/'
+        for values in (
+            {'notify_discord': True, 'reminders': []},
+            {'reminders': [-5]},
+            {'player_reminders': [99999]},
+            {'mention_role_id': 'abc'},
+            {'until': '2020-01-01'},
+            {'repeat_days': 7},
+            {'duration_minutes': 2_000_000},
+            {'duration_minutes': 0, 'message': 'Ends {end}'},
+            {'duration_minutes': 'x'},
+            {'message': 'x' * 3400},
+            {'message': '{start}' * 400},
+        ):
+            with self.subTest(values=values):
+                refused = self.client.patch(url, values, content_type='application/json')
+                self.assertEqual(refused.status_code, 400)
+                self.assertNotRegex(json.dumps(refused.json(), ensure_ascii=False), SLOVAK_OR_CZECH)
+        twin = {'name_sk': 'Ruins', 'name_en': 'Ruins', 'starts_at': start.isoformat()}
+        refused = self.client.post('/api/events/manage/', twin, content_type='application/json')
+        self.assertIn('already exists', str(refused.json()))
+        for value in ('2020-01-01T00:00:00Z', 'x'):
+            refused = self.client.put(f'{url}date/', {'start': value}, content_type='application/json')
+            # a list like every other reason: the calendar shows its first sentence
+            self.assertRegex(refused.json()['start'][0], '^(The date|Enter)')
 
     def test_the_standard_text_is_english_whatever_language_it_was_saved_in(self):
         before = START - timedelta(minutes=15)

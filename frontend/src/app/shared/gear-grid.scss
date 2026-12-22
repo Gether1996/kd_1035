@@ -16,9 +16,11 @@
   list-style: none;
 }
 
+// the squares overlap: only the diamond in them takes the mouse, else the later square covers its neighbours
 .gear__cell {
   position: relative;
   min-width: 0;
+  pointer-events: none;
 }
 
 // rows / columns of the lattice (row-start / column-start / row-end / column-end)
@@ -61,6 +63,7 @@
   --frame: 3px;
   position: absolute;
   inset: 3%;
+  pointer-events: auto;
   display: grid;
   place-items: center;
   padding: 0;

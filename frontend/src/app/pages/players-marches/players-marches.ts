@@ -23,6 +23,7 @@ import { MARCH_KINDS, MarchKind, marchHasProblem } from '../../core/kvk-api';
 import { MarchCommander, MarchesApi, PlayerMarches, marchCommandersUrl } from '../../core/marches-api';
 import { Seo } from '../../core/seo';
 import { CommanderFilter, marchCommanders } from '../../shared/commander-filter';
+import { UnsavedWork } from '../../core/unsaved';
 import { Icon } from '../../shared/icon';
 import { MarchBuild } from '../../shared/march-build';
 import { PageHeader } from '../../shared/page-header';
@@ -62,6 +63,7 @@ export class PlayersMarches {
 
   protected readonly i18n = inject(I18n);
   private readonly router = inject(Router);
+  private readonly unsaved = inject(UnsavedWork);
   /** the player's marches with their equipment and armaments – "Moje marche" merged into it (Gether 12. 10. 2026) */
   protected readonly account = computed(() => this.tab() === 'ucet' && !this.hrac());
   protected readonly mine = computed(() => this.tab() !== 'hraci' && !this.account() && !this.hrac());
@@ -163,6 +165,8 @@ export class PlayersMarches {
   }
 
   protected showTab(tab: 'hraci' | 'ucet' | null): void {
+    const open = this.mine() ? null : this.account() ? 'ucet' : 'hraci';
+    if (tab !== open && !this.unsaved.canLeave()) return;
     // back on the players' marches after editing the own ones: the list asks again
     if (tab === 'hraci' && (this.mine() || this.account()) && !this.data.isLoading()) this.data.reload();
     // merged: the tabs keep ?cmd= and the commander keeps ?tab=; ?hrac= belongs to the players' tab, it would keep it open

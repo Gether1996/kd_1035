@@ -1,4 +1,4 @@
-import { provideHttpClient, withFetch, withXsrfConfiguration } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptors, withXsrfConfiguration } from '@angular/common/http';
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import {
@@ -11,6 +11,7 @@ import {
 } from '@angular/router';
 import { routes } from './app.routes';
 import { I18n } from './core/i18n/i18n';
+import { sessionWatch } from './core/session-watch';
 
 const leaf = (s: ActivatedRouteSnapshot): ActivatedRouteSnapshot => (s.firstChild ? leaf(s.firstChild) : s);
 
@@ -20,7 +21,11 @@ export const appConfig: ApplicationConfig = {
     // the dictionary of the page's language before the first render (prerender and hydration show the same text)
     provideAppInitializer(() => inject(I18n).ready()),
     // Django's CSRF cookie → header on POST/DELETE (logout, deleting the account)
-    provideHttpClient(withFetch(), withXsrfConfiguration({ cookieName: 'csrftoken', headerName: 'X-CSRFToken' })),
+    provideHttpClient(
+      withFetch(),
+      withXsrfConfiguration({ cookieName: 'csrftoken', headerName: 'X-CSRFToken' }),
+      withInterceptors([sessionWatch]),
+    ),
     provideClientHydration(withEventReplay()),
     provideRouter(
       routes,

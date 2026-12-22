@@ -58,6 +58,11 @@ class IrregularDateTests(TestCase):
             self.assertEqual(self.client.delete(date_url(self.silk)).status_code, 403)
         self.assertEqual(KingdomEvent.objects.get(pk=self.silk.pk).starts_at, utc(2026, 10, 1, 18))
 
+    def test_impossible_values_are_refused(self, _now):
+        for values in ({'reminders': [[60]]}, {'player_reminders': [{}]}, {'duration_minutes': 2_000_000_000}):
+            answer = self.client.patch(f'{LIST}{self.silk.pk}/', values, content_type='application/json')
+            self.assertEqual((answer.status_code, list(answer.json())), (400, list(values)), values)
+
     def test_list_has_every_event_and_what_the_editor_needs(self, _now):
         KingdomEvent.objects.create(name_sk='Ruiny', starts_at=utc(2026, 10, 10, 18), repeat_days=7)
         KingdomEvent.objects.create(name_sk='Staré', starts_at=utc(2026, 10, 1), irregular=True, is_active=False)

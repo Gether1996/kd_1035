@@ -182,13 +182,15 @@
           <!-- first visit: three steps instead of an empty box -->
           <div class="mine__empty">
             <p>{{ channel() ? ch.mineEmpty : r.mineEmpty }}</p>
-            <ol class="steps" [hidden]="channel()">
-              @for (step of r.steps; track step; let i = $index) {
-                <li class="steps__item">
-                  <span class="steps__num" aria-hidden="true">{{ i + 1 }}</span>{{ step }}
-                </li>
-              }
-            </ol>
+            @if (!channel()) {
+              <ol class="steps">
+                @for (step of r.steps; track step; let i = $index) {
+                  <li class="steps__item">
+                    <span class="steps__num" aria-hidden="true">{{ i + 1 }}</span>{{ step }}
+                  </li>
+                }
+              </ol>
+            }
           </div>
         }
         @if (stopFailed()) {
@@ -290,7 +292,8 @@
     [now]="now()"
     [remind]="remind()"
     [onAccount]="true"
-    (closed)="closeEvent()"
+    [everyoneFailed]="everyoneFailed()"
+    (closed)="closeEvent(); everyoneFailed.set(false)"
     (changed)="changed($event.id, $event.offsets)"
     (everyone)="setEveryone($event.id, $event.on)"
   />

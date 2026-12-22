@@ -70,6 +70,21 @@ class ChannelApiTests(TestCase):
         self.assertEqual((rows['Skrytý']['id'], rows['Skrytý']['everyone']), (hidden.pk, False))
         self.assertIn(15, rows['20 GH']['offered'])
 
+    def test_a_change_beside_another_one_keeps_it(self, _now):
+        self.login()
+        real = KingdomEvent.save
+
+        def meanwhile(event, *args, **kwargs):
+            # @everyone was taken off by another request between the read and the save of this one
+            KingdomEvent.objects.filter(pk=event.pk).update(mention_everyone=False)
+            real(event, *args, **kwargs)
+
+        KingdomEvent.objects.filter(pk=self.gh.pk).update(mention_everyone=True)
+        with mock.patch.object(KingdomEvent, 'save', meanwhile):
+            self.assertEqual(self.call('put', self.url, {'offsets': [10]}).status_code, 200)
+        self.gh.refresh_from_db()
+        self.assertEqual((self.gh.mention_everyone, self.gh.reminders), (False, [10]))
+
     def test_the_tab_knows_that_the_channel_was_on_before(self, _now):
         """@everyone is only suggested for the first switch-on, also after a reload of the page."""
         self.login()

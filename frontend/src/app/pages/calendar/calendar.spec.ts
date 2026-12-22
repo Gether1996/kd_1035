@@ -294,6 +294,28 @@ describe('Calendar', () => {
     expect(dialog()!.querySelector('.export')).toBeNull();
   });
 
+  describe('an event of every day', () => {
+    // around the clock: a run ends the moment the next one starts (02:00 in Bratislava)
+    const day = (n: number) => `2026-10-${String(n).padStart(2, '0')}T00:00:00Z`;
+    const runs = [6, 7, 8, 9, 10].map((n) => ({ ...MGE, id: 21, name_sk: 'Denný', start: day(n), end: day(n + 1), repeat_days: 1 }));
+    const data = { ...DATA, occurrences: runs, irregular: [] };
+
+    it('opens the run going on now, not the first of the month', async () => {
+      await render({ login_enabled: false, user: null }, data);
+      const daily = el().querySelectorAll<HTMLButtonElement>('.strip .pill-event');
+      expect(daily.length).toBe(1);
+      await open(daily[0]);
+      expect(dialog()?.textContent).toContain('8. 10.');
+      expect(dialog()?.textContent).not.toContain('6. 10.');
+    });
+
+    it('a link to a day opens the run starting that day, not the one ending that morning', async () => {
+      await render({ login_enabled: false, user: null }, data, { query: { event: '21', on: '2026-10-09' } });
+      expect(dialog()?.textContent).toContain('9. 10.');
+      expect(dialog()?.textContent).not.toContain('8. 10.');
+    });
+  });
+
   it('a link with ?event= and ?on= opens that month and the run on that day, and keeps both while it is open', async () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     // MGE again in November: the link from the home page names the day of the run

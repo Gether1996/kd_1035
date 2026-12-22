@@ -17,6 +17,7 @@ import { emptyParts, hasBuild } from '../../core/armory';
 import { I18n } from '../../core/i18n/i18n';
 import { March, REQUIRED_STATS, marchHasProblem } from '../../core/kvk-api';
 import { MarchCommander, MarchesApi, OwnMarches, marchCommandersUrl } from '../../core/marches-api';
+import { UnsavedWork } from '../../core/unsaved';
 import { Icon } from '../../shared/icon';
 import { KeepFocus } from '../../shared/keep-focus';
 import { ArmyDraft, ArmyError, MarchFields, armyDraft, armyError } from '../../shared/march-fields';
@@ -110,7 +111,14 @@ export class Marches {
   /** a new march can be added once nothing is being edited */
   protected readonly canAdd = computed(() => !this.draft() && this.marches().length < this.max());
 
+  /** what the opened form started with */
+  private untouched = '';
+
   constructor() {
+    inject(UnsavedWork).watch(() => {
+      const draft = this.draft();
+      return !!draft && JSON.stringify({ ...draft, id: null }) !== this.untouched;
+    });
     // the marches changed on another device: an old card opened here would save its old equipment over the new one
     reloadOnReturn(() => {
       if (!this.draft() && !this.busy() && !this.buildEditor().isOpen()) this.data.reload();
@@ -154,6 +162,7 @@ export class Marches {
   }
 
   private start(draft: Draft): void {
+    this.untouched = JSON.stringify({ ...draft, id: null });
     this.draft.set(draft);
     this.draftError.set(null);
     this.armed.set(null);

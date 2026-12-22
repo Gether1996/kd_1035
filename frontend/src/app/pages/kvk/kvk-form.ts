@@ -204,6 +204,7 @@ export class KvkForm {
   protected readonly confirmWithdraw = signal<Key | null>(null);
   /** a second click must not withdraw the sign-up that moves up meanwhile */
   protected readonly withdrawing = signal(false);
+  protected readonly withdrawFailed = signal(false);
 
   /**
    * Unsaved changes (3. 11. 2026): a form on screen differs from its saved sign-up (a new one from the empty form and
@@ -347,6 +348,8 @@ export class KvkForm {
 
   /** the pencil: the form of the sign-up shown */
   protected edit(): void {
+    this.formError.set(null);
+    this.withdrawFailed.set(false);
     this.editing.set(this.key());
   }
 
@@ -460,7 +463,7 @@ export class KvkForm {
     const signup = this.signup();
     if (!signup || this.withdrawing()) return;
     this.withdrawing.set(true);
-    this.formError.set(null);
+    this.withdrawFailed.set(false);
     try {
       await this.api.withdraw(role, slot, signup.id);
       this.confirmWithdraw.set(null);
@@ -478,7 +481,7 @@ export class KvkForm {
       this.changed.emit();
       focusWhenLost(this.environment, () => [document.getElementById('kvk-form-title')]);
     } catch {
-      this.formError.set('failed');
+      this.withdrawFailed.set(true);
     } finally {
       this.withdrawing.set(false);
     }

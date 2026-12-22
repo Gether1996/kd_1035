@@ -180,6 +180,9 @@ export class DateDialog {
       this.error.set(this.t().invalid);
       return;
     }
+    // the server's rule (manage_api.irregular_date), said in the language of the page
+    const ahead = new Date(start).getTime() - Date.now();
+    if (ahead <= 0 || ahead > 366 * 86_400_000) return this.error.set(this.t().outOfRange);
     await this.run(() => this.api.setDate(chosen.id, start));
   }
 

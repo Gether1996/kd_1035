@@ -29,7 +29,7 @@ import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { repeatLabel } from '../reminders/format';
 import { DateDialog } from './admin/date-dialog';
-import { eventLink, eventParams, runsOn, validDay } from './deep-link';
+import { eventLink, eventParams, runsOn, startsOn, validDay } from './deep-link';
 import { EventEditor } from './admin/event-editor';
 import { EventsPanel } from './admin/events-panel';
 import { EventDialog, RemindState } from './event-dialog';
@@ -129,10 +129,14 @@ export class Calendar {
   );
   /** the same daily event on every day says little – listed once above the grid */
   protected readonly daily = computed(() => {
-    const seen = new Set<number>();
-    return this.inMonth(this.all().filter(isDaily)).filter(
-      (o) => !seen.has(o.id) && seen.add(o.id),
-    );
+    const now = this.now()?.getTime() ?? 0;
+    // of each event the run that runs now or comes next (its dialog, link and calendar export), else the month's last
+    const shown = new Map<number, Occurrence>();
+    for (const o of this.inMonth(this.all().filter(isDaily))) {
+      const before = shown.get(o.id);
+      if (!before || Date.parse(before.end ?? before.start) <= now) shown.set(o.id, o);
+    }
+    return [...shown.values()];
   });
   private readonly dated = computed(() => this.all().filter((o) => !isDaily(o)));
   protected readonly weeks = computed<Week[]>(() => layoutWeeks(this.weekRows(), this.dated()));
@@ -248,7 +252,8 @@ export class Calendar {
         const now = Date.now();
         const runs = id ? this.all().filter((o) => o.id === id) : [];
         const item =
-          (day ? runs.find((o) => runsOn(o, day)) : undefined) ??
+          // the run starting that day before one that only ends then (like the backend's run_on)
+          (day ? (runs.find((o) => startsOn(o, day)) ?? runs.find((o) => runsOn(o, day))) : undefined) ??
           runs.find((o) => Date.parse(o.end ?? o.start) > now) ??
           this.irregular()
             .filter((e) => e.id === id)

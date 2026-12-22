@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
@@ -79,5 +79,21 @@ describe('DateDialog – the dates an irregular event had (Gether 7. 11. 2026)',
     expect(text(el.querySelector('.history__dates'))).toBe('9. 10. 2026');
     expect(el.querySelector('.history__every')).toBeNull();
     expect(el.querySelector('.history__guess')).toBeNull();
+  });
+
+  it('a past day or one over a year ahead is refused at once, in a sentence', () => {
+    const { fixture, el } = render(null);
+    const day = el.querySelector<HTMLInputElement>('#date-day')!;
+    const save = (value: string) => {
+      day.value = value;
+      day.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      el.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+      fixture.detectChanges();
+      return text(el.querySelector('.error'));
+    };
+    expect(save('2020-01-01')).toBe('Termín musí byť v budúcnosti, najviac o rok.');
+    expect(save(`${new Date().getFullYear() + 2}-01-01`)).toBe('Termín musí byť v budúcnosti, najviac o rok.');
+    TestBed.inject(HttpTestingController).verify(); // nothing sent
   });
 });

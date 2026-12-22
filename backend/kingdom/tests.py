@@ -77,6 +77,47 @@ class DiscordTests(TestCase):
         self.assertIsNotNone(due.sent_at)
         self.assertEqual(later.status, EventNotification.Status.PENDING)
 
+    def planned(self, reminders, lead=timedelta(minutes=12)):
+        """An event starting in `lead` with its reminders planned long ago and none sent (the worker was down)"""
+        start = (timezone.now() + lead).replace(microsecond=0)
+        event = KingdomEvent.objects.create(
+            name_sk='Silk Road',
+            message='{name} {relative}',
+            starts_at=start,
+            reminders=reminders,
+            notify_discord=True,
+            mention_everyone=True,
+        )
+        events.plan_reminders(now=start - timedelta(hours=30), events=KingdomEvent.objects.filter(pk=event.pk))
+        return event
+
+    def test_after_an_outage_one_message_of_a_run_not_two(self):
+        event = self.planned([60, 15])
+        with mock.patch.object(discord, 'post') as post:
+            self.assertEqual(discord.send_due(), 1)
+        self.assertEqual(post.call_args.args[0].offset_minutes, 15)
+        states = dict(event.notifications.values_list('offset_minutes', 'status'))
+        self.assertEqual(states, {60: EventNotification.Status.CANCELLED, 15: EventNotification.Status.SENT})
+        self.assertEqual(events.plan_reminders(), 0)  # the dropped one is not planned again
+
+    def test_a_text_edited_by_hand_still_goes_out_beside_the_other(self):
+        event = self.planned([60, 15])
+        event.notifications.filter(offset_minutes=60).update(message='Prineste gemy')
+        with mock.patch.object(discord, 'post') as post:
+            self.assertEqual(discord.send_due(), 2)
+        self.assertEqual(post.call_count, 2)
+
+    def test_an_edit_reaches_a_message_that_waits_for_discord(self):
+        event = self.planned([60, 15])
+        event.name_sk, event.reminders = 'Silk Road II', [15]
+        event.save()
+        events.replan(event)
+        with mock.patch.object(discord, 'post') as post:
+            self.assertEqual(discord.send_due(), 1)
+        self.assertEqual(post.call_args.args[0].title, 'Silk Road II')
+        self.assertIn('Silk Road II', discord.message_text(post.call_args.args[0]))
+        self.assertEqual(event.notifications.get(offset_minutes=60).status, EventNotification.Status.CANCELLED)
+
     def test_failure_is_stored(self):
         n = self.make()
         with mock.patch.object(discord, 'post', side_effect=discord.DiscordError('boom')):
@@ -888,6 +929,27 @@ class EventNotificationAdminTests(TestCase):
         return self.client.post(
             self.url, {'action': action, '_selected_action': [str(n.pk) for n in rows]}, follow=True
         )
+
+    @override_settings(DISCORD_WEBHOOK_URL='https://discord.test/hook')
+    def test_a_deleted_reminder_of_an_event_is_not_planned_again(self):
+        event = KingdomEvent.objects.create(
+            name_sk='Ruiny', starts_at=timezone.now() + timedelta(hours=5), reminders=[60, 30, 15], notify_discord=True
+        )
+        self.assertEqual(events.plan_reminders(), 3)
+        by = {n.offset_minutes: n for n in event.notifications.all()}
+        by[30].status = Status.SENT  # "Odoslať hneď" ahead of its time
+        by[30].save()
+        written = self.make(Status.PENDING)
+        self.client.post(f'{self.url}{by[60].pk}/delete/', {'post': 'yes'})
+        rows = [by[30], by[15], written]
+        data = {'action': 'delete_selected', '_selected_action': [str(n.pk) for n in rows], 'post': 'yes'}
+        page = self.client.post(f'{self.url}?status__exact=pending', data, follow=True)
+        self.assertEqual(page.status_code, 200)
+        self.client.post(self.url, data)
+        self.assertEqual(events.plan_reminders(), 0)
+        states = dict(event.notifications.values_list('offset_minutes', 'status'))
+        self.assertEqual(states, {60: Status.CANCELLED, 30: Status.SENT, 15: Status.CANCELLED})
+        self.assertFalse(EventNotification.objects.filter(pk=written.pk).exists())
 
     def form_data(self, send_at, **kwargs):
         local = timezone.localtime(send_at)

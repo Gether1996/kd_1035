@@ -92,23 +92,29 @@ def channel(request):
 def channel_event(request, pk):
     event = get_object_or_404(KingdomEvent.objects.filter(is_active=True), pk=pk)
     before = (event.notify_discord, list(event.reminders or []))
+    # only what this request changes: switched on and @everyone taken off right after it, both must hold
+    changed = {'channel_used', 'updated_at'}
     if request.method == 'DELETE':
         event.notify_discord = False
+        changed.add('notify_discord')
     elif request.method == 'PATCH':
         data = EveryoneSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         event.mention_everyone = data.validated_data['everyone']
+        changed.add('mention_everyone')
     else:
         data = ChannelOffsetsSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         event.reminders = data.validated_data['offsets']
         event.notify_discord = True
+        changed |= {'reminders', 'notify_discord'}
         if 'everyone' in request.data:
             everyone = EveryoneSerializer(data=request.data)
             everyone.is_valid(raise_exception=True)
             event.mention_everyone = everyone.validated_data['everyone']
+            changed.add('mention_everyone')
     event.channel_used = True
-    event.save(update_fields=['notify_discord', 'reminders', 'mention_everyone', 'channel_used', 'updated_at'])
+    event.save(update_fields=changed)
     # new times or the channel on/off: the planned rows follow; @everyone is read when a message is sent
     if (event.notify_discord, list(event.reminders or [])) != before:
         events.replan(event)

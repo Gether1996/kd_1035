@@ -120,6 +120,9 @@
                   (change)="everyone.emit({ id: choice.id, on: everyoneSwitch.checked })"
                 />
               </label>
+              @if (everyoneFailed()) {
+                <p class="remind__note is-warning" role="alert">{{ t().reminders.failed }}</p>
+              }
             }
             <p class="remind__note" [class.is-warning]="r.noChannel">{{ r.noChannel ? ch.webhookOff : ch.hint }}</p>
           } @else if (!onAccount()) {

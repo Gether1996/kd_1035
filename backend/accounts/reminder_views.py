@@ -21,7 +21,7 @@ from kingdom.events import overlapping, upcoming
 from kingdom.models import KingdomEvent
 
 from . import discord_bot
-from .models import EventReminder, Player, SentReminder
+from .models import Alarm, EventReminder, Player, SentReminder
 from .reminders import test_message
 from .serializers import OffsetsSerializer, ReminderSettingsSerializer
 from .views import player_of
@@ -62,15 +62,17 @@ class TestMessageThrottle(UserRateThrottle):
 
 
 def last_delivery(player: Player) -> dict | None:
-    """The player's newest personal reminder (any event): did it reach them? A row still being sent (no result
-    yet) does not count."""
-    row = (
-        SentReminder.objects.filter(player=player)
+    """The player's newest personal reminder (of any event, or an alarm of the last day): did it reach them? A row
+    still being sent (no result yet) does not count."""
+    rows = [
+        kind.objects.filter(player=player, sent_at__isnull=False)
         .filter(Q(ok=True) | ~Q(error=''))
         .order_by('-sent_at', '-pk')
         .only('ok', 'error', 'sent_at')
         .first()
-    )
+        for kind in (SentReminder, Alarm)
+    ]
+    row = max(filter(None, rows), key=lambda one: one.sent_at, default=None)
     if not row:
         return None
     return {

@@ -404,7 +404,15 @@ describe('Reminders on /pripomienky', () => {
     expect([put.request.method, put.request.body]).toEqual(['PUT', { offsets: [10], everyone: true }]);
     put.flush({});
     await answered();
-    expect(dialog.querySelector<HTMLInputElement>('.everyone .switch')!.checked).toBe(true);
+    const everyone = () => dialog.querySelector<HTMLInputElement>('.everyone .switch')!;
+    expect(everyone().checked).toBe(true);
+    // not saved: said here, in the dialog, and the switch goes back
+    everyone().click();
+    await fixture.whenStable();
+    http.expectOne('/api/events/channel/2/').flush(null, { status: 500, statusText: '' });
+    await answered();
+    expect(everyone().checked).toBe(true);
+    expect(dialog.querySelector('.everyone + [role="alert"]')?.textContent).toBe('Nepodarilo sa uložiť. Skús to znova.');
     dialog.querySelectorAll<HTMLInputElement>('.chip input')[1].click();
     const more = http.expectOne('/api/events/channel/2/');
     expect(more.request.body).toEqual({ offsets: [60, 10] });

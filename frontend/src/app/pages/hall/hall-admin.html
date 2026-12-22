@@ -24,7 +24,7 @@
             autocomplete="off"
             [placeholder]="ar.labelPlaceholder"
             [value]="archiveLabel()"
-            [attr.aria-invalid]="archiveProblem() === 'label' || null"
+            [attr.aria-invalid]="(editingArchive() === null && archiveProblem() === 'label') || null"
             (input)="archiveLabel.set(labelInput.value); archiveProblem.set(null)"
           />
         </div>
@@ -48,8 +48,8 @@
             {{ busy() === 'archive' ? x.saving : ar.save }}
           </button>
         </div>
-        <p class="slot__state" role="status" [class.is-error]="!!archiveProblem()">
-          @if (archiveProblem(); as p) {
+        <p class="slot__state" role="status" [class.is-error]="!!archiveProblem() && editingArchive() === null">
+          @if (editingArchive() === null && archiveProblem(); as p) {
             {{ ar.errors[p] }}
           } @else if (saved() === 'archive') {
             {{ ar.saved }}

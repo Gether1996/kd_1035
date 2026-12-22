@@ -18,6 +18,7 @@ import { Auth } from '../../core/auth';
 import { marchIcon } from '../../core/kvk-api';
 import { I18n } from '../../core/i18n/i18n';
 import { Seo } from '../../core/seo';
+import { UnsavedWork } from '../../core/unsaved';
 import { Icon } from '../../shared/icon';
 import { PendingApproval } from '../../shared/pending-approval';
 import { HallAdmin } from './hall-admin';
@@ -92,6 +93,7 @@ export class HallPage {
   protected readonly t = this.i18n.t;
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
+  private readonly unsaved = inject(UnsavedWork);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   protected readonly data = signal<HallData | null>(null);
@@ -169,6 +171,7 @@ export class HallPage {
   }
 
   protected showTab(tab: 'upravit' | null): void {
+    if ((tab === 'upravit') !== this.editing() && !this.unsaved.canLeave()) return;
     void this.router.navigate([], { queryParams: { tab }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 

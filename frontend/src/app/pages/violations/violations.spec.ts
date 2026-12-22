@@ -106,7 +106,7 @@ describe('Violations – the Správa tab (Gether 18. 11. 2026)', () => {
     fixture.detectChanges();
     http.expectOne('/api/violations/').flush(answer);
     await tick(fixture);
-    return { fixture, http, el: fixture.nativeElement as HTMLElement };
+    return { answer, fixture, http, el: fixture.nativeElement as HTMLElement };
   }
 
   it('the rules with the description, and the players with a strike by default', async () => {
@@ -134,7 +134,7 @@ describe('Violations – the Správa tab (Gether 18. 11. 2026)', () => {
   });
 
   it('adds a violation with the strike it will get, deletes one on the second click', async () => {
-    const { el, fixture, http } = await render();
+    const { answer, el, fixture, http } = await render();
     const select = el.querySelector<HTMLSelectElement>('.add select')!;
     select.value = '1';
     select.dispatchEvent(new Event('change'));
@@ -159,6 +159,14 @@ describe('Violations – the Správa tab (Gether 18. 11. 2026)', () => {
     fixture.detectChanges();
     expect(text(del())).toBe('Naozaj zmazať?');
     http.expectNone((r) => r.method === 'DELETE');
+    // deleted in another tab meanwhile: the list is loaded again instead of failing for ever
+    del().click();
+    http.expectOne((r) => r.method === 'DELETE').flush(null, { status: 404, statusText: '' });
+    await tick(fixture);
+    http.expectOne('/api/violations/').flush(answer);
+    await tick(fixture);
+    del().click();
+    fixture.detectChanges();
     del().click();
     http.expectOne((r) => r.method === 'DELETE' && r.url === '/api/violations/12/').flush(nelly);
     await tick(fixture);

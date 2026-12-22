@@ -484,6 +484,11 @@ describe('KvkForm', () => {
     const buttons = () => Array.from(el.querySelectorAll<HTMLButtonElement>('.withdraw button'));
     buttons()[0].click();
     await flushAll(fixture);
+    // the server fails: said at the question, not in the form
+    buttons()[0].click();
+    http.expectOne((r) => r.method === 'DELETE').flush(null, { status: 500, statusText: '' });
+    await flushAll(fixture);
+    expect(el.querySelector('.withdraw [role="alert"]')?.textContent).toBe('Nepodarilo sa uložiť. Skús to znova.');
     buttons()[0].click();
     const req = http.expectOne((r) => r.method === 'DELETE' && r.url === '/api/kvk/signup/');
     expect(req.request.params.get('role')).toBe('rally');

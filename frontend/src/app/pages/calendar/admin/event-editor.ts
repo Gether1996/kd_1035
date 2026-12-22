@@ -26,7 +26,9 @@ import { ENABLED_LANGS, I18n } from '../../../core/i18n/i18n';
 import { dayMonthOfIso } from '../../../core/i18n/dates';
 import { LANGS, Lang } from '../../../core/i18n/langs';
 import { EventIcon } from '../../../shared/event-icon';
+import { UnsavedWork } from '../../../core/unsaved';
 import { Icon } from '../../../shared/icon';
+import { gone } from '../../../core/gone';
 import { EVENING_BEFORE, leadOrder, plural, reminderLabel } from '../../reminders/format';
 import { KINGDOM_ZONE, toInstant, wallClock, zoneOf } from './zone';
 import { pick } from '../../../core/i18n/pick';
@@ -188,9 +190,39 @@ export class EventEditor {
     return event ? plural(event.players, this.t().players) : '';
   });
 
+  /** everything the form says, to compare with what it opened with */
+  private readonly filled = computed(() =>
+    JSON.stringify([
+      this.names(),
+      this.icon(),
+      this.kind(),
+      this.every(),
+      this.until(),
+      this.basis(),
+      this.date(),
+      this.time(),
+      this.durDays(),
+      this.durHours(),
+      this.durMinutes(),
+      this.notify(),
+      this.reminders(),
+      this.mention(),
+      this.roleId(),
+      this.message(),
+      this.offered(),
+      this.guide(),
+      this.web(),
+      this.active(),
+    ]),
+  );
+  /** a signal: UnsavedWork watches it */
+  private readonly untouched = signal('');
+
   constructor() {
+    inject(UnsavedWork).watch(() => !!this.untouched() && this.filled() !== this.untouched());
     const doc = inject(DOCUMENT);
     afterNextRender(() => {
+      this.untouched.set(this.filled());
       const dialog = this.dialog().nativeElement;
       if (typeof dialog.showModal === 'function') dialog.showModal();
       else dialog.setAttribute('open', '');
@@ -234,6 +266,12 @@ export class EventEditor {
     this.guide.set(value ? Number(value) : null);
   }
 
+  /** ✕, "Zrušiť" and Esc: changes that are not saved are not dropped without asking */
+  protected discard(event?: Event): void {
+    if (this.filled() !== this.untouched() && !confirm(this.i18n.t().leaveUnsaved)) return event?.preventDefault();
+    if (!event) this.close();
+  }
+
   protected close(): void {
     const dialog = this.dialog().nativeElement;
     if (dialog.open && typeof dialog.close === 'function') dialog.close();
@@ -269,7 +307,7 @@ export class EventEditor {
     this.busy.set(true);
     this.state.set(null);
     try {
-      await this.api.remove(current.id);
+      await gone(this.api.remove(current.id));
       this.changed.emit();
       this.close();
     } catch (error) {

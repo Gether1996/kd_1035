@@ -166,7 +166,13 @@ export class Violations {
     try {
       this.replace(await this.api.remove(cardId));
       this.confirming.set(null);
-    } catch {
+    } catch (error) {
+      // deleted in another tab: the list as the server has it
+      if (error instanceof HttpErrorResponse && error.status === 404) {
+        this.confirming.set(null);
+        this.data.reload();
+        return;
+      }
       this.deleteFailed.set(true);
     }
   }
