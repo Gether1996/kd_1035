@@ -98,7 +98,7 @@ Grafika KD: `docker run --rm -v "$PWD:/work" kd1035-artgen --instance instances/
 
 - Databáza (`db_data`) a nahrané súbory (`uploads`) sú v Docker volumes. Prežijú rebuild aj `docker compose down`.
 - **Nikdy nespúšťaj `docker compose down -v`.** Zmaže volumes aj s databázou.
-- Kontajner `worker` robí každých `BACKUP_INTERVAL_DAYS` (7) dní zálohu do `BACKUP_PATH` (`./backups`) a nechá posledných `BACKUP_KEEP` (8). Jedna záloha = databáza (`.sqlite3.gz`), nahrané súbory (`_uploads.tar.gz`) a staré screenshoty hráčov (`_private.tar.gz`, len kým nejaké na disku ostali – nové sa od v1.22.0 nenahrávajú). Raz denne zmaže expirované prihlásenia (session).
+- Kontajner `worker` robí každých `BACKUP_INTERVAL_DAYS` (7) dní zálohu do `BACKUP_PATH` (`./backups`) a nechá posledných `BACKUP_KEEP` (8). Jedna záloha = databáza (`.sqlite3.gz`), nahrané súbory (`_uploads.tar.gz`) a súkromné fotky (`_private.tar.gz` – fotky Siene slávy a staré screenshoty hráčov, kým nejaké na disku ostali). Raz denne zmaže expirované prihlásenia (session).
 - Úvod adminu (`/admin/`, iba superuser) ukazuje panel **Prehľad**: či worker beží, vek poslednej zálohy, najbližšie a zlyhané notifikácie a či sú v `.env` nastavené Discord premenné. Červené „Worker nebeží“ = `docker compose logs worker` a `docker compose up -d worker`. Pri zastavenom workeri, starej alebo zlyhanej zálohe a zlyhanej správe do kanála ukáže hlavička webu superadminovi červený „!“ s odkazom na admin (`docs/eventy.md`).
 
 ```bash
@@ -158,7 +158,7 @@ Podobný event (napr. ďalšie MGE): otvor existujúci, zmeň názov alebo prvý
 
 ## Prihlásenie cez Discord (hráčske účty)
 
-Hráči sa prihlásia svojím Discord účtom (web dostane iba Discord ID, meno a avatar, žiadny e-mail). Bez nastavenia je prihlásenie vypnuté a na webe sa neukáže.
+Hráči sa prihlásia svojím Discord účtom (web dostane iba Discord ID, meno a avatar, žiadny e-mail). Bez nastavenia sa neukáže len prihlásenie cez Discord – registrácia menom v hre a heslom funguje vždy, preto web zbiera osobné údaje od prvého dňa. Nových hráčov schvaľuje superadmin na `/hraci`; bez bota o nich nepríde správa.
 
 > **Na produkčnom serveri ho zapni až po nasadení stránky [Ochrana údajov](https://kd1035.eu/ochrana-udajov)** (`/ochrana-udajov`, odkaz je v pätičke). Ukladáme osobné údaje a stránka presne popisuje, ktoré.
 
@@ -183,7 +183,7 @@ Hráč sa prihlási tlačidlom **Prihlásiť** v hlavičke, svoj účet vidí na
 
 Prihlásený hráč si na `/ucet` vyplní **meno v hre**, aby ho vedenie spoznalo. Superadmin ho vidí v admine → **Hráči** (dá sa podľa neho aj hľadať a opraviť).
 
-Superadmin sa do adminu prihlasuje cez Discord: jeho Discord ID patrí do `DISCORD_ADMIN_IDS` v `.env` (Gether: `245662824171438090`). Po prihlásení na webe má na `/ucet` odkaz **Administrácia**. Ďalšie práva (napr. pre R4) sa dávajú ručne v admine → **Používatelia** → `discord_<id>` → správcovský prístup.
+Superadmin sa do adminu prihlasuje cez Discord: jeho Discord ID patrí do `DISCORD_ADMIN_IDS` v `.env` (Gether: `245662824171438090`). Po prihlásení na webe má na `/ucet` odkaz **Administrácia**. Práva pre R4 a vedenie sa zapínajú na `/hraci`. Správcovský prístup zapnutý v admine na produkcii nič neurobí – admin práva má len ten, kto je v `.env` (`SUPERUSER_GUARD`); keď ID z `DISCORD_ADMIN_IDS` zmažeš a spustíš `docker compose up -d`, práva hneď stratí.
 
 ## Pripomienky eventov pre hráčov (Discord správa)
 

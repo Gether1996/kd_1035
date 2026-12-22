@@ -156,13 +156,18 @@ describe('Reminders on /pripomienky', () => {
 
   it('Zrušiť in the overview stops the reminders of the event', async () => {
     const { fixture, el } = await render();
-    mine(el)[0].querySelector<HTMLButtonElement>('.icon-btn--stop')!.click();
+    document.body.appendChild(el);
+    const stop = mine(el)[0].querySelector<HTMLButtonElement>('.icon-btn--stop')!;
+    stop.focus();
+    stop.click();
     const req = http.expectOne('/api/me/reminders/1/');
     expect(req.request.method).toBe('DELETE');
     req.flush(null, { status: 204, statusText: 'No Content' });
     await fixture.whenStable();
     expect(mine(el).map((row) => text(row.querySelector('.mine__name')))).toEqual(['Silk Road']);
     expect(text(tiles(el)[1].querySelector('.tile__action'))).toBe('Nastaviť');
+    // the row went with the focused button: on to the next row
+    expect(document.activeElement).toBe(mine(el)[0].querySelector('.icon-btn--stop'));
   });
 
   it('a tile opens the times in a dialog; a change shows in the overview at once', async () => {

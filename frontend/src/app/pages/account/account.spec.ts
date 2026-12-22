@@ -256,7 +256,7 @@ describe('Account', () => {
     const save = el.querySelector<HTMLButtonElement>('.profile-form__save')!;
     const form = el.querySelector<HTMLFormElement>('form.profile-form')!;
     expect(el.querySelectorAll('.profile-form button[type="submit"]').length).toBe(1);
-    expect(save.disabled).toBe(true);
+    expect(save.getAttribute('aria-disabled')).toBe('true');
     expect(el.querySelector<HTMLInputElement>('#account-kp')!.value).toBe('4.7B');
     expect(el.querySelector<HTMLInputElement>('#account-acclaim')!.value).toBe('9.3M');
 
@@ -268,11 +268,11 @@ describe('Account', () => {
       TestBed.tick();
     };
     await type('#account-vip', '17');
-    expect(save.disabled).toBe(false);
+    expect(save.getAttribute('aria-disabled')).toBeNull();
     expect(save.classList).toContain('is-ready');
     // back to what is saved: dim again
     await type('#account-vip', '16');
-    expect(save.disabled).toBe(true);
+    expect(save.getAttribute('aria-disabled')).toBe('true');
 
     await type('#account-vip', '17');
     await type('#ingame-name', 'Nelly2');
@@ -283,7 +283,7 @@ describe('Account', () => {
     req.flush({ login_enabled: true, user: { ...user, ingame_name: 'Nelly2', vip: 17, kill_points: 5_000_000_000 } });
     await new Promise((resolve) => setTimeout(resolve));
     TestBed.tick();
-    expect(save.disabled).toBe(true);
+    expect(save.getAttribute('aria-disabled')).toBe('true');
     expect(el.querySelector('#profile-state')?.textContent).toContain('Uložené');
   });
 
@@ -324,7 +324,7 @@ describe('Account', () => {
     const page = next.nativeElement as HTMLElement;
     expect(page.querySelector<HTMLInputElement>('#account-power')!.value).toBe('101,5');
     expect(page.querySelector<HTMLInputElement>('.profile-form input[type="checkbox"]')!.checked).toBe(true);
-    expect(page.querySelector<HTMLButtonElement>('.profile-form__save')!.disabled).toBe(false);
+    expect(page.querySelector('.profile-form__save')!.getAttribute('aria-disabled')).toBeNull();
   });
 
   it('VIP 1–19, the top level SVIP is a switch saved as 20 (Gether 12. 11. 2026)', async () => {
@@ -345,14 +345,14 @@ describe('Account', () => {
     svip.click();
     await settle();
     expect(vip.disabled).toBe(true);
-    expect(save.disabled).toBe(false);
+    expect(save.getAttribute('aria-disabled')).toBeNull();
     form.dispatchEvent(new Event('submit'));
     const req = http.expectOne((r) => r.method === 'PATCH');
     expect(req.request.body).toEqual({ vip: 20 });
     req.flush({ login_enabled: true, user: { ...user, vip: 20 } });
     await settle();
     expect(svip.checked).toBe(true);
-    expect(save.disabled).toBe(true);
+    expect(save.getAttribute('aria-disabled')).toBe('true');
 
     // no VIP 0 or 20 by hand
     svip.click();

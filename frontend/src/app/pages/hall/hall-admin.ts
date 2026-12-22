@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EnvironmentInjector, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ArmoryData, armoryIndex } from '../../core/armory';
 import { cs } from '../../core/i18n/cs';
@@ -9,6 +9,7 @@ import { monthStyle } from '../../core/i18n/dates';
 import { sk } from '../../core/i18n/sk';
 import { marchIcon } from '../../core/kvk-api';
 import { Icon } from '../../shared/icon';
+import { KeepFocus, focusWhenLost } from '../../shared/keep-focus';
 import { plural } from '../reminders/format';
 import { EquipmentData, EquipmentPlayer } from '../evaluation/equipment';
 import { equipmentWinners } from './equipment-winners';
@@ -97,12 +98,13 @@ export function addDays(day: string, days: number): string {
  */
 @Component({
   selector: 'app-hall-admin',
-  imports: [Icon],
+  imports: [Icon, KeepFocus],
   templateUrl: './hall-admin.html',
   styleUrl: './hall-admin.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HallAdmin {
+  private readonly injector = inject(EnvironmentInjector);
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
   private readonly http = inject(HttpClient);
@@ -423,7 +425,13 @@ export class HallAdmin {
     this.confirm.set(null);
     await this.runArchive(`archive-${id}`, async () => {
       await firstValueFrom(this.http.delete(`/api/hall/archive/${id}/`));
+      const index = this.archives().findIndex((a) => a.id === id);
       this.archives.update((list) => list.filter((a) => a.id !== id));
+      // the row went with its button: on to the next one
+      focusWhenLost(this.injector, () => {
+        const rows = document.querySelectorAll<HTMLElement>('.archive__row .archive__change');
+        return [rows[Math.min(index, rows.length - 1)], document.getElementById('hall-archives')];
+      });
     });
   }
 

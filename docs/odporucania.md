@@ -29,6 +29,7 @@ Stav k **10. 10. 2026** (v1.6.3, po 6. kole agentov). Kritik v 5. aj 6. kole uvi
 
 ## 5. Rozhodnutia, ktoré čakajú na teba
 
+- **Staré záznamy v histórii adminu** o poznámkach k eventom a archívoch Siene slávy (spred v1.76.7) môžu obsahovať mená hráčov, vidíš ich len ty. Nové už nevznikajú; staré môže zmazať migrácia – áno/nie.
 - **Týždenný prehľad eventov na Discorde** (napr. pondelok 9:00) – áno/nie.
 - **Discord Scheduled Events** (eventy priamo v Discord serveri) – áno/nie; treba `DISCORD_GUILD_ID` a právo Manage Events.
 - **Stav migrácie na webe** (otvorená / po dohode / zatvorená) – iba ak ho vedenie bude udržiavať aktuálny.

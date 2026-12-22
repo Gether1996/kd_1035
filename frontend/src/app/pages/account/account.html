@@ -76,7 +76,7 @@
                   <button
                     type="button"
                     [attr.aria-pressed]="(user.lang ?? defaultLang) === option.lang"
-                    [disabled]="saving()"
+                    [attr.aria-disabled]="saving() || null"
                     (click)="saveLang(option.lang)"
                   >
                     {{ option.label }}
@@ -196,7 +196,7 @@
                 {{ profileText(ps) }}
               }
             </p>
-            <button type="submit" class="btn btn--gold profile-form__save" [class.is-ready]="changed()" [disabled]="!changed() || saving()">
+            <button type="submit" class="btn btn--gold profile-form__save" [class.is-ready]="changed()" [attr.aria-disabled]="!changed() || saving() || null">
               {{ a.ingame.save }}
             </button>
           </div>

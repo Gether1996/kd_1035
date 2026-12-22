@@ -2,7 +2,7 @@
 @let r = i18n.t().reminders;
 <section class="alarms" id="budiky" aria-labelledby="alarms-title">
   <div class="alarms__head">
-    <h2 class="alarms__title" id="alarms-title">
+    <h2 class="alarms__title" id="alarms-title" tabindex="-1">
       {{ a.title }}
       @if (data.hasValue()) {
         <span class="alarms__count">{{ waiting().length }}/{{ max() }}</span>
@@ -38,7 +38,7 @@
             class="icon-btn icon-btn--stop"
             [attr.aria-label]="a.cancel + ': ' + (alarm.note || a.title)"
             [title]="a.cancel"
-            [disabled]="removing().has(alarm.id)"
+            [attr.aria-disabled]="removing().has(alarm.id) || null"
             (click)="remove(alarm)"
           >
             <svg appIcon="x"></svg>
@@ -57,7 +57,7 @@
   }
 
   @if (open()) {
-    <form class="alarm-form" (submit)="save($event)" novalidate>
+    <form class="alarm-form" tabindex="-1" aria-labelledby="alarms-title" appKeepFocus="form" [focusBack]="['.alarms__head .pill-btn']" (submit)="save($event)" novalidate>
       <div class="field">
         <label class="field__label" for="alarm-note">{{ a.note }}</label>
         <input

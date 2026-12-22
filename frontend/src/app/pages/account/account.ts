@@ -234,6 +234,8 @@ export class Account {
     acclaim: HTMLInputElement,
   ): Promise<void> {
     event.preventDefault();
+    // aria-disabled, not disabled: the button keeps the focus while it saves
+    if (this.saving()) return;
     this.profileState.set(null);
     // the field shows what was saved, also when only spaces around the name changed
     name.value = name.value.trim();
@@ -297,6 +299,7 @@ export class Account {
 
   /** SK/CZ for the website and the bot's messages; the page goes on in the language picked */
   protected async saveLang(lang: Lang): Promise<void> {
+    if (this.saving()) return;
     this.langState.set(null);
     this.saving.set(true);
     try {

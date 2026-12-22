@@ -17,10 +17,11 @@ import { TermsGate } from './shared/terms-gate';
   selector: 'app-root',
   imports: [RouterOutlet, Header, Footer, Icon, ScrollFx, TermsGate, DesignBar],
   template: `
-    <a class="skip-link" href="#main">{{ i18n.t().nav.skip }}</a>
+    <!-- a bare #main belongs to <base href="/">: without the handler it would open the home page -->
+    <a class="skip-link" href="#main" (click)="$event.preventDefault(); main.focus()">{{ i18n.t().nav.skip }}</a>
     <app-header />
     <div class="page">
-      <main id="main" tabindex="-1">
+      <main #main id="main" tabindex="-1">
         <router-outlet />
       </main>
       <!-- night landscape: sticks to the bottom of the viewport behind the content and comes to rest

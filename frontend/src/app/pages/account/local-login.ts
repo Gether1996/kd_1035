@@ -109,7 +109,7 @@ export function localMessage(t: ReturnType<I18n['t']>['account']['local'], error
             <p class="local__note">{{ l.signupNote }}</p>
           }
           <!-- Discord stays the main way: the second button is quieter next to it -->
-          <button type="submit" class="btn" [class.btn--gold]="!auth.discordLogin()" [class.btn--ghost]="auth.discordLogin()" [disabled]="busy()">
+          <button type="submit" class="btn" [class.btn--gold]="!auth.discordLogin()" [class.btn--ghost]="auth.discordLogin()" [attr.aria-disabled]="busy() || null">
             <svg [appIcon]="mode() === 'reset' ? 'key-round' : 'log-in'"></svg> {{ l.submit[mode()] }}
           </button>
           <p class="local__state is-error" role="status">{{ message() }}</p>
@@ -153,6 +153,7 @@ export class LocalLogin {
     code: HTMLInputElement,
   ): Promise<void> {
     event.preventDefault();
+    if (this.busy()) return;
     const mode = this.mode();
     const t = this.t();
     const missing = !name.value.trim() ? name : !code.value.trim() && mode === 'reset' ? code : !password.value ? password : null;
@@ -218,7 +219,7 @@ export class LocalLogin {
           />
           <p class="field__hint" id="password-new-hint">{{ l.passwordHint }}</p>
         </div>
-        <button type="submit" class="btn btn--ghost" [disabled]="busy()">{{ l.save }}</button>
+        <button type="submit" class="btn btn--ghost" [attr.aria-disabled]="busy() || null">{{ l.save }}</button>
         <p class="local__state" role="status" [class.is-error]="state()?.error">{{ state()?.text }}</p>
       </form>
     </details>
@@ -235,6 +236,7 @@ export class PasswordForm {
 
   protected async submit(event: Event, current: HTMLInputElement, next: HTMLInputElement): Promise<void> {
     event.preventDefault();
+    if (this.busy()) return;
     const t = this.t();
     if (!current.value || !next.value) {
       this.state.set({ text: t.errors.required, error: true });

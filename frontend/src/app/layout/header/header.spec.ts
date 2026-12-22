@@ -63,6 +63,19 @@ describe('Header account slot', () => {
     }
   });
 
+  it('Escape closes the account menu and leaves the focus on the name', async () => {
+    await answer({ login_enabled: true, user: { discord_id: '1', name: 'Nelly', ingame_name: 'Nelly', avatar_url: '/a.png', terms_accepted: true, approved: true, is_staff: false, is_superuser: false } });
+    const menu = el().querySelector<HTMLElement>('.account__menu')!;
+    const item = menu.querySelector<HTMLElement>('.account__dropdown a')!;
+    // jsdom does not focus what the phone width hides: the browser's focusout by hand
+    const focus = vi.spyOn(menu.querySelector<HTMLElement>('.account__link')!, 'focus');
+    focus.mockImplementation(() => item.dispatchEvent(new FocusEvent('focusout', { bubbles: true })));
+    item.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(focus).toHaveBeenCalledTimes(1);
+    expect(menu.classList.contains('is-closed')).toBe(true);
+  });
+
   it('keeps an empty slot while the API has not answered', () => {
     const slot = el().querySelector('.account');
     expect(slot).not.toBeNull();

@@ -108,7 +108,7 @@
 
       <section class="mine" aria-labelledby="mine-title">
         <div class="group__head">
-          <h2 class="group__title" id="mine-title">
+          <h2 class="group__title" id="mine-title" tabindex="-1">
             {{ channel() ? ch.mine : r.mine }} <span class="group__count">{{ mine().length }}</span>
           </h2>
           <a class="group__link" [routerLink]="i18n.path('calendar')">
@@ -146,7 +146,7 @@
                     class="icon-btn icon-btn--stop"
                     [attr.aria-label]="r.stop + ': ' + name(event)"
                     [title]="r.stop"
-                    [disabled]="stopping().has(event.id)"
+                    [attr.aria-disabled]="stopping().has(event.id) || null"
                     (click)="stop(event)"
                   >
                     <svg appIcon="x"></svg>

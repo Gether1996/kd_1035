@@ -79,7 +79,7 @@ def create_backup(folder: Path, keep: int) -> Path:
     if media.is_dir() and any(media.iterdir()):
         _write_tar(folder / f'{prefix()}{stamp}_uploads.tar.gz', media, 'uploads')
 
-    # the screenshots of marches and KvK sign-ups (already WebP – gzip gains little, but keeps one format)
+    # the photos of the Hall of Fame and what is left of the old screenshots (already WebP – gzip gains little, but keeps one format)
     private = Path(settings.PRIVATE_MEDIA_ROOT)
     if private.is_dir() and any(private.rglob('*.webp')):
         _write_tar(folder / f'{prefix()}{stamp}_private.tar.gz', private, 'private')

@@ -26,8 +26,9 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-22',
-    version: '1.76.6',
+    version: '1.76.7',
     sk: [
+      'Ovládanie klávesnicou a čítačkou: pri formulároch a otázkach „Naozaj zmazať?“ sa už nestratí miesto na stránke a „Preskočiť na obsah“ ostane na tej istej stránke.',
       'Podmienky používania už správne uvádzajú aj prihlásenie menom v hre a heslom – prihlásený hráč ich raz potvrdí znova.',
       'Prihláška na KvK: rozpísané formuláre sa už nestrácajú po uložení alebo zrušení inej prihlášky a dvojklik na zrušenie nezmaže aj druhú prihlášku.',
       'Marche: pri pomalom internete sa už nezavrie výbava iného marchu a po návrate na stránku vidíš zmeny z iného zariadenia.',
@@ -45,6 +46,7 @@ export const CHANGES: Change[] = [
       'Názov aliancie na úvode je opäť čitateľný – medzi značkou a menom chýbala medzera.',
     ],
     cs: [
+      'Ovládání klávesnicí a čtečkou: u formulářů a otázek „Opravdu smazat?“ se už neztratí místo na stránce a „Přeskočit na obsah“ zůstane na stejné stránce.',
       'Podmínky používání už správně uvádějí i přihlášení jménem ve hře a heslem – přihlášený hráč je jednou potvrdí znovu.',
       'Přihláška na KvK: rozepsané formuláře se už neztrácejí po uložení nebo zrušení jiné přihlášky a dvojklik na zrušení nesmaže i druhou přihlášku.',
       'Marche: při pomalém internetu se už nezavře výbava jiného marche a po návratu na stránku vidíš změny z jiného zařízení.',
@@ -62,6 +64,7 @@ export const CHANGES: Change[] = [
       'Název aliance na úvodu je opět čitelný – mezi značkou a jménem chyběla mezera.',
     ],
     en: [
+      'Keyboard and screen readers: forms and “Really delete?” questions no longer lose your place on the page, and “Skip to content” stays on the same page.',
       'KvK sign-up: a form you are filling in is no longer lost when you save or withdraw another sign-up, and a double click on withdraw never takes the second one too.',
       'Marches: on a slow connection the equipment of another march no longer closes, and coming back to the page shows changes made on another device.',
       'Forum: hearts tapped quickly one after another are no longer lost, and text you type while a message is being sent stays in the box.',

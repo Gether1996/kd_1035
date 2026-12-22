@@ -21,7 +21,17 @@ from kingdom import snapshot
 from kingdom.models import KingdomEvent
 
 from . import discord_oauth
-from .models import EventReminder, MarchNotice, Player, PlayerEvaluation, PlayerSettings, SentReminder, Violation
+from .models import (
+    EventNote,
+    EventReminder,
+    HallArchive,
+    MarchNotice,
+    Player,
+    PlayerEvaluation,
+    PlayerSettings,
+    SentReminder,
+    Violation,
+)
 
 DISCORD = {'DISCORD_CLIENT_ID': '1234567890', 'DISCORD_CLIENT_SECRET': 'shh', 'SITE_URL': 'https://kd1035.test'}
 CALLBACK = 'https://kd1035.test/api/auth/discord/callback/'
@@ -741,6 +751,13 @@ class PlayerAdminTests(TestCase):
         self.assertEqual(self.client.post(f'{url}{one.pk}/delete/', {'post': 'yes'}).status_code, 302)
         self.client.post(url, {'action': 'delete_selected', '_selected_action': [two.pk], 'post': 'yes'})
         self.assertFalse(Violation.objects.exists())
+        # a note and an archived hall may name a player as well – removed on request, nothing stays
+        event = KingdomEvent.objects.create(name_sk='MGE', starts_at=timezone.now())
+        note = EventNote.objects.create(event=event, run_start=event.starts_at, text='Nelly 7 M')
+        archive = HallArchive.objects.create(label='KvK 3')
+        for name, obj in (('eventnote', note), ('hallarchive', archive)):
+            self.assertEqual(self.client.post(f'/admin/accounts/{name}/{obj.pk}/delete/', {'post': 'yes'}).status_code, 302)
+        self.assertFalse(EventNote.objects.exists() or HallArchive.objects.exists())
         self.assertFalse(LogEntry.objects.exists())
 
     def test_deleting_the_user_of_a_player_forgets_the_history_too(self):

@@ -2,7 +2,7 @@
 @let m = i18n.t().marches;
 <section class="panel" aria-labelledby="kvk-form-title">
   <header class="panel__head">
-    <h2 class="panel__title" id="kvk-form-title">{{ k.tabs.mine }}</h2>
+    <h2 class="panel__title" id="kvk-form-title" tabindex="-1">{{ k.tabs.mine }}</h2>
   </header>
   <p class="panel__lead">{{ k.lead }}</p>
 
@@ -63,7 +63,7 @@
 
   @if (formOpen()) {
     <!-- like a new march: troops, commanders with their skills – plus the note; the build in the editor after it -->
-    <form class="form" (submit)="save($event)" novalidate>
+    <form class="form" tabindex="-1" [attr.aria-label]="k.title + ' · ' + label()" [appKeepFocus]="signup() ? 'form' : ''" [focusBack]="['.kvk-card .kvk-edit']" (submit)="save($event)" novalidate>
       <!-- "Vyplniť z marchu" (24. 10. 2026): only with marches – hidden while they load or when the request failed -->
       @if (marches().length) {
         <div class="field from-march">
@@ -82,7 +82,7 @@
           </select>
           <p class="field__hint" id="kvk-from-march-hint">{{ k.fromMarch.hint }}</p>
           @if (confirmCopy(); as pending) {
-            <div class="withdraw from-march__confirm">
+            <div class="withdraw from-march__confirm" role="group" [attr.aria-label]="k.fromMarch.confirm">
               <p>{{ k.fromMarch.confirm }}</p>
               <button type="button" class="danger" (click)="copyMarch(pending)">{{ k.fromMarch.yes }}</button>
               <button type="button" class="pill-btn pill-btn--quiet" (click)="confirmCopy.set(null)">
@@ -173,7 +173,7 @@
       <button type="button" class="pill-btn march__build" (click)="builds.open(asMarch(s), $event)">
         <svg appIcon="swords"></svg>{{ built(s) ? m.build.change : m.build.edit }}
       </button>
-      <button type="button" class="icon-btn" [attr.aria-label]="k.edit" [title]="k.edit" (click)="edit()">
+      <button type="button" class="icon-btn kvk-edit" [attr.aria-label]="k.edit" [title]="k.edit" (click)="edit()">
         <svg appIcon="pencil"></svg>
       </button>
     </app-march-build>
@@ -199,8 +199,9 @@
         </div>
       </dl>
     }
-    <p class="form__state" role="status">{{ saved() ? k.saved : '' }}</p>
   }
+  <!-- always on the page: a live region that comes together with its text is not read out -->
+  <p class="form__state" [class.sr-only]="formOpen()" role="status">{{ saved() ? k.saved : '' }}</p>
 
   <p class="panel__privacy">
     {{ k.privacy }} <a [routerLink]="i18n.path('privacy')">{{ i18n.t().nav.privacy }}</a>
@@ -212,11 +213,13 @@
 @if (signup()) {
   <div class="withdraw">
     @if (confirmWithdraw() === key()) {
-      <p>{{ k.withdrawConfirm }}</p>
-      <button type="button" class="danger" [attr.aria-disabled]="withdrawing() || null" (click)="withdraw()">
-        {{ withdrawing() ? k.saving : k.withdrawYes }}
-      </button>
-      <button type="button" class="pill-btn pill-btn--quiet" (click)="confirmWithdraw.set(null)">{{ k.withdrawNo }}</button>
+      <div class="withdraw__ask" role="group" [attr.aria-label]="k.withdrawConfirm" appKeepFocus="button:last-of-type">
+        <p>{{ k.withdrawConfirm }}</p>
+        <button type="button" class="danger" [attr.aria-disabled]="withdrawing() || null" (click)="withdraw()">
+          {{ withdrawing() ? k.saving : k.withdrawYes }}
+        </button>
+        <button type="button" class="pill-btn pill-btn--quiet" (click)="confirmWithdraw.set(null)">{{ k.withdrawNo }}</button>
+      </div>
     } @else {
       <button type="button" class="pill-btn pill-btn--quiet" (click)="confirmWithdraw.set(key())">
         {{ k.withdraw }} · {{ label() }}

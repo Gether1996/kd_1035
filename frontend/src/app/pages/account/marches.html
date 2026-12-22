@@ -39,7 +39,7 @@
     <ol class="march-list">
       @for (march of marches(); track march.id; let first = $first, last = $last) {
         @if (draft()?.id === march.id) {
-          <li class="march march--editing">
+          <li class="march march--editing" appKeepFocus=".march__title" [focusBack]="['[data-march=\'' + march.id + '\'] .march__edit', '.add-march', '.march__edit']">
             <ng-container *ngTemplateOutlet="editor" />
           </li>
         } @else {
@@ -106,7 +106,7 @@
         }
       }
       @if (draft()?.id === null) {
-        <li class="march march--editing">
+        <li class="march march--editing" appKeepFocus=".march__title" [focusBack]="['.add-march', '.march:last-child .march__edit']">
           <ng-container *ngTemplateOutlet="editor" />
         </li>
       }
@@ -134,7 +134,7 @@
 <!-- the march being edited (new or saved); nothing is sent before "Uložiť" -->
 <ng-template #editor>
   @if (draft(); as d) {
-    <h3 class="march__title">{{ m.march.replace('{n}', '' + draftPosition()) }}</h3>
+    <h3 class="march__title" tabindex="-1">{{ m.march.replace('{n}', '' + draftPosition()) }}</h3>
 
     <app-march-fields
       [value]="d"

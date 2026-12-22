@@ -19,7 +19,7 @@
 
 .lead {
   margin: 0;
-  color: var(--text-dim);
+  color: var(--text);
 }
 
 .group__title {
@@ -261,7 +261,7 @@
   flex-basis: 100%;
   margin: 0;
   font-size: 0.8125rem;
-  color: var(--text-mute);
+  color: var(--text-dim);
 }
 
 .slot__actions {
@@ -376,6 +376,11 @@
   @media (min-width: 720px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+.archive__saved {
+  border-style: solid;
+  background: var(--card-bg);
 }
 
 .archive__subtitle {

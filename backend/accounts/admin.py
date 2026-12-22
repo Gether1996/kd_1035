@@ -30,9 +30,12 @@ REMINDER_LABELS = dict(REMINDER_CHOICES)
 
 
 class NamelessHistory:
-    """Admin mixin of the players' rows named after the player ("Nelly · MGE"): no admin history about them. An entry
+    """Admin mixin of the rows that carry a player's name ("Nelly · MGE", a note, an archived hall): no admin history. An entry
     outlives its row, so Player.delete_account could not find it any more – and the privacy page promises nothing is
     left."""
+
+    def log_addition(self, request, obj, message):
+        pass
 
     def log_change(self, request, obj, message):
         pass
@@ -269,7 +272,7 @@ class ViolationSettingsAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
 
 
 @admin.register(EventNote)
-class EventNoteAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
+class EventNoteAdmin(NamelessHistory, SuperuserOnlyAdmin, admin.ModelAdmin):
     """The superadmin's notes to events (also written in the calendar's event dialog)."""
 
     list_display = ['event', 'run_start', '__str__', 'updated_at']
@@ -388,7 +391,7 @@ class HallArchiveEntryInline(admin.TabularInline):
 
 
 @admin.register(HallArchive)
-class HallArchiveAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
+class HallArchiveAdmin(NamelessHistory, SuperuserOnlyAdmin, admin.ModelAdmin):
     """Sieň legiend – the archived halls (made on /sien-slavy?tab=upravit); names can be fixed here."""
 
     list_display = ['label', 'created_at']

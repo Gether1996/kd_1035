@@ -234,7 +234,8 @@ describe('SiteSearch (the header search)', () => {
     expect(text(el.querySelector('#site-search-status'))).toBe('Nič sme nenašli.');
     await type('attila');
     expect(groups().map((g) => g.title)).toEqual(['Commanderi']);
-    expect(text(el.querySelector('#site-search-status'))).toBe('');
+    // read out: something was found
+    expect(text(el.querySelector('#site-search-status'))).toBe('Počet výsledkov: 1');
   });
 
   it('in Czech: Czech texts, Czech titles (Slovak still found) and links under /cz', async () => {

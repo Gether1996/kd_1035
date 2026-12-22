@@ -146,6 +146,8 @@ test.describe('navigation', () => {
     await expect(skip).toBeInViewport();
     await page.keyboard.press('Enter');
     await expect(page.locator('main#main')).toBeFocused();
+    // on this page, not on the home page (<base href>)
+    await expect(page).toHaveURL(/\/navody$/);
   });
 });
 

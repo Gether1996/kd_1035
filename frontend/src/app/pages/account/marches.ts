@@ -18,6 +18,7 @@ import { I18n } from '../../core/i18n/i18n';
 import { March, REQUIRED_STATS, marchHasProblem } from '../../core/kvk-api';
 import { MarchCommander, MarchesApi, OwnMarches, marchCommandersUrl } from '../../core/marches-api';
 import { Icon } from '../../shared/icon';
+import { KeepFocus } from '../../shared/keep-focus';
 import { ArmyDraft, ArmyError, MarchFields, armyDraft, armyError } from '../../shared/march-fields';
 import { reloadOnReturn } from '../../shared/reload-on-return';
 import { MarchBuild } from '../../shared/march-build';
@@ -37,7 +38,7 @@ type Draft = ArmyDraft & { id: number | null };
  */
 @Component({
   selector: 'app-marches',
-  imports: [BuildEditor, Icon, MarchBuild, MarchFields, NgTemplateOutlet],
+  imports: [BuildEditor, Icon, KeepFocus, MarchBuild, MarchFields, NgTemplateOutlet],
   templateUrl: './marches.html',
   styleUrls: ['../kvk/kvk.scss', './marches.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -433,6 +433,28 @@ describe('Marches', () => {
     http.verify();
   });
 
+  it('the focus goes with the pencil into the form and back', async () => {
+    const http = setup();
+    const fixture = TestBed.createComponent(Marches);
+    fixture.detectChanges();
+    http.expectOne('/api/me/marches/').flush({ marches: [MARCH, { ...MARCH, id: 5, position: 2 }], max: 7 });
+    http.expectOne('/api/commanders/marches/').flush(COMMANDERS);
+    await tick(fixture);
+    http.expectOne('/api/armory/').flush(ARMORY);
+    await settle(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    const pencil = () => el.querySelector<HTMLElement>('[data-march="5"] .march__edit')!;
+    pencil().focus();
+    pencil().click();
+    await tick(fixture);
+    expect(document.activeElement?.classList.contains('march__title')).toBe(true);
+    el.querySelector<HTMLElement>('.march--editing .form__actions .pill-btn--quiet')!.click();
+    await tick(fixture);
+    expect(document.activeElement).toBe(pencil());
+    el.remove();
+  });
+
   it('stops at seven and removes a march from its editor only on the second click', async () => {
     const http = setup();
     const fixture = TestBed.createComponent(Marches);

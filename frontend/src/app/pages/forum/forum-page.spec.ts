@@ -71,6 +71,28 @@ describe('ForumPage', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
+  it('a deleted message hands the focus to the one now in its place', async () => {
+    const { fixture, http, el } = await setup('/?vlakno=3');
+    document.body.appendChild(el);
+    const posts = [post(1, { mine: true }), post(2, { mine: true }), post(3, { mine: true })];
+    http.expectOne((r) => r.method === 'GET' && r.url === '/api/forum/3/').flush({ thread: thread(3, at(3)), posts, now: at(3), wait: 0 });
+    await tick(fixture);
+    const press = async (selector: string) => {
+      const button = el.querySelector<HTMLElement>(selector)!;
+      button.focus();
+      button.click();
+      await tick(fixture);
+    };
+    await press('#forum-post-2 .msg__tool--bin');
+    expect(document.activeElement?.closest('.confirm')).not.toBeNull();
+    await press('#forum-post-2 .confirm .danger');
+    http.expectOne((r) => r.method === 'DELETE').flush({ thread_deleted: false });
+    await tick(fixture);
+    expect(el.querySelector('#forum-post-2')).toBeNull();
+    expect(document.activeElement?.closest('.msg')?.id).toBe('forum-post-3');
+    el.remove();
+  });
+
   it('a message someone wrote just before mine shows above it, not only after opening the thread again', async () => {
     const { fixture, http, el } = await setup('/?vlakno=3');
     const get = () => http.expectOne((r) => r.method === 'GET' && r.url === '/api/forum/3/');
@@ -84,6 +106,9 @@ describe('ForumPage', () => {
     const mine = post(3, { body: 'moja', mine: true, alias: 2 });
     http.expectOne((r) => r.method === 'POST' && r.url === '/api/forum/3/').flush({ ...mine, wait: 300 });
     await tick(fixture);
+    // the countdown is seen, not read out every second
+    expect(el.querySelector('.status')?.textContent).toContain('5:00');
+    expect(el.querySelector('.status [role="status"]')?.textContent?.trim()).toBe('');
     const newer = get();
     expect(newer.request.params.get('after')).toBe('1');
     newer.flush({

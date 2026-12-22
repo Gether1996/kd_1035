@@ -5,6 +5,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  EnvironmentInjector,
   PLATFORM_ID,
   afterNextRender,
   computed,
@@ -25,6 +26,7 @@ import { KINGDOM_ZONE, isKingdomToday, zoneName } from '../../core/kingdom-zone'
 import { Seo } from '../../core/seo';
 import { storageKey } from '../../core/storage';
 import { Icon } from '../../shared/icon';
+import { KeepFocus, focusWhenLost } from '../../shared/keep-focus';
 import { PageHeader } from '../../shared/page-header';
 import { plural } from '../reminders/format';
 
@@ -107,12 +109,13 @@ const rest = (text: string, sent: string) => (text.startsWith(sent) ? text.slice
  */
 @Component({
   selector: 'app-forum-page',
-  imports: [PageHeader, RouterLink, Icon],
+  imports: [KeepFocus, PageHeader, RouterLink, Icon],
   templateUrl: './forum-page.html',
   styleUrl: './forum-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForumPage {
+  private readonly injector = inject(EnvironmentInjector);
   protected readonly i18n = inject(I18n);
   protected readonly auth = inject(Auth);
   protected readonly t = this.i18n.t;
@@ -415,7 +418,16 @@ export class ForumPage {
         void this.router.navigate([], { queryParams: {} });
         return;
       }
+      const index = this.posts().findIndex((p) => p.id === post.id);
       this.posts.update((posts) => posts.filter((p) => p.id !== post.id));
+      // on to the message now in its place – the title is far up in a long thread
+      focusWhenLost(this.injector, () => {
+        const next = this.posts()[Math.min(index, this.posts().length - 1)];
+        return [
+          next && document.querySelector<HTMLElement>(`#forum-post-${next.id} button`),
+          document.getElementById('forum-thread-title'),
+        ];
+      });
       this.thread.update((t) => (t ? { ...t, posts: t.posts - 1 } : t));
     } catch {
       this.error.set('failed');

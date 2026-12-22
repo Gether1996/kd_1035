@@ -87,6 +87,7 @@ export class SiteSearch {
   private readonly sources = signal<Record<Group, Source[]>>({ pages: [], guides: [], glossary: [], commanders: [], events: [] });
   protected readonly loading = signal(true);
 
+  protected readonly count = computed(() => this.groups().reduce((n, g) => n + g.hits.length, 0));
   protected readonly groups = computed(() => {
     const query = fold(this.query().trim());
     if (query.length < 2) return [];

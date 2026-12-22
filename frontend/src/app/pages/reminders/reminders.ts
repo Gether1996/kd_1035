@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  EnvironmentInjector,
   computed,
   inject,
   input,
@@ -24,6 +25,7 @@ import {
 import { EventIcon } from '../../shared/event-icon';
 import { showsClock } from '../../shared/event-time';
 import { Icon } from '../../shared/icon';
+import { focusWhenLost } from '../../shared/keep-focus';
 import { fold } from '../../shared/search';
 import { EventDialog, RemindState } from '../calendar/event-dialog';
 import { Alarms } from './alarms';
@@ -50,6 +52,7 @@ const PAGE = 12;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Reminders {
+  private readonly injector = inject(EnvironmentInjector);
   private readonly api = inject(RemindersApi);
   private readonly kingdom = inject(KingdomApi);
   protected readonly i18n = inject(I18n);
@@ -288,11 +291,18 @@ export class Reminders {
 
   /** "Zrušiť" in the overview: no more reminders of this event */
   protected async stop(event: ReminderEvent): Promise<void> {
+    if (this.stopping().has(event.id)) return;
+    const index = this.mine().findIndex((e) => e.id === event.id);
     this.stopping.update((ids) => new Set(ids).add(event.id));
     this.stopFailed.set(false);
     try {
       await (this.channel() ? this.saveChannel(event.id, []) : this.api.setOffsets(event.id, []));
       this.changed(event.id, null);
+      // the row goes with its button: on to the next one
+      focusWhenLost(this.injector, () => {
+        const rows = document.querySelectorAll<HTMLElement>('.mine__row .icon-btn--stop');
+        return [rows[Math.min(index, rows.length - 1)], document.getElementById('mine-title')];
+      });
     } catch {
       this.stopFailed.set(true);
     } finally {

@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  EnvironmentInjector,
   afterNextRender,
   computed,
   inject,
@@ -13,6 +14,7 @@ import { Alarm, AlarmError, AlarmsApi } from '../../core/alarms-api';
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
 import { Icon } from '../../shared/icon';
+import { KeepFocus, focusWhenLost } from '../../shared/keep-focus';
 import { duration } from './format';
 
 /** "pripomenúť … vopred" choices, minutes */
@@ -40,12 +42,13 @@ export function targetOf(
  */
 @Component({
   selector: 'app-alarms',
-  imports: [Icon],
+  imports: [Icon, KeepFocus],
   templateUrl: './alarms.html',
   styleUrls: ['./reminder-picker.scss', './alarms.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Alarms {
+  private readonly injector = inject(EnvironmentInjector);
   /** the bot's messages are switched off – nothing would arrive */
   readonly off = input(false);
 
@@ -130,6 +133,8 @@ export class Alarms {
   }
 
   protected async remove(alarm: Alarm): Promise<void> {
+    if (this.removing().has(alarm.id)) return;
+    const index = this.waiting().findIndex((a) => a.id === alarm.id);
     this.removing.update((set) => new Set(set).add(alarm.id));
     const ok = await this.api.remove(alarm.id);
     this.removing.update((set) => {
@@ -137,7 +142,13 @@ export class Alarms {
       next.delete(alarm.id);
       return next;
     });
-    if (ok) this.alarms.update((list) => list.filter((a) => a.id !== alarm.id));
+    if (!ok) return;
+    this.alarms.update((list) => list.filter((a) => a.id !== alarm.id));
+    // the row goes with its button: on to the next one
+    focusWhenLost(this.injector, () => {
+      const rows = document.querySelectorAll<HTMLElement>('.alarm .icon-btn--stop');
+      return [rows[Math.min(index, rows.length - 1)], document.getElementById('alarms-title')];
+    });
   }
 
   /** "ne 12. 10. 19:15" in the visitor's time */

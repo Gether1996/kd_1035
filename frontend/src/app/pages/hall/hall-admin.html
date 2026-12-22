@@ -56,8 +56,8 @@
           }
         </p>
       </form>
-      <div class="archive__saved">
-        <h3 class="archive__subtitle">{{ ar.list }}</h3>
+      <div class="slot archive__saved">
+        <h3 class="archive__subtitle" id="hall-archives" tabindex="-1">{{ ar.list }}</h3>
         @if (archives().length) {
           <ul class="archive__list">
             @for (a of archives(); track a.id) {
@@ -65,7 +65,7 @@
               <li class="archive__row">
                 @if (editingArchive() === a.id) {
                   <!-- the name and the days by hand (Gether 16. 11. 2026); empty days = the day it was saved -->
-                  <form class="archive__edit" novalidate (submit)="$event.preventDefault(); editArchive(a.id, editLabel.value, editFrom.value, editTo.value)">
+                  <form class="archive__edit" appKeepFocus="input" [focusBack]="['.archive__change']" novalidate (submit)="$event.preventDefault(); editArchive(a.id, editLabel.value, editFrom.value, editTo.value)">
                     <div class="field">
                       <label class="field__label" [for]="k + '-label'">{{ ar.label }}</label>
                       <input #editLabel class="input" [id]="k + '-label'" maxlength="40" autocomplete="off" [value]="a.label" />
@@ -92,7 +92,7 @@
                   <span class="archive__label">{{ a.label }}</span>
                   <span class="archive__meta">{{ weekRange(a.week_from, a.week_to) || archiveDate(a.created_at) }} · {{ names(a.entries.length) }}</span>
                   @if (confirm() === k) {
-                    <span class="slot__confirm">
+                    <span class="slot__confirm" role="group" [attr.aria-label]="ar.confirmDelete" appKeepFocus="button:last-of-type" [focusBack]="['.archive__delete']">
                       {{ ar.confirmDelete }}
                       <button type="button" class="danger" [disabled]="busy() === k" (click)="deleteArchive(a.id)">{{ ar.yes }}</button>
                       <button type="button" class="pill-btn pill-btn--quiet" (click)="confirm.set(null)">{{ x.no }}</button>
@@ -156,7 +156,7 @@
           </p>
           <div class="slot__actions">
             @if (confirm() === 'publish') {
-              <span class="slot__confirm">
+              <span class="slot__confirm" role="group" [attr.aria-label]="weekRange(weekFrom(), weekTo()) + ' ' + f.confirmPublish" appKeepFocus="button:last-of-type">
                 <strong>{{ weekRange(weekFrom(), weekTo()) }}</strong> {{ f.confirmPublish }}
                 <button type="button" class="pill-btn" [attr.aria-disabled]="busy() === 'publish' || null" (click)="busy() !== 'publish' && publish()">
                   {{ busy() === 'publish' ? x.saving : f.yesPublish }}
@@ -164,7 +164,7 @@
                 <button type="button" class="pill-btn pill-btn--quiet" (click)="confirm.set(null)">{{ x.no }}</button>
               </span>
             } @else if (confirm() === 'fortsArchive') {
-              <span class="slot__confirm">
+              <span class="slot__confirm" role="group" [attr.aria-label]="f.confirmArchive" appKeepFocus="button:last-of-type" [focusBack]="['button:last-of-type', 'button']">
                 {{ f.confirmArchive }}
                 <button type="button" class="danger" [disabled]="busy() === 'fortsArchive'" (click)="archiveForts()">{{ f.yesArchive }}</button>
                 <button type="button" class="pill-btn pill-btn--quiet" (click)="confirm.set(null)">{{ x.no }}</button>
@@ -334,13 +334,13 @@
                 </button>
                 @if (e) {
                   @if (confirm() === k) {
-                    <span class="slot__confirm">
+                    <span class="slot__confirm" role="group" [attr.aria-label]="x.confirmClear" appKeepFocus="button:last-of-type" [focusBack]="['.slot__clear', 'button']">
                       {{ x.confirmClear }}
                       <button type="button" class="danger" (click)="clear(category, place)">{{ x.yes }}</button>
                       <button type="button" class="pill-btn pill-btn--quiet" (click)="confirm.set(null)">{{ x.no }}</button>
                     </span>
                   } @else {
-                    <button type="button" class="pill-btn pill-btn--quiet" (click)="confirm.set(k)">
+                    <button type="button" class="pill-btn pill-btn--quiet slot__clear" (click)="confirm.set(k)">
                       <svg appIcon="trash-2"></svg>{{ x.clear }}
                     </button>
                   }

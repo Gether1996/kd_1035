@@ -130,7 +130,7 @@
     border-radius: 50%;
   }
 
-  &:disabled {
+  &[aria-disabled='true'] {
     opacity: 0.5;
     cursor: progress;
   }

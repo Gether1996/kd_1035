@@ -30,6 +30,8 @@
         {{ s.hint }}
       } @else if (!groups().length) {
         {{ loading() ? s.loading : s.none }}
+      } @else {
+        <span class="sr-only">{{ s.found.replace('{n}', '' + count()) }}</span>
       }
     </p>
 

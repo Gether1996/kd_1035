@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  EnvironmentInjector,
   Injector,
   PLATFORM_ID,
   WritableSignal,
@@ -38,6 +39,7 @@ import {
 } from '../../core/kvk-api';
 import { MarchChange, MarchCommander, MarchesApi, marchCommandersUrl } from '../../core/marches-api';
 import { Icon } from '../../shared/icon';
+import { KeepFocus, focusWhenLost } from '../../shared/keep-focus';
 import { MarchBuild } from '../../shared/march-build';
 import { ArmyDraft, ArmyError, MarchFields, armyDraft, armyError } from '../../shared/march-fields';
 import { BuildEditor } from '../players-marches/build-editor';
@@ -101,7 +103,7 @@ const sent = (army: ArmyDraft, note: string, budget: KvkBudget | '', online: Kvk
  */
 @Component({
   selector: 'app-kvk-form',
-  imports: [BuildEditor, Icon, MarchBuild, MarchFields, RouterLink],
+  imports: [BuildEditor, Icon, KeepFocus, MarchBuild, MarchFields, RouterLink],
   templateUrl: './kvk-form.html',
   styleUrls: ['./kvk.scss', './kvk-form.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -116,6 +118,7 @@ export class KvkForm {
   private readonly auth = inject(Auth);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  private readonly environment = inject(EnvironmentInjector);
   protected readonly i18n = inject(I18n);
   protected readonly t = computed(() => this.i18n.t().kvk);
   protected readonly roles = KVK_ROLES;
@@ -473,6 +476,7 @@ export class KvkForm {
         this.editing.set(null);
       }
       this.changed.emit();
+      focusWhenLost(this.environment, () => [document.getElementById('kvk-form-title')]);
     } catch {
       this.formError.set('failed');
     } finally {

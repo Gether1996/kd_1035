@@ -38,7 +38,7 @@
       @if (auth.enabled()) {
         @if (auth.user(); as user) {
           <!-- the player's pages open on hover or keyboard focus (Gether 11. 10. 2026); a click goes to the account -->
-          <div class="account__menu" [class.is-closed]="menuClosed()" (mouseleave)="menuClosed.set(false)" (focusout)="menuClosed.set(false)">
+          <div class="account__menu" [class.is-closed]="menuClosed()" (mouseleave)="menuClosed.set(false)" (focusout)="menuClosed.set(false)" (keydown.escape)="closeMenu($event)">
             <a
               class="account__link"
               [routerLink]="i18n.path('account')"
@@ -53,7 +53,7 @@
                 <span class="alert-badge" aria-hidden="true">!</span><span class="sr-only">{{ missing() }}</span>
               }
             </a>
-            <nav class="account__dropdown" aria-labelledby="account-menu-label" (keydown.escape)="closeMenu($event)">
+            <nav class="account__dropdown" aria-labelledby="account-menu-label">
               <span class="sr-only" id="account-menu-label">{{ t.accountMenu }}</span>
               <ul>
                 @for (item of alertItems(); track item.label) {

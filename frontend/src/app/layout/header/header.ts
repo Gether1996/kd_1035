@@ -191,8 +191,8 @@ export class Header {
   }
 
   protected closeMenu(event: Event): void {
+    // back on the pill, so the keyboard user does not lose the place – first, its focusout opens the menu again
+    (event.currentTarget as HTMLElement).querySelector<HTMLElement>('.account__link')?.focus();
     this.menuClosed.set(true);
-    // back on the pill, so the keyboard user does not lose the place
-    ((event.currentTarget as HTMLElement).previousElementSibling as HTMLElement | null)?.focus();
   }
 }
