@@ -2,6 +2,13 @@
 
 Udržiava ho workflow `kd-improve` (fáza Backlog). Stav k 19. 10. 2026 – v1.35.0 (Top 5 equip). Odporúčania pre Gethera: [`odporucania.md`](odporucania.md). Podrobné zadania a verdikty kritika: [`.claude/kd-agents/next-round.json`](../.claude/kd-agents/next-round.json). UX analýza (prečo web používať, čo chýba, čo zámerne nie): [`ux-analyza.md`](ux-analyza.md). Návrhy nových funkcií pre hráčov (11. 10. 2026, Gether vyberie): [`navrhy.md`](navrhy.md).
 
+## Rozpracované
+
+- **v1.77.0 – Prehľad účtu a Prehľad marchov** (Gether 22. 12. 2026: „ten, čím sa má človek pýšiť, nech je to čo najlepšie“; autopilota v ten deň zastavil). Kód je hotový na vetve `feat/account-showcase`, na `main` nie je: „Obrázok na pochválenie“ (PNG účtu na Discord), rovnomerné rady marchov, nízka hlavička `/marche`, bonusy armamentov na vlastných kartách hneď ako pruhy. Dokumentácia, Novinky aj verzia sú na vetve doplnené.
+  - Hotové: vzhľad prejdený vo všetkých deviatich dizajnoch, 320–2560 px, WebKit, 2492 po anglicky; `kd-critic` našiel jednu väčšiu vec (meno sa v obrázku s 1–3 marchmi orezalo) a päť drobností, všetko opravené.
+  - Ostáva: 1. pozrieť obrázok s dlhým menom v `dusk`, `siege` a `oasis` (stmavenie krajiny pod menom v `banner()` v `showcase-image.ts` je napísané, nevidené), 2. celé frontend testy a build na poslednom commite, 3. rebase na `main`, CI vrátane nového e2e testu „the account overview makes a picture“, 4. merge a tag `v1.77.0`.
+- **Autopilot, kolo 7:** oblasti kalendár a notifikácie okolo Nového roka a cesty hráča od začiatku do konca sú prejdené (opravy vo v1.76.9). Ostáva drobnosť: karta marchu otvorená tesne pred obnovením po návrate na stránku ešte drží starú výbavu.
+
 ## Hotové
 
 - **22. 12. 2026 – v1.76.9 (autopilot, kolo 7: kalendár a upozornenia, cesty hráča):** jedna správa behu do kanála po výpadku namiesto dvoch, zmazaná budúca pripomienka v admine ostane zrušená, úprava eventu sa dostane aj do správy čakajúcej na Discord, `PUT/PATCH/DELETE /api/events/channel/<id>/` ukladá len to, čo mení, nedoručený budík v `last_delivery`, denný event otvorí práve bežiaci beh, trvanie eventu max. rok. Celé cesty hráča (10 nálezov): štvorce výbavy sa prekrývali a brali klik, nepodarené zrušenie KvK prihlášky sa povie pri otázke, `core/session-watch.ts` (403 → prihlásenie sa skončilo, lišta, stránka ostane), `core/unsaved.ts` (`UnsavedWork`, `leaveUnsaved`: marche, úprava Siene slávy, editor eventu), dôvody z `/api/events/manage/` na webe bez slovenčiny po anglicky, zmazané v inej karte = hotovo.
@@ -268,6 +275,7 @@ Udržiava ho workflow `kd-improve` (fáza Backlog). Stav k 19. 10. 2026 – v1.3
 
 ## Odložené
 
+- Po nasadení novej verzie sa pri rozpísanom formulári pýtajú za sebou web aj prehliadač (`core/site-update.ts` načíta stránku nanovo popri otázke strážcu) – nič sa nestratí, len dve otázky (kritik, 22. 12. 2026).
 - Zvyšok auditu prístupnosti (`tools/a11y/audit.sh`, 10. 10. 2026): moderate/minor nález žiadny. Ostáva: ~1 600 kontrastov, ktoré axe nevie posúdiť (text na prechodoch a SVG krajine – „incomplete“ v `tools/a11y/out`), ručne prejsť; dialógy superusera v kalendári (editor eventu, dátumy) zatiaľ nie sú v `STATE_LIST`; ručný test klávesnicou (poradie fokusu, pasca fokusu v dialógoch).
 - `migration-status` Stav migrácie v admine – blokované, kým Gether nepotvrdí, že ho vedenie bude udržiavať; skryť po 90 dňoch bez úpravy.
 - Drobnosti z kola 5: portrét pri „ktokoľvek“ v sekundárnej role; spoločná trieda pre odkaz „viac“ (intro/komunita); CZ label `focus_cs` v admine; rgba farby v `commander-finder.scss`; iOS Safari a atribút `download` pri .ics; zarovnanie titulkov v kompaktných riadkoch na 360 px; pevné počty návodov v `ux-analyza.md`.
