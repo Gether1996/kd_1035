@@ -561,6 +561,7 @@ export const cs: Dict = {
           discord: 'Discord zprávu nepřijal. Zkus to znovu.',
           uncertain: 'Discord neodpověděl – podívej se do kanálu, zpráva mohla přijít.',
           published: 'Pořadí je už zveřejněné.',
+          unsaved: 'V pořadí je neuložená změna – nejdřív ji ulož.',
           failed: 'Nepodařilo se to. Zkus to znovu.',
         },
       },

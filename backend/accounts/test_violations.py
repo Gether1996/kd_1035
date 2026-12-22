@@ -152,6 +152,11 @@ class ViolationTests(TestCase):
         self.manager.user.save()
         self.assertEqual(put().json(), rules)
         self.assertEqual(ViolationSettings.load().description, 'Prvý strike – týždeň kick.')
+        # kept shorter than the longest penalty and the reset: a strike would end when its violation is deleted
+        rules['keep_days'] = 51
+        self.assertEqual(put().json(), {'keep_days': ['short']})
+        rules['keep_days'] = 52
+        self.assertEqual(put().status_code, 200)
         rules['levels'] = []
         self.assertEqual(put().status_code, 400)
 

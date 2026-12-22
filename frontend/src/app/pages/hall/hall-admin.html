@@ -157,7 +157,7 @@
           <div class="slot__actions">
             @if (confirm() === 'publish') {
               <span class="slot__confirm">
-                {{ f.confirmPublish }}
+                <strong>{{ weekRange(weekFrom(), weekTo()) }}</strong> {{ f.confirmPublish }}
                 <button type="button" class="pill-btn" [attr.aria-disabled]="busy() === 'publish' || null" (click)="busy() !== 'publish' && publish()">
                   {{ busy() === 'publish' ? x.saving : f.yesPublish }}
                 </button>

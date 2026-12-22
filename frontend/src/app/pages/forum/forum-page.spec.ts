@@ -79,6 +79,7 @@ describe('ForumPage', () => {
     fill(el.querySelector<HTMLTextAreaElement>('#forum-message')!, 'moja');
     await tick(fixture);
     submit(el.querySelector<HTMLFormElement>('.composer')!);
+    await tick(fixture);
     // message 2 came meanwhile, mine is 3
     const mine = post(3, { body: 'moja', mine: true, alias: 2 });
     http.expectOne((r) => r.method === 'POST' && r.url === '/api/forum/3/').flush({ ...mine, wait: 300 });
@@ -100,6 +101,37 @@ describe('ForumPage', () => {
     expect(JSON.parse(localStorage.getItem(FORUM_SEEN_KEY)!)['3']).toEqual({ at: at(3), n: 3 });
   });
 
+  it('hearts and a message go one after another – each answer writes the whole cookie', async () => {
+    const { fixture, http, el } = await setup('/?vlakno=3');
+    http
+      .expectOne((r) => r.method === 'GET' && r.url === '/api/forum/3/')
+      .flush({ thread: thread(2, at(2)), posts: [post(1), post(2)], now: at(2), wait: 0 });
+    await tick(fixture);
+    const posts = () => http.match((r) => r.method === 'POST');
+    const hearts = el.querySelectorAll<HTMLButtonElement>('.msg .like');
+    hearts[0].click();
+    hearts[0].click(); // a double tap is one heart
+    hearts[1].click();
+    fill(el.querySelector<HTMLTextAreaElement>('#forum-message')!, 'moja');
+    submit(el.querySelector<HTMLFormElement>('.composer')!);
+    const order: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      await tick(fixture);
+      const now = posts();
+      expect(now.length).toBeLessThanOrEqual(1);
+      for (const r of now) {
+        order.push(r.request.url);
+        // typed on while the message is on its way
+        if (r.request.url === '/api/forum/3/') fill(el.querySelector<HTMLTextAreaElement>('#forum-message')!, 'moja a ešte');
+        r.flush(r.request.url.includes('like') ? { likes: 1, liked: true } : { ...post(3, { mine: true }), wait: 300 });
+      }
+    }
+    expect(order).toEqual(['/api/forum/posts/1/like/', '/api/forum/posts/2/like/', '/api/forum/3/']);
+    await tick(fixture);
+    expect(el.querySelector<HTMLTextAreaElement>('#forum-message')!.value).toBe('a ešte');
+    sessionStorage.clear();
+  });
+
   it('a double click creates one thread', async () => {
     const { fixture, http, el } = await setup('/');
     http.expectOne((r) => r.method === 'GET' && r.url === '/api/forum/').flush({ threads: [], wait: 0 });
@@ -111,6 +143,7 @@ describe('ForumPage', () => {
     const form = el.querySelector<HTMLFormElement>('form.new')!;
     submit(form);
     submit(form);
+    await tick(fixture);
     expect(http.match((r) => r.method === 'POST').length).toBe(1);
   });
 

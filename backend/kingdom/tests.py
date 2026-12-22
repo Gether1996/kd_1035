@@ -1030,12 +1030,12 @@ class BackupTests(TransactionTestCase):
                 first = backups.create_backup(folder, keep=2)
                 self.assertTrue(first.name.endswith('.sqlite3.gz'))
                 # the players' screenshots go into their own archive of the same backup
-                screenshots = backups.private_archive(first)
+                screenshots = backups.files_archive(first, 'private')
                 self.assertTrue(screenshots.is_file())
                 (private / 'marches' / 'abc.webp').unlink()
-                self.assertEqual(backups.restore_private(screenshots), 1)
+                self.assertEqual(backups.restore_files(screenshots, 'private'), 1)
                 self.assertEqual((private / 'marches' / 'abc.webp').read_bytes(), b'shot')
-                self.assertEqual(backups.restore_private(screenshots), 0)  # nothing is overwritten
+                self.assertEqual(backups.restore_files(screenshots, 'private'), 0)  # nothing is overwritten
                 with gzip.open(first) as f, open(folder / 'check.sqlite3', 'wb') as out:
                     out.write(f.read())
                 tables = sqlite3.connect(folder / 'check.sqlite3').execute(
@@ -1089,7 +1089,7 @@ class BackupTests(TransactionTestCase):
                 archive = backups.create_backup(folder, keep=2)
                 Alliance.objects.all().delete()
                 call_command('restore_db', archive.name, stdout=io.StringIO())
-        self.assertEqual(restored, [('migrate', True), ('sync_meta_guides', True), ('ensure_superuser', True)])
+        self.assertEqual(restored, [('migrate', True), ('sync_meta_guides', True), ('ensure_superuser', True), ('write_design', True)])
 
     def test_a_failed_backup_leaves_nothing_and_is_tried_again(self):
         full = OSError('No space left on device')
@@ -1105,7 +1105,45 @@ class BackupTests(TransactionTestCase):
                 # only the uploads fail: the good database backup stays, no broken archive next to it
                 with mock.patch.object(backups.tarfile.TarFile, 'add', side_effect=full), self.assertRaises(OSError):
                     backups.create_backup(folder, keep=2)
-                self.assertEqual([p.name.endswith('.sqlite3.gz') for p in folder.iterdir()], [True])
+                self.assertEqual(sorted(''.join(p.suffixes) for p in folder.iterdir()), ['.incomplete', '.sqlite3.gz'])
+                # tried again at the next check, not in a week – and the whole one takes its place
+                self.assertTrue(backups.backup_due(folder, interval_days=7))
+                with mock.patch.object(backups, '_stamp', return_value='2999-01-01_000000'):
+                    for left in folder.glob('*.incomplete'):
+                        os.utime(left, (0, 0))
+                    backups.create_backup(folder, keep=2)
+                self.assertEqual(
+                    sorted(p.name for p in folder.iterdir()),
+                    ['kd1035_2999-01-01_000000.sqlite3.gz', 'kd1035_2999-01-01_000000_uploads.tar.gz'],
+                )
+                self.assertFalse(backups.backup_due(folder, interval_days=7))
+
+    def test_a_restore_posts_nothing_again_and_brings_the_uploads_back(self):
+        from django.core.management import call_command
+
+        now = timezone.now()
+        due = EventNotification.objects.create(message='@everyone', send_at=now - timedelta(hours=1))
+        ahead = EventNotification.objects.create(message='@everyone', send_at=now + timedelta(hours=1))
+        with tempfile.TemporaryDirectory() as tmp:
+            folder, media = Path(tmp) / 'backups', Path(tmp) / 'media'
+            media.mkdir()
+            (media / 'a.webp').write_bytes(b'x')
+            with (
+                override_settings(BACKUP_DIR=folder, MEDIA_ROOT=media, PRIVATE_MEDIA_ROOT=Path(tmp) / 'private'),
+                mock.patch(
+                    'kingdom.management.commands.restore_db.call_command',
+                    side_effect=lambda name, **_: (_ for _ in ()).throw(OSError('read-only')) if name == 'write_design' else None,
+                ),
+            ):
+                archive = backups.create_backup(folder, keep=2)
+                EventNotification.objects.filter(pk=due.pk).update(status=EventNotification.Status.SENT)
+                (media / 'a.webp').unlink()
+                call_command('restore_db', archive.name, stdout=io.StringIO(), stderr=io.StringIO())
+                self.assertEqual((media / 'a.webp').read_bytes(), b'x')
+        due.refresh_from_db()
+        ahead.refresh_from_db()
+        self.assertEqual(due.status, EventNotification.Status.FAILED)
+        self.assertEqual(ahead.status, EventNotification.Status.PENDING)
 
 
 class SnapshotTests(TransactionTestCase):

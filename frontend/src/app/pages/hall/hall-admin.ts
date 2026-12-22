@@ -63,6 +63,7 @@ type FortsState =
   | 'discord'
   | 'uncertain'
   | 'published'
+  | 'unsaved'
   | 'failed';
 
 const FORTS_ERRORS: Record<string, FortsState> = {
@@ -232,22 +233,40 @@ export class HallAdmin {
   protected async save(event: Event, category: HallCategory, place: number): Promise<void> {
     event.preventDefault();
     const key = this.key(category, place);
-    const d = this.draft(category, place);
-    if (!d.player && !d.name.trim()) return this.problem(key, 'name');
+    if (this.nobody(category, place)) return this.problem(key, 'name');
     await this.run(key, async () => {
-      const entry = await firstValueFrom(
-        this.http.put<HallEntry>(`/api/hall/${category}/${place}/`, {
-          player: d.player,
-          name: d.name.trim(),
-          // the reasons are gone from the editor (Gether 7. 11. 2026: "to nepoužívam vôbec") – a save empties them
-          note_sk: '',
-          note_cs: '',
-          count: d.count.trim(),
-        }),
-      );
-      this.store(entry);
+      await this.put(category, place);
       this.saved.set(key);
     });
+  }
+
+  private nobody(category: HallCategory, place: number): boolean {
+    const d = this.draft(category, place);
+    return !d.player && !d.name.trim();
+  }
+
+  private async put(category: HallCategory, place: number): Promise<void> {
+    const d = this.draft(category, place);
+    const entry = await firstValueFrom(
+      this.http.put<HallEntry>(`/api/hall/${category}/${place}/`, {
+        player: d.player,
+        name: d.name.trim(),
+        // the reasons are gone from the editor (Gether 7. 11. 2026: "to nepoužívam vôbec") – a save empties them
+        note_sk: '',
+        note_cs: '',
+        count: d.count.trim(),
+      }),
+    );
+    this.store(entry);
+    this.drafts.update((all) => ({ ...all, [this.key(category, place)]: this.draftOf(entry) }));
+  }
+
+  /** the form says something else than what is saved */
+  private unsaved(category: HallCategory, place: number): boolean {
+    const d = this.draft(category, place);
+    const e = this.entry(category, place);
+    const was = e ? this.draftOf(e) : { player: null, name: '', count: '' };
+    return d.player !== was.player || d.name.trim() !== was.name || d.count.trim() !== was.count;
   }
 
   protected async clear(category: HallCategory, place: number): Promise<void> {
@@ -269,9 +288,13 @@ export class HallAdmin {
     if (!file) return;
     const key = this.key(category, place);
     if (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024) return this.problem(key, 'photo');
+    // the photo is of who the form shows – someone picked just now is saved first, else it lands on the one before
+    const first = this.unsaved(category, place);
+    if (first && this.nobody(category, place)) return this.problem(key, 'name');
     const form = new FormData();
     form.append('photo', file);
     await this.run(key, async () => {
+      if (first) await this.put(category, place);
       this.store(await firstValueFrom(this.http.post<HallEntry>(`/api/hall/${category}/${place}/photo/`, form)));
     });
   }
@@ -357,6 +380,8 @@ export class HallAdmin {
    */
   protected async saveArchive(event: Event): Promise<void> {
     event.preventDefault();
+    // a double click would save the hall twice
+    if (this.busy() === 'archive') return;
     const label = this.archiveLabel().trim();
     const categories = this.picked().filter((category) => this.filled().includes(category));
     if (!label) return this.archiveProblem.set('label');
@@ -425,12 +450,12 @@ export class HallAdmin {
     }
   }
 
+  /** the saved place; its form keeps what is typed in it */
   private store(entry: HallEntry): void {
     this.entries.update((list) => [
       ...list.filter((e) => !(e.category === entry.category && e.place === entry.place)),
       entry,
     ]);
-    this.drafts.update((d) => ({ ...d, [this.key(entry.category, entry.place)]: this.draftOf(entry) }));
   }
 
   private draftOf(e: HallEntry): Draft {
@@ -468,17 +493,29 @@ export class HallAdmin {
     });
   }
 
+  /** a name or a number of the ranking typed but not saved – neither posted nor archived without it */
+  private fortsUnsaved(): boolean {
+    return !this.locked() && this.range('forts').some((place) => this.unsaved('forts', place));
+  }
+
   /** POST /api/hall/forts/publish/ – the ranking to the channel sieň-slávy with @everyone, once */
   protected async publish(): Promise<void> {
     this.confirm.set(null);
+    if (this.fortsUnsaved()) return this.fortsState.set('unsaved');
     await this.runForts('publish', async () => {
-      this.week.set(await firstValueFrom(this.http.post<FortsWeek>('/api/hall/forts/publish/', {})));
+      this.setWeek(
+        // the week in the picker, saved or not, like the archive below
+        await firstValueFrom(
+          this.http.post<FortsWeek>('/api/hall/forts/publish/', { week_from: this.weekFrom(), week_to: this.weekTo() }),
+        ),
+      );
     });
   }
 
   /** POST /api/hall/forts/archive/ – into Sieň legiend with the week; the category is emptied, the next week offered */
   protected async archiveForts(): Promise<void> {
     this.confirm.set(null);
+    if (this.fortsUnsaved()) return this.fortsState.set('unsaved');
     await this.runForts('fortsArchive', async () => {
       const saved = await firstValueFrom(
         // the week in the picker, saved or not (8. 11. 2026) – the server keeps a posted one

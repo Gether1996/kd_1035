@@ -1,12 +1,15 @@
 """Consistent backups of the SQLite database, the uploads and the players' private screenshots (safe while the site
 is running). Three files per backup: kd1035_<time>.sqlite3.gz, _uploads.tar.gz and _private.tar.gz (Gether 11. 10. 2026:
-the screenshots of marches and KvK sign-ups are backed up too); BACKUP_KEEP of each are kept."""
+the screenshots of marches and KvK sign-ups are backed up too); BACKUP_KEEP of each are kept.
+
+While the archives next to the database are being written, an empty <backup>.incomplete lies there: a failed or killed
+backup is due again (backup_due) and the next one replaces it."""
 
 import gzip
 import shutil
 import sqlite3
 import tarfile
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from django.conf import settings
@@ -19,6 +22,7 @@ from config import site
 PRE_RESTORE = 'pre-restore_'
 # backups hold personal data: only the owner (app) may read them
 MODE = 0o600
+INCOMPLETE = '.incomplete'
 
 
 def prefix() -> str:
@@ -47,6 +51,8 @@ def latest_backup_time(folder: Path) -> datetime | None:
 
 
 def backup_due(folder: Path, interval_days: int) -> bool:
+    if any(folder.glob(f'{prefix()}*{INCOMPLETE}')):
+        return True
     last = latest_backup_time(folder)
     return last is None or timezone.now() - last >= timedelta(days=interval_days)
 
@@ -57,6 +63,17 @@ def create_backup(folder: Path, keep: int) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
     stamp = _stamp()
     archive = _write_database(folder / f'{prefix()}{stamp}.sqlite3.gz')
+    mark = folder / f'{prefix()}{stamp}{INCOMPLETE}'
+    mark.touch()
+    # the unfinished one before is replaced only now, when its database has a successor – a disk that stays full never
+    # collects a new copy every hour
+    # (a fresh mark is not a leftover: backup_db by hand while the worker is just writing its backup)
+    leftover = (timezone.now() - timedelta(minutes=30)).timestamp()
+    for old in folder.glob(f'{prefix()}*{INCOMPLETE}'):
+        if old != mark and old.stat().st_mtime < leftover:
+            stem = old.name.removesuffix(INCOMPLETE)
+            for suffix in ('.sqlite3.gz', '_uploads.tar.gz', '_private.tar.gz', INCOMPLETE):
+                (folder / f'{stem}{suffix}').unlink(missing_ok=True)
 
     media = Path(settings.MEDIA_ROOT)
     if media.is_dir() and any(media.iterdir()):
@@ -67,6 +84,7 @@ def create_backup(folder: Path, keep: int) -> Path:
     if private.is_dir() and any(private.rglob('*.webp')):
         _write_tar(folder / f'{prefix()}{stamp}_private.tar.gz', private, 'private')
 
+    mark.unlink(missing_ok=True)
     prune(folder, keep)
     return archive
 
@@ -143,21 +161,21 @@ def prune(folder: Path, keep: int) -> None:
             copy.unlink()
 
 
-def private_archive(archive: Path) -> Path:
-    """kd1035_<time>.sqlite3.gz → kd1035_<time>_private.tar.gz of the same backup"""
-    return archive.with_name(archive.name.removesuffix('.sqlite3.gz') + '_private.tar.gz')
+def files_archive(archive: Path, arcname: str) -> Path:
+    """kd1035_<time>.sqlite3.gz → kd1035_<time>_private.tar.gz (or _uploads) of the same backup"""
+    return archive.with_name(f"{archive.name.removesuffix('.sqlite3.gz')}_{arcname}.tar.gz")
 
 
-def restore_private(archive: Path) -> int:
-    """Puts the screenshots of a _private.tar.gz back next to the database. Files are added (their names are random),
-    nothing is overwritten; the daily sweep_files removes the ones no row points to. Returns the number of files."""
-    root = Path(settings.PRIVATE_MEDIA_ROOT)
+def restore_files(archive: Path, arcname: str) -> int:
+    """Puts the files of a _private.tar.gz or _uploads.tar.gz back next to the database. They are added, nothing is
+    overwritten; the daily sweep_files removes the private ones no row points to. Returns the number of files."""
+    root = Path(settings.PRIVATE_MEDIA_ROOT if arcname == 'private' else settings.MEDIA_ROOT)
     root.mkdir(parents=True, exist_ok=True)
     count = 0
     with tarfile.open(archive, 'r:gz') as tar:
         for member in tar.getmembers():
             name = Path(member.name)
-            if not member.isfile() or name.parts[:1] != ('private',) or '..' in name.parts:
+            if not member.isfile() or name.parts[:1] != (arcname,) or '..' in name.parts:
                 continue
             target = root.joinpath(*name.parts[1:])
             if target.exists():
@@ -175,9 +193,34 @@ def restore_backup(archive: Path) -> None:
     with gzip.open(archive, 'rb') as src, tmp.open('wb') as dst:
         shutil.copyfileobj(src, dst)
     try:
+        _give_up_due_messages(tmp)
         restore_database(tmp, label=archive.name)
     finally:
         tmp.unlink(missing_ok=True)
+
+
+def _give_up_due_messages(path: Path) -> None:
+    """A channel message still waiting in the backup whose time has come was most likely posted after the backup – the
+    running worker would post it again with @everyone. Done in the unpacked copy, before the worker can see it."""
+    from .models import EventNotification  # here: backups are imported before the apps are ready in some commands
+
+    now = timezone.now().astimezone(UTC).strftime('%Y-%m-%d %H:%M:%S')
+    db = sqlite3.connect(path)
+    try:
+        with db:
+            db.execute(
+                f'UPDATE {EventNotification._meta.db_table} SET status = ?, error = ? WHERE status = ? AND send_at <= ?',
+                (
+                    EventNotification.Status.FAILED,
+                    'Zmeškaná – obnova zo zálohy (mohla už odísť)',
+                    EventNotification.Status.PENDING,
+                    now,
+                ),
+            )
+    except sqlite3.DatabaseError:
+        pass  # a damaged file is refused by restore_database, a very old schema has nothing waiting
+    finally:
+        db.close()
 
 
 def restore_database(path: Path, label: str = '') -> None:

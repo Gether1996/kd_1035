@@ -1031,6 +1031,7 @@ class GuidePageTests(TestCase):
         response = self.client.get('/api/guide-page/cz/navody/vybava/pary-pre-jazdu')
         self.assertEqual(response.status_code, 301)
         self.assertEqual(response['Location'], '/cz/navody/commanderi/pary-pre-jazdu')
+        self.assertEqual(response['Cache-Control'], 'no-cache')  # it may move back
 
     def test_unpublished_or_unknown_guide_is_a_404_with_noindex(self):
         Guide.objects.filter(pk=self.guide.pk).update(is_published=False)

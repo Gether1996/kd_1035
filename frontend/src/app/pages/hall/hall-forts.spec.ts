@@ -139,6 +139,70 @@ describe('Ničiteľ pevností – the week (Gether 7. 11. 2026)', () => {
     expect(button('Zverejniť posledný týždeň na Discord').disabled).toBe(false);
   });
 
+  const typeIn = (el: HTMLElement, id: string, value: string) => {
+    const input = el.querySelector<HTMLInputElement>(id)!;
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+  };
+
+  it('posts the week in the picker, and nothing while a change of the ranking is not saved', async () => {
+    const { fixture, http, el, button } = await editor({ from: '2026-10-26', to: '2026-11-01', published_at: null, webhook: true });
+    const publish = () => {
+      button('Zverejniť posledný týždeň na Discord').click();
+      fixture.detectChanges();
+      button('Zverejniť').click();
+      fixture.detectChanges();
+    };
+    typeIn(el, '#forts-1-count', '250');
+    publish();
+    expect(el.querySelector('.week .slot__state')?.textContent?.trim()).toBe('V poradí je neuložená zmena – najprv ju ulož.');
+    button('Uložiť do archívu').click();
+    fixture.detectChanges();
+    button('Uložiť a vymazať').click(); // it would empty the category with the typed number
+    http.expectNone('/api/hall/forts/archive/');
+    typeIn(el, '#forts-1-count', '200');
+    el.querySelector<HTMLButtonElement>('.week__picker button[aria-label="Ďalší týždeň"]')!.click();
+    fixture.detectChanges();
+    publish();
+    const post = http.expectOne('/api/hall/forts/publish/');
+    expect(post.request.body).toEqual({ week_from: '2026-11-02', week_to: '2026-11-08' });
+    post.flush({ from: '2026-11-02', to: '2026-11-08', published_at: '2026-11-09T17:30:00Z', webhook: true });
+    await tick(fixture);
+    expect(el.querySelector('.week__range')?.textContent?.trim()).toBe('2. 11. – 8. 11. 2026');
+  });
+
+  it('a photo goes to the player picked in the form: the place is saved first', async () => {
+    const { fixture, http, el } = await editor({ from: null, to: null, published_at: null, webhook: true });
+    typeIn(el, '#rally-1-name', 'Boris');
+    const file = el.querySelector<HTMLInputElement>('[aria-labelledby="hall-edit-rally"] input[type="file"]')!;
+    Object.defineProperty(file, 'files', { value: [new File(['x'], 'b.png', { type: 'image/png' })] });
+    file.dispatchEvent(new Event('change'));
+    http.expectNone('/api/hall/rally/1/photo/');
+    const put = http.expectOne('/api/hall/rally/1/');
+    expect(put.request.body.name).toBe('Boris');
+    put.flush(entry('rally', 1, 'Boris'));
+    await tick(fixture);
+    http.expectOne('/api/hall/rally/1/photo/').flush({ ...entry('rally', 1, 'Boris'), photo: '/p.webp' });
+    await tick(fixture);
+    // taking the photo away keeps what is typed
+    typeIn(el, '#rally-1-name', 'Cyril');
+    el.querySelector<HTMLButtonElement>('[aria-labelledby="hall-edit-rally"] .slot__icon-btn')!.click();
+    http.expectOne('/api/hall/rally/1/photo/').flush(entry('rally', 1, 'Boris'));
+    await tick(fixture);
+    expect(el.querySelector<HTMLInputElement>('#rally-1-name')!.value).toBe('Cyril');
+  });
+
+  it('a double click archives the hall once', async () => {
+    const { fixture, http, el } = await editor({ from: null, to: null, published_at: null, webhook: true });
+    typeIn(el, '#hall-archive-label', 'KvK 3');
+    const form = el.querySelector<HTMLFormElement>('.archive form')!;
+    form.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+    form.dispatchEvent(new Event('submit'));
+    http.expectOne('/api/hall/archive/').flush({ archive: [] });
+    await tick(fixture);
+  });
+
   it('says why the post failed', async () => {
     const { fixture, http, el, button } = await editor({ from: '2026-10-26', to: '2026-11-01', published_at: null, webhook: false });
     const answers: [object, number, string][] = [

@@ -88,8 +88,8 @@ describe('EventEditor', () => {
     type(names()[0], 'MGE – Jazda 2 ');
     expect(title()).toBe('MGE – Jazda 2');
     const { body } = saved();
-    expect([body.name_sk, body.name_cs]).toEqual(['MGE – Jazda 2', 'MGE – Jízda']);
-    expect('name_en' in body).toBe(false);
+    // only what was changed: the channel or the date may be newer on the server than in this page
+    expect(body).toEqual({ name_sk: 'MGE – Jazda 2' });
   });
 
   it('an English website renames the English name and keeps the Slovak one', () => {
@@ -100,8 +100,7 @@ describe('EventEditor', () => {
     type(names()[0], 'Cavalry MGE');
     const { method, body } = saved();
     expect(method).toBe('PATCH');
-    expect([body.name_en, body.name_sk]).toEqual(['Cavalry MGE', 'MGE – Jazda']);
-    expect('name_cs' in body).toBe(false);
+    expect(body).toEqual({ name_en: 'Cavalry MGE' });
   });
 
   it('an English website: the only name of an event is offered, a new event is named once', () => {
@@ -117,10 +116,17 @@ describe('EventEditor', () => {
 
   it('an irregular event without a date is saved with the day the server knows as "no date"', () => {
     const silk = { ...EVENT, name_sk: 'Silk Road', irregular: true, repeat_days: 0 };
+    const dated = { ...silk, starts_at: '2026-12-29T19:00:00Z', next_start: '2026-12-29T19:00:00Z' };
+    const editor = render(dated);
+    editor.type(editor.el.querySelector<HTMLInputElement>('input[type="date"]')!, '');
     // 20:00 in Bratislava, summer time – NOT_PLANNED in backend/kingdom/event_templates.py
-    expect(render(silk).saved().body.starts_at).toBe('2026-10-01T18:00:00Z');
+    expect(editor.saved().body).toEqual({ starts_at: '2026-10-01T18:00:00Z' });
     TestBed.resetTestingModule();
-    const dated = { ...silk, next_start: '2026-12-29T19:00:00Z' };
-    expect(render(dated).saved().body.starts_at).toBe('2026-12-29T19:00:00Z');
+    // nothing touched, nothing sent – neither for a date that has passed
+    expect(render(silk).saved().body).toEqual({});
+    TestBed.resetTestingModule();
+    const moved = render(dated);
+    moved.type(moved.el.querySelector<HTMLInputElement>('input[type="time"]')!, '21:00');
+    expect(moved.saved().body).toEqual({ starts_at: '2026-12-29T20:00:00Z' });
   });
 });

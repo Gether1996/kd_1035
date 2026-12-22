@@ -581,6 +581,7 @@ export const sk = {
           discord: 'Discord správu neprijal. Skús to znova.',
           uncertain: 'Discord neodpovedal – pozri do kanála, správa mohla prísť.',
           published: 'Poradie je už zverejnené.',
+          unsaved: 'V poradí je neuložená zmena – najprv ju ulož.',
           failed: 'Nepodarilo sa to. Skús to znova.',
         },
       },

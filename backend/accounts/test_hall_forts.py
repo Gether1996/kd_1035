@@ -48,6 +48,30 @@ class FortsWeekTests(HallBase):
         none = {'week_from': None, 'week_to': None}
         self.assertEqual(self.put(self.as_nelly, '/api/hall/forts/week/', none).status_code, 403)
 
+    def test_the_week_in_the_picker_is_the_one_posted(self):
+        self.fill()
+        self.put(self.as_admin, '/api/hall/forts/week/', {'week_from': '2026-10-26', 'week_to': '2026-11-01'})
+        with mock.patch('accounts.hall.send') as send:
+            week = {'week_from': '2026-11-09', 'week_to': '2026-11-15'}
+            posted = self.post(self.as_admin, '/api/hall/forts/publish/', week)
+            self.assertEqual((posted.json()['from'], posted.json()['to']), ('2026-11-09', '2026-11-15'))
+            self.assertIn('9. 11.', send.call_args.args[0]['embeds'][0]['description'])
+        self.assertEqual(self.week()['from'], '2026-11-09')
+
+    def test_a_wrong_week_posts_nothing_and_a_second_click_meanwhile_is_refused(self):
+        self.fill()
+        self.put(self.as_admin, '/api/hall/forts/week/', {'week_from': '2026-10-26', 'week_to': '2026-11-01'})
+        url = '/api/hall/forts/publish/'
+        second = []
+        with mock.patch('accounts.hall.send', side_effect=lambda *_: second.append(self.post(self.as_admin, url))) as send:
+            wrong = self.post(self.as_admin, url, {'week_from': '2026-11-10', 'week_to': '2026-11-15'})
+            self.assertEqual((wrong.status_code, wrong.json()), (400, {'detail': 'week'}))
+            send.assert_not_called()
+            self.assertEqual(self.post(self.as_admin, url).status_code, 200)
+        # the claim is saved before Discord is asked
+        self.assertEqual([r.status_code for r in second], [409])
+        self.assertEqual(send.call_count, 1)
+
     def test_posted_once_then_locked_until_archived(self):
         self.fill()
         with mock.patch('accounts.hall.send') as send:
@@ -127,7 +151,7 @@ class FortsWeekTests(HallBase):
                 failed = self.post(self.as_admin, '/api/hall/forts/publish/')
             self.assertEqual((failed.status_code, failed.json()), (502, {'detail': 'discord', 'uncertain': uncertain}))
             # not locked – it can be tried again
-            self.assertIsNone(self.week()['published_at'])
+            self.assertIsNone(self.week()['published_at'])  # claimed before the post, given back
 
     def test_the_avatar_is_discords_never_the_photo_of_the_hall(self):
         from .hall import forts_payload

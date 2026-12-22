@@ -248,7 +248,10 @@ def guide_page(request, path):
         status = 404
     else:
         if match[1] != guide.category:
-            return HttpResponsePermanentRedirect(prefix + guide.get_absolute_url())
+            moved = HttpResponsePermanentRedirect(prefix + guide.get_absolute_url())
+            # browsers keep a 301 for good – a guide moved back would then redirect in a circle
+            moved['Cache-Control'] = 'no-cache'
+            return moved
         title = site.localized(guide, 'title', lang)
         guide_path = guide.get_absolute_url()
         crumbs = [

@@ -10,5 +10,8 @@ export const zoneName = (locale: string): { timeZoneName?: 'short' } =>
 
 const DAY = new Intl.DateTimeFormat('en-CA', { timeZone: KINGDOM_ZONE });
 
+/** the day of a moment on the kingdom's calendar, YYYY-MM-DD */
+export const kingdomDay = (date = new Date()): string => DAY.format(date);
+
 /** is the moment today, on the kingdom's calendar (not the visitor's)? */
 export const isKingdomToday = (date: Date, now = new Date()): boolean => DAY.format(date) === DAY.format(now);

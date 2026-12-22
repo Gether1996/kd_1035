@@ -562,9 +562,11 @@ def forts_week(request):
 @permission_classes([IsSuperuser])
 @throttle_classes([WriteThrottle])
 def forts_publish(request):
-    """POST: the fort ranking to the channel "sieň slávy" with @everyone (Gether 7. 11. 2026) – once; afterwards the
-    category is locked until it is archived. 409 posted already, 400 {detail: empty | week}, 503 no webhook, 502 Discord
+    """POST {week_from?, week_to?}: the fort ranking to the channel "sieň slávy" with @everyone (Gether 7. 11. 2026) –
+    once; afterwards the category is locked until it is archived. The week is the one in the editor's picker, as in
+    forts_archive – what the superadmin sees is what is posted. 409 posted already, 400 {detail: empty | week}, 503 no webhook, 502 Discord
     failed (`uncertain`: it may have arrived – look in the channel before trying again)."""
+    picked = WeekSerializer(data=request.data if isinstance(request.data, dict) else {})
     with transaction.atomic():
         week = the_week()
         if week.published_at:
@@ -572,17 +574,28 @@ def forts_publish(request):
         entries = forts_entries()
         if not entries:
             return Response({'detail': 'empty'}, status=400)
+        valid = picked.is_valid()
+        if not valid and 'week_from' in picked.initial_data:
+            # never another week than the one sent (an older page sends none: the saved one)
+            return Response({'detail': 'week'}, status=400)
+        if valid and picked.validated_data['week_from']:
+            week.week_from = picked.validated_data['week_from']
+            week.week_to = picked.validated_data['week_to']
         if not week.week_from:
             return Response({'detail': 'week'}, status=400)
         url = settings.DISCORD_HALL_WEBHOOK_URL
         if not url:
             return Response({'detail': 'no_webhook'}, status=503)
-        try:
-            send(forts_payload(entries, week), url)
-        except DiscordError as exc:
-            return Response({'detail': 'discord', 'uncertain': str(exc).startswith(UNCERTAIN)}, status=502)
+        # claimed first, posted outside the transaction: a slow Discord must not hold everybody's writes
         week.published_at = timezone.now()
-        week.save(update_fields=['published_at'])
+        week.save(update_fields=['week_from', 'week_to', 'published_at'])
+    try:
+        send(forts_payload(entries, week), url)
+    except Exception as exc:
+        HallFortsWeek.objects.filter(pk=week.pk).update(published_at=None)
+        if not isinstance(exc, DiscordError):
+            raise
+        return Response({'detail': 'discord', 'uncertain': str(exc).startswith(UNCERTAIN)}, status=502)
     return Response(week_data(week, superuser=True))
 
 

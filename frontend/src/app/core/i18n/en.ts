@@ -584,6 +584,7 @@ export const en: Dict = {
           discord: 'Discord did not accept the message. Try again.',
           uncertain: 'Discord did not answer – check the channel, the message may have arrived.',
           published: 'The ranking is already posted.',
+          unsaved: 'The ranking has an unsaved change – save it first.',
           failed: 'That did not work. Try again.',
         },
       },

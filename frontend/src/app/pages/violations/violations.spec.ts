@@ -50,7 +50,7 @@ describe('ViolationsBoard – the Prehľad tab every approved player sees (Gethe
   afterEach(() => vi.useRealTimers());
 
   it('the description, the strikes and who has one with the penalty counting down', async () => {
-    vi.useFakeTimers({ now: new Date(2026, 10, 18, 12, 0), toFake: ['Date'] });
+    vi.useFakeTimers({ now: new Date('2026-11-18T11:00:00Z'), toFake: ['Date'] });
     const http = setup();
     const fixture = TestBed.createComponent(ViolationsBoard);
     fixture.detectChanges();

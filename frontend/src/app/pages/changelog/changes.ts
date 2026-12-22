@@ -26,11 +26,13 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-22',
-    version: '1.76.5',
+    version: '1.76.6',
     sk: [
       'Podmienky používania už správne uvádzajú aj prihlásenie menom v hre a heslom – prihlásený hráč ich raz potvrdí znova.',
       'Prihláška na KvK: rozpísané formuláre sa už nestrácajú po uložení alebo zrušení inej prihlášky a dvojklik na zrušenie nezmaže aj druhú prihlášku.',
       'Marche: pri pomalom internete sa už nezavrie výbava iného marchu a po návrate na stránku vidíš zmeny z iného zariadenia.',
+      'Fórum: srdiečka ťuknuté rýchlo za sebou sa nestratia a text, ktorý píšeš počas odosielania, ostane v políčku.',
+      'Priestupky: odpočet trestu končí o polnoci v čase kráľovstva, nech si kdekoľvek.',
       'Prihlásenie: keď sa cez Discord nepodarí, web ti to povie a ponúkne ďalší pokus; po schválení sa stránka KvK otvorí sama.',
       'Pripomienky: ak sa zmena neuloží, web ju už neukazuje ako nastavenú.',
       'Web sa slovenskému prehliadaču otvorí po slovensky – pri prvej návšteve ho niekedy prepol do češtiny.',
@@ -46,6 +48,8 @@ export const CHANGES: Change[] = [
       'Podmínky používání už správně uvádějí i přihlášení jménem ve hře a heslem – přihlášený hráč je jednou potvrdí znovu.',
       'Přihláška na KvK: rozepsané formuláře se už neztrácejí po uložení nebo zrušení jiné přihlášky a dvojklik na zrušení nesmaže i druhou přihlášku.',
       'Marche: při pomalém internetu se už nezavře výbava jiného marche a po návratu na stránku vidíš změny z jiného zařízení.',
+      'Fórum: srdíčka ťuknutá rychle za sebou se neztratí a text, který píšeš během odesílání, zůstane v políčku.',
+      'Přestupky: odpočet trestu končí o půlnoci v čase království, ať jsi kdekoli.',
       'Přihlášení: když se přes Discord nepodaří, web ti to řekne a nabídne další pokus; po schválení se stránka KvK otevře sama.',
       'Připomínky: pokud se změna neuloží, web ji už neukazuje jako nastavenou.',
       'Web se slovenskému prohlížeči otevře slovensky – při první návštěvě ho někdy přepnul do češtiny.',
@@ -60,6 +64,8 @@ export const CHANGES: Change[] = [
     en: [
       'KvK sign-up: a form you are filling in is no longer lost when you save or withdraw another sign-up, and a double click on withdraw never takes the second one too.',
       'Marches: on a slow connection the equipment of another march no longer closes, and coming back to the page shows changes made on another device.',
+      'Forum: hearts tapped quickly one after another are no longer lost, and text you type while a message is being sent stays in the box.',
+      'Violations: the penalty countdown ends at midnight kingdom time, wherever you are.',
       'Signing in: when Discord fails, the website tells you and offers another try; once you are approved, the KvK page opens by itself.',
       'Reminders: a change that could not be saved is no longer shown as set.',
       'The site search puts exact matches first, takes words in any order and leads from a commander straight to the pairs.',

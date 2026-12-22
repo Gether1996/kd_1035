@@ -45,6 +45,7 @@ export const VIOLATION_TEXTS = {
       cancel: 'Zrušiť',
       saved: 'Pravidlá sú uložené.',
       invalid: 'Skontroluj pravidlá: každý strike potrebuje názov, uchovanie aspoň 30 dní.',
+      keepShort: 'Priestupky uchovaj aspoň {n} dní – najdlhší trest a reset spolu, inak by strike skončil skôr.',
       failed: 'Pravidlá sa nepodarilo uložiť. Skús to znova.',
     },
     add: {
@@ -119,6 +120,7 @@ export const VIOLATION_TEXTS = {
       cancel: 'Zrušit',
       saved: 'Pravidla jsou uložená.',
       invalid: 'Zkontroluj pravidla: každý strike potřebuje název, uchování aspoň 30 dní.',
+      keepShort: 'Přestupky uchovej aspoň {n} dní – nejdelší trest a reset dohromady, jinak by strike skončil dřív.',
       failed: 'Pravidla se nepodařilo uložit. Zkus to znovu.',
     },
     add: {
@@ -193,6 +195,7 @@ export const VIOLATION_TEXTS = {
       cancel: 'Cancel',
       saved: 'Rules saved.',
       invalid: 'Check the rules: every strike needs a name and violations must be kept for at least 30 days.',
+      keepShort: 'Keep violations for at least {n} days – the longest penalty plus the reset, or a strike would end early.',
       failed: 'Could not save the rules. Try again.',
     },
     add: {

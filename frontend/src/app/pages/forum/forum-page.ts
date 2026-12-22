@@ -96,6 +96,9 @@ const DRAFT_KEY = storageKey('forum.draft.');
 const LIST_POLL_MS = 30_000;
 /** the message box counts the characters from here on */
 const COUNT_FROM = 800;
+/** the text without the part just sent (typed on while the message was on its way) */
+const rest = (text: string, sent: string) => (text.startsWith(sent) ? text.slice(sent.length).trimStart() : text);
+
 /**
  * /forum – the kingdom's anonymous room (Gether 25. 10. 2026: "spoločná inkognito roomka … ako na WhatsAppe alebo
  * Discorde, nič komplikované"): the threads, and a thread (?vlakno=<id>) as a chat. In the account menu of signed-in
@@ -369,6 +372,7 @@ export class ForumPage {
     const id = this.threadId();
     const body = this.message().trim();
     if (!id || !body || this.sending() || this.wait()) return;
+    const sent = this.message();
     const reply = this.replyTo()?.id ?? null;
     const last = this.posts().at(-1)?.id;
     const post = await this.write<ForumPost>(`${API}${id}/`, {
@@ -377,8 +381,14 @@ export class ForumPage {
       reply_to: reply,
       named: this.signs(),
     });
-    if (!post || this.threadId() !== id) return;
-    this.setMessage('');
+    if (!post) return;
+    if (this.threadId() !== id) {
+      // back in the list meanwhile: the sent text must not wait there as a draft
+      this.keepDraft(id, rest(this.readDraft(id), sent));
+      return;
+    }
+    // what was typed while the message was on its way stays in the box
+    this.setMessage(rest(this.message(), sent));
     this.replyTo.set(null);
     this.posts.update((posts) => [...posts.filter((p) => p.id !== post.id), post]);
     this.thread.update((t) => (t ? { ...t, posts: t.posts + 1, last_post_at: post.at } : t));
@@ -406,6 +416,7 @@ export class ForumPage {
         return;
       }
       this.posts.update((posts) => posts.filter((p) => p.id !== post.id));
+      this.thread.update((t) => (t ? { ...t, posts: t.posts - 1 } : t));
     } catch {
       this.error.set('failed');
     }
@@ -437,7 +448,10 @@ export class ForumPage {
   protected setMessage(text: string): void {
     this.message.set(text);
     const id = this.threadId();
-    if (!id) return;
+    if (id) this.keepDraft(id, text);
+  }
+
+  private keepDraft(id: number, text: string): void {
     try {
       if (text.trim()) sessionStorage.setItem(DRAFT_KEY + id, text);
       else sessionStorage.removeItem(DRAFT_KEY + id);
@@ -507,20 +521,35 @@ export class ForumPage {
     }
   }
 
+  /** the messages whose heart is on its way */
+  private readonly liking = new Set<number>();
+  private turn: Promise<unknown> = Promise.resolve();
+
+  /** One write at a time: my messages, hearts and the pause live in one cookie, which every answer writes whole – two
+   *  at once would forget one of them. */
+  private inTurn<T>(request: () => Promise<T>): Promise<T> {
+    const mine = this.turn.then(request);
+    this.turn = mine.catch(() => undefined);
+    return mine;
+  }
+
   /** a heart for someone else's message, or taken back – shown at once, the server's count after */
   protected async toggleLike(post: ForumPost): Promise<void> {
-    if (post.mine) return;
+    if (post.mine || this.liking.has(post.id)) return;
+    this.liking.add(post.id);
     const liked = !post.liked;
     const set = (likes: number, on: boolean) =>
       this.posts.update((posts) => posts.map((p) => (p.id === post.id ? { ...p, likes, liked: on } : p)));
     set(Math.max(0, post.likes + (liked ? 1 : -1)), liked);
     try {
-      const res = await firstValueFrom(
-        this.http.post<{ likes: number; liked: boolean }>(`${API}posts/${post.id}/like/`, { liked }),
+      const res = await this.inTurn(() =>
+        firstValueFrom(this.http.post<{ likes: number; liked: boolean }>(`${API}posts/${post.id}/like/`, { liked })),
       );
       set(res.likes, res.liked);
     } catch {
       set(post.likes, post.liked);
+    } finally {
+      this.liking.delete(post.id);
     }
   }
 
@@ -582,8 +611,8 @@ export class ForumPage {
     this.sending.set(true);
     this.error.set(null);
     try {
-      const res = await firstValueFrom(
-        this.http.post<T & { wait: number }>(url, { ...body, elapsed: Date.now() - this.opened }),
+      const res = await this.inTurn(() =>
+        firstValueFrom(this.http.post<T & { wait: number }>(url, { ...body, elapsed: Date.now() - this.opened })),
       );
       this.setWait(res.wait);
       this.opened = Date.now();

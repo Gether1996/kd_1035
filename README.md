@@ -104,7 +104,7 @@ Grafika KD: `docker run --rm -v "$PWD:/work" kd1035-artgen --instance instances/
 ```bash
 # záloha hneď
 docker compose exec -u app worker python manage.py backup_db
-# obnova (názov súboru z ./backups) – vráti databázu (a staré screenshoty, ak ich záloha má)
+# obnova (názov súboru z ./backups) – vráti databázu a chýbajúce nahrané súbory a fotky tej istej zálohy
 docker compose exec -u app worker python manage.py restore_db kd1035_2026-10-07_120000.sqlite3.gz
 ```
 

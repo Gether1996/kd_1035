@@ -248,7 +248,7 @@ export class EventEditor {
     this.state.set(null);
     try {
       const current = this.event();
-      if (current) await this.api.update(current.id, fields);
+      if (current) await this.api.update(current.id, this.changes(current, fields));
       else await this.api.create(fields);
       this.changed.emit();
       this.close();
@@ -277,6 +277,16 @@ export class EventEditor {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  /** Only what was changed here: the rest may have been changed elsewhere since the calendar was loaded (the channel on
+   * /pripomienky, a new date) and must not go back. */
+  private changes(event: ManagedEvent, fields: Partial<EventFields>): Partial<EventFields> {
+    const when = this.when();
+    const moved = this.date() !== when.date || this.time() !== when.time || this.basis() !== event.time_basis;
+    const same = (key: keyof EventFields) =>
+      key === 'starts_at' ? !moved : JSON.stringify(fields[key] ?? '') === JSON.stringify(event[key] ?? '');
+    return Object.fromEntries(Object.entries(fields).filter(([key]) => !same(key as keyof EventFields)));
   }
 
   /** What goes to the server, or null after marking the fields that need fixing. */

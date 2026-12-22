@@ -172,6 +172,13 @@ class RulesSerializer(serializers.Serializer):
     description = serializers.CharField(max_length=2000, allow_blank=True, required=False, default='', trim_whitespace=True)
     levels = LevelSerializer(many=True, min_length=1, max_length=MAX_VIOLATION_LEVELS)
 
+    def validate(self, data):
+        # a violation deleted while its strike still holds would end the strike early
+        longest = max(level['days'] for level in data['levels']) + data['reset_days']
+        if data['keep_days'] < min(longest, VIOLATION_DAYS_MAX):
+            raise serializers.ValidationError({'keep_days': 'short'})
+        return data
+
 
 @never_cache
 @api_view(['GET', 'POST'])

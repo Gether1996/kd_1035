@@ -11,6 +11,8 @@ import {
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
 import { Icon } from '../../shared/icon';
+import { KINGDOM_ZONE } from '../../core/kingdom-zone';
+import { toInstant } from '../calendar/admin/zone';
 import { StrikeMarks } from './strike-marks';
 import { VIOLATION_TEXTS } from './texts';
 import { BoardPlayer, ViolationsApi, addDays, levelOf } from './violations-api';
@@ -116,10 +118,9 @@ export class ViolationsBoard {
     return penalty ? `${penalty} ${until}` : until;
   }
 
-  /** "5 d 3 h", "3 h 20 min", "12 min" until the end of the penalty's last day (local midnight) */
+  /** "5 d 3 h", "3 h 20 min", "12 min" until the end of the penalty's last day (midnight in the kingdom, as the server counts) */
   protected left(until: string): string {
-    const [y, m, d] = until.split('-').map(Number);
-    const end = new Date(y, m - 1, d + 1).getTime();
+    const end = Date.parse(toInstant(addDays(until, 1), '00:00', KINGDOM_ZONE)!);
     const minutes = Math.max(0, Math.ceil((end - this.now()) / 60_000));
     const b = this.x().board;
     const days = Math.floor(minutes / 1440);

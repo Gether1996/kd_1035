@@ -4,13 +4,13 @@ from django.conf import settings
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 
-from kingdom.backups import pre_restore_copy, private_archive, restore_backup, restore_private
+from kingdom.backups import files_archive, pre_restore_copy, restore_backup, restore_files
 
 
 class Command(BaseCommand):
     help = (
-        'Restores the database from a backup file (name inside BACKUP_DIR or a full path) and puts back the players\' '
-        'screenshots of the same backup (_private.tar.gz), if there is one.'
+        'Restores the database from a backup file (name inside BACKUP_DIR or a full path) and puts back the '
+        'uploads and the private photos of the same backup (_uploads.tar.gz, _private.tar.gz), if there are such.'
     )
 
     def add_arguments(self, parser):
@@ -30,7 +30,13 @@ class Command(BaseCommand):
         call_command('sync_meta_guides')
         call_command('ensure_superuser')
         self.stdout.write(self.style.SUCCESS(f'Database restored from {archive.name}'))
-        screenshots = private_archive(archive)
-        if screenshots.is_file():
-            count = restore_private(screenshots)
-            self.stdout.write(self.style.SUCCESS(f'Screenshots restored from {screenshots.name}: {count} files'))
+        for arcname in ('private', 'uploads'):
+            files = files_archive(archive, arcname)
+            if files.is_file():
+                count = restore_files(files, arcname)
+                self.stdout.write(self.style.SUCCESS(f'Files restored from {files.name}: {count} missing ones'))
+        try:
+            call_command('write_design')
+        except OSError as exc:
+            # everything is restored; the backend writes the design at its next start
+            self.stderr.write(f'The design file was not written: {exc}')

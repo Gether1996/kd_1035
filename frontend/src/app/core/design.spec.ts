@@ -53,6 +53,13 @@ describe('Design', () => {
     expect(localStorage.getItem('kd1035.design')).toBeNull();
   });
 
+  it('a tried design published meanwhile from another device is not a trial any more', () => {
+    localStorage.setItem('kd1035.design', 'fjord');
+    const { design } = create();
+    expect(design.tried()).toBeNull();
+    expect(localStorage.getItem('kd1035.design')).toBeNull();
+  });
+
   it('ignores an unknown design in the storage and in the page', () => {
     localStorage.setItem('kd1035.design', 'neon');
     html.dataset['design'] = 'nonsense';

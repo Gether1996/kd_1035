@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
+import { kingdomDay } from '../../core/kingdom-zone';
 import { Icon } from '../../shared/icon';
 import { StrikeMarks } from './strike-marks';
 import { fold } from '../../shared/search';
@@ -66,10 +67,12 @@ export class Violations {
   });
 
   // ---------------------------------------------------------------- a new card
-  /** the local day, YYYY-MM-DD – no card in the future */
-  protected readonly today = localDay(new Date());
+  /** the kingdom's day (the server's), YYYY-MM-DD – no card in the future; asked again, the page may stay open overnight */
+  protected today(): string {
+    return kingdomDay();
+  }
   protected readonly player = signal<number | null>(null);
-  protected readonly day = signal(this.today);
+  protected readonly day = signal(this.today());
   protected readonly reason = signal('');
   protected readonly adding = signal(false);
   protected readonly addState = signal<'added' | 'invalid' | 'failed' | null>(null);
@@ -87,7 +90,7 @@ export class Violations {
   // ---------------------------------------------------------------- the rules
   protected readonly editing = signal(false);
   protected readonly draft = signal<ViolationRules | null>(null);
-  protected readonly rulesState = signal<'saved' | 'invalid' | 'failed' | null>(null);
+  protected readonly rulesState = signal<'saved' | 'invalid' | 'keepShort' | 'failed' | null>(null);
   protected readonly savingRules = signal(false);
 
   protected describe(level: ViolationLevel): string {
@@ -136,7 +139,7 @@ export class Violations {
     const player = this.player();
     const reason = this.reason().trim();
     this.addState.set(null);
-    if (!player || !reason || !this.day() || this.day() > this.today) {
+    if (!player || !reason || !this.day() || this.day() > this.today()) {
       this.addState.set('invalid');
       return;
     }
@@ -202,6 +205,16 @@ export class Violations {
     this.draft.update((d) => (d && d.levels.length > 1 ? { ...d, levels: d.levels.filter((_, j) => j !== i) } : d));
   }
 
+  /** a violation deleted while its strike still holds would end the strike early (the server refuses it too) */
+  private keepAtLeast(rules: ViolationRules): number {
+    return Math.min(3650, rules.reset_days + Math.max(...rules.levels.map((l) => l.days)));
+  }
+
+  protected rulesText(state: NonNullable<ReturnType<typeof this.rulesState>>): string {
+    const draft = this.draft();
+    return this.x().rules[state].replace('{n}', String(draft ? this.keepAtLeast(draft) : ''));
+  }
+
   protected async saveRules(event: Event): Promise<void> {
     event.preventDefault();
     const draft = this.draft();
@@ -214,6 +227,10 @@ export class Violations {
       draft.levels.every((l) => l.name.trim() && whole(l.days, 0));
     if (!ok) {
       this.rulesState.set('invalid');
+      return;
+    }
+    if (draft.keep_days < this.keepAtLeast(draft)) {
+      this.rulesState.set('keepShort');
       return;
     }
     this.savingRules.set(true);
@@ -234,9 +251,4 @@ export class Violations {
       this.savingRules.set(false);
     }
   }
-}
-
-function localDay(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }

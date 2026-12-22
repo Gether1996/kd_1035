@@ -95,9 +95,9 @@
             </div>
           </form>
         }
-        <p class="state-line" role="status" [class.is-error]="rulesState() === 'invalid' || rulesState() === 'failed'">
+        <p class="state-line" role="status" [class.is-error]="!!rulesState() && rulesState() !== 'saved'">
           @if (rulesState(); as s) {
-            {{ x.rules[s] }}
+            {{ rulesText(s) }}
           }
         </p>
       </section>
@@ -118,7 +118,7 @@
         </label>
         <label class="field add__day">
           <span class="field__label">{{ x.add.day }}</span>
-          <input class="input" type="date" [max]="today" [value]="day()" (input)="day.set($any($event.target).value); addState.set(null)" />
+          <input class="input" type="date" [max]="today()" [value]="day()" (input)="day.set($any($event.target).value); addState.set(null)" />
         </label>
         <label class="field add__reason">
           <span class="field__label">{{ x.add.reason }}</span>

@@ -41,7 +41,8 @@ services:
     volumes:
       # same volume as backend: the admin overview reads the worker's heartbeat /app/data/worker_status.json
       - db_data:/app/data
-      - uploads:/app/media:ro
+      # writable: restore_db puts the missing files of a backup back
+      - uploads:/app/media
       - ./instances:/instances:ro
       - ${BACKUP_PATH:-./backups}:/backups
     depends_on:

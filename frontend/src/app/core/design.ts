@@ -33,7 +33,9 @@ export class Design {
     if (!this.browser) return;
     try {
       const saved = localStorage.getItem(TRY_KEY);
-      if (isDesign(saved)) this.tried.set(saved);
+      // published meanwhile from another device: nothing is being tried any more
+      if (saved === this.published()) localStorage.removeItem(TRY_KEY);
+      else if (isDesign(saved)) this.tried.set(saved);
     } catch {
       // storage is blocked: nothing to try
     }
