@@ -14,6 +14,11 @@ Tieto pravidlá platia pri **každej** úlohe v tomto repozitári. Každé nové
 - Kód, názvy v kóde a komentáre píš po anglicky. Texty na webe idú výhradne cez i18n (SK/CZ).
 - **S bypass permissions rozhoduj sám** (Gether 18. 10. 2026): nepýtaj sa na návrh ani detaily, zvoľ rozumné riešenie, dotiahni ho a v závere napíš, čo si rozhodol – Gether to skontroluje dodatočne a prípadne sa zmení. Neplatí pre nevratné veci (mazanie dát, produkcia, `.env`).
 
+## Všetko nové pre všetky weby
+- **Každá nová vec je predvolene všeobecná a funguje na všetkých weboch** – 1035, 2492 aj ďalších KD (Gether 22. 12. 2026). Čo sa medzi KD líši (číslo, názvy, jazyky, odkazy, texty, grafika), sa berie z `instances/<id>/site.json`, databázy alebo `.env`, nikdy natvrdo; texty v SK, CZ aj EN, vzhľad vo všetkých dizajnoch.
+- Výnimka: vec vyslovene pre jeden web patrí len do jeho balíka `instances/<id>/` a na ostatných sa neukáže. Keď nie je jasné, či je len pre jeden web, sprav ju všeobecnú a v závere to napíš.
+- Ako na to: **Viac kráľovstiev** v sekcii Technológie.
+
 ## Dizajn a UX
 - **User friendly, ľahko čitateľné, čisté moderné UI.** Herný vzhľad v duchu Rise of Kingdoms: tmavá navy, zlatá, červený akcent, fonty Cinzel (nadpisy) + Barlow (text).
 - **Iba tmavý štýl.** Žiadny light/dark prepínač, žiadne `prefers-color-scheme` varianty.

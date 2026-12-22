@@ -17,6 +17,7 @@ The agent rounds (`kd-improve`: kd-ideator → kd-critic → kd-builder) run onl
 
 - **Who and why:** visitor, player, unapproved player, R4, superadmin – which journey does it serve?
 - **Feasible:** Rise of Kingdoms has no public API – nothing live (power, members, ranks). Only data entered in the admin or by players.
+- **Every kingdom:** general by default, for 1035, 2492 and the next ones – what differs comes from `instances/<id>/site.json`, the database or `.env`. Only for one website → its pack, hidden elsewhere.
 - **Where it lives:** `kingdom` (events, Discord), `guides` (content, meta), `accounts` (anything about a player). New page or a section; lazy-loaded if heavy (initial bundle budget).
 - **Data:** new model or field, admin, who edits it, how it reaches the server (data migration, not the snapshot), additive migration (skill `kd-migration`).
 - **Personal data:** what is stored, who sees it, retention, deletion with the account → privacy page in both languages.
@@ -34,7 +35,7 @@ In the conversation; a file only if Gether asks for one. Short (aim for under ~1
 - Summary (2–3 sentences, Slovak) and acceptance criteria as testable bullets
 - Pattern to mirror (existing file paths)
 - Backend: models and migration, admin, serializers/views/urls, worker, tests
-- Frontend: API service in `core/`, pages and components, i18n keys SK + CZ, routes, tests
+- Frontend: API service in `core/`, pages and components, i18n keys SK + CZ + EN, routes, tests
 - Docs: which CLAUDE.md line or docs/*.md section records the new decision (skill `kd-doc-budget` before growing them)
 - Risks, open questions, what Gether must provide
 - Build order in small commits, each leaving the site working
