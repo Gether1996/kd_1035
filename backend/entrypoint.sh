@@ -1,6 +1,9 @@
 #!/bin/sh
 set -e
 
+# never start on the database of another kingdom
+sh /app/check_instance.sh
+
 # brand-new database (first start on a new server) – checked before anything creates the file
 [ -s "$SQLITE_PATH" ] || FRESH=1
 
