@@ -1,19 +1,13 @@
 ---
 name: kd-autopilot
-description: One round of the autopilot that keeps improving the KD websites on its own – hunts for defects area by area, verifies and fixes them, and only when several rounds in a row find nothing significant proposes new features, lets kd-critic choose and builds one. Also how to stop, resume or report on it. Run by the scheduled task kd1035-autopilot; use it when Gether says "zastav / spusti autopilota" or asks what the autopilot did.
+description: What one round of the autopilot does and may do – hunts for defects area by area, verifies and fixes them, and only when several rounds in a row find nothing significant proposes new features, lets kd-critic choose and builds one. Followed by the skill autopilot (/autopilot), which repeats it nonstop; to start, stop or report on the autopilot use that one.
 ---
 
 # Autopilot
 
-Gether 22. 12. 2026: an agent that runs by itself, primarily finds and fixes defects, and once there is nothing significant left proposes novelties, of which the critic approves some – until Gether stops it. The app's scheduled task `kd1035-autopilot` starts one round at a time; a round is one pass through this file. All rules of CLAUDE.md apply.
+Gether 22. 12. 2026: an agent that runs by itself, primarily finds and fixes defects, and once there is nothing significant left proposes novelties, of which the critic approves some – until Gether stops it. The skill `autopilot` (`/autopilot`) repeats rounds nonstop; a round is one pass through this file. All rules of CLAUDE.md apply.
 
 `A=tools/autopilot/autopilot.sh` (its header lists the commands). State is local, in `.autopilot/`: `state.json`, `log.md`, `STOP`, `lock`, `worktree/`.
-
-## Gether's commands (any conversation)
-
-- **„zastav autopilota“** → `$A stop`, scheduled task `kd1035-autopilot` → `enabled: false`, stop a running round (`list_task_runs` → `stop_session`), then `$A end`. Unfinished work stays in the worktree; the next `begin` keeps it on a local branch.
-- **„spusti autopilota“** → `$A resume`, `enabled: true`, `run_scheduled_task`.
-- **„čo robil autopilot?“** → `.autopilot/log.md` and `git log`, in Slovak, short.
 
 ## Limits – never, in any round
 
@@ -30,7 +24,7 @@ Gether 22. 12. 2026: an agent that runs by itself, primarily finds and fixes def
 1. **Begin.** `$A begin`. It refuses (stopped, another round, no Docker) → report the one line and finish. Read `.autopilot/state.json` (missing = first round, create it), the headings of `docs/backlog.md` and all of its *Zamietnuté*, *Odložené*. Before every later step run `$A alive`; exit 1 → `$A end` and finish.
 2. **CI of main.** Last run red → fixing it is this round's work.
 3. **Choose the mode.** `quiet_rounds` < 3 → **hunt**. Otherwise → **novelty**.
-4. Do it (below), **ship** it, write the state and the log, `$A end`.
+4. Do it (below), **ship** it, write the state and the log, `$A end` – also when the round was cut short.
 
 One round = at most one release and about 90 minutes. More found than fits → `todo` in the state, first in line next time. At most 6 subagents a round, 3 at once (4 CPUs, 8 GB for Docker).
 

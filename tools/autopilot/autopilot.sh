@@ -2,11 +2,11 @@
 # Everything the autopilot (skill kd-autopilot) does outside the code itself. Run it from the main checkout.
 #   tools/autopilot/autopilot.sh begin          lock the round, prepare .autopilot/worktree on a fresh origin/main
 #   tools/autopilot/autopilot.sh alive          exit 1 when Gether stopped the autopilot – checked before every step
-#   tools/autopilot/autopilot.sh check <sha>    push <sha> to the branch autopilot/next and run CI on it; prints the run id
+#   tools/autopilot/autopilot.sh check <sha>    push <sha> to the branch autopilot/next, which starts CI; prints the run id
 #   tools/autopilot/autopilot.sh ship <sha> [tag]   main := <sha>, only with a green CI run of that very commit
 #   tools/autopilot/autopilot.sh stack up|down [kd1035|kd2492]   throwaway production stack of the worktree (:9025)
 #   tools/autopilot/autopilot.sh end            stop the throwaway stack, release the lock
-#   tools/autopilot/autopilot.sh stop | resume  the STOP file (the schedule itself is paused in the app)
+#   tools/autopilot/autopilot.sh stop | resume  the STOP file
 # State lives in .autopilot/ (git-ignored): STOP, lock, state.json, log.md, worktree/. Nothing here touches the main
 # working tree, the dev database or a server.
 set -euo pipefail
@@ -52,13 +52,12 @@ case "${1:-}" in
     alive
     sha="$(git -C "$TREE" rev-parse --verify "${2:?sha}^{commit}")"
     git_ -C "$TREE" push -q --force origin "$sha:refs/heads/autopilot/next"
-    (cd "$ROOT" && gh workflow run ci.yml --ref autopilot/next >/dev/null)
     for _ in $(seq 12); do
       sleep 5
       id="$(cd "$ROOT" && gh run list --workflow ci.yml --branch autopilot/next --commit "$sha" --limit 1 --json databaseId -q '.[0].databaseId')"
       [ -z "$id" ] || { echo "$id"; exit 0; }
     done
-    echo "autopilot: CI did not start" >&2; exit 1
+    echo "autopilot: CI did not start (the commit must contain the autopilot/next trigger of ci.yml – rebase onto origin/main)" >&2; exit 1
     ;;
   ship)
     alive

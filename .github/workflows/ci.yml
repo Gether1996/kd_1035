@@ -1,4 +1,4 @@
-# Every pull request and every push to main: backend and frontend tests, the production build, and the end-to-end
+# Every pull request, every push to main and the autopilot's candidate for main: backend and frontend tests, the production build, and the end-to-end
 # suite (tools/e2e) against the production stack (docker-compose.yml) on a fresh database. A merge to main goes live,
 # so main is only merged green – docs/qa.md.
 name: CI
@@ -6,7 +6,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, autopilot/next]  # autopilot/next: the autopilot's commit before it may become main
   workflow_dispatch:
 
 permissions:

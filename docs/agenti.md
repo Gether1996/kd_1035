@@ -5,9 +5,9 @@ UX analýza webu (prečo ho hráči používajú, čo chýba, čo zámerne nie):
 
 ## Autopilot (od 22. 12. 2026)
 
-Naplánovaná úloha desktop appky **`kd1035-autopilot`** každé 4 hodiny spustí jedno kolo podľa skillu [`kd-autopilot`](../.claude/skills/kd-autopilot/SKILL.md). Beží len keď je appka otvorená a beží Docker, a iba na PC, kde bola vytvorená (`E:\PC\projekty\kd_1035`) – na druhom ju nevytváraj.
+Napíš **`/autopilot`** a session pracuje nonstop, kolo za kolom, kým ju nezastavíš (skill [`autopilot`](../.claude/skills/autopilot/SKILL.md), jedno kolo popisuje [`kd-autopilot`](../.claude/skills/kd-autopilot/SKILL.md)). Potrebuje otvorenú appku a bežiaci Docker; najlepšie v režime Bypass permissions, inak sa pýta na povolenia. Naplánovaná úloha `kd1035-autopilot` (každé 4 hodiny) je vypnutá. Vždy len na jednom PC naraz.
 
-- **Zastaviť:** povedz „zastav autopilota“ (alebo úlohu pozastav v appke). **Pokračovať:** „spusti autopilota“. **Čo robil:** „čo robil autopilot?“ – denník `.autopilot/log.md`.
+- **Zameranie:** `/autopilot mobil a kalendár`. **Zastaviť:** „stop“ v tej session alebo „zastav autopilota“ kdekoľvek. **Čo robil:** `/autopilot stav` – denník `.autopilot/log.md`.
 - Najprv lov chýb po oblastiach; po 3 kolách bez významného nálezu `kd-ideator` navrhne novinky a `kd-critic` vyberie najviac jednu.
 - Pracuje vo vlastnom worktree `.autopilot/worktree`, dev stack ani dev databázu nepoužíva. Na `main` ide len commit so zeleným CI (`tools/autopilot/autopilot.sh`). Nasadenie ostáva na Getherovi.
 - Rozhodnutia, ktoré patria Getherovi, zapisuje do [`odporucania.md`](odporucania.md).
