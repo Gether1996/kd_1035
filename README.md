@@ -49,14 +49,14 @@ Ten istý kód, vlastný stack a vlastná databáza ([docs/multi-kd-plan.md](doc
    ```
    KD_INSTANCE=kd2492
    COMPOSE_PROJECT_NAME=kd2492
-   WEB_PORT=9006
+   WEB_PORT=9012
    SITE_URL=https://kd2492.eu
    DJANGO_ALLOWED_HOSTS=kd2492.eu,www.kd2492.eu
    DJANGO_CSRF_TRUSTED_ORIGINS=https://kd2492.eu
    ```
    Bez `COMPOSE_PROJECT_NAME` by druhý stack použil volumes (databázu) KD 1035 – backend aj worker to spoznajú (`backend/check_instance.sh`, značka `/app/data/kd_instance`) a odmietnu sa spustiť, web 1035 však stojí, kým v jeho priečinku znova nespustíš `docker compose up -d --build`. Vlastný `DJANGO_SECRET_KEY`, vlastná Discord aplikácia (`DISCORD_CLIENT_ID/SECRET`, `DISCORD_PUBLIC_KEY`, bot, webhooky) – redirect URL a adresa pre tlačidlo Schváliť sú na kd2492.eu. Banner a avatar bota: [instances/kd2492/discord/](instances/kd2492/discord/).
 3. `docker compose up -d --build` – prvý štart založí eventy ako na 1035, alianciu Looney Tunes namiesto CS35 a ich kanálové správy v angličtine (`manage.py init_instance`).
-4. Caddy: blok `kd2492.eu, www.kd2492.eu { reverse_proxy 127.0.0.1:9006 }`, DNS rovnako ako pri kd1035.eu.
+4. Caddy: blok `kd2492.eu, www.kd2492.eu { reverse_proxy 127.0.0.1:9012 }`, DNS rovnako ako pri kd1035.eu.
 
 **Úplne nové KD** – balík vytvorí jeden príkaz (číslo a jazyky, prvý je predvolený), commitni ho a pokračuj krokmi vyššie:
 

@@ -53,6 +53,7 @@ const config = {
   alternateNames: site.alternateNames,
   orgName: site.orgName,
   marquee: site.marquee,
+  mark: site.art?.mark ?? 'number',
   joke: site.joke ?? null,
   launched,
   news: site.langs.some((lang) => changesFor(lang, launched).length > 0),
@@ -80,6 +81,8 @@ export interface InstanceConfig {
   orgName: string;
   /** the words running across the home page */
   marquee: readonly string[];
+  /** the logo: KD 1035's blue shield with a crown, or the red one with the kingdom's number (shared/logo.ts) */
+  mark: 'crown' | 'number';
   /** the kingdom's own picture on the home page with the players' reactions (target of /api/reactions/), or none */
   joke: {
     image: string;

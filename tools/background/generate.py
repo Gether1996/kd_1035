@@ -30,6 +30,8 @@ DISCORD = Path(__file__).resolve().parent / 'discord'
 # what differs between kingdoms (KD 1035 here; --instance reads site.json → "kd" and "art")
 KINGDOM = {
     'kd': '1035',
+    # the logo: crown = the blue shield, number = the red one with the kingdom's number (every kingdom but KD 1035)
+    'mark': 'crown',
     # the flags on the two mid towers; none = red pennants like on the corner towers
     'towerFlags': ['sk', 'cz'],
     'tagline': 'CZ · SK · RISE OF KINGDOMS',
@@ -537,7 +539,8 @@ def write_night_previews(layers):
 
 
 def logo_mark(size=64, bg=None):
-    """Shield + crown mark on a 64x64 grid."""
+    """Shield + crown mark on a 64x64 grid; red without the number (unreadable in a browser tab) for another kingdom."""
+    field = '#8a2027' if KINGDOM['mark'] == 'number' else '#0c1f3d'
     defs = (
         '<linearGradient id="lg" x1="0" y1="0" x2="0" y2="1">'
         '<stop offset="0" stop-color="#ffe39a"/><stop offset=".55" stop-color="#f2b84b"/><stop offset="1" stop-color="#b9802a"/></linearGradient>'
@@ -546,7 +549,7 @@ def logo_mark(size=64, bg=None):
     inner = 'M32 8.5 L52 15 V30 C52 42.5 43.6 50.8 32 55.4 C20.4 50.8 12 42.5 12 30 V15 Z'
     crown = 'M18.5 25 L25 32 L32 20.5 L39 32 L45.5 25 L43.2 40 H20.8 Z M20.8 42.5 H43.2 V46 H20.8 Z'
     body = (f'<rect width="64" height="64" fill="{bg}"/>' if bg else '') + (
-        f'<path d="{shield}" fill="url(#lg)"/><path d="{inner}" fill="#0c1f3d"/><path d="{crown}" fill="url(#lg)"/>'
+        f'<path d="{shield}" fill="url(#lg)"/><path d="{inner}" fill="{field}"/><path d="{crown}" fill="url(#lg)"/>'
     )
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="{size}" height="{size}"><defs>{defs}</defs>{body}</svg>'
 
@@ -588,7 +591,7 @@ def text_path(text, font_path, size, x, y, tracking=0.0):
 
 
 def numbered_mark(kd, font):
-    """The mark of another kingdom's bot: a red shield with the crown and the number on a ribbon – told apart from
+    """The mark of another kingdom (app icon, Discord bot, shared/logo.ts): a red shield with the crown and the number on a ribbon – told apart from
     KD 1035's blue one even at the size of a chat avatar."""
     shield = 'M32 -4 L61 5.5 V30 C61 48.5 49 60.5 32 67 C15 60.5 3 48.5 3 30 V5.5 Z'
     inner = 'M32 1 L56.5 9 V30 C56.5 45.6 46.6 56 32 62 C17.4 56 7.5 45.6 7.5 30 V9 Z'
@@ -662,8 +665,11 @@ def write_raster(layers):
 
     icons = PUBLIC / 'icons'
     icons.mkdir(exist_ok=True)
+    numbered = KINGDOM['mark'] == 'number' and numbered_mark(
+        KINGDOM['kd'], font_file('cinzel-700.woff2', 'https://cdn.jsdelivr.net/fontsource/fonts/cinzel@latest/latin-700-normal.woff2')
+    )
     for size in (180, 192, 512):
-        mark = logo_mark(64, bg=PAGE_BG).replace('viewBox="0 0 64 64"', 'viewBox="-10 -10 84 84"')
+        mark = numbered or logo_mark(64, bg=PAGE_BG).replace('viewBox="0 0 64 64"', 'viewBox="-10 -10 84 84"')
         mark = mark.replace('<rect width="64" height="64"', '<rect x="-10" y="-10" width="84" height="84"')
         cairosvg.svg2png(bytestring=mark.encode(), write_to=str(icons / f'icon-{size}.png'), output_width=size, output_height=size)
 
@@ -719,7 +725,7 @@ def write_discord(layers):
     Image.open(io.BytesIO(png)).convert('RGB').save(out / 'banner.png', optimize=True)
 
     # avatar: the logo mark, padded so Discord's round crop keeps the whole shield; another kingdom has its number on it
-    mark = numbered_mark(KINGDOM['kd'], cinzel) if KINGDOM['kd'] != '1035' else logo_mark(64, bg=PAGE_BG).replace('viewBox="0 0 64 64"', 'viewBox="-14 -14 92 92"')
+    mark = numbered_mark(KINGDOM['kd'], cinzel) if KINGDOM['mark'] == 'number' else logo_mark(64, bg=PAGE_BG).replace('viewBox="0 0 64 64"', 'viewBox="-14 -14 92 92"')
     mark = mark.replace('<rect width="64" height="64"', '<rect x="-14" y="-14" width="92" height="92"')
     cairosvg.svg2png(bytestring=mark.encode(), write_to=str(out / 'avatar.png'), output_width=1024, output_height=1024)
 
@@ -729,7 +735,7 @@ def use_instance(pack: Path):
     global PUBLIC, DISCORD
     data = json.loads((pack / 'site.json').read_text(encoding='utf-8'))
     art = data.get('art', {})
-    KINGDOM.update(kd=data['kd'], **{key: art[key] for key in ('towerFlags', 'tagline', 'discordTagline') if key in art})
+    KINGDOM.update(kd=data['kd'], mark=art.get('mark', 'number'), **{key: art[key] for key in ('towerFlags', 'tagline', 'discordTagline') if key in art})
     PUBLIC, DISCORD = pack / 'public', pack / 'discord'
 
 

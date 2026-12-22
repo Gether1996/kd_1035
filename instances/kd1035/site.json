@@ -22,7 +22,7 @@
       "cs": "Zpráva nad městem na mapě ve hře: „hraj s rozumem, šetři se na bránu 8“"
     }
   },
-  "art": { "towerFlags": ["sk", "cz"] },
+  "art": { "mark": "crown", "towerFlags": ["sk", "cz"] },
   "seo": {
     "sk": {
       "home": [

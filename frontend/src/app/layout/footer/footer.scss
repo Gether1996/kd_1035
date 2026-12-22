@@ -29,6 +29,12 @@
 .brand__logo {
   width: 34px;
   height: 34px;
+
+  // the number on the ribbon has to be readable
+  &.logo--number {
+    width: 48px;
+    height: 48px;
+  }
 }
 
 .brand__name {

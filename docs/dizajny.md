@@ -16,6 +16,8 @@ Gether 21. 12. 2026: „nech mám prepínanie na iný dizajn … 4 nové designy
 
 **Pokojné, nie farebné** (Gether 22. 12. 2026): pár veľkých tvarov, jeden odtieň + jeden akcent, žiadne vzory pod textom ani farebné sklá; nový dizajn sa drží toho istého.
 
+**Logo** (`shared/logo.ts`, v1.76.1) určuje kráľovstvo, nie dizajn: `art.mark` v `site.json` (chýba = `number`) – 1035 `crown`, ostatné KD červený štít s číslom (`--crest-red-*`, vo všetkých dizajnoch rovnaký); kov a stuhu dáva dizajn (`--crest-*`). Ikony balíka: `generate.py --instance instances/<id> --raster --discord`, potom `make_pack.py prune <číslo>`.
+
 ## Ako to funguje
 - **Vyskúšať** = len v prehliadači toho, kto skúša (localStorage `kd1035.design`, `core/design.ts`), dole lišta „Skúšaš dizajn…“ (`shared/design-bar.ts`). **Zapnúť pre všetkých** = `PUT /api/design/` (iba superadmin) → `SiteSettings.design` v DB a súbor `uploads/site/design`.
 - nginx ten súbor vloží do `<html data-design="…">` každej stránky cez SSI (`location = /_design`, značky pridáva `scripts/design-ssi.mjs` po `ng build`), takže nič neprebliká a netreba nový build. Chýbajúci súbor alebo vypnutý backend = predvolený dizajn balíka. `entrypoint.sh` súbor pri štarte obnoví z DB (`write_design`). `ng serve` nemá nginx, pýta sa API.
