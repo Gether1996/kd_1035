@@ -171,7 +171,7 @@ describe('Marches', () => {
     // no headings (as little text as possible) – the columns are named for screen readers; the full "Cav ATK" in the title
     expect(el.querySelector('.mb__label')).toBeNull();
     expect(Array.from(el.querySelectorAll('.mb__part'), (p) => p.getAttribute('aria-label'))).toEqual(['Výbava', 'Armamenty']);
-    // compact: no bonuses in % until "Detail" (Gether 13. 10. 2026)
+    // compact: no bonuses of the equipment until "Detail" (Gether 13. 10. 2026)
     expect(el.querySelector('.mb__stats')).toBeNull();
     const detail = el.querySelector<HTMLButtonElement>('.mb__detail')!;
     expect([detail.textContent?.trim(), detail.getAttribute('aria-expanded')]).toEqual(['Detail', 'false']);
@@ -179,10 +179,12 @@ describe('Marches', () => {
     await settle(fixture);
     expect([detail.textContent?.trim(), detail.getAttribute('aria-expanded')]).toEqual(['Skryť detail', 'true']);
     expect(el.querySelector('app-march-build')?.classList).toContain('is-detail');
-    const stats = Array.from(el.querySelectorAll<HTMLElement>('.mb__part:last-child .mb__stats li'));
-    expect(stats.map((s) => s.title)).toEqual(['Cav ATK', 'Cav DEF', 'Cav HP', 'All DMG']);
-    // a decimal comma
-    expect(stats[0].textContent).toContain('12,5%');
+    // the armaments' own as bars, with a decimal comma, not twice
+    const text = (e: Element | null) => e?.textContent?.trim();
+    const bars = Array.from(el.querySelectorAll('.mb__part:last-child .bars li'), (s) => [text(s.querySelector('.bars__label')), text(s.querySelector('.bars__value'))]);
+    expect(bars.map(([label]) => label).slice(0, 3)).toEqual(['Cav ATK', 'Cav DEF', 'Cav HP']);
+    expect(bars[0][1]).toBe('+12,5%');
+    expect(el.querySelector('.mb__part:last-child .mb__stats')).toBeNull();
     expect(el.querySelector('.march__build')?.textContent?.trim()).toBe('Upraviť výbavu');
     expect(el.querySelector('.add-march')?.textContent).toContain('Pridať druhý march');
     http.verify();

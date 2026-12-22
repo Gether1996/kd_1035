@@ -25,6 +25,22 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 
 export const CHANGES: Change[] = [
   {
+    date: '2026-12-23',
+    version: '1.77.0',
+    sk: [
+      'Prehľad účtu: tlačidlo „Obrázok na pochválenie“ spraví z celého účtu obrázok, ktorý rovno vložíš do chatu na Discorde alebo stiahneš.',
+      'Prehľad účtu a Prehľad marchov: menej prázdneho miesta hore, marche v rovnomerných radoch, zlaté rámy commanderov a na širšej obrazovke bonusy armamentov hneď vidno.',
+    ],
+    cs: [
+      'Přehled účtu: tlačítko „Obrázek na pochlubení“ udělá z celého účtu obrázek, který rovnou vložíš do chatu na Discordu nebo stáhneš.',
+      'Přehled účtu a Přehled marchů: méně prázdného místa nahoře, marche v rovnoměrných řadách, zlaté rámy commanderů a na širší obrazovce jsou bonusy armamentů hned vidět.',
+    ],
+    en: [
+      'Account overview: the button “Picture to show off” turns your whole account into a picture to paste into a Discord chat or download.',
+      'Account overview and March overview: less empty space on top, marches in even rows, gold frames for the commanders, and on a wider screen the armament bonuses are visible right away.',
+    ],
+  },
+  {
     date: '2026-12-22',
     version: '1.76.9',
     sk: [

@@ -1,0 +1,85 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.bars {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 6px;
+  }
+}
+
+.bars__icon {
+  width: 16px;
+  height: 16px;
+}
+
+.bars__label {
+  text-align: left;
+  color: var(--text-dim);
+}
+
+.bars__value {
+  color: var(--text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+
+  .is-max & {
+    color: var(--gold-300);
+  }
+
+  .is-over & {
+    color: var(--red-300);
+  }
+}
+
+.bars__track {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--dim-rgb), 0.18);
+
+  > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: rgba(var(--dim-rgb), 0.75);
+    transform: scaleX(var(--fill));
+    transform-origin: left;
+    animation: bars-grow 0.9s var(--ease-out) 0.25s backwards;
+    animation-play-state: var(--bars, running);
+
+    // metal in the design's accent: --gold-gradient is the buttons' colour and red in Jade, where a full bar must not
+    // look like a mistake
+    .is-max & {
+      background: linear-gradient(180deg, var(--gold-100), var(--gold-400) 55%, var(--gold-600));
+    }
+
+    .is-over & {
+      background: var(--red-500);
+    }
+  }
+}
+
+@keyframes bars-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bars__track > span {
+    animation: none;
+  }
+}

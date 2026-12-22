@@ -36,6 +36,24 @@ test('the march overview lists the sample marches @player', async ({ page }) => 
   await expect(page.getByText('Arthur Pendragon').first()).toBeVisible();
 });
 
+// "Obrázok na pochválenie" (Gether 22. 12. 2026): drawn on a canvas, so only a real browser proves it
+test('the account overview makes a picture of the account @player @journey', async ({ page }) => {
+  // the avatar comes from Discord's CDN, which refuses the test header X-Forwarded-For (fixtures.ts)
+  const avatar = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  await page.route('https://cdn.discordapp.com/**', (route) =>
+    route.fulfill({ body: avatar, contentType: 'image/png', headers: { 'Access-Control-Allow-Origin': '*' } }),
+  );
+  await open(page, '/marche?tab=ucet');
+  await page.locator('.ov-head__share').click();
+  const dialog = page.locator('dialog.modal[open]');
+  const picture = dialog.locator('img.picture');
+  await expect(picture).toBeVisible({ timeout: 20_000 });
+  expect(await picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(1000);
+  await expect(dialog.locator('a[download$=".png"]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+});
+
 // Unsaved equipment is not thrown away without asking (Esc, a second Esc, the tab closing). Nothing is saved.
 for (const path of ['/marche', '/kvk']) {
   test(`${path}: the build editor asks before dropping unsaved changes @player @journey`, async ({ page }) => {

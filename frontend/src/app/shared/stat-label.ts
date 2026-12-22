@@ -1,5 +1,5 @@
 import { Dict } from '../core/i18n/sk';
-import { ARMAMENT_CAPS, ARMAMENT_STATS, ArmamentStat, MarchKind, overCaps } from '../core/kvk-api';
+import { ARMAMENT_CAPS, ARMAMENT_STATS, ArmamentStat, DAMAGE_ICON, March, MarchKind, marchIcon, overCaps, reachableCap } from '../core/kvk-api';
 
 /** "Cav ATK" for a cavalry march (Gether 11. 10. 2026); plain "ATK" when the type names no troop (rally, garrison, mix) */
 export function statLabel(t: Dict['marches'], kind: MarchKind | '', stat: (typeof ARMAMENT_STATS)[number]): string {
@@ -29,6 +29,34 @@ export function readBonus(input: HTMLInputElement, mark = ','): number | null {
 export function formatBonus(value: number | null | undefined, mark = ','): string {
   if (value == null) return '';
   return (Math.round(value * 10) / 10).toString().replace('.', mark);
+}
+
+/** an armament bonus as a bar towards its cap */
+export interface StatRow {
+  key: ArmamentStat;
+  label: string;
+  /** "+12,5%" */
+  value: string;
+  /** 0–1: how close to the cap (HP and All DMG share the armaments, reachableCap) */
+  fill: number;
+  max: boolean;
+  over: boolean;
+  /** the troop's tag, the orange burst of All DMG; '' for a march without a type */
+  icon: string;
+}
+
+/** The bonuses typed in; All DMG at 0 % is no bonus at all (Gether 11. 11. 2026: "all dmg pokiaľ je 0 % tak neukazuj") */
+export function statRows(t: Dict['marches'], march: March): StatRow[] {
+  const over = overCaps(march);
+  return ARMAMENT_STATS.filter((key) => march[key] != null && !(key === 'damage' && !march[key])).map((key) => ({
+    key,
+    label: statLabel(t, march.kind, key),
+    value: `+${formatBonus(march[key], t.decimal)}%`,
+    fill: Math.min(march[key]! / reachableCap(key, march), 1),
+    max: march[key]! >= reachableCap(key, march),
+    over: over.includes(key),
+    icon: key === 'damage' ? DAMAGE_ICON : march.kind ? marchIcon(march.kind) : '',
+  }));
 }
 
 /** "All DMG 24 % (max 8 %), HP 15 % (max 14 %)" – the armament bonuses over their cap, HP and All DMG that cannot be at

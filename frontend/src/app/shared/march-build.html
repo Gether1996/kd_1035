@@ -9,9 +9,9 @@
   <span class="mb__heads">
     @for (c of commanders(); track $index) {
       @if (c.src) {
-        <img class="mb__face" [class.mb__face--second]="$index" [src]="c.src" alt="" width="96" height="96" loading="lazy" />
+        <span class="mb__face" [class.mb__face--second]="$index"><img [src]="c.src" alt="" width="96" height="96" loading="lazy" /></span>
       } @else {
-        <span class="mb__face mb__face--text" [class.mb__face--second]="$index" aria-hidden="true">{{ initials(c.name) }}</span>
+        <span class="mb__face mb__face--text" [class.mb__face--second]="$index" aria-hidden="true"><span>{{ initials(c.name) }}</span></span>
       }
     }
     @if (m.kind) {
@@ -33,14 +33,16 @@
       <span class="mb__secondary">–</span>
     }
   </span>
-  <span class="mb__actions"><ng-content /></span>
+  <!-- one row under the names: our guides of the pair (or the pairs of the primary in the finder on /navody), the buttons -->
+  <div class="mb__bar">
+    @if (guideLink(); as link) {
+      <a class="mb__guide" [routerLink]="link.path" [queryParams]="link.query" [fragment]="link.fragment" [attr.title]="link.title">
+        <svg appIcon="handshake"></svg>{{ link.text }}
+      </a>
+    }
+    <span class="mb__actions"><ng-content /></span>
+  </div>
 </header>
-<!-- our guides of the pair, or the pairs of the primary in the finder on /navody -->
-@if (guideLink(); as link) {
-  <a class="mb__guide" [routerLink]="link.path" [queryParams]="link.query" [fragment]="link.fragment" [attr.title]="link.title">
-    <svg appIcon="handshake"></svg>{{ link.text }}
-  </a>
-}
 <!-- a pair the KvK evaluation does not score – only the player and the superadmin are told (Gether 14. 10. 2026) -->
 @if (m.pair_problem; as problem) {
   <p class="mb__pair-problem">
@@ -130,9 +132,9 @@
       } @else {
         <p class="mb__missing">{{ k.statsMissing }}</p>
       }
-    } @else if ((detail() && armamentStats().length) || counts().length) {
+    } @else if ((detail() && !own() && armamentStats().length) || counts().length) {
       <ul class="mb__stats" [attr.aria-label]="k.stats.title" [title]="k.stats.title">
-        @if (detail()) {
+        @if (detail() && !own()) {
           @for (s of armamentStats(); track s.key) {
             <li [title]="s.full" [class.is-over]="overCap().has(s.key)"><span class="mb__stat-label">{{ s.label }}</span> {{ bonus(s.value) }}%</li>
           }
@@ -148,6 +150,10 @@
           </li>
         }
       </ul>
+    }
+    @if (own() && bars().length) {
+      <!-- the own march has room beside the equipment (Gether 22. 12. 2026: "ten, čím sa má človek pýšiť") -->
+      <app-stat-bars class="mb__bars" [rows]="bars()" />
     }
     @if (hasDetail()) {
       <!-- the bonuses in % and the set bonuses, with the full-size equipment (Gether 13. 10. 2026) -->

@@ -70,6 +70,24 @@
   animation: rise 1.1s var(--ease-out) 0.15s both;
 }
 
+.masthead--compact {
+  padding: calc(var(--header-h) + 20px) 0 44px;
+
+  // so low, the horizon is right behind the text
+  .masthead__art::after {
+    background: rgba(var(--bg-rgb), max(var(--page-veil), 0.5));
+  }
+
+  .masthead__crumbs {
+    margin-bottom: 12px;
+  }
+
+  .masthead__title {
+    margin-top: 0;
+    font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.25rem);
+  }
+}
+
 @keyframes rise {
   from {
     opacity: 0;

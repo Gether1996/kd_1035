@@ -10,8 +10,8 @@
     <div class="ov-head__who">
       <h2 class="ov-head__name">
         {{ u.ingame_name || u.name }}
-        @if (u.vip != null) {
-          <span class="ov-vip"><svg appIcon="crown"></svg>{{ u.vip === svip ? 'SVIP' : 'VIP ' + u.vip }}</span>
+        @if (vip(); as level) {
+          <span class="ov-vip"><svg appIcon="crown"></svg>{{ level }}</span>
         }
       </h2>
       @if (u.ingame_name && u.ingame_name !== u.name) {
@@ -32,10 +32,17 @@
         <dd>{{ u.highest_acclaim != null ? short(u.highest_acclaim) : '–' }}</dd>
       </div>
     </dl>
-    <p class="ov-head__updated">
-      {{ updated() || x.notUpdated }}
-      <a [routerLink]="i18n.path('account')" fragment="game-stats">{{ x.edit }}</a>
-    </p>
+    <div class="ov-head__foot">
+      <p class="ov-head__updated">
+        {{ updated() || x.notUpdated }}
+        <a [routerLink]="i18n.path('account')" fragment="game-stats">{{ x.edit }}</a>
+      </p>
+      @if (index() && portraitsReady() && columns().length) {
+        <button type="button" class="pill-btn ov-head__share" [attr.aria-disabled]="pictureOpen() || null" (click)="openPicture($event)">
+          <svg appIcon="camera"></svg>{{ x.share }}
+        </button>
+      }
+    </div>
   </header>
 }
 
@@ -47,10 +54,18 @@
   <p class="ov-state">{{ x.empty }}</p>
 } @else {
   <!-- every march as a column, as many side by side as fit (Gether: "kľudne aj 7 marchov vedľa seba") -->
-  <ol class="ov-marches" [style.--count]="columns().length" [attr.aria-label]="x.marches">
+  <ol
+    class="ov-marches"
+    [class.is-balanced]="cols()"
+    [style.--count]="cols() ?? columns().length"
+    [attr.aria-label]="x.marches"
+  >
     @for (c of columns(); track c.march.id) {
-      @let mr = c.march;
-      <li class="ov-march" [appReveal]="($index % 7) * 70">
+      <li
+        class="ov-march"
+        [style.grid-column-start]="lastRow()?.index === $index ? lastRow()!.start : null"
+        [appReveal]="($index % (cols() ?? 7)) * 70"
+      >
         <div class="ov-march__heads">
           @for (cmd of c.commanders; track $index) {
             @if (cmd.src) {
@@ -108,23 +123,7 @@
         }
 
         @if (c.stats.length) {
-          <ul class="ov-bonuses" [attr.aria-label]="k.stats.title">
-            @for (s of c.stats; track s.key) {
-              <li>
-                @if (s.key === 'damage') {
-                  <img class="ov-bonuses__icon" [src]="damageIcon" alt="" width="96" height="96" />
-                } @else if (mr.kind) {
-                  <img class="ov-bonuses__icon" [src]="icon(mr.kind)" alt="" width="96" height="96" />
-                } @else {
-                  <span class="ov-bonuses__icon" aria-hidden="true"></span>
-                }
-                <span class="ov-bonuses__label">{{ s.label }}</span>
-                <span class="ov-bonuses__value">+{{ s.value }}%</span>
-                <!-- how close to the cap of the game; full = gold -->
-                <span class="ov-bonuses__bar" [class.is-max]="s.max" aria-hidden="true"><span [style.--fill]="s.fill"></span></span>
-              </li>
-            }
-          </ul>
+          <app-stat-bars class="ov-bonuses" [rows]="c.stats" />
         } @else {
           <div class="ov-bonuses" aria-hidden="true"></div>
         }
@@ -132,3 +131,5 @@
     }
   </ol>
 }
+
+<ng-container #pictureHost />

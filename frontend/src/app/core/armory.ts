@@ -207,6 +207,11 @@ export function troopOf(kind: MarchKind | '', stats: Record<string, number>): Tr
   return (['infantry', 'cavalry', 'archer'] as const).reduce((best, troop) => (sum(troop) > sum(best) ? troop : best));
 }
 
+/** the crit badge of an item: the troops of its march, red like in the game */
+export function critIcon(troop: ItemTroop): string {
+  return `/static/guides/crit/${troop}.webp`;
+}
+
 /** I–V */
 export function roman(level: number): string {
   return ['', 'I', 'II', 'III', 'IV', 'V'][level] ?? '';

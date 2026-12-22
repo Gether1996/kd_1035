@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { ArmoryIndex, GEAR_SLOTS, Gear, GearSlot, ItemTroop, roman } from '../core/armory';
+import { ArmoryIndex, GEAR_SLOTS, Gear, GearSlot, ItemTroop, critIcon, roman } from '../core/armory';
 import { I18n } from '../core/i18n/i18n';
 
 /**
@@ -89,7 +89,7 @@ export class GearGrid {
         : `${b.slots[slot]}: ${b.emptySlot}`;
       // red as in the game – the specialty tags elsewhere take the colours of their troops (Gether 11. 11. 2026:
       // "pri kritoch na equipe ponechaj všade červené")
-      const troopIcon = `/static/guides/crit/${this.critTroop()}.webp`;
+      const troopIcon = critIcon(this.critTroop());
       return { slot, slotName: b.slots[slot], item, crit: !!(item && piece?.crit), troopIcon, iconic, label };
     });
   });

@@ -120,7 +120,7 @@ describe('PlayersMarches', () => {
     // each march as a card with its equipment and armaments
     http.expectOne('/api/armory/').flush(ARMORY);
     await tick(fixture);
-    expect(el.querySelector('.mb__face')?.getAttribute('src')).toBe('/static/guides/commanders/attila.webp');
+    expect(el.querySelector('.mb__face img')?.getAttribute('src')).toBe('/static/guides/commanders/attila.webp');
     expect(el.querySelector('.mb__primary')?.textContent?.trim()).toBe('Attila');
     expect(el.querySelector('.gear__icon')?.getAttribute('src')).toBe('/static/guides/gear/sacred-dominion.webp');
     expect(el.querySelector('.mb__formation img')?.getAttribute('alt')).toBe('Delta');

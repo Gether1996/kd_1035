@@ -5,12 +5,20 @@
   scroll-margin-top: calc(var(--header-h) + 16px);
 }
 
+// who sees the marches sits beside the title; under it where there is no room
+.marches__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+}
+
 .visibility {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
-  margin-top: 14px;
 
   @media (max-width: 420px) {
     .segmented {
@@ -49,9 +57,20 @@
   list-style: none;
 
   // the cards are tall (the equipment like in the game): as many side by side as fit – one on a phone, two on a laptop,
-  // up to five on an ultrawide monitor (Gether 12. 10. 2026)
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
-  align-items: start;
+  // four on an ultrawide monitor (Gether 12. 10. 2026) – wide enough for the bonuses beside the equipment
+  // (march-build.scss, 400 px inside the card)
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 446px), 1fr));
+}
+
+// cards of a row equally tall
+.march {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+// beside the link to the pairs and three round buttons
+.march__build {
+  padding-inline: 14px;
 }
 
 .march__build .icon {

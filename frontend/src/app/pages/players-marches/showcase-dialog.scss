@@ -1,0 +1,42 @@
+.modal--wide {
+  width: min(1100px, 100% - 32px);
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 62dvh;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+}
+
+.picture--loading {
+  aspect-ratio: 16 / 9;
+  background: var(--field-bg);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.state {
+  margin: 0;
+  color: var(--text-dim);
+
+  &.is-error {
+    color: var(--red-300);
+  }
+}
+
+@media (max-width: 600px) {
+  .modal--wide {
+    width: 100%;
+  }
+
+  .actions .pill-btn {
+    flex: 1 1 130px;
+  }
+}

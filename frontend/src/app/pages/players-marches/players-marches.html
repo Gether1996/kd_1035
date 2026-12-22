@@ -1,6 +1,6 @@
 @let p = t().playersMarches;
 
-<app-page-header [crumbs]="crumbs()" [eyebrow]="p.eyebrow" [title]="p.title" [intro]="p.intro" />
+<app-page-header [compact]="true" [crumbs]="crumbs()" [title]="p.title" />
 
 <div class="container content is-wide is-marches">
   @if (!auth.ready()) {

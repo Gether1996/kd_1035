@@ -22,7 +22,8 @@ import { FormationIcon } from './formation-icon';
 import { GearGrid } from './gear-grid';
 import { Icon } from './icon';
 import { SetBonuses } from './set-bonuses';
-import { formatBonus, overCapText, statLabel } from './stat-label';
+import { StatBars } from './stat-bars';
+import { formatBonus, overCapText, statLabel, statRows } from './stat-label';
 import { pick } from '../core/i18n/pick';
 
 let nextId = 0;
@@ -39,11 +40,11 @@ const FINDER = 'najdi-par';
  */
 @Component({
   selector: 'app-march-build',
-  imports: [RouterLink, FormationIcon, GearGrid, Icon, SetBonuses],
+  imports: [RouterLink, FormationIcon, GearGrid, Icon, SetBonuses, StatBars],
   templateUrl: './march-build.html',
   styleUrl: './march-build.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.is-detail]': 'detail()', '[class.is-bad-pair]': 'hasProblem()' },
+  host: { '[class.is-detail]': 'detail()', '[class.is-own]': 'own()', '[class.is-bad-pair]': 'hasProblem()' },
 })
 export class MarchBuild {
   readonly march = input.required<March>();
@@ -61,7 +62,8 @@ export class MarchBuild {
   protected readonly id = `march-build-${++nextId}`;
   /**
    * Compact by default (Gether 13. 10. 2026: "šetriť miesto, pokiaľ niekoho nezaujímajú detaily %"): a smaller
-   * equipment, no bonuses in % and no set bonuses – "Detail" shows them with the full-size equipment.
+   * equipment, no bonuses in % and no set bonuses – "Detail" shows them with the full-size equipment. The own march
+   * shows its armament bonuses also without it, where the card has the room beside the equipment.
    */
   protected readonly detail = signal(false);
 
@@ -109,6 +111,8 @@ export class MarchBuild {
     const shown = values.filter((s) => s.value > 0);
     return shown.length ? { title: b.gearStats.replace('{troop}', b.troops[troop]), values: shown } : null;
   });
+
+  protected readonly bars = computed(() => statRows(this.t(), this.march()));
 
   /** the crit badge of every item: the march's troops */
   protected readonly critTroop = computed(() => marchTroop(this.march().kind, this.totals()?.stats ?? {}));

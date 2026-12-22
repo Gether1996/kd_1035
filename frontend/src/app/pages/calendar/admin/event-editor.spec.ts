@@ -151,11 +151,14 @@ describe('EventEditor', () => {
 
   it('an event deleted in another tab is gone here too', async () => {
     const { el } = render(EVENT);
+    // jsdom has no close(); whether another spec added one depends on the order they run in
+    const dialog = el.querySelector('dialog')!;
+    dialog.close = () => dialog.removeAttribute('open');
     const remove = () => el.querySelector<HTMLButtonElement>('.danger')!.click();
     remove();
     remove();
     http.expectOne((r) => r.method === 'DELETE').flush(null, { status: 404, statusText: '' });
-    await vi.waitFor(() => expect(el.querySelector('dialog')?.open ?? false).toBe(false));
+    await vi.waitFor(() => expect(dialog.hasAttribute('open')).toBe(false));
     expect(el.querySelector('[role="alert"], .is-error')).toBeNull();
   });
 });

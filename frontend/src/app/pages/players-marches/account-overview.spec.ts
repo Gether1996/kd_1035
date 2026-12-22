@@ -123,10 +123,10 @@ describe('AccountOverview – "Prehľad účtu" on /marche (Gether 10. 11. 2026)
     ]);
     expect(text(first.querySelector('.ov-formation'))).toBe('Delta');
     // short like the rest of the site; the troop icon before a troop's bonus
-    const bonus = (li: Element) => `${text(li.querySelector('.ov-bonuses__label'))} ${text(li.querySelector('.ov-bonuses__value'))}`;
+    const bonus = (li: Element) => `${text(li.querySelector('.bars__label'))} ${text(li.querySelector('.bars__value'))}`;
     expect(Array.from(first.querySelectorAll('.ov-bonuses li'), bonus)).toEqual(['Cav ATK +12%', 'Cav DEF +12,6%', 'All DMG +1,6%']);
     // the troop tag before a troop's bonus, the orange burst before All DMG (Gether 11. 11. 2026)
-    const icons = Array.from(first.querySelectorAll<HTMLImageElement>('img.ov-bonuses__icon'), (i) => i.getAttribute('src'));
+    const icons = Array.from(first.querySelectorAll<HTMLImageElement>('img.bars__icon'), (i) => i.getAttribute('src'));
     expect(icons).toEqual([...Array(2).fill('/static/guides/specialties/cavalry.webp'), '/img/stats/all-damage.svg']);
     // the second: one commander, no build – All DMG at 0 % left out (Gether 11. 11. 2026)
     expect(text(second.querySelector('.ov-march__names'))).toBe('Sun Tzu 5511');
@@ -146,9 +146,9 @@ describe('AccountOverview – "Prehľad účtu" on /marche (Gether 10. 11. 2026)
   it('a bonus as a bar towards its cap; HP and All DMG share the four armaments: 3 × 3.5 % + 1 × 2 % is full', async () => {
     const setup = render(USER, [march(1, 1, { attack: 7, defense: 14, health: 10.5, damage: 2 })]);
     await load(setup);
-    const bars = Array.from(setup.el.querySelectorAll('.ov-bonuses__bar'));
+    const bars = Array.from(setup.el.querySelectorAll('.bars__track'));
     expect(bars.map((b) => (b.firstElementChild as HTMLElement).style.getPropertyValue('--fill'))).toEqual(['0.5', '1', '1', '1']);
-    expect(bars.map((b) => b.classList.contains('is-max'))).toEqual([false, true, true, true]);
+    expect(bars.map((b) => b.closest('li')!.classList.contains('is-max'))).toEqual([false, true, true, true]);
   });
 
   it('says so when the marches do not load', async () => {

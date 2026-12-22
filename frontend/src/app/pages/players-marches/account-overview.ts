@@ -1,6 +1,18 @@
 import { httpResource } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, PLATFORM_ID, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  PLATFORM_ID,
+  ViewContainerRef,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   ArmoryApi,
@@ -11,20 +23,25 @@ import {
   Inscription,
   ItemTroop,
   buildOf,
+  critIcon,
   gearTotals,
   marchTroop,
 } from '../../core/armory';
 import { Auth, SVIP } from '../../core/auth';
 import { I18n } from '../../core/i18n/i18n';
+import { INSTANCE } from '../../core/instance';
 import { monthStyle } from '../../core/i18n/dates';
-import { ARMAMENT_STATS, DAMAGE_ICON, March, marchIcon, reachableCap } from '../../core/kvk-api';
+import { March } from '../../core/kvk-api';
 import { MarchCommander, MarchesApi, marchCommandersUrl } from '../../core/marches-api';
 import { FormationIcon } from '../../shared/formation-icon';
 import { shortGameNumber } from '../../shared/game-number';
 import { GearGrid } from '../../shared/gear-grid';
 import { Icon } from '../../shared/icon';
 import { Reveal } from '../../shared/reveal';
-import { formatBonus, statLabel } from '../../shared/stat-label';
+import { StatBars } from '../../shared/stat-bars';
+import { StatRow, statRows } from '../../shared/stat-label';
+import { balancedColumns, centredLastRow } from './columns';
+import type { Showcase } from './showcase-image';
 
 /** one march as a column of the overview */
 interface Column {
@@ -36,8 +53,7 @@ interface Column {
   /** the crit badge of every item: the march's troops */
   crit: ItemTroop;
   inscriptions: Inscription[];
-  /** `fill` 0–1: how close the bonus is to its cap (HP and All DMG share the armaments, reachableCap), `max` = there */
-  stats: { key: string; label: string; value: string; fill: number; max: boolean }[];
+  stats: StatRow[];
 }
 
 /**
@@ -45,12 +61,13 @@ interface Column {
  * the player's account at a glance – the name, VIP, power, kill points and the highest acclaim written down on /ucet,
  * then every march as a column side by side: the commanders, the equipment like the game's screen, the inscriptions
  * (gold first), the formation and the armament bonuses (All DMG only when not 0). As many columns as fit – up to seven
- * on an ultrawide screen, one or two on a phone; the parts line up across the columns of a row (CSS subgrid). The
- * player's own data only, read in the browser.
+ * on a wide screen, one or two on a phone –, the rows about equally long (seven are 4 + 3, not 6 + 1); the parts line up
+ * across the columns of a row (CSS subgrid). "Obrázok na pochválenie" draws the same as a PNG for Discord. The player's
+ * own data only, read in the browser.
  */
 @Component({
   selector: 'app-account-overview',
-  imports: [RouterLink, FormationIcon, GearGrid, Icon, Reveal],
+  imports: [RouterLink, FormationIcon, GearGrid, Icon, Reveal, StatBars],
   templateUrl: './account-overview.html',
   styleUrl: './account-overview.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -62,22 +79,25 @@ export class AccountOverview {
   protected readonly m = computed(() => this.i18n.t().marches);
   private readonly armory = inject(ArmoryApi);
   protected readonly index = this.armory.index;
-  protected readonly icon = marchIcon;
-  protected readonly damageIcon = DAMAGE_ICON;
   protected readonly short = shortGameNumber;
-  protected readonly svip = SVIP;
 
   private readonly data = inject(MarchesApi).list();
   protected readonly loaded = computed(() => this.data.hasValue() || !!this.data.error());
   protected readonly failed = computed(() => !!this.data.error());
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly commanderData = httpResource<MarchCommander[]>(() => (this.isBrowser ? marchCommandersUrl : undefined));
+  /** or they will not come: initials then */
+  protected readonly portraitsReady = computed(() => this.commanderData.hasValue() || !!this.commanderData.error());
   private readonly portraits = computed(
     () => new Map((this.commanderData.hasValue() ? this.commanderData.value() : []).map((c) => [c.name, c.icon])),
   );
 
   /** "VIP 18" … the numbers the player wrote down; '' each when not */
   protected readonly user = computed(() => this.auth.user());
+  protected readonly vip = computed(() => {
+    const vip = this.user()?.vip;
+    return vip == null ? '' : vip === SVIP ? 'SVIP' : `VIP ${vip}`;
+  });
   /** Discord's avatar comes at 64 px; the showcase draws it twice as big */
   protected readonly avatar = computed(() => (this.user()?.avatar_url ?? '').replace(/\?size=64$/, '?size=256'));
   protected readonly updated = computed(() => {
@@ -110,20 +130,90 @@ export class AccountOverview {
             return { ...c, lead: c.name.slice(0, cut), last: c.name.slice(cut), src: portraits.get(c.name) };
           }),
         inscriptions: index ? this.inscriptionsOf(march, index) : [],
-        // All DMG at 0 % is no bonus at all (Gether 11. 11. 2026: "all dmg pokiaľ je 0 % tak neukazuj")
-        stats: ARMAMENT_STATS.filter((key) => march[key] != null && !(key === 'damage' && !march[key])).map((key) => ({
-          key,
-          label: statLabel(this.m(), march.kind, key),
-          value: formatBonus(march[key]!, this.m().decimal),
-          fill: Math.min(march[key]! / reachableCap(key, march), 1),
-          max: march[key]! >= reachableCap(key, march),
-        })),
+        // a bonus over its cap is red on Prehľad marchov, where it is corrected; here it is full
+        stats: statRows(this.m(), march).map((s) => ({ ...s, over: false })),
         };
       });
   });
 
+  /** the width for the marches, null until measured */
+  private readonly width = signal<number | null>(null);
+  protected readonly cols = computed(() => {
+    const width = this.width();
+    if (!width) return null;
+    // two side by side on a phone, from a tablet on 210 px each (account-overview.scss)
+    return width < 560 ? balancedColumns(this.columns().length, width, 140, 10) : balancedColumns(this.columns().length, width, 210, 14);
+  });
+  /** a shorter last row in the middle */
+  protected readonly lastRow = computed(() => {
+    const cols = this.cols();
+    return cols ? centredLastRow(this.columns().length, cols) : null;
+  });
+
+  private readonly pictureHost = viewChild.required('pictureHost', { read: ViewContainerRef });
+  protected readonly pictureOpen = signal(false);
+
   constructor() {
     this.armory.load();
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      // at once, so the rows do not regroup under the player's eyes
+      this.width.set(host.clientWidth);
+      if (typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(([entry]) => this.width.set(entry.contentRect.width));
+      observer.observe(host);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
+
+  /** the picture of the account to show off with; its code loads with the first click */
+  protected async openPicture(event: Event): Promise<void> {
+    if (this.pictureOpen()) return;
+    const opener = event.currentTarget as HTMLElement;
+    this.pictureOpen.set(true);
+    try {
+      const { ShowcaseDialog } = await import('./showcase-dialog');
+      const data = this.showcase();
+      const ref = this.pictureHost().createComponent(ShowcaseDialog);
+      ref.setInput('data', data);
+      ref.instance.closed.subscribe(() => {
+        ref.destroy();
+        this.pictureOpen.set(false);
+        opener.focus();
+      });
+    } catch {
+      // offline or a new build without the chunk: the button works again
+      this.pictureOpen.set(false);
+    }
+  }
+
+  private showcase(): Showcase {
+    const x = this.t();
+    const user = this.user()!;
+    const name = user.ingame_name || user.name;
+    return {
+      name,
+      second: user.name === name ? '' : user.name,
+      vip: this.vip(),
+      avatar: this.avatar(),
+      // a number not written down is nothing to show off with
+      stats: [
+        { label: x.power, value: user.power != null ? shortGameNumber(user.power * 1_000_000) : '' },
+        { label: x.kp, value: user.kill_points != null ? shortGameNumber(user.kill_points) : '' },
+        { label: x.acclaim, value: user.highest_acclaim != null ? shortGameNumber(user.highest_acclaim) : '' },
+      ].filter((s) => s.value),
+      marches: this.columns().map((c) => ({
+        commanders: c.commanders,
+        gear: c.gear,
+        crit: critIcon(c.crit),
+        formation: c.formation,
+        inscriptions: c.inscriptions,
+        stats: c.stats,
+      })),
+      items: this.index()!.items,
+      footer: `${INSTANCE.siteName} · ${location.host}`,
+    };
   }
 
   /** gold first, then blue and white, like the game's overview of a march */

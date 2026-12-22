@@ -1,5 +1,6 @@
 @let m = t();
 <section class="marches" id="marche" aria-labelledby="marches-title">
+  <div class="marches__top">
   <h2 class="panel__title panel__title--small" id="marches-title">
     {{ m.title }}
     @if (loaded()) {
@@ -17,6 +18,7 @@
       <p class="visibility__error" role="status">{{ visibilityFailed() ? m.failed : '' }}</p>
     </div>
   }
+  </div>
 
   @if (failed()) {
     <p class="panel__lead is-error">{{ m.loadError }}</p>
@@ -45,6 +47,7 @@
         } @else {
           <li class="march">
             <app-march-build
+              class="is-clear"
               [march]="march"
               [portraits]="portraits()"
               [own]="true"
@@ -55,7 +58,7 @@
             >
               <button
                 type="button"
-                class="pill-btn march__build"
+                class="pill-btn pill-btn--quiet march__build"
                 [attr.aria-disabled]="!!draft() || null"
                 (click)="draft() ? null : builds.open(march, $event)"
               >

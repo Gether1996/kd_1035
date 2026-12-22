@@ -8,7 +8,7 @@ import { ScrollFx } from './scroll-fx';
   selector: 'app-page-header',
   imports: [Breadcrumbs, ScrollFx],
   template: `
-    <header class="masthead" appScrollFx="exit">
+    <header class="masthead" [class.masthead--compact]="compact()" appScrollFx="exit">
       <div class="masthead__art" aria-hidden="true">
         <div style="--speed: 0.5; background-image: var(--art-page-sky)"></div>
         <div style="--speed: 0.32; background-image: var(--art-far)"></div>
@@ -35,4 +35,6 @@ export class PageHeader {
   readonly crumbs = input.required<Crumb[]>();
   readonly eyebrow = input('');
   readonly intro = input('');
+  /** a page of tools: only the crumbs and a small title, the content starts high up (/marche) */
+  readonly compact = input(false);
 }
