@@ -211,18 +211,24 @@ export function inscriptionValue(settings: EvalSettings, inscription: Pick<Inscr
 /**
  * The spreadsheet's armament points: the bonuses over their best, the inscriptions over their best – the ones clicked
  * together by the tier list (Slim 13. 10. 2026), the counts typed in before by colour. A bonus over its cap is a typo
- * and counts as the cap (ARMAMENT_CAPS, Gether 19. 10. 2026). An armament can hold one gold or blue inscription only
+ * and counts as the cap (ARMAMENT_CAPS, Gether 19. 10. 2026); HP and All DMG share the four armaments, so of both at
+ * their cap only one counts in full (22. 12. 2026). An armament can hold one gold or blue inscription only
  * (Gether 3. 11. 2026): of more saved before the rule the best one counts, the others are `dropped`.
  */
 export function armamentPoints(settings: EvalSettings, march: March, index: ArmoryIndex | null = null): MarchEval['armaments'] {
   const a = settings.armaments;
   const v = (n: number | null | undefined) => n ?? 0;
   const c = (stat: ArmamentStat) => Math.min(v(march[stat]), ARMAMENT_CAPS[stat]);
-  const bonuses = c('attack') / a.attack + c('defense') / a.defense + c('health') / a.health + c('damage') / a.damage;
-  // 100 % = every bonus at its cap (Gether 3. 11. 2026: "100 bodov = … maximálne staty na armamentoch"); the
-  // spreadsheet's 17.76 was below the caps, so the bonuses could score more than their weight
+  // more HP and All DMG than four armaments can give: both lowered to what they can
+  const shared = 1 / Math.max(1, c('health') / ARMAMENT_CAPS.health + c('damage') / ARMAMENT_CAPS.damage);
+  const bonuses = c('attack') / a.attack + c('defense') / a.defense + shared * (c('health') / a.health + c('damage') / a.damage);
+  // 100 % = the best bonuses the game allows (Gether 3. 11. 2026: "100 bodov = … maximálne staty na armamentoch"): ATK
+  // and DEF at their caps and the four shared armaments all on HP or all on All DMG, whichever is worth more – with the
+  // default weights the 17.76 of the spreadsheet
   const best =
-    ARMAMENT_CAPS.attack / a.attack + ARMAMENT_CAPS.defense / a.defense + ARMAMENT_CAPS.health / a.health + ARMAMENT_CAPS.damage / a.damage;
+    ARMAMENT_CAPS.attack / a.attack +
+    ARMAMENT_CAPS.defense / a.defense +
+    Math.max(ARMAMENT_CAPS.health / a.health, ARMAMENT_CAPS.damage / a.damage);
   const stats = Math.min(1, bonuses / best) * a.statsWeight;
   const clicked = index ? (march.inscriptions ?? []).map((id) => index.inscriptions.get(id)).filter((i) => !!i) : [];
   const tiered = clicked.length > 0;

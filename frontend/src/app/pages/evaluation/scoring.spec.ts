@@ -83,8 +83,8 @@ const withPairs = (value: unknown) => normalizeSettings(value, PAIRS);
 /** the curves on their own: without the penalty for power above "Odp. power" (its own test) */
 const CURVES: EvalSettings = withPairs({ power: { excess: 0 } });
 
-// Maros666, M1 of the spreadsheet: 100 % = the caps and four gold inscriptions of the top tier S (3. 11. 2026)
-const BEST_BONUSES = 14 / 3 + 14 / 2.75 + 14 / 1.8 + 8;
+// Maros666, M1 of the spreadsheet: 100 % = the caps (HP and All DMG share the armaments: 17.76 of the spreadsheet) and four gold inscriptions of the top tier S (3. 11. 2026)
+const BEST_BONUSES = 14 / 3 + 14 / 2.75 + 8;
 const M1 = ((10.1 / 3 + 9.5 / 2.75 + 7 / 1.8 + 3.3) / BEST_BONUSES) * 30 + ((50 + 25 + 2 * 10) / (4 * 50)) * 70;
 
 describe('evaluation scoring', () => {
@@ -99,9 +99,12 @@ describe('evaluation scoring', () => {
     expect(ins(3, 2)).toBeCloseTo(((3 * 50 + 2 * 10) / 200) * 70, 9);
     expect(ins(3, 4)).toBeLessThan(ins(4, 0) + 1e-9);
     // the best possible: 100, and never more – white ones on top of four gold ones add nothing
-    const best = march({ attack: 14, defense: 14, health: 14, damage: 8, gold: 5, blue: 4, white: 8 });
+    const best = march({ attack: 14, defense: 14, health: 0, damage: 8, gold: 5, blue: 4, white: 8 });
     expect(armamentPoints(S, best).points).toBeCloseTo(100, 9);
     expect(armamentPoints(S, march({ attack: 14, defense: 14, health: 14, damage: 0, gold: 4 })).points).toBeLessThan(100);
+    expect(BEST_BONUSES).toBeCloseTo(17.76, 2);
+    // both at their cap at once cannot be: no more than the best
+    expect(armamentPoints(S, march({ attack: 14, defense: 14, health: 14, damage: 8, gold: 4 })).points).toBeLessThanOrEqual(100);
     expect(armamentPoints(S, march()).filled).toBe(false);
   });
 

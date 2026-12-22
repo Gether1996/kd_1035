@@ -31,18 +31,24 @@ export function formatBonus(value: number | null | undefined, mark = ','): strin
   return (Math.round(value * 10) / 10).toString().replace('.', mark);
 }
 
-/** "All DMG 24 % (max 8 %), HP 15 % (max 14 %)" – the armament bonuses over their cap; '' = none */
+/** "All DMG 24 % (max 8 %), HP 15 % (max 14 %)" – the armament bonuses over their cap, HP and All DMG that cannot be at
+ * once as one part; '' = none */
 export function overCapText(
   t: Dict['marches'],
   army: Partial<Record<ArmamentStat, number | null>>,
   stats: readonly ArmamentStat[] = overCaps(army),
 ): string {
-  return stats
-    .map((stat) =>
-      t.statsOver
-        .replace('{stat}', t.stats[stat])
-        .replace('{value}', formatBonus(army[stat], t.decimal))
-        .replace('{max}', formatBonus(ARMAMENT_CAPS[stat], t.decimal)),
-    )
-    .join(', ');
+  const own = stats.filter((stat) => (army[stat] ?? 0) > ARMAMENT_CAPS[stat]);
+  const parts = own.map((stat) =>
+    t.statsOver
+      .replace('{stat}', t.stats[stat])
+      .replace('{value}', formatBonus(army[stat], t.decimal))
+      .replace('{max}', formatBonus(ARMAMENT_CAPS[stat], t.decimal)),
+  );
+  if (stats.length > own.length) {
+    parts.push(
+      t.statsShared.replace('{hp}', formatBonus(army.health, t.decimal)).replace('{damage}', formatBonus(army.damage, t.decimal)),
+    );
+  }
+  return parts.join(', ');
 }

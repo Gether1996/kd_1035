@@ -656,8 +656,12 @@ class MarchTests(KvkTestCase):
         self.assertEqual(res.status_code, 201, res.content)
         self.assertEqual(res.json()['stats_problem'], ['attack'])
         march = res.json()['id']
-        res = self.call('patch', f'/api/me/marches/{march}/', {'attack': 14, 'defense': 14, 'health': 14, 'damage': 8})
+        res = self.call('patch', f'/api/me/marches/{march}/', {'attack': 14, 'defense': 14, 'health': 14, 'damage': 0})
         self.assertIsNone(res.json()['stats_problem'])
+        # HP and All DMG share the four armaments, 3.5 % HP or 2 % All DMG each (Gether 22. 12. 2026)
+        for health, damage, problem in ((14, 8, True), (10.5, 2, False), (3.5, 6, False), (0, 8, False), (10.6, 2, True), (7, 4.1, True)):
+            res = self.call('patch', f'/api/me/marches/{march}/', {'health': health, 'damage': damage})
+            self.assertEqual(res.json()['stats_problem'], ['health', 'damage'] if problem else None, (health, damage))
         self.call('patch', f'/api/me/marches/{march}/', {'damage': 24, 'health': 99.9})
         self.assertEqual(self.client.get('/api/me/marches/').json()['marches'][0]['stats_problem'], ['health', 'damage'])
         other = self.login(make_player('42').user)

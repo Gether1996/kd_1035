@@ -167,8 +167,8 @@ describe('AccountOverview – "Prehľad účtu" on /marche (Gether 10. 11. 2026)
     expect(setup.el.querySelectorAll('.ov-march').length).toBe(1);
   });
 
-  it('a bonus as a bar towards its cap: 14 % ATK, DEF and HP, 8 % All DMG', async () => {
-    const setup = render(USER, [march(1, 1, { attack: 7, defense: 14, health: 20, damage: 8 })]);
+  it('a bonus as a bar towards its cap; HP and All DMG share the four armaments: 3 × 3.5 % + 1 × 2 % is full', async () => {
+    const setup = render(USER, [march(1, 1, { attack: 7, defense: 14, health: 10.5, damage: 2 })]);
     await load(setup);
     const bars = Array.from(setup.el.querySelectorAll('.ov-bonuses__bar'));
     expect(bars.map((b) => (b.firstElementChild as HTMLElement).style.getPropertyValue('--fill'))).toEqual(['0.5', '1', '1', '1']);

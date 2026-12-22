@@ -56,6 +56,7 @@ TEXTS = {
         'unknown': 'Tento pár sa vo vyhodnocovaní KvK nehodnotí – vyber iný pár.',
         'formation': 'Formácia {have}: {primary} má viesť {want}. Inscriptions sa viažu na formáciu – po zmene ich '
         'naklikaj znova.',
+        'shared': 'HP {hp} + All DMG {damage} (každý zo 4 armamentov dá buď najviac 3,5 % HP, alebo 2 % All DMG)',
         'stats': 'Bonusy armamentov nad maximum: {stats}. Skontroluj ich v hre a oprav.',
         'gear': 'Chýba naklikaná výbava.',
         'armaments': 'Chýbajú armamenty – formácia, inscriptions a bonusy ATK, DEF, HP.',
@@ -84,6 +85,7 @@ TEXTS = {
         'unknown': 'Tento pár se ve vyhodnocování KvK nehodnotí – vyber jiný pár.',
         'formation': 'Formace {have}: {primary} má vést {want}. Inscriptions se vážou na formaci – po změně je '
         'naklikej znovu.',
+        'shared': 'HP {hp} + All DMG {damage} (každý ze 4 armamentů dá buď nejvýš 3,5 % HP, nebo 2 % All DMG)',
         'stats': 'Bonusy armamentů nad maximum: {stats}. Zkontroluj je ve hře a oprav.',
         'gear': 'Chybí naklikaná výbava.',
         'armaments': 'Chybí armamenty – formace, inscriptions a bonusy ATK, DEF, HP.',
@@ -112,6 +114,7 @@ TEXTS = {
         'unknown': 'This pair is not scored in the KvK evaluation – pick another pair.',
         'formation': 'Formation {have}: {primary} should lead {want}. Inscriptions are tied to the formation – pick '
         'them again after changing it.',
+        'shared': 'HP {hp} + All DMG {damage} (each of the 4 armaments gives either up to 3.5% HP or 2% All DMG)',
         'stats': 'Armament bonuses above the maximum: {stats}. Check them in game and fix them.',
         'gear': 'The equipment is not set up.',
         'armaments': 'The armaments are missing – formation, inscriptions and ATK, DEF, HP bonuses.',
@@ -155,11 +158,16 @@ def percent(value, lang: str = 'sk') -> str:
 
 
 def over_cap_text(p: dict, lang: str = 'sk') -> str:
-    """"All DMG 24 % (max 8 %)" for each bonus over its cap"""
-    return ', '.join(
+    """"All DMG 24 % (max 8 %)" for each bonus over its cap; HP and All DMG that cannot be at once are one part"""
+    own = [stat for stat in p['stats_problem'] if p['stats'][stat] > ARMAMENT_CAPS[stat]]
+    parts = [
         f'{STAT_NAMES[stat]} {percent(p["stats"][stat], lang)} (max {percent(ARMAMENT_CAPS[stat], lang)})'
-        for stat in p['stats_problem']
-    )
+        for stat in own
+    ]
+    if len(own) < len(p['stats_problem']):
+        values = {'hp': percent(p['stats']['health'], lang), 'damage': percent(p['stats']['damage'], lang)}
+        parts.append(texts(lang)['shared'].format(**values))
+    return ', '.join(parts)
 
 
 def problems_of(player: Player, check) -> list[dict]:

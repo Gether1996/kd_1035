@@ -717,6 +717,8 @@ export const en: Dict = {
     rareProblem: 'The {pieces} armament has more than one gold or blue inscription – keep only one.',
     rareFixOwn: 'Fix armaments',
     statsOver: '{stat} {value}% (max {max}%)',
+    // HP and All DMG share the four armaments (Gether 22. 12. 2026)
+    statsShared: 'HP {hp}% + All DMG {damage}% (each of the 4 armaments gives either up to 3.5% HP or 2% All DMG)',
     decimal: '.',
     armamentsMissingOwn: 'Add armaments',
     incompleteCount: 'Incomplete marches: {n} – fill in what is marked red.',

@@ -18,18 +18,21 @@ export interface Change {
 export const CHANGES: Change[] = [
   {
     date: '2026-12-22',
-    version: '1.74.0',
+    version: '1.74.1',
     sk: [
+      'HP a All DMG sa delia o 4 armamenty (každý dá buď 3,5 % HP, alebo 2 % All DMG) – počíta s tým vyhodnocovanie aj červené upozornenie pri marchi.',
       'Prehľad účtu je vitrína: tvoje čísla, commanderi s expertise, najlepšie kúsky výbavy a marche vo farbách jednotiek s bonusmi armamentov k maximu.',
       'Hľadanie v návodoch reaguje hneď a text napísaný počas načítania stránky sa už nestratí.',
       'Názov aliancie na úvode je opäť čitateľný – medzi značkou a menom chýbala medzera.',
     ],
     cs: [
+      'HP a All DMG se dělí o 4 armamenty (každý dá buď 3,5 % HP, nebo 2 % All DMG) – počítá s tím vyhodnocování i červené upozornění u marche.',
       'Přehled účtu je vitrína: tvoje čísla, commandeři s expertise, nejlepší kousky výbavy a marche v barvách jednotek s bonusy armamentů k maximu.',
       'Hledání v návodech reaguje hned a text napsaný během načítání stránky se už neztratí.',
       'Název aliance na úvodu je opět čitelný – mezi značkou a jménem chyběla mezera.',
     ],
     en: [
+      'HP and All DMG share the 4 armaments (each gives either 3.5% HP or 2% All DMG) – the evaluation and the red warning on a march count with it.',
       'The account overview is a showcase now: your numbers, expertise commanders, best pieces of equipment and marches in the colours of their troops, with armament bonuses shown against their cap.',
       'The guide search answers at once and keeps what you type while the page is still loading.',
       'Dates and numbers are written the English way everywhere.',

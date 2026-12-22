@@ -681,6 +681,8 @@ export const cs: Dict = {
     rareProblem: 'Na armamentu {pieces} je víc zlatých či modrých inscriptions – nech na něm jen jednu.',
     rareFixOwn: 'Oprav armamenty',
     statsOver: '{stat} {value} % (max {max} %)',
+    // HP and All DMG share the four armaments (Gether 22. 12. 2026)
+    statsShared: 'HP {hp} % + All DMG {damage} % (každý ze 4 armamentů dá buď nejvýš 3,5 % HP, nebo 2 % All DMG)',
     decimal: ',',
     armamentsMissingOwn: 'Doplň armamenty',
     incompleteCount: 'Neúplné marche: {n} – doplň, co je u nich červené.',

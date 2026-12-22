@@ -27,13 +27,23 @@ DEFAULT_COUNT = 5
 # the most an armament bonus can be (Gether 19. 10. 2026: "14 % atk, def, HP a 8 % all dmg") – ARMAMENT_CAPS in
 # frontend/src/app/core/kvk-api.ts
 ARMAMENT_CAPS = {'attack': Decimal(14), 'defense': Decimal(14), 'health': Decimal(14), 'damage': Decimal(8)}
+# HP and All DMG share the four armaments (Gether 22. 12. 2026: "4 × 3,5 HP, ale jedno z toho môže nahradiť all dmg"):
+# each gives either up to 3.5 % HP or up to 2 % All DMG – SHARED_ARMAMENTS and PER_ARMAMENT in kvk-api.ts
+SHARED_ARMAMENTS = 4
+PER_ARMAMENT = {'health': Decimal('3.5'), 'damage': Decimal(2)}
 # what march_checker() may find – any of them makes a march red (marchHasProblem in frontend/src/app/core/kvk-api.ts)
 PROBLEMS = ('pair_problem', 'formation_problem', 'stats_problem', 'gear_problem', 'inscription_problem')
 
 
 def over_caps(army) -> list[str] | None:
-    """The armament bonuses of a march or a sign-up over their cap, in the order of ARMAMENT_CAPS; None = none"""
+    """The armament bonuses of a march or a sign-up over their cap, in the order of ARMAMENT_CAPS – HP and All DMG each
+    within it but more than four armaments can give together: the two of them; None = none (overCaps in kvk-api.ts)"""
     over = [stat for stat, cap in ARMAMENT_CAPS.items() if (getattr(army, stat) or 0) > cap]
+    if 'health' not in over and 'damage' not in over:
+        # str(): a float of an unsaved march would carry its binary tail
+        needed = sum(math.ceil(Decimal(str(getattr(army, stat) or 0)) / most) for stat, most in PER_ARMAMENT.items())
+        if needed > SHARED_ARMAMENTS:
+            over += list(PER_ARMAMENT)
     return over or None
 
 

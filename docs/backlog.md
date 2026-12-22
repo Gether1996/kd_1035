@@ -4,6 +4,7 @@ Udržiava ho workflow `kd-improve` (fáza Backlog). Stav k 19. 10. 2026 – v1.3
 
 ## Hotové
 
+- **22. 12. 2026 – v1.74.1:** HP a All DMG sa delia o 4 armamenty (3,5 % HP alebo 2 % All DMG každý): nemožná kombinácia je červená, najlepšie armamenty vo vyhodnocovaní = 17,76 z Excelu, pruhy vo vitríne podľa toho.
 - **22. 12. 2026 – v1.74.0:** Prehľad účtu ako vitrína – zástava s krajinou dizajnu, trofeje, commanderi s expertise, najlepšie kúsky, marche vo farbách jednotiek s pruhmi bonusov k maximu; mapa pozadia pre každý dizajn (`tools/overview/maps.py`), tichšia aj pod Prehľadom marchov.
 - **22. 12. 2026 – v1.73.1:** Text napísaný do hľadania v návodoch, Slovníka a kalkulačky pasov počas načítania sa nestratí (`shared/typed-early.ts` – hydratácia prepísala políčko prázdnou hodnotou) a výsledky hľadania v návodoch nečakajú na navigáciu.
 - **22. 12. 2026 – v1.73.0:** Štyri nové dizajny webu (`fjord`, `oasis`, `jade`, `siege`) vrátane vlastnej Siene slávy, prepínanie na `/dizajn` pre superadmina (`docs/dizajny.md`, migrácia `kingdom/0031`); 1035 ostáva pri `dusk`. Texty a SEO o Slovákoch a Čechoch len pre KD s `community: czsk`. Správy do Discord kanála v jazyku webu, EN preklady skontrolované, dátumy v EN slovom.

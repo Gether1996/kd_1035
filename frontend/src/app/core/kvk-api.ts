@@ -68,9 +68,31 @@ export type ArmamentStat = (typeof ARMAMENT_STATS)[number];
  * accounts/pair_check.py.
  */
 export const ARMAMENT_CAPS: Record<ArmamentStat, number> = { attack: 14, defense: 14, health: 14, damage: 8 };
-/** the armament bonuses of a march or a sign-up over their cap */
-export const overCaps = (army: Partial<Record<ArmamentStat, number | null>>): ArmamentStat[] =>
-  ARMAMENT_STATS.filter((stat) => (army[stat] ?? 0) > ARMAMENT_CAPS[stat]);
+export type Bonuses = Partial<Record<ArmamentStat, number | null>>;
+/**
+ * HP and All DMG share the four armaments (Gether 22. 12. 2026: "maximálne 4 × 3,5 HP, ale jedno z toho môže nahradiť
+ * all dmg … čiže tie maximá nie sú naraz 14 a 8"): each gives either up to 3.5 % HP or up to 2 % All DMG. The same
+ * numbers as in backend accounts/pair_check.py.
+ */
+export const SHARED_ARMAMENTS = 4;
+export const PER_ARMAMENT = { health: 3.5, damage: 2 } as const;
+/** how many armaments a bonus needs at least; a hair less, so 10.5 / 3.5 never becomes four */
+const armamentsFor = (stat: keyof typeof PER_ARMAMENT, army: Bonuses) => Math.ceil((army[stat] ?? 0) / PER_ARMAMENT[stat] - 1e-9);
+/** the armament bonuses of a march or a sign-up over their cap; HP and All DMG each within it but not both at once:
+ * the two of them */
+export function overCaps(army: Bonuses): ArmamentStat[] {
+  const over = ARMAMENT_STATS.filter((stat) => (army[stat] ?? 0) > ARMAMENT_CAPS[stat]);
+  if (over.includes('health') || over.includes('damage')) return over;
+  const needed = armamentsFor('health', army) + armamentsFor('damage', army);
+  return needed > SHARED_ARMAMENTS ? [...over, 'health', 'damage'] : over;
+}
+/** the most a bonus can still be next to the other one that shares its armaments */
+export function reachableCap(stat: ArmamentStat, army: Bonuses): number {
+  if (stat !== 'health' && stat !== 'damage') return ARMAMENT_CAPS[stat];
+  const taken = armamentsFor(stat === 'health' ? 'damage' : 'health', army);
+  // one at least: a pair that cannot be is told in red elsewhere (overCaps)
+  return Math.max(1, SHARED_ARMAMENTS - taken) * PER_ARMAMENT[stat];
+}
 /** the inscriptions of the armaments by colour, the rarest first */
 export const INSCRIPTIONS = ['gold', 'blue', 'white'] as const;
 export type MarchStat = (typeof ARMAMENT_STATS)[number] | (typeof INSCRIPTIONS)[number];

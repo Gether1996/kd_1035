@@ -20,7 +20,7 @@ import {
 import { Auth, SVIP } from '../../core/auth';
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
-import { ARMAMENT_CAPS, ARMAMENT_STATS, DAMAGE_ICON, March, marchIcon } from '../../core/kvk-api';
+import { ARMAMENT_STATS, DAMAGE_ICON, March, marchIcon, reachableCap } from '../../core/kvk-api';
 import { MarchCommander, MarchesApi, marchCommandersUrl } from '../../core/marches-api';
 import { FormationIcon } from '../../shared/formation-icon';
 import { shortGameNumber } from '../../shared/game-number';
@@ -39,7 +39,7 @@ interface Column {
   /** the crit badge of every item: the march's troops */
   crit: ItemTroop;
   inscriptions: Inscription[];
-  /** `fill` 0–1: how close the bonus is to its cap, `max` = there */
+  /** `fill` 0–1: how close the bonus is to its cap (HP and All DMG share the armaments, reachableCap), `max` = there */
   stats: { key: string; label: string; value: string; fill: number; max: boolean }[];
 }
 
@@ -130,8 +130,8 @@ export class AccountOverview {
           key,
           label: statLabel(this.m(), march.kind, key),
           value: formatBonus(march[key]!, this.m().decimal),
-          fill: Math.min(march[key]! / ARMAMENT_CAPS[key], 1),
-          max: march[key]! >= ARMAMENT_CAPS[key],
+          fill: Math.min(march[key]! / reachableCap(key, march), 1),
+          max: march[key]! >= reachableCap(key, march),
         })),
         };
       });

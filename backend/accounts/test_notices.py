@@ -102,8 +102,17 @@ class MarchNoticeTests(RedMarches):
         """Gether 19. 10. 2026: ATK, DEF and HP over 14 %, All DMG over 8 % is a typo – red like a wrong pair."""
         before = notices.fingerprint(notices.problems_of(self.nelly, notices.march_checker()))
         # the caps themselves are fine
-        March.objects.filter(player=self.bob).update(attack=14, defense=14, health=14, damage=8)
+        March.objects.filter(player=self.bob).update(attack=14, defense=14, health=Decimal('10.5'), damage=2)
         self.assertEqual(notices.problems_of(self.bob, notices.march_checker()), [])
+        # HP and All DMG share the four armaments (Gether 22. 12. 2026): both at their cap cannot be – one sentence
+        March.objects.filter(player=self.bob).update(health=14, damage=8)
+        both = notices.problems_of(self.bob, notices.march_checker())
+        self.assertEqual([p['stats_problem'] for p in both], [['health', 'damage']])
+        self.assertIn(
+            '• Bonusy armamentov nad maximum: HP 14 % + All DMG 8 % (každý zo 4 armamentov dá buď najviac 3,5 % HP, '
+            'alebo 2 % All DMG). Skontroluj ich v hre a oprav.',
+            notices.lines(self.bob, both, markdown=False),
+        )
         March.objects.filter(player=self.bob).update(damage=Decimal('24'))
         # the rally march gets no pair warning, but a bonus over its cap all the same
         March.objects.filter(player=self.nelly, position=4).update(health=Decimal('14.1'), attack=Decimal('20'))
