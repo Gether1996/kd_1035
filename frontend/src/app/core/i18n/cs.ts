@@ -316,6 +316,7 @@ export const cs: Dict = {
       name: 'Vyplň jméno ve hře.',
       failed: 'Nepodařilo se uložit. Zkus to znovu.',
       survey: 'Vyber, kolik dáváš do KvK, a aspoň jeden čas, kdy jsi online.',
+      moved: 'Tato přihláška byla mezitím zrušena a druhá se posunula na její místo. Načti stránku znovu.',
     },
     privacy: 'Přihlášku vidíš ty, vedení, kterému superadmin povolil prohlížení, a superadmin.',
     signedUp: 'přihlášený',

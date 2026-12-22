@@ -18,7 +18,18 @@ def only_site_lang(value: str) -> str:
     return value
 
 
-class ProfileSerializer(serializers.ModelSerializer):
+class OnlyChanged:
+    """Saves only the fields the request names (and `also`, set by the caller) – a second request at the same moment, or
+    the superadmin approving the player, is not overwritten with the row as this one read it."""
+
+    def update(self, instance, validated_data, also=()):
+        for field, value in validated_data.items():
+            setattr(instance, field, value)
+        instance.save(update_fields=[*validated_data, *also])
+        return instance
+
+
+class ProfileSerializer(OnlyChanged, serializers.ModelSerializer):
     """What the player edits on /ucet: the language SK/CZ, the in-game name (whitespace trimmed; required since 11. 10. 2026 (Gether) –
     it can be changed, not cleared) and the current power in millions, null = not written down. The power is the one of
     the KvK evaluation (Gether 14. 10. 2026: "aktuálna power, to isté ako vo vyhodnocovaní") – the superadmin may
@@ -66,14 +77,17 @@ class ProfileSerializer(serializers.ModelSerializer):
         return value
 
     def update(self, instance, validated_data):
+        also = []
         if instance.local and 'ingame_name' in validated_data:
             from .local_auth import login_key
 
             instance.login = login_key(validated_data['ingame_name'])
+            also.append('login')
         # the date on the overview: the game's numbers were written down (the same values again too – the player
         # checked them)
         if {'power', 'vip', 'kill_points', 'highest_acclaim'} & set(validated_data):
             instance.stats_updated_at = timezone.now()
+            also.append('stats_updated_at')
         with transaction.atomic():
             if 'power' in validated_data:
                 power = validated_data.pop('power')
@@ -82,7 +96,7 @@ class ProfileSerializer(serializers.ModelSerializer):
                 # the player's own power in the history too (the privacy page promises every change of it; since
                 # v1.42 it multiplies the required acclaim) – the same value again writes nothing
                 evaluation_history.record_changed(self.context['request'].user, instance, {'power': before}, {'power': power})
-            return super().update(instance, validated_data)
+            return super().update(instance, validated_data, also)
 
 
 class Minutes(serializers.IntegerField):
@@ -111,7 +125,7 @@ class OffsetsSerializer(serializers.Serializer):
         return sorted(set(value), key=lead_order, reverse=True)
 
 
-class ReminderSettingsSerializer(serializers.ModelSerializer):
+class ReminderSettingsSerializer(OnlyChanged, serializers.ModelSerializer):
     """PATCH /api/me/reminders/: Discord DMs on/off and the language of the messages."""
 
     discord = serializers.BooleanField(source='remind_discord', required=False)

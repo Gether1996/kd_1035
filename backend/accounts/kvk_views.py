@@ -180,7 +180,7 @@ def signup(request):
     """PUT {ingame_name, role, slot?, kind, primary, secondary?, primary_skills?, secondary_skills?, note?, budget, online}:
     sign up as rally or garrison, or change that sign-up (the in-game name is saved on the player too). PATCH {role,
     slot?, gear?, formation?, inscriptions?, attack?, defense?, health?, damage?}: the build of that sign-up (404 without
-    one). DELETE ?role=<rally|garrison>&slot=<1|2>&id=<its id>: withdraw that sign-up (already gone = fine). Up to two per role (Gether 22. 10. 2026),
+    one); `id` in either names the sign-up shown (409 `moved` when another one has its place). DELETE ?role=<rally|garrison>&slot=<1|2>&id=<its id>: withdraw that sign-up (already gone = fine). Up to two per role (Gether 22. 10. 2026),
     slot 1 when left out; a second one only next to a first, and withdrawing the first makes the second the first."""
     player = request.user.player
     if request.method == 'DELETE':
@@ -207,6 +207,13 @@ def signup(request):
     if not slot:
         return Response({'slot': 'invalid'}, status=400)
     saved = KvkSignup.objects.filter(player=player, role=role, slot=slot).first() if role in ROLES else None
+    # the page names the sign-up it changes: the superadmin withdrew the first one meanwhile and the second moved up to
+    # its place – a page still showing the two must not write over it, nor sign the moved one up again as the second
+    pk = body.get('id')
+    if type(pk) is int and (
+        pk != saved.pk if saved else 0 < pk < 2**63 and KvkSignup.objects.filter(player=player, pk=pk).exists()
+    ):
+        return Response({'detail': 'moved'}, status=409)
     if request.method == 'PATCH':
         if not saved:
             return Response(status=404)

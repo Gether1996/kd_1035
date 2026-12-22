@@ -277,7 +277,18 @@ class LoginFlowTests(TestCase):
     def test_access_denied_is_cancelled(self):
         self.start('/o-nas?x=1&login=error')
         response = self.callback(error='access_denied', state='whatever')
-        self.assertRedirects(response, '/o-nas?x=1&login=cancelled', fetch_redirect_response=False)
+        # /o-nas says nothing about it: the account page does, and leads back
+        self.assertRedirects(
+            response, '/ucet?next=%2Fo-nas%3Fx%3D1%26login%3Derror&login=cancelled', fetch_redirect_response=False
+        )
+        self.start('/cz/marche')
+        response = self.callback(error='access_denied', state='whatever')
+        self.assertRedirects(response, '/cz/ucet?next=%2Fcz%2Fmarche&login=cancelled', fetch_redirect_response=False)
+        # these pages explain it themselves
+        for page in ('/kvk?tab=prihlasky', '/cz/pripomienky?tab=kanal'):
+            self.start(page)
+            response = self.callback(error='access_denied', state='whatever')
+            self.assertRedirects(response, f'{page}&login=cancelled', fetch_redirect_response=False)
         self.exchange.assert_not_called()
         self.start()
         self.assertRedirects(self.callback(error='invalid_scope'), '/ucet?login=error', fetch_redirect_response=False)

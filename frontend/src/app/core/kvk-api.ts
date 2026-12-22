@@ -185,6 +185,8 @@ export interface KvkState {
 
 /** the form of a sign-up (PUT); its build goes with saveBuild (PATCH) */
 export interface SignupForm {
+  /** the sign-up being changed (409 when another one took its place), left out for a new one */
+  id?: number;
   ingame_name: string;
   role: KvkRole;
   slot: 1 | 2;
@@ -254,8 +256,8 @@ export class KvkApi {
   }
 
   /** the build of the player's sign-up of that role and slot: equipment, formation, inscriptions, armament bonuses */
-  saveBuild(role: KvkRole, slot: 1 | 2, change: MarchChange): Promise<KvkSignup> {
-    return firstValueFrom(this.http.patch<KvkSignup>('/api/kvk/signup/', { role, slot, ...change }));
+  saveBuild(role: KvkRole, slot: 1 | 2, change: MarchChange, id?: number): Promise<KvkSignup> {
+    return firstValueFrom(this.http.patch<KvkSignup>('/api/kvk/signup/', { id, role, slot, ...change }));
   }
 
   /** every sign-up (reviewers and the superuser); must run in an injection context – `.reload()` after a change */

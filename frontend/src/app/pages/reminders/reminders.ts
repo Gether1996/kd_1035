@@ -7,6 +7,7 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Occurrence, PublicEvent } from '../../core/events-api';
 import { I18n } from '../../core/i18n/i18n';
@@ -261,6 +262,7 @@ export class Reminders {
 
   protected openEvent(event: ReminderEvent, click: Event): void {
     this.trigger = click.currentTarget as HTMLElement;
+    this.stopFailed.set(false);
     this.now.set(new Date());
     this.selectedId.set(event.id);
   }
@@ -269,6 +271,15 @@ export class Reminders {
     this.selectedId.set(null);
     this.trigger?.focus();
     this.trigger = null;
+  }
+
+  constructor() {
+    // closed before the save failed: the overview shows again what the server has
+    this.api.undone.pipe(takeUntilDestroyed()).subscribe(({ id, offsets, channel }) => {
+      if (channel !== this.channel()) return;
+      this.changed(id, offsets);
+      this.stopFailed.set(true);
+    });
   }
 
   protected changed(id: number, offsets: number[] | null): void {

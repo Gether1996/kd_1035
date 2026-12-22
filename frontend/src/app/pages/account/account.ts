@@ -153,8 +153,20 @@ export class Account {
 
   /** signed in without Discord: on to the page the player came for */
   protected signedIn(): void {
+    // what happened before the sign-in ("Prihlásenie sa nepodarilo", "Účet bol zmazaný") is over
+    this.result.set(null);
     const next = this.nextPage();
-    if (next) void this.router.navigateByUrl(next);
+    // the website goes on in the player's language, like after the sign-in with Discord (App follows it there)
+    const own = this.auth.user()?.lang;
+    const lang = this.i18n.enabled(own) ? own : this.i18n.lang();
+    if (lang !== this.i18n.lang()) {
+      this.i18n.remember(lang);
+      void this.router.navigateByUrl(this.i18n.inLang(next ?? this.i18n.path('account'), lang), { replaceUrl: !next });
+    } else if (next) {
+      void this.router.navigateByUrl(next);
+    } else if (this.login()) {
+      void this.router.navigate([], { queryParams: { login: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    }
   }
 
   /** the power as the field shows it: millions with a decimal comma, no thousands separator */

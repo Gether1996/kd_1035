@@ -219,6 +219,22 @@ describe('Reminders on /pripomienky', () => {
     expect(text(tiles(el)[2].querySelector('.tile__action'))).toBe('Nastaviť');
   });
 
+  it('nor one whose dialog was closed before the save failed', async () => {
+    const { fixture, el } = await render();
+    tiles(el)[2].click();
+    await fixture.whenStable();
+    el.querySelector<HTMLInputElement>('dialog .switch')!.click();
+    await fixture.whenStable();
+    el.querySelector<HTMLButtonElement>('dialog .modal__close')!.click();
+    await fixture.whenStable();
+    expect(mine(el).length).toBe(3);
+    http.expectOne('/api/me/reminders/2/').flush('down', { status: 502, statusText: 'Bad Gateway' });
+    await new Promise((done) => setTimeout(done));
+    await fixture.whenStable();
+    expect(mine(el).map((row) => text(row.querySelector('.mine__name')))).toEqual(['20 GH', 'Silk Road']);
+    expect(text(el.querySelector('.group__error'))).toContain('Nepodarilo sa uložiť');
+  });
+
   it('an English name is searched and reaches the dialog (KD 2492)', async () => {
     const cavalry = event(5, { name_sk: 'MGE – Jazda', name_en: 'MGE – Cavalry' });
     const { fixture, el } = await render({ ...SETTINGS, events: [...SETTINGS.events, cavalry] });

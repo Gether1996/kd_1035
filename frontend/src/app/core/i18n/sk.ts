@@ -323,6 +323,7 @@ export const sk = {
       name: 'Vyplň meno v hre.',
       failed: 'Nepodarilo sa uložiť. Skús to znova.',
       survey: 'Vyber, koľko dávaš do KvK, a aspoň jeden čas, kedy si online.',
+      moved: 'Táto prihláška bola medzitým zrušená a druhá sa posunula na jej miesto. Načítaj stránku znova.',
     },
     privacy: 'Prihlášku vidíš ty, vedenie, ktorému superadmin povolil prezeranie, a superadmin.',
     signedUp: 'prihlásený',

@@ -326,6 +326,7 @@ export const en: Dict = {
       name: 'Fill in your in-game name.',
       failed: 'Could not save. Try again.',
       survey: 'Choose how much you spend on KvK and at least one time you are online.',
+      moved: 'This sign-up was withdrawn meanwhile and the second one took its place. Reload the page.',
     },
     privacy: 'Your sign-up is seen by you, the leaders the superadmin allowed to review sign-ups, and the superadmin.',
     signedUp: 'signed up',

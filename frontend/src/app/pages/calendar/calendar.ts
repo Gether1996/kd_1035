@@ -10,6 +10,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Auth } from '../../core/auth';
 import { EventsAdminApi, ManagedEvent } from '../../core/events-admin-api';
@@ -203,6 +204,12 @@ export class Calendar {
   protected readonly dating = signal<{ id: number | null; day: string | null } | null>(null);
 
   constructor() {
+    // a reminder not saved after its dialog was closed: opened again it shows what the server has
+    inject(RemindersApi)
+      .undone.pipe(takeUntilDestroyed())
+      .subscribe(({ id, offsets, channel }) => {
+        if (!channel) this.changed({ id, offsets });
+      });
     afterNextRender(() => {
       const tick = () => this.now.set(new Date());
       tick();

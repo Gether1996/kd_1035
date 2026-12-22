@@ -1,7 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { Subject, firstValueFrom } from 'rxjs';
 import { Lang } from './i18n/i18n';
 
 export interface ReminderEvent {
@@ -89,6 +89,10 @@ export const MAX_MINUTES = 7 * 24 * 60;
 export class RemindersApi {
   private readonly http = inject(HttpClient);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+
+  /** a change that was not saved after its picker was closed (the event's dialog): the pages with a copy of the player's
+   *  reminders take it back. `offsets` = the times the server has, null = none; `channel` = the superadmin's tab. */
+  readonly undone = new Subject<{ id: number; offsets: number[] | null; channel: boolean }>();
 
   /** Fresh settings for the component that asks (must run in an injection context, e.g. a field initializer);
    * nothing is asked while `when` is false (a visitor who is not signed in). */

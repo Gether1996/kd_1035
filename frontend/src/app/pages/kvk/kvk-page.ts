@@ -7,6 +7,7 @@ import {
   inject,
   input,
   linkedSignal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -169,6 +170,15 @@ export class KvkPage {
     reloadOnReturn(() => {
       // also after a failed load (a phone back before its network) – the next return tries again
       if (this.canReview() && !this.signups.isLoading()) this.signups.reload();
+    });
+    // approved (or not any more) while the page is open: PendingApproval asks for the player only, the sign-ups follow
+    const approved = computed(() => this.auth.user()?.approved);
+    effect(() => {
+      const now = approved();
+      untracked(() => {
+        const state = this.state.hasValue() ? this.state.value() : null;
+        if (now !== undefined && state?.player && state.approved !== now) this.state.reload();
+      });
     });
     const seo = inject(Seo);
     effect(() => seo.set({ ...this.t().seo.kvk, noindex: true }));

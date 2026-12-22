@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import { httpResource } from '@angular/common/http';
+import { HttpErrorResponse, httpResource } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -195,7 +195,7 @@ export class KvkForm {
 
   protected readonly saving = signal(false);
   protected readonly saved = signal(false);
-  protected readonly formError = signal<'name' | 'survey' | 'failed' | null>(null);
+  protected readonly formError = signal<'name' | 'survey' | 'moved' | 'failed' | null>(null);
   protected readonly armyProblem = signal<ArmyError | null>(null);
   /** the sign-up whose withdraw waits for the confirmation */
   protected readonly confirmWithdraw = signal<Key | null>(null);
@@ -265,7 +265,7 @@ export class KvkForm {
   /** the build editor saves into the sign-up it was opened for */
   protected readonly saveBuild = (march: March, change: MarchChange): Promise<March> => {
     const signup = march as Partial<KvkSignup>;
-    return this.api.saveBuild(signup.role ?? this.role(), signup.slot ?? this.slot(), change).then(asMarch);
+    return this.api.saveBuild(signup.role ?? this.role(), signup.slot ?? this.slot(), change, signup.id).then(asMarch);
   };
 
   protected hasRole(role: KvkRole): boolean {
@@ -383,6 +383,7 @@ export class KvkForm {
     try {
       const first = !this.signup();
       const signup = await this.api.saveSignup({
+        id: this.signup()?.id,
         ingame_name: this.ingameName().trim(),
         role,
         slot,
@@ -403,7 +404,7 @@ export class KvkForm {
       let copied = false;
       if (change) {
         try {
-          this.store(await this.api.saveBuild(role, slot, change));
+          this.store(await this.api.saveBuild(role, slot, change, signup.id));
           copied = true;
         } catch {
           // the sign-up is saved – the build editor below lets the player click the build instead
@@ -426,8 +427,8 @@ export class KvkForm {
           { injector: this.injector },
         );
       }
-    } catch {
-      this.formError.set('failed');
+    } catch (error) {
+      this.formError.set(error instanceof HttpErrorResponse && error.status === 409 ? 'moved' : 'failed');
     } finally {
       this.saving.set(false);
     }

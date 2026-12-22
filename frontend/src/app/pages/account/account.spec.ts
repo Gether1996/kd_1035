@@ -50,6 +50,42 @@ describe('Account', () => {
     expect(privacyLink(el)?.textContent).toContain('Čo o tebe ukladáme');
   });
 
+  it('signing in goes on in the player\'s language and clears the older notice', async () => {
+    const go = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const stay = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const user = { discord_id: null, name: 'Nelly', avatar_url: '', ingame_name: 'Nelly', approved: true, terms_accepted: true, is_staff: false, is_superuser: false };
+    const http = TestBed.inject(HttpTestingController);
+    const signIn = async (lang: string, next?: string) => {
+      go.mockClear();
+      stay.mockClear();
+      const fixture = TestBed.createComponent(Account);
+      if (next) fixture.componentRef.setInput('next', next);
+      fixture.componentRef.setInput('login', 'error');
+      fixture.detectChanges();
+      http.match('/api/auth/me/').forEach((req) => req.flush({ login_enabled: true, user: { ...user, lang } }));
+      await settle();
+      fixture.componentInstance['auth'].reload();
+      TestBed.tick();
+      http.match('/api/auth/me/').forEach((req) => req.flush({ login_enabled: true, user: { ...user, lang } }));
+      await settle();
+      fixture.componentInstance['signedIn']();
+      fixture.destroy();
+    };
+    try {
+      await signIn('cs', '/marche?tab=ucet');
+      expect(go).toHaveBeenCalledWith('/cz/marche?tab=ucet', { replaceUrl: false });
+      await signIn('cs');
+      expect(go).toHaveBeenCalledWith('/cz/ucet', { replaceUrl: true });
+      await signIn('sk', '/marche');
+      expect(go).toHaveBeenCalledWith('/marche');
+      await signIn('sk');
+      expect(go).not.toHaveBeenCalled();
+      expect(stay).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { login: null } }));
+    } finally {
+      localStorage.removeItem('kd1035.lang');
+    }
+  });
+
   it('links the signed-in card to the privacy page', async () => {
     const el = await render({
       login_enabled: true,

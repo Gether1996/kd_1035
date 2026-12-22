@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, provideRouter } from '@angular/router';
 import { ARMORY } from '../../core/armory-testing';
+import { Auth } from '../../core/auth';
 import { CommanderIndex } from '../../core/commander-index';
 import { KvkApi, KvkSignup, KvkState, March } from '../../core/kvk-api';
 import { Scroll } from '../../core/scroll';
@@ -180,9 +181,15 @@ describe('KvkForm', () => {
       stats[i].value = value;
       stats[i].dispatchEvent(new Event('input'));
     });
+    // the superadmin withdrew it meanwhile and the second one has its place: the editor says so
+    dialog.querySelector<HTMLButtonElement>('.be__actions .pill-btn')!.click();
+    http.expectOne((r) => r.method === 'PATCH').flush({ detail: 'moved' }, { status: 409, statusText: 'Conflict' });
+    await flushAll(fixture);
+    expect(dialog.textContent).toContain('druhá sa posunula na jej miesto');
     dialog.querySelector<HTMLButtonElement>('.be__actions .pill-btn')!.click();
     const build = http.expectOne((r) => r.method === 'PATCH' && r.url === '/api/kvk/signup/');
     expect(build.request.body).toEqual({
+      id: 9,
       role: 'rally',
       slot: 1,
       gear: { weapon: { item: 'sacred-dominion', crit: false, iconic: 1 } },
@@ -1091,6 +1098,43 @@ describe('KvkPage', () => {
     await settle();
     expect(requested).toEqual(['/api/kvk/signups/']);
     expect(fixture.debugElement.query(By.directive(KvkForm)).componentInstance).toBe(form.componentInstance);
+  });
+
+  it('a player approved while the page is open gets the form on coming back', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } },
+      ],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(KvkPage);
+    const user = { discord_id: '1', name: 'Nelly', avatar_url: '', ingame_name: 'Nelly', approved: false, terms_accepted: true, is_staff: false, is_superuser: false };
+    const answers: Record<string, unknown> = {
+      '/api/auth/me/': { login_enabled: true, user },
+      '/api/kvk/': { ...STATE, approved: false },
+      '/api/commanders/marches/': COMMANDERS,
+      '/api/me/marches/': { marches: [], max: 10, public: false },
+      '/api/links/': [],
+      '/api/alliances/': [],
+    };
+    const settle = async () => {
+      for (let round = 0; round < 5; round++) {
+        fixture.detectChanges();
+        http.match(() => true).forEach((req) => req.flush(answers[req.request.url] ?? {}));
+        await new Promise((resolve) => setTimeout(resolve));
+      }
+      fixture.detectChanges();
+    };
+    await settle();
+    expect(fixture.debugElement.query(By.directive(KvkForm))).toBeNull();
+    answers['/api/auth/me/'] = { login_enabled: true, user: { ...user, approved: true } };
+    answers['/api/kvk/'] = STATE;
+    TestBed.inject(Auth).reload(); // PendingApproval does it when the player comes back to the tab
+    await settle();
+    expect(fixture.debugElement.query(By.directive(KvkForm))).not.toBeNull();
   });
 
   it('the reviewers\' list only hides the own form: unsaved input and the last saved sign-up are there on return', async () => {

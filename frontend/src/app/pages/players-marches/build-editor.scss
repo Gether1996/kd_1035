@@ -419,6 +419,11 @@
   margin: 0;
   padding: 0;
   border: 0;
+
+  // a grid gap does not apply to a legend
+  legend {
+    margin-bottom: 10px;
+  }
 }
 
 .be__stat-grid {

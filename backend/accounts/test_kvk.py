@@ -173,6 +173,23 @@ class SignupTests(KvkTestCase):
             [('rally', 1, 'Takeda Shingen'), ('garrison', 1, 'Attila')],
         )
 
+    def test_an_old_page_does_not_write_over_the_sign_up_that_moved_up(self):
+        first = self.sign_up(primary='Attila').json()['id']
+        second = self.sign_up(slot=2, primary='Takeda Shingen').json()['id']
+        KvkSignup.objects.get(pk=first).delete()
+        self.assertEqual(self.sign_up(primary='Zhuge Liang', id=first).status_code, 409)
+        res = self.call('patch', '/api/kvk/signup/', {'role': 'rally', 'slot': 1, 'attack': 5, 'id': first})
+        self.assertEqual((res.status_code, res.json()), (409, {'detail': 'moved'}))
+        # its old card in the second place: not signed up twice
+        self.assertEqual(self.sign_up(slot=2, primary='Takeda Shingen', id=second).status_code, 409)
+        res = self.call('patch', '/api/kvk/signup/', {'role': 'rally', 'slot': 2, 'attack': 5, 'id': second})
+        self.assertEqual(res.status_code, 409)
+        self.assertEqual(KvkSignup.objects.get().primary, 'Takeda Shingen')
+        self.assertEqual(self.sign_up(primary='Zhuge Liang', id=second).status_code, 200)
+        # withdrawn without a second one: saving the open form signs up again, as before
+        KvkSignup.objects.all().delete()
+        self.assertEqual(self.sign_up(primary='Attila', id=second).status_code, 200)
+
     def test_the_migration_moves_up_a_second_left_alone(self):
         alone = KvkSignup.objects.create(player=self.player, role='rally', slot=2, primary='Attila')
         pair = [KvkSignup.objects.create(player=self.player, role='garrison', slot=slot) for slot in (1, 2)]

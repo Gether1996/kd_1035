@@ -156,10 +156,12 @@ export class ReminderPicker {
       this.state.set('saved');
     } catch {
       this.state.set('failed');
-      // closed in the meantime: an output of a destroyed component cannot emit
-      if (!this.destroyed && this.stored?.id === this.event().id) {
+      if (this.stored?.id === this.event().id) {
+        const offsets = this.stored.offsets.length ? this.stored.offsets : null;
         this.offsets.set(this.stored.offsets);
-        this.changed.emit(this.stored.offsets.length ? this.stored.offsets : null);
+        // closed in the meantime: an output of a destroyed component cannot emit
+        if (this.destroyed) this.api.undone.next({ id: this.stored.id, offsets, channel: !!this.saver() });
+        else this.changed.emit(offsets);
       }
     } finally {
       this.saving = false;

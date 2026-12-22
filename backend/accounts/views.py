@@ -90,6 +90,18 @@ def account_page(next_url: str) -> str:
     return site.prefix(lang_of(next_url)) + DEFAULT_NEXT
 
 
+# pages that explain ?login=error|cancelled themselves and offer the sign-in again
+EXPLAIN = (DEFAULT_NEXT.strip('/'), 'kvk', 'pripomienky')
+
+
+def failed_page(next_url: str) -> str:
+    """Where a failed or cancelled sign-in ends: the page the player came from when it says what happened, otherwise the
+    account page with every way to sign in; ?next= still leads on from there."""
+    if site.split_path(urlsplit(next_url).path)[1].strip('/') in EXPLAIN:
+        return next_url
+    return f'{account_page(next_url)}?{urlencode({"next": next_url})}'
+
+
 def ask_for_name(next_url: str) -> str:
     """A player without an in-game name (the first sign-in) lands on the account page with the name field first
     (Gether 11. 10. 2026: required at the first sign-in); ?next= brings them back where they were going."""
@@ -171,7 +183,7 @@ def discord_callback(request):
         raise Http404
     # linking from another page (the calendar's event dialog) returns there only once linked; a failure (`taken`,
     # `cancelled`, `error`) goes to the account page, which explains it
-    fail_url = account_page(next_url) if link is not None else next_url
+    fail_url = account_page(next_url) if link is not None else failed_page(next_url)
 
     error = request.GET.get('error')
     if error:

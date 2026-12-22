@@ -1,4 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -562,8 +563,10 @@ export class BuildEditor {
       // saved: closing does not ask – unless something was changed since the click
       this.initial.set(sent);
       if (!this.dirty()) this.close();
-    } catch {
-      if (this.opening === opening) this.error.set(this.t().build.failed);
+    } catch (error) {
+      // a KvK sign-up whose place another one took meanwhile: trying again cannot help, the page has to load again
+      const moved = !!this.saveWith() && error instanceof HttpErrorResponse && error.status === 409;
+      if (this.opening === opening) this.error.set(moved ? this.i18n.t().kvk.errors.moved : this.t().build.failed);
     } finally {
       if (this.opening === opening) this.busy.set(false);
     }

@@ -232,7 +232,14 @@ class Player(models.Model):
             LogEntry.objects.filter(
                 content_type=ContentType.objects.get_for_model(model), object_id__in=[str(pk) for pk in pks]
             ).delete()
-        self.user.delete()
+        with transaction.atomic():
+            # the published "Požadovaný acclaim" keeps plain rows by the player's id, no cascade reaches them
+            for row in EvaluationSettings.objects.all():
+                kept = [r for r in row.overview if not (isinstance(r, dict) and r.get('id') == self.pk)]
+                if len(kept) != len(row.overview):
+                    row.overview = kept
+                    row.save(update_fields=['overview'])
+            self.user.delete()
 
 
 class EventReminder(models.Model):
