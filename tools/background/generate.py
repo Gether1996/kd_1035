@@ -587,6 +587,30 @@ def text_path(text, font_path, size, x, y, tracking=0.0):
     return ' '.join(commands)
 
 
+def numbered_mark(kd, font):
+    """The mark of another kingdom's bot: a red shield with the crown and the number on a ribbon – told apart from
+    KD 1035's blue one even at the size of a chat avatar."""
+    shield = 'M32 -4 L61 5.5 V30 C61 48.5 49 60.5 32 67 C15 60.5 3 48.5 3 30 V5.5 Z'
+    inner = 'M32 1 L56.5 9 V30 C56.5 45.6 46.6 56 32 62 C17.4 56 7.5 45.6 7.5 30 V9 Z'
+    crown = 'M18.5 25 L25 32 L32 20.5 L39 32 L45.5 25 L43.2 40 H20.8 Z M20.8 42.5 H43.2 V46 H20.8 Z'
+    defs = (
+        '<linearGradient id="lg" x1="0" y1="0" x2="0" y2="1">'
+        '<stop offset="0" stop-color="#ffe39a"/><stop offset=".55" stop-color="#f2b84b"/><stop offset="1" stop-color="#b9802a"/></linearGradient>'
+        '<linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a62b2b"/><stop offset="1" stop-color="#5c1420"/></linearGradient>'
+    )
+    size = min(21.5, 86 / len(kd))
+    body = (
+        f'<rect x="-14" y="-14" width="92" height="92" fill="{PAGE_BG}"/><path d="{shield}" fill="url(#lg)"/><path d="{inner}" fill="url(#red)"/>'
+        f'<path d="{crown}" fill="url(#lg)" transform="translate(8.96 -8.6) scale(.72)"/>'
+        # the ribbon: folded ends behind, the band in front
+        '<path d="M-7 33 H6 V52 H-7 L-2.5 42.5 Z M71 33 H58 V52 H71 L66.5 42.5 Z" fill="#b9802a"/>'
+        '<path d="M0 49 H6 V52 Z M64 49 H58 V52 Z" fill="#5f3d10"/>'
+        '<rect y="28" width="64" height="21" fill="url(#lg)"/><rect x="1.4" y="29.4" width="61.2" height="18.2" fill="#0c1f3d"/>'
+        f'<path d="{text_path(kd, font, size, 32, 38.5 + size * 0.35)}" fill="url(#lg)"/>'
+    )
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-13 -13.5 90 90" width="64" height="64"><defs>{defs}</defs>{body}</svg>'
+
+
 def write_raster(layers):
     import io
 
@@ -694,8 +718,8 @@ def write_discord(layers):
     png = cairosvg.svg2png(bytestring=doc.encode(), output_width=1500, output_height=600)
     Image.open(io.BytesIO(png)).convert('RGB').save(out / 'banner.png', optimize=True)
 
-    # avatar: the logo mark, padded so Discord's round crop keeps the whole shield
-    mark = logo_mark(64, bg=PAGE_BG).replace('viewBox="0 0 64 64"', 'viewBox="-14 -14 92 92"')
+    # avatar: the logo mark, padded so Discord's round crop keeps the whole shield; another kingdom has its number on it
+    mark = numbered_mark(KINGDOM['kd'], cinzel) if KINGDOM['kd'] != '1035' else logo_mark(64, bg=PAGE_BG).replace('viewBox="0 0 64 64"', 'viewBox="-14 -14 92 92"')
     mark = mark.replace('<rect width="64" height="64"', '<rect x="-14" y="-14" width="92" height="92"')
     cairosvg.svg2png(bytestring=mark.encode(), write_to=str(out / 'avatar.png'), output_width=1024, output_height=1024)
 
