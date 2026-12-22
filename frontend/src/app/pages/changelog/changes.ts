@@ -26,10 +26,13 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-22',
-    version: '1.76.3',
+    version: '1.76.4',
     sk: [
       'Podmienky používania už správne uvádzajú aj prihlásenie menom v hre a heslom – prihlásený hráč ich raz potvrdí znova.',
-      'Prihláška na KvK: rozpísané formuláre sa už nestrácajú po uložení alebo zrušení inej prihlášky.',
+      'Prihláška na KvK: rozpísané formuláre sa už nestrácajú po uložení alebo zrušení inej prihlášky a dvojklik na zrušenie nezmaže aj druhú prihlášku.',
+      'Marche: pri pomalom internete sa už nezavrie výbava iného marchu a po návrate na stránku vidíš zmeny z iného zariadenia.',
+      'Web sa slovenskému prehliadaču otvorí po slovensky – pri prvej návšteve ho niekedy prepol do češtiny.',
+      'Hľadanie na webe: presná zhoda je prvá, na poradí slov nezáleží a commander ťa zavedie rovno k svojim párom.',
       'Fórum: po odoslaní správy hneď uvidíš aj správy, ktoré medzitým napísali ostatní.',
       'Hľadanie otvorí najbližší termín eventu, aj keď je až o dva mesiace, nie ten, čo už skončil, a desiatky ďalších drobných opráv.',
       'HP a All DMG sa delia o 4 armamenty (každý dá buď 3,5 % HP, alebo 2 % All DMG) – počíta s tým vyhodnocovanie aj červené upozornenie pri marchi.',
@@ -39,7 +42,10 @@ export const CHANGES: Change[] = [
     ],
     cs: [
       'Podmínky používání už správně uvádějí i přihlášení jménem ve hře a heslem – přihlášený hráč je jednou potvrdí znovu.',
-      'Přihláška na KvK: rozepsané formuláře se už neztrácejí po uložení nebo zrušení jiné přihlášky.',
+      'Přihláška na KvK: rozepsané formuláře se už neztrácejí po uložení nebo zrušení jiné přihlášky a dvojklik na zrušení nesmaže i druhou přihlášku.',
+      'Marche: při pomalém internetu se už nezavře výbava jiného marche a po návratu na stránku vidíš změny z jiného zařízení.',
+      'Web se slovenskému prohlížeči otevře slovensky – při první návštěvě ho někdy přepnul do češtiny.',
+      'Hledání na webu: přesná shoda je první, na pořadí slov nezáleží a commander tě zavede rovnou ke svým párům.',
       'Fórum: po odeslání zprávy hned uvidíš i zprávy, které mezitím napsali ostatní.',
       'Hledání otevře nejbližší termín eventu, i když je až za dva měsíce, ne ten, co už skončil, a desítky dalších drobných oprav.',
       'HP a All DMG se dělí o 4 armamenty (každý dá buď 3,5 % HP, nebo 2 % All DMG) – počítá s tím vyhodnocování i červené upozornění u marche.',
@@ -48,7 +54,9 @@ export const CHANGES: Change[] = [
       'Název aliance na úvodu je opět čitelný – mezi značkou a jménem chyběla mezera.',
     ],
     en: [
-      'KvK sign-up: a form you are filling in is no longer lost when you save or withdraw another sign-up.',
+      'KvK sign-up: a form you are filling in is no longer lost when you save or withdraw another sign-up, and a double click on withdraw never takes the second one too.',
+      'Marches: on a slow connection the equipment of another march no longer closes, and coming back to the page shows changes made on another device.',
+      'The site search puts exact matches first, takes words in any order and leads from a commander straight to the pairs.',
       'Forum: after sending a message you see right away what others wrote in the meantime.',
       'The search opens the next run of an event, even one two months away, instead of one that is over, plus dozens of other small fixes.',
       'HP and All DMG share the 4 armaments (each gives either 3.5% HP or 2% All DMG) – the evaluation and the red warning on a march count with it.',

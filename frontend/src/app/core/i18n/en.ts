@@ -1489,7 +1489,7 @@ export const en: Dict = {
     saved: 'Saved.',
     failed: 'Could not save. Try again.',
     atStart: 'at the start',
-    evening: 'the day before at 18:00',
+    evening: 'the day before at 18:00 kingdom time',
     before: '{time} before',
     days: ['{n} day', '{n} days', '{n} days'],
     repeat: {

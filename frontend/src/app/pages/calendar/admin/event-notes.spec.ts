@@ -114,3 +114,80 @@ describe('EventNotes – the superadmin\'s notes to an event (Gether 12. 11. 202
     expect(text(el.querySelector('.field__label'))).toBe('Nová poznámka · Bez termínu');
   });
 });
+
+describe('EventNotes – a note that was not saved', () => {
+  it('waits for the next time the event opens (Esc and the cross close the dialog without a question)', async () => {
+    const first = await render([note(1, {})]);
+    const field = first.el.querySelector('textarea')!;
+    field.value = '1. Gether\n2. Methiu';
+    field.dispatchEvent(new Event('input'));
+    first.fixture.destroy();
+    TestBed.resetTestingModule();
+
+    const again = await render([note(1, {})]);
+    expect(again.el.querySelector('textarea')!.value).toBe('1. Gether\n2. Methiu');
+    again.fixture.componentInstance['draft'].set('');
+    again.fixture.destroy();
+    TestBed.resetTestingModule();
+
+    // emptied or saved: nothing comes back
+    const third = await render([note(1, {})]);
+    expect(third.el.querySelector('textarea')!.value).toBe('');
+    // another run of the event has its own
+    third.el.querySelector('textarea')!.value = 'k 13. 11.';
+    third.el.querySelector('textarea')!.dispatchEvent(new Event('input'));
+    third.fixture.destroy();
+    TestBed.resetTestingModule();
+    const other = await render([note(1, {})], '2026-12-12T00:00:00Z');
+    expect(other.el.querySelector('textarea')!.value).toBe('');
+    other.fixture.destroy();
+    TestBed.resetTestingModule();
+    const same = await render([note(1, {})]);
+    expect(same.el.querySelector('textarea')!.value).toBe('k 13. 11.');
+    same.fixture.componentInstance['draft'].set('');
+  });
+
+  it('an existing note being edited too', async () => {
+    const first = await render([note(1, {})]);
+    first.el.querySelectorAll<HTMLButtonElement>('.note__actions button')[1].click();
+    first.fixture.detectChanges();
+    const field = first.el.querySelector<HTMLTextAreaElement>('.note textarea')!;
+    field.value = '1. Methiu';
+    field.dispatchEvent(new Event('input'));
+    first.fixture.destroy();
+    TestBed.resetTestingModule();
+
+    const again = await render([note(1, {})]);
+    expect(again.el.querySelector<HTMLTextAreaElement>('.note textarea')!.value).toBe('1. Methiu');
+    again.fixture.componentInstance['editing'].set(null);
+  });
+
+  it('a note on its way when the dialog closes comes back only when it was not saved', async () => {
+    const send = async () => {
+      const { fixture, http, el } = await render([]);
+      const field = el.querySelector('textarea')!;
+      field.value = '1. Gether';
+      field.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      el.querySelector<HTMLButtonElement>('.notes__add')!.click();
+      const post = http.expectOne((r) => r.method === 'POST' && r.url === URL);
+      fixture.destroy();
+      return post;
+    };
+    const settled = () => new Promise((resolve) => setTimeout(resolve, 5));
+    (await send()).flush(note(1, {}));
+    await settled();
+    TestBed.resetTestingModule();
+    const saved = await render([note(1, {})]);
+    expect(saved.el.querySelector('textarea')!.value).toBe('');
+    saved.fixture.destroy();
+    TestBed.resetTestingModule();
+
+    (await send()).flush('x', { status: 500, statusText: 'Server Error' });
+    await settled();
+    TestBed.resetTestingModule();
+    const failed = await render([]);
+    expect(failed.el.querySelector('textarea')!.value).toBe('1. Gether');
+    failed.fixture.componentInstance['draft'].set('');
+  });
+});

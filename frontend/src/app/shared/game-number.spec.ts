@@ -37,6 +37,21 @@ describe('game numbers (kill points, deads)', () => {
     // a whole number from the game stays as it is
     expect(parseGameNumber('79500000', 1e6)).toBe(79_500_000);
     expect(parseGameNumber('8.8')).toBeUndefined();
+    // three decimals are decimals too, a round number of thousands is not
+    expect(parseGameNumber('8,812', 1e9)).toBe(8_812_000_000);
+    expect(parseGameNumber('79.512', 1e6)).toBe(79_512_000);
+    expect(parseGameNumber('850,000', 1e9)).toBe(850_000);
+    expect(parseGameNumber('350 000', 1e6)).toBe(350_000);
+  });
+
+  it('keeps one decimal over a hundred and never says "1000M"', () => {
+    expect([101_500_000, 104_600_000, 999_960_000, 999_900_000, 999_960].map(shortGameNumber)).toEqual([
+      '101.5M',
+      '104.6M',
+      '1B',
+      '999.9M',
+      '1M',
+    ]);
   });
 
   it('shows them short like the game', () => {

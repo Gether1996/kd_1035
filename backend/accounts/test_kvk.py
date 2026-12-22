@@ -4,9 +4,11 @@ import shutil
 import tempfile
 import time
 from datetime import timedelta
+from importlib import import_module
 from pathlib import Path
 from unittest import mock
 
+from django.apps import apps
 from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -142,6 +144,40 @@ class SignupTests(KvkTestCase):
             list(KvkSignup.objects.filter(role='rally').values_list('slot', 'primary')), [(1, 'Takeda Shingen')]
         )
         self.assertEqual(self.call('delete', '/api/kvk/signup/?role=rally&slot=5').status_code, 400)
+
+    def test_withdrawing_twice_never_takes_the_second_sign_up(self):
+        """A double click (or an older tab): the second request names the sign-up already gone, not the one that moved up."""
+        first = self.sign_up(primary='Attila').json()['id']
+        self.sign_up(slot=2, primary='Takeda Shingen')
+        url = f'/api/kvk/signup/?role=rally&slot=1&id={first}'
+        self.assertEqual([self.call('delete', url).status_code for _ in range(2)], [204, 204])
+        self.assertEqual(list(KvkSignup.objects.values_list('slot', 'primary')), [(1, 'Takeda Shingen')])
+        self.assertEqual(self.call('delete', '/api/kvk/signup/?role=rally&slot=1&id=x').status_code, 400)
+        # nobody else's
+        other = KvkSignup.objects.create(player=make_player('44'), role='rally', kind='cavalry', primary='Attila')
+        self.call('delete', f'/api/kvk/signup/?role=rally&slot=1&id={other.pk}')
+        self.assertTrue(KvkSignup.objects.filter(pk=other.pk).exists())
+
+    def test_the_second_moves_up_whoever_withdraws_the_first(self):
+        admin_player = make_player('245662824171438090')
+        admin_player.user.is_superuser = True
+        admin_player.user.save()
+        first = self.sign_up(primary='Attila').json()['id']
+        self.sign_up(slot=2, primary='Takeda Shingen')
+        self.sign_up(role='garrison', primary='Attila')
+        res = self.call('delete', f'/api/kvk/signups/{first}/', client=self.login(admin_player.user))
+        self.assertEqual(res.status_code, 204)
+        # the player's form shows a second one only next to a first
+        self.assertEqual(
+            [(s['role'], s['slot'], s['primary']) for s in self.client.get('/api/kvk/').json()['signups']],
+            [('rally', 1, 'Takeda Shingen'), ('garrison', 1, 'Attila')],
+        )
+
+    def test_the_migration_moves_up_a_second_left_alone(self):
+        alone = KvkSignup.objects.create(player=self.player, role='rally', slot=2, primary='Attila')
+        pair = [KvkSignup.objects.create(player=self.player, role='garrison', slot=slot) for slot in (1, 2)]
+        import_module('accounts.migrations.0071_second_signup_moves_up').move_up(apps, None)
+        self.assertEqual([KvkSignup.objects.get(pk=s.pk).slot for s in (alone, *pair)], [1, 1, 2])
 
     def test_filled_in_like_a_march(self):
         # the form: troops, commanders with their skills, note (Gether 12. 10. 2026: exactly like a march)

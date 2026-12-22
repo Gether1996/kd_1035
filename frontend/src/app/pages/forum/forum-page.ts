@@ -21,7 +21,7 @@ import { Auth } from '../../core/auth';
 import { FORUM_SEEN_KEY, ForumSeen, ForumUnreadCount, forumUnread, readForumSeen } from '../../core/forum-unread';
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
-import { KINGDOM_ZONE } from '../../core/kingdom-zone';
+import { KINGDOM_ZONE, isKingdomToday, zoneName } from '../../core/kingdom-zone';
 import { Seo } from '../../core/seo';
 import { storageKey } from '../../core/storage';
 import { Icon } from '../../shared/icon';
@@ -615,12 +615,12 @@ export class ForumPage {
 
   protected when(iso: string): string {
     const date = new Date(iso);
-    const today = new Date().toDateString() === date.toDateString();
     return new Intl.DateTimeFormat(this.i18n.locale(), {
-      ...(today ? {} : { day: 'numeric', month: monthStyle(this.i18n.locale()) }),
+      ...(isKingdomToday(date) ? {} : { day: 'numeric', month: monthStyle(this.i18n.locale()) }),
       hour: 'numeric',
       minute: '2-digit',
       timeZone: KINGDOM_ZONE,
+      ...zoneName(this.i18n.locale()),
     }).format(date);
   }
 

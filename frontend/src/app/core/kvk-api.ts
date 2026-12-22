@@ -248,9 +248,9 @@ export class KvkApi {
     return firstValueFrom(this.http.put<KvkSignup>('/api/kvk/signup/', form));
   }
 
-  /** the player's sign-up of that role and slot (the second one moves up when the first goes) */
-  withdraw(role: KvkRole, slot: 1 | 2): Promise<unknown> {
-    return firstValueFrom(this.http.delete('/api/kvk/signup/', { params: { role, slot } }));
+  /** the player's sign-up of that role and slot – by its id too: the second one moves up to the place of a withdrawn first */
+  withdraw(role: KvkRole, slot: 1 | 2, id: number): Promise<unknown> {
+    return firstValueFrom(this.http.delete('/api/kvk/signup/', { params: { role, slot, id } }));
   }
 
   /** the build of the player's sign-up of that role and slot: equipment, formation, inscriptions, armament bonuses */

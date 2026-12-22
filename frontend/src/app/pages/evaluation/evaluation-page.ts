@@ -197,6 +197,8 @@ export class EvaluationPage {
       : normalizeSettings(null),
   );
   private readonly savedIso = linkedSignal(() => (this.data.hasValue() ? this.data.value().updated_at : null));
+  /** the version of the variables this page loaded – another evaluator's save in the meantime is not undone */
+  private readonly settingsVersion = linkedSignal(() => (this.data.hasValue() ? this.data.value().settings_version : ''));
   /** the version of the pair table this page loaded – a save of the table is refused over another one */
   private readonly pairsVersion = linkedSignal(() => (this.data.hasValue() ? this.data.value().pairs_version : ''));
   /** the same for the commanders' formations */
@@ -208,7 +210,7 @@ export class EvaluationPage {
   protected readonly failed = signal(false);
   /** commanders of the pair table a march cannot name – the server refused the save */
   protected readonly unknownNames = signal<string[]>([]);
-  /** the pair table or the formations were changed elsewhere meanwhile – the save was refused */
+  /** the variables, the pair table or the formations were changed elsewhere meanwhile – the save was refused */
   protected readonly stalePairs = signal(false);
   protected readonly recordFailed = signal(false);
   /** ?tab=premenne opens the variables, ?tab=prehlad the published overview, so a reload or a shared link shows
@@ -339,21 +341,25 @@ export class EvaluationPage {
     this.unknownNames.set([]);
     this.stalePairs.set(false);
     try {
-      const body = toSave(this.draft());
-      const changed = JSON.stringify(this.draft().pairs.rows) !== JSON.stringify(this.saved().pairs.rows);
+      const sent = this.draft();
+      const body = toSave(sent);
+      const changed = JSON.stringify(sent.pairs.rows) !== JSON.stringify(this.saved().pairs.rows);
       const pairs = changed ? { rows: body.pairs, version: this.pairsVersion() } : null;
-      const moved = JSON.stringify(this.draft().formations.byCommander) !== JSON.stringify(this.saved().formations.byCommander);
+      const moved = JSON.stringify(sent.formations.byCommander) !== JSON.stringify(this.saved().formations.byCommander);
       const formations = moved ? { map: body.formations, version: this.formationsVersion() } : null;
-      const res = await this.api.saveSettings(body.settings, pairs, formations);
+      const res = await this.api.saveSettings(body.settings, this.settingsVersion(), pairs, formations);
+      // changed while saving: that stays, unsaved
+      const later = this.draft() === sent ? null : this.draft();
       this.saved.set(normalizeSettings(res.settings, res.pairs, res.formations));
       this.savedIso.set(res.updated_at);
+      this.settingsVersion.set(res.settings_version);
       this.pairsVersion.set(res.pairs_version);
       this.formationsVersion.set(res.formations_version);
-      this.draft.set(this.saved());
+      this.draft.set(later ?? this.saved());
     } catch (error) {
       const answer = error instanceof HttpErrorResponse ? error.error : null;
       if (Array.isArray(answer?.names)) this.unknownNames.set(answer.names);
-      this.stalePairs.set(answer?.pairs === 'stale' || answer?.formations === 'stale');
+      this.stalePairs.set(answer?.settings === 'stale' || answer?.pairs === 'stale' || answer?.formations === 'stale');
       this.failed.set(true);
     } finally {
       this.saving.set(false);
@@ -373,9 +379,10 @@ export class EvaluationPage {
     this.draft.set(normalizeSettings(null, this.draft().pairs.rows, this.draft().formations.byCommander));
   }
 
-  /** "Zverejniť": the required acclaim as the table counts it now (not with unsaved variables – the button waits) */
+  /** "Zverejniť": the required acclaim as the table counts it now (not with unsaved variables nor before
+   * the equipment catalog is there, without it every march counts as without equipment – the button waits) */
   protected async publish(): Promise<void> {
-    if (this.dirty()) return;
+    if (this.dirty() || !this.armory.index()) return;
     this.publishing.set(true);
     this.publishFailed.set(false);
     try {
@@ -410,20 +417,25 @@ export class EvaluationPage {
   protected async saveRecord(id: number, change: RecordChange): Promise<void> {
     const before = this.players().find((p) => p.id === id);
     const put = (values: RecordChange) => this.players.update((list) => list.map((p) => (p.id === id ? { ...p, ...values } : p)));
+    const only = (values: RecordChange): RecordChange =>
+      Object.fromEntries(Object.entries(values).filter(([key]) => key in change));
     put(change);
     this.recordFailed.set(false);
     try {
       const saved = await this.api.saveRecord(id, change);
-      put({ power: saved.power, t4: saved.t4, acclaim_bonus: saved.acclaim_bonus ?? 0, missed_last: !!saved.missed_last });
+      // only what this save changed: T4 ticked right after the power is another request on its way
+      put(only({ power: saved.power, t4: saved.t4, acclaim_bonus: saved.acclaim_bonus ?? 0, missed_last: !!saved.missed_last }));
     } catch {
       if (before) {
-        put({
-          power: before.power,
-          t4: before.t4,
-          acclaim_bonus: before.acclaim_bonus ?? 0,
-          missed_last: !!before.missed_last,
-          current_acclaim: before.current_acclaim ?? null,
-        });
+        put(
+          only({
+            power: before.power,
+            t4: before.t4,
+            acclaim_bonus: before.acclaim_bonus ?? 0,
+            missed_last: !!before.missed_last,
+            current_acclaim: before.current_acclaim ?? null,
+          }),
+        );
       }
       this.recordFailed.set(true);
     }

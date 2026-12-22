@@ -90,7 +90,7 @@
     }
   </p>
   <span class="ev-publish__actions">
-    <button type="button" class="pill-btn ev-small" [disabled]="dirty() || publishing()" (click)="publish.emit()">
+    <button type="button" class="pill-btn ev-small" [disabled]="dirty() || publishing() || !armory()" (click)="publish.emit()">
       <svg appIcon="send"></svg> {{ publishing() ? x.publish.busy : x.publish.button }}
     </button>
     <app-eval-tip [text]="tip('results.publish')" [label]="tipLabel(x.publish.button)" />

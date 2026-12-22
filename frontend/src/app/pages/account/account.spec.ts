@@ -6,6 +6,7 @@ import { Router, provideRouter } from '@angular/router';
 import { Me } from '../../core/auth';
 import { Scroll } from '../../core/scroll';
 import { Account } from './account';
+import { vi } from 'vitest';
 
 describe('Account', () => {
   beforeEach(() => {
@@ -256,6 +257,38 @@ describe('Account', () => {
     expect(el.querySelector<HTMLInputElement>('#account-power')!.disabled).toBe(true);
     expect(el.querySelector('#power-hint')?.textContent).toContain('Power je teraz zamknutá');
     expect(el.querySelector('#game-stats .ingame__ask')).toBeNull();
+  });
+
+  it('the language switched with the profile half filled in: nothing typed is lost, nor the way back', async () => {
+    const user = { discord_id: '1', name: 'Nelly', avatar_url: '', ingame_name: '', approved: true, terms_accepted: true, is_staff: false, is_superuser: false };
+    const el = await render({ login_enabled: true, user }, '/marche');
+    const go = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const type = (id: string, value: string) => {
+      const field = el.querySelector<HTMLInputElement>(id)!;
+      field.value = value;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    type('#account-power', '101,5');
+    el.querySelector<HTMLInputElement>('.profile-form input[type="checkbox"]')!.click();
+    TestBed.tick();
+    const czech = Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Čeština')!;
+    czech.click();
+    TestBed.inject(HttpTestingController).expectOne((r) => r.method === 'PATCH').flush({ login_enabled: true, user: { ...user, lang: 'cs' } });
+    await settle();
+    await settle();
+    expect(go).toHaveBeenCalledOnce();
+    // back to the page the player came for, in Czech
+    expect(go.mock.calls[0][0]).toBe('/cz/ucet?next=%2Fcz%2Fmarche');
+
+    // the page in the other language is a new component
+    const next = TestBed.createComponent(Account);
+    next.detectChanges();
+    await settle();
+    await settle();
+    const page = next.nativeElement as HTMLElement;
+    expect(page.querySelector<HTMLInputElement>('#account-power')!.value).toBe('101,5');
+    expect(page.querySelector<HTMLInputElement>('.profile-form input[type="checkbox"]')!.checked).toBe(true);
+    expect(page.querySelector<HTMLButtonElement>('.profile-form__save')!.disabled).toBe(false);
   });
 
   it('VIP 1–19, the top level SVIP is a switch saved as 20 (Gether 12. 11. 2026)', async () => {

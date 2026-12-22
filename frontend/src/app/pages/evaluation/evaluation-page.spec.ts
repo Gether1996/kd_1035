@@ -243,6 +243,79 @@ describe('EvaluationPage', () => {
     expect(el.querySelector('.ev-publish__state')?.textContent?.trim()).toBe('Pred zverejnením ulož premenné.');
   });
 
+  it('waits with publishing for the equipment catalog – without it every march counts as without equipment', async () => {
+    const http = setup(SUPERUSER);
+    const fixture = TestBed.createComponent(EvaluationPage);
+    fixture.detectChanges();
+    http.expectOne('/api/evaluation/').flush({
+      ...{ settings: null, settings_version: 'v1', updated_at: null, pairs: [], pairs_version: '1', formations: {}, formations_version: '1' },
+      players: [],
+      overview: { published_at: null, rows: [] },
+    });
+    await tick(fixture);
+    await tick(fixture);
+    expect(button(fixture, 'Zverejniť').disabled).toBe(true);
+    http.expectOne('/api/armory/').flush(ARMORY);
+    await tick(fixture);
+    await tick(fixture);
+    expect(button(fixture, 'Zverejniť').disabled).toBe(false);
+  });
+
+  it('saves the variables over the version it loaded, says when someone was faster and keeps what is changed meanwhile', async () => {
+    const fixture = await open(SUPERUSER, 'premenne', [], { settings_version: 'v1' });
+    const http = TestBed.inject(HttpTestingController);
+    const page = fixture.componentInstance;
+    const answer = (benchmark: number, version: string) => ({
+      ...{ settings: { acclaim: { benchmark } }, settings_version: version, updated_at: '2026-12-22T10:00:00Z' },
+      ...{ pairs: [], pairs_version: '1', formations: {}, formations_version: '1' },
+    });
+    const benchmark = (value: number) =>
+      page['draft'].update((d) => ({ ...d, acclaim: { ...d.acclaim, benchmark: value } }));
+
+    benchmark(2_000_000);
+    await tick(fixture);
+    button(fixture, 'Uložiť').click();
+    let req = http.expectOne('/api/evaluation/settings/');
+    expect(req.request.body.settings_version).toBe('v1');
+    req.flush({ settings: 'stale' }, { status: 409, statusText: 'Conflict' });
+    await tick(fixture);
+    await tick(fixture);
+    expect((fixture.nativeElement as HTMLElement).querySelector('.ev-actions .is-error')?.textContent).toContain('medzitým zmenil niekto iný');
+
+    // typed on while the save runs: it stays, unsaved
+    button(fixture, 'Uložiť').click();
+    req = http.expectOne('/api/evaluation/settings/');
+    benchmark(3_000_000);
+    req.flush(answer(2_000_000, 'v2'));
+    await tick(fixture);
+    await tick(fixture);
+    expect([page['draft']().acclaim.benchmark, page['dirty']()]).toEqual([3_000_000, true]);
+    button(fixture, 'Uložiť').click();
+    req = http.expectOne('/api/evaluation/settings/');
+    expect(req.request.body.settings_version).toBe('v2');
+    req.flush(answer(3_000_000, 'v3'));
+    await tick(fixture);
+    expect(page['dirty']()).toBe(false);
+  });
+
+  it('the power saved and T4 ticked right after it do not undo each other', async () => {
+    const player = { id: 7, name: 'nelly', ingame_name: 'Nelly', avatar_url: '', approved: true, marches: [], power: 90, t4: false };
+    const fixture = await open(SUPERUSER, undefined, [player]);
+    const http = TestBed.inject(HttpTestingController);
+    const page = fixture.componentInstance;
+    const now = () => [page['players']()[0].power, page['players']()[0].t4];
+    void page['saveRecord'](7, { power: 100 });
+    void page['saveRecord'](7, { t4: true });
+    const [power, t4] = http.match('/api/evaluation/players/7/');
+    // the answer to the power was written before T4
+    power.flush({ id: 7, power: 100, t4: false, power_bonus: 0, acclaim_bonus: 0, missed_last: false });
+    await tick(fixture);
+    expect(now()).toEqual([100, true]);
+    t4.flush('x', { status: 500, statusText: 'Server Error' });
+    await tick(fixture);
+    expect(now()).toEqual([100, false]);
+  });
+
   it('asks before leaving unsaved variables, and the browser asks when the tab closes', async () => {
     const fixture = await open(SUPERUSER, 'premenne');
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);

@@ -40,7 +40,25 @@ interface Source {
   /** also searched, not shown (the full name of a term, the other language) */
   extra?: string;
   detail: string;
+  /** the detail says the same for every source of the group – not searched */
+  plain?: boolean;
   link: string;
+}
+
+/** a longer word without its last letter: "jazda" finds "Výbava pre jazdu", "pairs" finds "pair" */
+const stem = (word: string) => (word.length < 5 ? word : word.slice(0, -1));
+
+/** how well a source answers the query: 0 = it is called exactly that, 4 = only its text mentions it, 5 = with another
+ *  ending; null = not found. Every word has to be there, in any order (like the filter of the guides). */
+function rank(source: Source, query: string): number | null {
+  const names = [fold(source.title), fold(source.extra ?? '')];
+  const text = [...names, source.plain ? '' : fold(source.detail)].join(' ');
+  const words = query.split(/\s+/);
+  if (!words.every((word) => text.includes(word))) return words.every((word) => text.includes(stem(word))) ? 5 : null;
+  if (names.includes(query)) return 0;
+  if (names.some((name) => name.startsWith(query))) return 1;
+  if (names.some((name) => ` ${name}`.includes(` ${query}`))) return 2;
+  return names.some((name) => words.every((word) => name.includes(word))) ? 3 : 4;
 }
 
 /**
@@ -76,8 +94,11 @@ export class SiteSearch {
     return GROUPS.map((group) => ({
       group,
       hits: sources[group]
-        .filter((s) => fold(`${s.title} ${s.extra ?? ''} ${s.detail}`).includes(query))
-        .slice(0, PER_GROUP),
+        .map((source) => ({ source, rank: rank(source, query) }))
+        .filter((hit) => hit.rank !== null)
+        .sort((a, b) => a.rank! - b.rank!)
+        .slice(0, PER_GROUP)
+        .map((hit) => hit.source),
     })).filter((g) => g.hits.length);
   });
 
@@ -134,7 +155,8 @@ export class SiteSearch {
             .map((c) => ({
               title: c.name,
               detail: this.t().commanderDetail,
-              link: `${this.i18n.path('guideHub')}?commander=${encodeURIComponent(commanderKey(c.name))}`,
+              plain: true,
+              link: `${this.i18n.path('guideHub')}?commander=${encodeURIComponent(commanderKey(c.name))}#najdi-par`,
             })),
         ),
       ),

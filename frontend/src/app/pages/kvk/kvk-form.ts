@@ -199,6 +199,8 @@ export class KvkForm {
   protected readonly armyProblem = signal<ArmyError | null>(null);
   /** the sign-up whose withdraw waits for the confirmation */
   protected readonly confirmWithdraw = signal<Key | null>(null);
+  /** a second click must not withdraw the sign-up that moves up meanwhile */
+  protected readonly withdrawing = signal(false);
 
   /**
    * Unsaved changes (3. 11. 2026): a form on screen differs from its saved sign-up (a new one from the empty form and
@@ -451,8 +453,12 @@ export class KvkForm {
   protected async withdraw(): Promise<void> {
     const role = this.role();
     const slot = this.slot();
+    const signup = this.signup();
+    if (!signup || this.withdrawing()) return;
+    this.withdrawing.set(true);
+    this.formError.set(null);
     try {
-      await this.api.withdraw(role, slot);
+      await this.api.withdraw(role, slot, signup.id);
       this.confirmWithdraw.set(null);
       const [first, second] = [keyOf(role, 1), keyOf(role, 2)];
       if (slot === 1) {
@@ -460,12 +466,16 @@ export class KvkForm {
       } else {
         this.signups.update((all) => ({ ...all, [second]: null }));
       }
-      // the forms follow the sign-ups (perForm)
-      this.slot.set(1);
-      this.editing.set(null);
+      // the forms follow the sign-ups (perForm); the other role opened meanwhile stays as it is
+      if (this.role() === role) {
+        this.slot.set(1);
+        this.editing.set(null);
+      }
       this.changed.emit();
     } catch {
       this.formError.set('failed');
+    } finally {
+      this.withdrawing.set(false);
     }
   }
 }

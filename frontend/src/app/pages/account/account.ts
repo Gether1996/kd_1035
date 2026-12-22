@@ -11,6 +11,7 @@ import {
   input,
   linkedSignal,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -34,6 +35,10 @@ import { LocalLogin, PasswordForm } from './local-login';
  */
 /** what the profile's save says: saved, or why not */
 type ProfileState = 'saved' | 'failed' | 'required' | 'taken' | 'powerInvalid' | 'powerLocked' | 'invalid';
+
+/** what was typed into the profile but not saved when the language was switched – the page in the other language is a new
+ * component */
+let carried: { values: string[]; svip: boolean } | null = null;
 
 @Component({
   selector: 'app-account',
@@ -104,6 +109,18 @@ export class Account {
       this.asked = true;
       input.focus();
     });
+    // the language was switched with the profile half filled in: the page in the other language goes on with it
+    effect(() => {
+      const fields = this.fields();
+      if (!isBrowser || !carried || !fields) return;
+      const { values, svip } = carried;
+      carried = null;
+      untracked(() => {
+        fields.forEach((field, i) => (field.value = values[i]));
+        this.svip.set(svip);
+        this.checkChanges(...fields);
+      });
+    });
     // the Hráči list was /ucet#hraci until 20. 10. 2026 (older Discord messages link there): on to its own page
     const fragment = inject(ActivatedRoute).snapshot.fragment;
     effect(() => {
@@ -124,6 +141,15 @@ export class Account {
   private readonly router = inject(Router);
   private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
   private asked = false;
+  private readonly powerInput = viewChild<ElementRef<HTMLInputElement>>('powerInput');
+  private readonly vipInput = viewChild<ElementRef<HTMLInputElement>>('vipInput');
+  private readonly kpInput = viewChild<ElementRef<HTMLInputElement>>('kpInput');
+  private readonly acclaimInput = viewChild<ElementRef<HTMLInputElement>>('acclaimInput');
+  /** the profile's fields in the order of shown(); null until they are there */
+  private readonly fields = computed(() => {
+    const all = [this.nameInput(), this.powerInput(), this.vipInput(), this.kpInput(), this.acclaimInput()];
+    return all.every((field) => !!field) ? all.map((field) => field!.nativeElement) : null;
+  });
 
   /** signed in without Discord: on to the page the player came for */
   protected signedIn(): void {
@@ -144,7 +170,9 @@ export class Account {
 
   /** VIP 1–19; the top level SVIP is kept as 20 (Gether 12. 11. 2026) and switched on next to the field */
   protected readonly svipLevel = SVIP;
-  protected readonly svip = linkedSignal(() => this.auth.user()?.vip === SVIP);
+  private readonly savedSvip = computed(() => this.auth.user()?.vip === SVIP);
+  /** a computed source: a new user object with the same VIP (the language saved) does not switch it back */
+  protected readonly svip = linkedSignal(() => this.savedSvip());
 
   /** what each field shows for the account as saved – a field that differs lights up the save; SVIP counts as 'SVIP' */
   private shown(): string[] {
@@ -263,7 +291,14 @@ export class Account {
       await this.auth.saveLang(lang);
       this.langState.set('saved');
       if (lang !== this.i18n.lang()) {
-        void this.router.navigateByUrl(this.i18n.path('account', lang) + location.hash, { replaceUrl: true });
+        const fields = this.fields();
+        if (this.changed() && fields) carried = { values: fields.map((field) => field.value), svip: this.svip() };
+        // the page the player came for, in the language just picked
+        const query = new URLSearchParams(location.search);
+        const next = this.nextPage();
+        if (next) query.set('next', this.i18n.inLang(next, lang));
+        const search = query.toString() && `?${query}`;
+        void this.router.navigateByUrl(this.i18n.path('account', lang) + search + location.hash, { replaceUrl: true });
       }
     } catch {
       this.langState.set('failed');

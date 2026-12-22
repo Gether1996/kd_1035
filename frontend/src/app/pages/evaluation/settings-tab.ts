@@ -16,6 +16,7 @@ import { I18n } from '../../core/i18n/i18n';
 import { MARCH_KINDS, MarchKind, March } from '../../core/kvk-api';
 import { storageKey } from '../../core/storage';
 import { Icon } from '../../shared/icon';
+import { decimalText, percentText } from '../../shared/decimal';
 import { fold } from '../../shared/search';
 import {
   EvalPlayer,
@@ -204,7 +205,7 @@ export class EvalSettingsTab {
   }
 
   private percent(n: number): string {
-    return `${Math.round(n * 100)} %`;
+    return percentText(Math.round(n * 100), this.i18n.lang());
   }
 
   /** what the curves mean with the variables now: "40 M → 27 %, …" and "1 → 28 %, …" of the benchmark's acclaim */
@@ -340,7 +341,7 @@ export class EvalSettingsTab {
     const s = this.settings();
     const m = (primary: string, secondary: string): March =>
       ({ id: 0, position: 0, kind: '', primary: 'A', secondary: 'B', primary_skills: primary, secondary_skills: secondary }) as March;
-    const format = (n: number) => n.toFixed(2).replace('.', ',');
+    const format = (n: number) => decimalText(n.toFixed(2), this.i18n.lang());
     return this.texts()
       .sections.pairs.example.replace('{a}', format(skillFactor(s, m('5511', '5555'))))
       .replace('{b}', format(skillFactor(s, m('5511', '5511'))));
@@ -361,7 +362,7 @@ export class EvalSettingsTab {
   protected readonly earlyExamples = computed(() => {
     const s = this.settings();
     const without: EvalSettings = { ...s, pairs: { ...s.pairs, from5511: {} } };
-    const format = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
+    const format = (n: number) => decimalText(Math.round(n * 10) / 10, this.i18n.lang());
     return Object.keys(s.pairs.from5511).map((name) => {
       const march = { id: 0, position: 0, kind: '', primary: 'A', secondary: name, primary_skills: '5555', secondary_skills: '5511' } as March;
       return this.texts()
@@ -443,7 +444,7 @@ export class EvalSettingsTab {
   }
 
   protected reversedText(points: number): string {
-    return this.texts().sections.pairs.reversed.replace('{n}', String(points).replace('.', ','));
+    return this.texts().sections.pairs.reversed.replace('{n}', decimalText(points, this.i18n.lang()));
   }
 
   // ---------------------------------------------------------------- the sections

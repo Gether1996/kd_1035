@@ -214,6 +214,13 @@ export class I18n {
     return prefixOf(lang) + this.route().rest || '/';
   }
 
+  /** a path of this website with its query and #section, in `lang` */
+  inLang(url: string, lang: Lang): string {
+    const end = url.search(/[?#]/);
+    const path = end < 0 ? url : url.slice(0, end);
+    return (prefixOf(lang) + parseUrl(path).rest || '/') + url.slice(path.length);
+  }
+
   /** Stores an explicit choice made with the language switch. */
   remember(lang: Lang): void {
     if (!this.isBrowser) return;
@@ -224,8 +231,9 @@ export class I18n {
     }
   }
 
-  /** Explicit choice from an earlier visit, otherwise a language of the browser that lives under a prefix
-   * (on KD 1035: Czech for a Czech browser). */
+  /** Explicit choice from an earlier visit, otherwise the browser's language when it lives under a prefix (on KD 1035:
+   * Czech for a Czech browser). The first of the browser's languages this website has decides – a Slovak browser lists
+   * Czech too, right after Slovak. */
   preferred(): Lang | null {
     if (!this.isBrowser || !this.multilingual) return null;
     try {
@@ -235,6 +243,7 @@ export class I18n {
       // ignore
     }
     const browser = (navigator.languages ?? []).map((l) => l.toLowerCase());
-    return PREFIXED_LANGS.find(({ lang }) => browser.some((l) => l.startsWith(lang)))?.lang ?? null;
+    const own = browser.map((l) => ENABLED_LANGS.find((lang) => l === lang || l.startsWith(`${lang}-`))).find((lang) => !!lang);
+    return PREFIXED_LANGS.find(({ lang }) => lang === own)?.lang ?? null;
   }
 }

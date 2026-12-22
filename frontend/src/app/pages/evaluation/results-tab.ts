@@ -21,6 +21,7 @@ import { INSTANCE } from '../../core/instance';
 import { KINGDOM_ZONE } from '../../core/kingdom-zone';
 import { marchIcon } from '../../core/kvk-api';
 import { Icon } from '../../shared/icon';
+import { decimalText } from '../../shared/decimal';
 import { fold } from '../../shared/search';
 import { overCapText } from '../../shared/stat-label';
 import { RecordChange } from './evaluation-api';
@@ -371,7 +372,7 @@ export class EvalResultsTab {
 
   /** the current acclaim in its field: millions with a decimal comma (5 600 000 → "5,6"); '' = not written down */
   protected currentText(n: number | null | undefined): string {
-    return n == null ? '' : String(Math.round(n / 1000) / 1000).replace('.', ',');
+    return n == null ? '' : decimalText(Math.round(n / 1000) / 1000, this.i18n.lang());
   }
 
   /**
@@ -412,7 +413,7 @@ export class EvalResultsTab {
 
   /** 2 000 000 → "2", −1 500 000 → "-1,5" (the field of the correction) */
   protected millions(n: number): string {
-    return String(n / 1_000_000).replace('.', ',');
+    return decimalText(n / 1_000_000, this.i18n.lang());
   }
 
   protected abs(n: number): number {
@@ -442,14 +443,16 @@ export class EvalResultsTab {
 
   // ---------------------------------------------------------------- CSV
 
-  /** the rows shown as CSV (semicolons and a BOM: a Slovak or Czech Excel opens it right away) */
+  /** the rows shown as CSV (semicolons and a BOM: a Slovak or Czech Excel opens it right away; commas for an
+   * English one) */
   protected download(): void {
     const c = this.texts().columns;
     // the columns of the table: no score (Slim 13. 10. 2026: "skóre by som dal z tabuľky preč")
     const head = [c.player, 'Discord', c.marches, c.required, c.current, c.done, c.power, c.recommended, c.t4, c.missed, this.texts().detail.acclaimBonus];
+    const separator = this.i18n.lang() === 'en' ? ',' : ';';
     const cell = (v: string | number | null) => {
-      const text = v === null ? '' : typeof v === 'number' ? String(Math.round(v * 100) / 100).replace('.', ',') : v;
-      return /[;"\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+      const text = v === null ? '' : typeof v === 'number' ? decimalText(Math.round(v * 100) / 100, this.i18n.lang()) : v;
+      return /[;,"\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
     };
     const lines = this.rows().map((r) =>
       [
@@ -466,9 +469,9 @@ export class EvalResultsTab {
         r.acclaim.bonus || null,
       ]
         .map(cell)
-        .join(';'),
+        .join(separator),
     );
-    const blob = new Blob(['﻿' + [head.map(cell).join(';'), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const blob = new Blob(['﻿' + [head.map(cell).join(separator), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
     link.download = `${INSTANCE.id}-acclaim-${new Date().toISOString().slice(0, 10)}.csv`;

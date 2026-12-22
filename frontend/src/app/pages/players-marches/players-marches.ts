@@ -18,7 +18,7 @@ import { MarchNotices } from '../../shared/march-notices';
 import { Auth } from '../../core/auth';
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
-import { KINGDOM_ZONE } from '../../core/kingdom-zone';
+import { KINGDOM_ZONE, zoneName } from '../../core/kingdom-zone';
 import { MARCH_KINDS, MarchKind, marchHasProblem } from '../../core/kvk-api';
 import { MarchCommander, MarchesApi, PlayerMarches, marchCommandersUrl } from '../../core/marches-api';
 import { Seo } from '../../core/seo';
@@ -232,6 +232,7 @@ export class PlayersMarches {
       hour: '2-digit',
       minute: '2-digit',
       timeZone: KINGDOM_ZONE,
+      ...zoneName(this.i18n.locale()),
     }).format(new Date(iso));
     return this.t().playersMarches.updated.replace('{date}', date);
   }

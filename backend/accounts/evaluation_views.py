@@ -7,6 +7,7 @@ the required acclaim the others published ("Požadovaný acclaim", read only) ev
 2026, before the switch Player.evaluation_overview); those see only approved players. R4 (Player.kvk_reviewer) sees "Top 5 equip" – the best equipment and armaments of each player per
 troop type (Gether 19. 10. 2026)."""
 
+import hashlib
 import json
 import math
 from decimal import Decimal
@@ -135,12 +136,19 @@ def record_data(record: PlayerEvaluation | None) -> dict:
     }
 
 
+def settings_version(data: dict | None) -> str:
+    """What the page saw of the variables – a save over another version would undo what another evaluator saved
+    meanwhile, so it is refused like the pairs' (guides.pairs.pairs_version)."""
+    return hashlib.sha1(json.dumps(data or {}, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+
+
 def settings_data(row: EvaluationSettings) -> dict:
     # nothing saved yet: the page uses its defaults (the spreadsheet's constants); the commander pairs are a table of
     # their own (guides.CommanderPair – in the database, editable in the admin too, Gether 13. 10. 2026)
     rows = pair_rows()
     return {
         'settings': row.data or None,
+        'settings_version': settings_version(row.data),
         'updated_at': iso(row.updated_at) if row.data else None,
         'pairs': rows,
         'pairs_version': pairs_version(rows),
@@ -187,12 +195,13 @@ def evaluation(request):
 @permission_classes([CanEvaluate])
 @throttle_classes([WriteThrottle])
 def evaluation_settings(request):
-    """PUT {settings: {...}, pairs?: [[primary, secondary, points], …], pairs_version?, formations?: {commander:
+    """PUT {settings: {...}, settings_version?, pairs?: [[primary, secondary, points], …], pairs_version?, formations?: {commander:
     [formation, …]}, formations_version?} – the variables ({settings: null} goes back to the defaults) and, when the page changed them, the
     whole commander pair table and the commanders' formations; all or nothing. A commander a march cannot name in the
     formations → 400 {formations: 'unknown', names}; the formations changed meanwhile → 409 {formations: 'stale'}.
     The table is saved only over the version the page loaded (pairs_version from GET): changed meanwhile in the admin
-    or by another evaluator → 409 {pairs: 'stale'}. A commander a march cannot name → 400 {pairs: 'unknown', names}."""
+    or by another evaluator → 409 {pairs: 'stale'}; the same for the variables with settings_version → 409
+    {settings: 'stale'}. A commander a march cannot name → 400 {pairs: 'unknown', names}."""
     body = request.data if isinstance(request.data, dict) else {}
     value = body.get('settings')
     if value is not None and not isinstance(value, dict):
@@ -225,6 +234,9 @@ def evaluation_settings(request):
         if formations is not None and body.get('formations_version') != formations_version(formation_map()):
             return Response({'formations': 'stale'}, status=409)
         row = EvaluationSettings.load()
+        # a page opened before the version existed sends none
+        if 'settings_version' in body and body['settings_version'] != settings_version(row.data):
+            return Response({'settings': 'stale'}, status=409)
         # the history (Gether 24. 10. 2026): what was before and what after, with who and when
         evaluation_history.settings_changed(request.user, row.data, value or {})
         row.data = value or {}
@@ -266,12 +278,15 @@ class RecordSerializer(serializers.Serializer):
         return self.strict_bool('missed_last', value)
 
 
+@transaction.atomic
 def save_record(player: Player, values: dict, user=None) -> PlayerEvaluation:
-    record = record_of(player) or PlayerEvaluation(player=player)
+    # read and written in one transaction and only the fields that changed: the power and T4 ticked right after it are
+    # two requests that may overlap
+    record, _ = PlayerEvaluation.objects.get_or_create(player=player)
     before = {field: getattr(record, field) for field in values}
     for field, value in values.items():
         setattr(record, field, value)
-    record.save()
+    record.save(update_fields=[*values, 'updated_at'])
     # the history: the power, T4 or the correction of one player (Gether 24. 10. 2026)
     evaluation_history.record_changed(user, player, before, {field: getattr(record, field) for field in values})
     return record

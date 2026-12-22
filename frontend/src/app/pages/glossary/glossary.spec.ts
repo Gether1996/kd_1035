@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { Scroll } from '../../core/scroll';
 import { Glossary } from './glossary';
@@ -57,6 +58,33 @@ describe('Glossary', () => {
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     expect(el.querySelector('.empty')).not.toBeNull();
+  });
+
+  it('a link to a term the filter hides shows every term again', async () => {
+    const harness = await (async () => {
+      TestBed.configureTestingModule({
+        providers: [provideRouter(routes), { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } }],
+      });
+      return RouterTestingHarness.create('/slovnik');
+    })();
+    const el = harness.routeNativeElement as HTMLElement;
+    const input = el.querySelector<HTMLInputElement>('#glossary-search')!;
+    const filter = async (value: string) => {
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      await harness.fixture.whenStable();
+    };
+    await filter('tazko');
+    expect(el.querySelector('#mge')).toBeNull();
+    await harness.navigateByUrl('/slovnik#mge');
+    await harness.fixture.whenStable();
+    expect(el.querySelector('#mge')).not.toBeNull();
+    expect(input.value).toBe('');
+    // a term the filter shows leaves it alone
+    await filter('tazko');
+    await harness.navigateByUrl('/slovnik#deads');
+    await harness.fixture.whenStable();
+    expect(input.value).toBe('tazko');
   });
 
   it('speaks Czech under /cz', async () => {

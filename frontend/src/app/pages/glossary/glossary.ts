@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
@@ -41,6 +42,16 @@ export class Glossary {
       ),
     })).filter((g) => g.terms.length);
   });
+
+  constructor() {
+    // a link to a term (the search in the header) the filter hides right now: every term again, App then scrolls to it
+    inject(ActivatedRoute)
+      .fragment.pipe(takeUntilDestroyed())
+      .subscribe((id) => {
+        const hidden = TERMS.some((term) => term.id === id) && !this.groups().some((g) => g.terms.some((term) => term.id === id));
+        if (hidden) this.query.set('');
+      });
+  }
 
   protected name(term: Term): string {
     const lang = this.i18n.lang();

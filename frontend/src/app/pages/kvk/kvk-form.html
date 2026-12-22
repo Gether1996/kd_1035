@@ -213,7 +213,9 @@
   <div class="withdraw">
     @if (confirmWithdraw() === key()) {
       <p>{{ k.withdrawConfirm }}</p>
-      <button type="button" class="danger" (click)="withdraw()">{{ k.withdrawYes }}</button>
+      <button type="button" class="danger" [attr.aria-disabled]="withdrawing() || null" (click)="withdraw()">
+        {{ withdrawing() ? k.saving : k.withdrawYes }}
+      </button>
       <button type="button" class="pill-btn pill-btn--quiet" (click)="confirmWithdraw.set(null)">{{ k.withdrawNo }}</button>
     } @else {
       <button type="button" class="pill-btn pill-btn--quiet" (click)="confirmWithdraw.set(key())">

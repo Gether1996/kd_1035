@@ -120,6 +120,9 @@ export class BuildEditor {
    * sends, so an untouched editor is never dirty (ids the catalog dropped, null vs 0 All DMG, order).
    */
   private readonly initial = signal<Draft | null>(null);
+  /** one more with every opening – the answer to a save must not close or change the next march opened */
+  private opening = 0;
+  readonly isOpen = computed(() => !!this.march());
   protected readonly dirty = computed(() => {
     const initial = this.initial();
     return !!initial && this.shape(this.draft()) !== this.shape(initial);
@@ -177,6 +180,8 @@ export class BuildEditor {
     this.confirmDiscard.set(false);
     this.discarding = false;
     this.initial.set(this.draft());
+    this.busy.set(false);
+    this.opening++;
     this.dialog().nativeElement.showModal();
   }
 
@@ -530,7 +535,9 @@ export class BuildEditor {
   protected async save(): Promise<void> {
     const march = this.march();
     if (!march || this.busy()) return;
-    const stats = this.draft().stats;
+    const opening = this.opening;
+    const sent = this.draft();
+    const stats = sent.stats;
     if (REQUIRED_STATS.some((stat) => stats[stat as ArmamentStat] === null)) {
       this.tab.set('armaments');
       this.statsMissing.set(true);
@@ -550,14 +557,15 @@ export class BuildEditor {
       const change = { ...this.known(), ...stats, damage: stats.damage ?? 0 };
       const save = this.saveWith();
       const updated = save ? await save(march, change) : await this.api.update(march.id, change);
-      // saved: closing does not ask
-      this.initial.set(this.draft());
       this.saved.emit(updated);
-      this.close();
+      if (this.opening !== opening || !this.isOpen()) return;
+      // saved: closing does not ask – unless something was changed since the click
+      this.initial.set(sent);
+      if (!this.dirty()) this.close();
     } catch {
-      this.error.set(this.t().build.failed);
+      if (this.opening === opening) this.error.set(this.t().build.failed);
     } finally {
-      this.busy.set(false);
+      if (this.opening === opening) this.busy.set(false);
     }
   }
 }

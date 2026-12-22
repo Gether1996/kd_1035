@@ -235,6 +235,8 @@ export class KvkSignups {
   private copiedTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
+    // the "Top 5" and the formations of the copied roster – the cards, which load it too, start closed
+    this.armory.load();
     // "who can garrison with Gorgo?": a picked commander opens the players it leaves, as on /marche
     effect(() => {
       if (this.commander()) this.opened.set(new Set(untracked(this.players).map((g) => g.key)));

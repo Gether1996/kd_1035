@@ -11,6 +11,8 @@ import { PairRow } from './settings';
 export interface EvaluationData {
   /** null = nothing saved, the defaults count */
   settings: Record<string, unknown> | null;
+  /** a save over variables changed meanwhile by another evaluator is refused */
+  settings_version: string;
   updated_at: string | null;
   /** the commander pair table – in the database (guides.CommanderPair), the best first; its version guards a save */
   pairs: PairRow[];
@@ -23,7 +25,10 @@ export interface EvaluationData {
   overview: Overview;
 }
 
-export type SavedSettings = Pick<EvaluationData, 'settings' | 'updated_at' | 'pairs' | 'pairs_version' | 'formations' | 'formations_version'>;
+export type SavedSettings = Pick<
+  EvaluationData,
+  'settings' | 'settings_version' | 'updated_at' | 'pairs' | 'pairs_version' | 'formations' | 'formations_version'
+>;
 
 export type RecordChange = Partial<Pick<EvalPlayer, 'power' | 't4' | 'acclaim_bonus' | 'missed_last' | 'current_acclaim'>>;
 
@@ -38,17 +43,19 @@ export class EvaluationApi {
   }
 
   /**
-   * The variables and – only when changed on the page – the whole pair table over the version it was loaded in, both
+   * The variables over the version they were loaded in (else 409 {settings: 'stale'}) and – only when changed on the page – the whole pair table over the version it was loaded in, both
    * or nothing. The table changed meanwhile (admin, another evaluator) → 409 {pairs: 'stale'}; a commander a march
    * cannot name → 400 {pairs: 'unknown', names}. The commanders' formations go along the same way when changed (409 {formations: 'stale'}).
    */
   saveSettings(
     settings: unknown,
+    version: string,
     pairs: { rows: PairRow[]; version: string } | null,
     formations: { map: Record<string, string[]>; version: string } | null = null,
   ): Promise<SavedSettings> {
     const body = {
       settings,
+      settings_version: version,
       ...(pairs ? { pairs: pairs.rows, pairs_version: pairs.version } : {}),
       ...(formations ? { formations: formations.map, formations_version: formations.version } : {}),
     };

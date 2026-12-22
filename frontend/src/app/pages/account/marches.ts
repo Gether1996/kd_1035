@@ -16,9 +16,10 @@ import {
 import { emptyParts, hasBuild } from '../../core/armory';
 import { I18n } from '../../core/i18n/i18n';
 import { March, REQUIRED_STATS, marchHasProblem } from '../../core/kvk-api';
-import { MarchCommander, MarchesApi, marchCommandersUrl } from '../../core/marches-api';
+import { MarchCommander, MarchesApi, OwnMarches, marchCommandersUrl } from '../../core/marches-api';
 import { Icon } from '../../shared/icon';
 import { ArmyDraft, ArmyError, MarchFields, armyDraft, armyError } from '../../shared/march-fields';
+import { reloadOnReturn } from '../../shared/reload-on-return';
 import { MarchBuild } from '../../shared/march-build';
 import { BuildEditor } from '../players-marches/build-editor';
 
@@ -49,16 +50,21 @@ export class Marches {
   protected readonly t = computed(() => this.i18n.t().marches);
 
   private readonly data = this.api.list();
-  protected readonly loaded = computed(() => this.data.hasValue());
-  protected readonly failed = computed(() => !!this.data.error());
-  protected readonly marches = linkedSignal<March[]>(() => (this.data.hasValue() ? this.data.value().marches : []));
-  protected readonly max = computed(() => (this.data.hasValue() ? this.data.value().max : 10));
+  /** the last answer – a reload that fails (back on the phone, no signal yet) keeps the list shown */
+  private readonly answer = linkedSignal<OwnMarches | undefined, OwnMarches | undefined>({
+    source: () => (this.data.hasValue() ? this.data.value() : undefined),
+    computation: (now, before) => now ?? before?.value,
+  });
+  protected readonly loaded = computed(() => !!this.answer());
+  protected readonly failed = computed(() => !!this.data.error() && !this.answer());
+  protected readonly marches = linkedSignal<March[]>(() => this.answer()?.marches ?? []);
+  protected readonly max = computed(() => this.answer()?.max ?? 10);
   /** who sees the marches: every signed-in player (true) or only R4 and the superuser */
-  protected readonly isPublic = linkedSignal(() => (this.data.hasValue() ? this.data.value().public : false));
+  protected readonly isPublic = linkedSignal(() => this.answer()?.public ?? false);
   protected readonly visibilityFailed = signal(false);
   /** "Do vyhodnocovania KvK sa počíta 5 najsilnejších marchov typu …" (the best X by score, Premenné) */
   protected readonly counted = computed(() => {
-    const counting = this.data.hasValue() ? this.data.value().counting : undefined;
+    const counting = this.answer()?.counting;
     if (!counting?.kinds.length) return null;
     const t = this.t().order;
     const lang = this.i18n.lang();
@@ -80,6 +86,8 @@ export class Marches {
   protected readonly draftError = signal<ArmyError | null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
+  /** the march whose move up or down was not saved – the message is on its card */
+  protected readonly notMoved = signal<number | null>(null);
   protected readonly armed = signal<number | null>(null);
   private readonly buildEditor = viewChild.required(BuildEditor);
   /**
@@ -100,6 +108,13 @@ export class Marches {
   protected readonly toFix = computed(() => this.marches().filter(marchHasProblem).length);
   /** a new march can be added once nothing is being edited */
   protected readonly canAdd = computed(() => !this.draft() && this.marches().length < this.max());
+
+  constructor() {
+    // the marches changed on another device: an old card opened here would save its old equipment over the new one
+    reloadOnReturn(() => {
+      if (!this.draft() && !this.busy() && !this.buildEditor().isOpen()) this.data.reload();
+    });
+  }
 
   protected async setPublic(value: boolean): Promise<void> {
     if (value === this.isPublic()) return;
@@ -129,32 +144,49 @@ export class Marches {
 
   protected add(): void {
     if (!this.canAdd()) return;
-    this.draft.set({ id: null, ...armyDraft() });
-    this.draftError.set(null);
+    this.start({ id: null, ...armyDraft() });
   }
 
   protected edit(march: March): void {
     if (this.draft()) return;
-    this.draft.set({ id: march.id, ...armyDraft(march) });
-    this.draftError.set(null);
+    this.start({ id: march.id, ...armyDraft(march) });
   }
+
+  private start(draft: Draft): void {
+    this.draft.set(draft);
+    this.draftError.set(null);
+    this.armed.set(null);
+    this.error.set(null);
+    this.notMoved.set(null);
+    this.adding = draft.id === null;
+    this.editing++;
+  }
+
+  /** one more with every form opened – an answer to a save must not touch another form */
+  private editing = 0;
+  /** the form is of a new march – its equipment comes next, also when it was changed while being saved */
+  private adding = false;
 
   protected cancel(): void {
     this.armed.set(null);
     this.draft.set(null);
     this.draftError.set(null);
+    this.error.set(null);
+    this.editing++;
   }
 
   /** a change in MarchFields */
   protected update(value: ArmyDraft): void {
     this.draft.update((d) => (d ? { ...d, ...value } : d));
     this.draftError.set(null);
+    this.armed.set(null);
   }
 
   /** type and commanders; a new march goes on to its equipment and armaments (with ATK, DEF, HP) right away */
   protected async save(): Promise<void> {
     const draft = this.draft();
     if (!draft || this.busy()) return;
+    this.armed.set(null);
     const missing = armyError(draft);
     if (missing) return this.draftError.set(missing);
     const change = {
@@ -164,11 +196,16 @@ export class Marches {
       primary_skills: draft.skills.primary,
       secondary_skills: draft.skills.secondary,
     };
+    const editing = this.editing;
     await this.run(async () => {
       const march = draft.id === null ? await this.api.add(change) : await this.api.update(draft.id, change);
       this.store(march);
+      // cancelled meanwhile, perhaps another march is being filled in
+      if (this.editing !== editing) return;
+      // changed while saving: the form stays with it, now of the saved march
+      if (this.draft() !== draft) return this.draft.update((d) => d && { ...d, id: march.id });
       this.draft.set(null);
-      if (draft.id !== null) return;
+      if (!this.adding) return;
       // once the new card is there: its build button gets the focus back when the editor closes
       afterNextRender(
         () => {
@@ -204,6 +241,7 @@ export class Marches {
     if (from < 0 || to < 0 || to >= before.length) return;
     const order = [...before];
     [order[from], order[to]] = [order[to], order[from]];
+    this.notMoved.set(null);
     this.marches.set(order.map((m, i) => ({ ...m, position: i + 1 })));
     this.refocus(march.id, step);
     await this.run(async () => {
@@ -212,6 +250,7 @@ export class Marches {
       } catch (error) {
         this.marches.set(before);
         this.refocus(march.id, step);
+        this.notMoved.set(march.id);
         if (error instanceof HttpErrorResponse && error.status === 400) this.data.reload();
         throw error;
       }
@@ -254,9 +293,10 @@ export class Marches {
       return;
     }
     this.armed.set(null);
+    const editing = this.editing;
     await this.run(async () => {
       await this.api.remove(id);
-      this.draft.set(null);
+      if (this.editing === editing) this.draft.set(null);
       // the later marches move up on the server too
       this.marches.update((list) => list.filter((m) => m.id !== id).map((m, i) => ({ ...m, position: i + 1 })));
     });
@@ -265,9 +305,16 @@ export class Marches {
   private async run(action: () => Promise<void>): Promise<void> {
     this.busy.set(true);
     this.error.set(null);
+    const editing = this.editing;
     try {
       await action();
-    } catch {
+    } catch (error) {
+      if (this.editing !== editing) return;
+      // removed on another device: the list without it, the message under it
+      if (error instanceof HttpErrorResponse && error.status === 404) {
+        this.cancel();
+        this.data.reload();
+      }
       this.error.set(this.t().failed);
     } finally {
       this.busy.set(false);

@@ -1,4 +1,5 @@
 import json
+from decimal import Decimal
 from importlib import import_module
 
 from django.apps import apps as django_apps
@@ -11,6 +12,7 @@ from guides.meta.sync import sync_guides
 from guides.models import CommanderPair, fold
 from guides.roster import commander_names
 
+from .evaluation_views import save_record
 from .models import EvaluationChange, EvaluationSettings, KvkSignup, March, Player, PlayerEvaluation
 from .test_reminders import PLAIN_STATIC, make_player
 
@@ -150,6 +152,31 @@ class EvaluationApiTests(TestCase):
         self.assertEqual(self.call('put', '/api/evaluation/settings/', {'settings': big}).json(), {'settings': 'too_large'})
         # back to the defaults
         self.assertEqual(self.call('put', '/api/evaluation/settings/', {'settings': None}).json()['settings'], None)
+
+    def test_variables_saved_meanwhile_are_not_undone(self):
+        """Two evaluators with the page open: the older one must not put the other's variables back."""
+        version = self.admin.get('/api/evaluation/').json()['settings_version']
+        url = '/api/evaluation/settings/'
+        first = self.call('put', url, {'settings': {'power': {'excess': 1}}, 'settings_version': version})
+        self.assertEqual(first.status_code, 200)
+        self.assertNotEqual(first.json()['settings_version'], version)
+        res = self.call('put', url, {'settings': {'power': {'excess': 2}}, 'settings_version': version})
+        self.assertEqual((res.status_code, res.json()), (409, {'settings': 'stale'}))
+        self.assertEqual(EvaluationSettings.load().data, {'power': {'excess': 1}})
+        # with the version from the last answer it is saved
+        body = {'settings': {'power': {'excess': 2}}, 'settings_version': first.json()['settings_version']}
+        self.assertEqual(self.call('put', url, body).status_code, 200)
+
+    def test_a_note_writes_only_its_own_field(self):
+        """The power and T4 ticked right after it are two requests that may overlap."""
+        stale = Player.objects.select_related('evaluation').get(pk=self.player.pk)
+        save_record(self.player, {'power': Decimal('90.0')})
+        old = Player.objects.select_related('evaluation').get(pk=self.player.pk)
+        save_record(self.player, {'t4': True})
+        save_record(old, {'missed_last': True})
+        save_record(stale, {'acclaim_bonus': 5})
+        record = PlayerEvaluation.objects.get(player=self.player)
+        self.assertEqual((record.power, record.t4, record.missed_last, record.acclaim_bonus), (Decimal('90.0'), True, True, 5))
 
     def test_notes_about_a_player(self):
         url = f'/api/evaluation/players/{self.player.pk}/'

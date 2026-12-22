@@ -498,6 +498,109 @@ describe('Marches', () => {
     http.verify();
   });
 
+  describe('an answer that comes late', () => {
+    const open = async () => {
+      const http = setup();
+      const fixture = TestBed.createComponent(Marches);
+      fixture.detectChanges();
+      const full = { kind: 'cavalry' as const, primary: 'Attila', attack: 1, defense: 2, health: 3, damage: 0 };
+      const marches: March[] = [1, 2].map((id) => ({ ...MARCH, id, position: id, ...full }));
+      http.expectOne('/api/me/marches/').flush({ marches, max: 10, public: false });
+      http.expectOne('/api/commanders/marches/').flush(COMMANDERS);
+      await tick(fixture);
+      http.expectOne('/api/armory/').flush(ARMORY);
+      await settle(fixture);
+      const el = fixture.nativeElement as HTMLElement;
+      const click = async (selector: string) => {
+        el.querySelector<HTMLButtonElement>(selector)!.click();
+        await tick(fixture);
+      };
+      return { http, fixture, el, marches, click };
+    };
+
+    it('does not close the equipment of another march nor take its changes for saved', async () => {
+      const { http, fixture, el, marches, click } = await open();
+      const dialog = el.querySelector('dialog.be')!;
+      const attack = async (value: string) => {
+        await click('.be__tabs button:last-child');
+        const field = dialog.querySelector<HTMLInputElement>('.be__stats input, input[inputmode="decimal"]')!;
+        field.value = value;
+        field.dispatchEvent(new Event('input'));
+        await tick(fixture);
+      };
+      await click('[data-march="1"] .march__build');
+      await attack('9');
+      await click('.be__actions .pill-btn');
+      const save = http.expectOne((r) => r.method === 'PATCH' && r.url === '/api/me/marches/1/');
+      await click('.be .modal__close');
+      await click('.be__discard .danger');
+      expect(dialog.hasAttribute('open')).toBe(false);
+
+      await click('[data-march="2"] .march__build');
+      await attack('7');
+      save.flush({ ...marches[0], attack: 9 });
+      await settle(fixture);
+      await tick(fixture);
+      expect(dialog.hasAttribute('open')).toBe(true);
+      // still unsaved: closing asks
+      await click('.be .modal__close');
+      expect(dialog.querySelector('.be__discard')).not.toBeNull();
+      http.verify();
+    });
+
+    it('does not close the form of another march', async () => {
+      const { http, fixture, el, marches, click } = await open();
+      await click('[data-march="1"] .march__edit');
+      await click('.march--editing .form__actions .pill-btn');
+      const save = http.expectOne((r) => r.method === 'PATCH' && r.url === '/api/me/marches/1/');
+      await click('.march--editing .form__actions .pill-btn--quiet');
+      await click('[data-march="2"] .march__edit');
+      save.flush(marches[0]);
+      await settle(fixture);
+      await tick(fixture);
+      expect(el.querySelector('.march--editing .march__title')?.textContent).toContain('2');
+      http.verify();
+    });
+
+    it('a failed save says so in the form', async () => {
+      const { http, fixture, el, click } = await open();
+      await click('[data-march="1"] .march__edit');
+      await click('.march--editing .form__actions .pill-btn');
+      http.expectOne((r) => r.method === 'PATCH').flush('x', { status: 500, statusText: 'Server Error' });
+      await settle(fixture);
+      await tick(fixture);
+      expect(el.querySelector('.march--editing .form__state')?.textContent).toContain('Nepodarilo sa uložiť');
+      http.verify();
+    });
+  });
+
+  it('"Odstrániť" clicked once is forgotten when the march is saved or the form changed', async () => {
+    const http = setup();
+    const fixture = TestBed.createComponent(Marches);
+    fixture.detectChanges();
+    const march: March = { ...MARCH, kind: 'cavalry', primary: 'Attila' };
+    http.expectOne('/api/me/marches/').flush({ marches: [march], max: 10, public: false });
+    http.expectOne('/api/commanders/marches/').flush(COMMANDERS);
+    await tick(fixture);
+    http.expectOne('/api/armory/').flush(ARMORY);
+    await settle(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    const click = async (selector: string) => {
+      el.querySelector<HTMLButtonElement>(selector)!.click();
+      await tick(fixture);
+    };
+    await click('.march__edit');
+    await click('.march__remove');
+    expect(el.querySelector('.march__remove')?.textContent).toContain('Naozaj');
+    await click('.march--editing .form__actions .pill-btn');
+    http.expectOne((r) => r.method === 'PATCH').flush(march);
+    await settle(fixture);
+    await tick(fixture);
+    await click('.march__edit');
+    expect(el.querySelector('.march__remove')?.textContent).not.toContain('Naozaj');
+    http.verify();
+  });
+
   it('moves a march up and down, keeps the focus on the arrow and goes back when saving fails', async () => {
     const counting = { count: 5, kinds: ['infantry', 'cavalry', 'archer', 'leadership', 'engineering'] };
     const three = [1, 2, 3].map((id) => ({ ...MARCH, id, position: id, kind: 'cavalry' as const, primary: 'Attila' }));

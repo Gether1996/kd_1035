@@ -575,6 +575,15 @@ class KvkSignup(ArmyFields):
         return f'{self.player} · {self.get_role_display()}' + (f' {self.slot}' if self.slot > 1 else '')
 
 
+@receiver(post_delete, sender=KvkSignup)
+def _second_signup_moves_up(sender, instance, **kwargs):
+    """A role never has only a "second" sign-up, whoever withdraws the first – the player, the superadmin in the list or
+    the admin: the form on /kvk shows the second one only next to a first."""
+    KvkSignup.objects.filter(player_id=instance.player_id, role=instance.role, slot__gt=instance.slot).update(
+        slot=instance.slot
+    )
+
+
 # Gether 12. 10. 2026: up to 10 (players with 9 marches could not fill them in; 7 before)
 MAX_MARCHES = 10
 

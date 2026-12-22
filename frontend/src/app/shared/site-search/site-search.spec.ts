@@ -200,14 +200,31 @@ describe('SiteSearch (the header search)', () => {
     expect(groups()[0].hits.length).toBe(6);
   });
 
+  it('every word counts in any order, what is called so comes first', async () => {
+    const { type, groups } = await open();
+    // the ending does not matter ("pre pechotu")
+    for (const query of ['pechotu vybava', 'pechota vybava']) {
+      await type(query);
+      expect(groups()).toEqual([{ title: 'Návody', hits: [['Výbava pre pechotu', '/navody/vybava/vybava-pechota']] }]);
+    }
+    // a term called exactly that, though many others mention the letters
+    for (const term of ['AP', 'CH']) {
+      await type(term);
+      expect(groups().find((g) => g.title === 'Slovník pojmov')?.hits[0][0]).toBe(term);
+    }
+    // the line under every commander is not searched
+    await type('navod');
+    expect(groups().find((g) => g.title === 'Commanderi')).toBeUndefined();
+  });
+
   it('commanders lead to the pair finder, hidden ones are left out', async () => {
     const { type, groups } = await open();
     await type('attila');
-    expect(groups()).toContainEqual({ title: 'Commanderi', hits: [['Attila', '/navody?commander=attila']] });
+    expect(groups()).toContainEqual({ title: 'Commanderi', hits: [['Attila', '/navody?commander=attila#najdi-par']] });
     await type('sun tzu');
     expect(groups().find((g) => g.title === 'Commanderi')).toBeUndefined();
     await type('cu chul');
-    expect(groups()).toContainEqual({ title: 'Commanderi', hits: [['Cú Chulainn', '/navody?commander=cu-chulainn']] });
+    expect(groups()).toContainEqual({ title: 'Commanderi', hits: [['Cú Chulainn', '/navody?commander=cu-chulainn#najdi-par']] });
   });
 
   it('a source that fails is left out, the others still answer; nothing found says so', async () => {

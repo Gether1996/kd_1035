@@ -5,11 +5,13 @@ import {
   Component,
   ElementRef,
   PLATFORM_ID,
+  afterRenderEffect,
   computed,
   inject,
   input,
   linkedSignal,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -66,8 +68,11 @@ export class CommanderFinder {
   /** the text in the field; a choice (also one from the address) writes its name there */
   protected readonly query = linkedSignal(() => this.selected()?.name ?? '');
   protected readonly open = signal(false);
-  /** index of the highlighted option (aria-activedescendant) */
-  protected readonly active = linkedSignal<IndexedCommander[], number>({ source: () => this.options(), computation: () => 0 });
+  /** index of the highlighted option (aria-activedescendant): the chosen commander in the whole list, the first one in a filtered one */
+  protected readonly active = linkedSignal<IndexedCommander[], number>({
+    source: () => this.options(),
+    computation: (options) => (options === this.all() ? Math.max(0, options.findIndex((c) => c === this.selected())) : 0),
+  });
 
   /** names containing the text, those starting with it first; everything while the field is empty */
   protected readonly options = computed(() => {
@@ -111,6 +116,16 @@ export class CommanderFinder {
 
   private readonly input = viewChild<ElementRef<HTMLInputElement>>('field');
   private readonly list = viewChild<ElementRef<HTMLUListElement>>('list');
+
+  constructor() {
+    // the chosen commander may be far down the list: in sight when it opens
+    afterRenderEffect(() => {
+      if (!this.open()) return;
+      const list = this.list()?.nativeElement;
+      const option = list?.children[untracked(this.active)] as HTMLElement | undefined;
+      if (list && option) list.scrollTop = option.offsetTop - (list.clientHeight - option.offsetHeight) / 2;
+    });
+  }
 
   protected type(value: string): void {
     this.query.set(value);

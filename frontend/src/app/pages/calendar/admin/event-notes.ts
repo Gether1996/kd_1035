@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  OnInit,
   PLATFORM_ID,
   computed,
   inject,
@@ -16,6 +17,9 @@ import { monthStyle } from '../../../core/i18n/dates';
 import { copyText } from '../../../shared/copy-link';
 import { Icon } from '../../../shared/icon';
 import { NOTES_TEXTS } from './notes-texts';
+
+/** What was typed but not saved when the dialog closed (Esc, the cross, Back) – offered again when the event opens. */
+const UNSAVED = new Map<string, { draft: string; editing: number | null; editText: string; editFrom: string }>();
 
 /**
  * The superadmin's notes to an event in the calendar's dialog (Gether 12. 11. 2026: "ku eventu 20 GH … viaceré
@@ -30,7 +34,7 @@ import { NOTES_TEXTS } from './notes-texts';
   styleUrl: './event-notes.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class EventNotes {
+export class EventNotes implements OnInit {
   readonly eventId = input.required<number>();
   /** the run open in the dialog (ISO); null = an irregular event without a date – the note is about the event */
   readonly runStart = input<string | null>(null);
@@ -50,10 +54,14 @@ export class EventNotes {
   /** the note being edited and its text */
   protected readonly editing = signal<number | null>(null);
   protected readonly editText = signal('');
+  /** the text before the edit */
+  private readonly editFrom = signal('');
   /** a new note or an edited one is not saved yet – the dialog then ignores a click next to it */
   readonly unsaved = computed(() => {
-    const edited = this.notes().find((note) => note.id === this.editing());
-    return !!this.draft().trim() || (!!edited && edited.text !== this.editText());
+    const id = this.editing();
+    // a note deleted meanwhile (another tab) has nowhere to be saved
+    const gone = this.data.hasValue() && !this.notes().some((note) => note.id === id);
+    return !!this.draft().trim() || (id !== null && !gone && this.editText() !== this.editFrom());
   });
   /** the note whose "Zmazať" was clicked once */
   protected readonly confirming = signal<number | null>(null);
@@ -67,7 +75,34 @@ export class EventNotes {
   });
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.copiedTimer));
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.copiedTimer);
+      this.destroyed = true;
+      // a save on its way: whether the text is still unsaved is known when it answers
+      if (!this.saving()) this.keep();
+    });
+  }
+
+  private destroyed = false;
+
+  /** the event and the run the text is about */
+  private key(): string {
+    return `${this.eventId()} ${this.runStart() ?? ''}`;
+  }
+
+  private keep(): void {
+    if (!this.unsaved()) return;
+    UNSAVED.set(this.key(), { draft: this.draft(), editing: this.editing(), editText: this.editText(), editFrom: this.editFrom() });
+  }
+
+  ngOnInit(): void {
+    const kept = UNSAVED.get(this.key());
+    if (!kept) return;
+    UNSAVED.delete(this.key());
+    this.draft.set(kept.draft);
+    this.editing.set(kept.editing);
+    this.editText.set(kept.editText);
+    this.editFrom.set(kept.editFrom);
   }
 
   /** the run's day in UTC – game events start at 00:00 UTC */
@@ -105,6 +140,7 @@ export class EventNotes {
     this.confirming.set(null);
     this.editing.set(note.id);
     this.editText.set(note.text);
+    this.editFrom.set(note.text);
   }
 
   protected async saveEdit(note: EventNote): Promise<void> {
@@ -142,11 +178,12 @@ export class EventNotes {
     this.failed.set(false);
     try {
       await write();
-      this.data.reload();
+      if (!this.destroyed) this.data.reload();
     } catch {
       this.failed.set(true);
     } finally {
       this.saving.set(false);
+      if (this.destroyed) this.keep();
     }
   }
 }

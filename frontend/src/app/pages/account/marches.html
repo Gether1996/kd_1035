@@ -99,6 +99,9 @@
                 }
               </span>
             </app-march-build>
+            @if (notMoved() === march.id) {
+              <p class="form__state is-error march__failed" role="alert">{{ m.failed }}</p>
+            }
           </li>
         }
       }
@@ -121,7 +124,8 @@
     @if (draft() && marches().length < max()) {
       <p class="march-hint">{{ m.saveFirst }}</p>
     }
-    <p class="form__state is-error" role="status">{{ error() }}</p>
+    <!-- an error of a form is in the form, of a move on its card; here what has neither any more -->
+    <p class="form__state is-error" role="status">{{ !draft() && notMoved() === null ? error() : '' }}</p>
   }
 </section>
 
@@ -154,6 +158,8 @@
       <p class="form__state is-error" role="status">
         @if (draftError(); as e) {
           {{ m.required[e] }}
+        } @else {
+          {{ error() }}
         }
       </p>
     </div>

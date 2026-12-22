@@ -180,7 +180,7 @@ def signup(request):
     """PUT {ingame_name, role, slot?, kind, primary, secondary?, primary_skills?, secondary_skills?, note?, budget, online}:
     sign up as rally or garrison, or change that sign-up (the in-game name is saved on the player too). PATCH {role,
     slot?, gear?, formation?, inscriptions?, attack?, defense?, health?, damage?}: the build of that sign-up (404 without
-    one). DELETE ?role=<rally|garrison>&slot=<1|2>: withdraw that sign-up. Up to two per role (Gether 22. 10. 2026),
+    one). DELETE ?role=<rally|garrison>&slot=<1|2>&id=<its id>: withdraw that sign-up (already gone = fine). Up to two per role (Gether 22. 10. 2026),
     slot 1 when left out; a second one only next to a first, and withdrawing the first makes the second the first."""
     player = request.user.player
     if request.method == 'DELETE':
@@ -191,10 +191,13 @@ def signup(request):
         slot = slot_of(request.query_params.get('slot', 1))
         if role not in ROLES or not slot:
             return Response({'role': 'invalid'}, status=400)
-        with transaction.atomic():
-            KvkSignup.objects.filter(player=player, role=role, slot=slot).delete()
-            # the second one moves up – a role never has only a "second" sign-up
-            KvkSignup.objects.filter(player=player, role=role, slot__gt=slot).update(slot=slot)
+        # the page names the sign-up it shows: a double click or an older tab must not take the second one, which moved
+        # up to the first place meanwhile (models._second_signup_moves_up)
+        mine = KvkSignup.objects.filter(player=player, role=role)
+        pk = request.query_params.get('id')
+        if pk is not None and not (pk.isascii() and pk.isdigit() and len(pk) < 19):
+            return Response({'id': 'invalid'}, status=400)
+        (mine.filter(slot=slot) if pk is None else mine.filter(pk=int(pk))).delete()
         return Response(status=204)
     if blocked := cannot_post(player):
         return blocked

@@ -91,6 +91,29 @@ describe('CommanderFinder', () => {
     });
   });
 
+  it('Enter keeps the chosen commander: the opened list starts at it, not at the first name', async () => {
+    const { fixture, input, navigate } = await render('sun-tzu-prime');
+    expect(input!.value).toBe('Sun Tzu Prime');
+    input!.click();
+    await fixture.whenStable();
+    expect(input!.getAttribute('aria-activedescendant')).not.toBe('finder-option-0');
+    press(input!, 'Enter');
+    await fixture.whenStable();
+    expect(input!.value).toBe('Sun Tzu Prime');
+    expect(navigate).toHaveBeenLastCalledWith([], expect.objectContaining({ queryParams: { commander: 'sun-tzu-prime' } }));
+  });
+
+  it('Enter takes the first match of what was typed, also with a commander chosen', async () => {
+    const { fixture, el, input, navigate } = await render('sun-tzu-prime');
+    input!.value = 'sun';
+    input!.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(options(el)).toEqual(['Sun Quan', 'Sun Tzu Prime']);
+    press(input!, 'Enter');
+    await fixture.whenStable();
+    expect(navigate).toHaveBeenLastCalledWith([], expect.objectContaining({ queryParams: { commander: 'sun-quan' } }));
+  });
+
   it('finds a name without diacritics or from its middle; Escape closes the list, then empties the field', async () => {
     const { fixture, el, input } = await render();
     input!.value = 'til';

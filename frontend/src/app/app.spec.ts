@@ -51,4 +51,23 @@ describe('App preferred-language redirect', () => {
     localStorage.setItem('kd1035.lang', 'cs');
     expect(await open('/cz/kalendar?event=12')).not.toHaveBeenCalled();
   });
+
+  it('follows the first of the browser languages this website has', async () => {
+    const languages = vi.spyOn(navigator, 'languages', 'get');
+    try {
+      // a Slovak browser lists Czech too
+      languages.mockReturnValue(['sk-SK', 'sk', 'cs', 'en-US', 'en']);
+      expect(await open('/navody')).not.toHaveBeenCalled();
+      const { I18n } = await import('./core/i18n/i18n');
+      const preferred = () => TestBed.inject(I18n).preferred();
+      languages.mockReturnValue(['cs-CZ', 'cs', 'sk']);
+      expect(preferred()).toBe('cs');
+      languages.mockReturnValue(['de-DE', 'cs']);
+      expect(preferred()).toBe('cs');
+      languages.mockReturnValue(['de-DE', 'en']);
+      expect(preferred()).toBeNull();
+    } finally {
+      languages.mockRestore();
+    }
+  });
 });

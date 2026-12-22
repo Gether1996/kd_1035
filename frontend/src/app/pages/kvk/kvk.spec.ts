@@ -524,7 +524,11 @@ describe('KvkForm', () => {
     await flushAll(fixture);
     withdraw().click();
     const req = http.expectOne((r) => r.method === 'DELETE' && r.url === '/api/kvk/signup/');
-    expect([req.request.params.get('role'), req.request.params.get('slot')]).toEqual(['rally', '1']);
+    // by its id; a second click while it runs sends nothing – the second sign-up is about to take its place
+    expect(['role', 'slot', 'id'].map((key) => req.request.params.get(key))).toEqual(['rally', '1', '9']);
+    await flushAll(fixture);
+    withdraw().click();
+    http.expectNone((r) => r.method === 'DELETE');
     req.flush(null, { status: 204, statusText: '' });
     await flushAll(fixture);
     http.match('/api/armory/').forEach((r) => r.flush(ARMORY));
