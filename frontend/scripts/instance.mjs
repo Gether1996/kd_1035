@@ -54,6 +54,7 @@ const config = {
   orgName: site.orgName,
   marquee: site.marquee,
   mark: site.art?.mark ?? 'number',
+  banner: { emblem: 'tag', stars: 4, ...site.art?.banner },
   joke: site.joke ?? null,
   launched,
   news: site.langs.some((lang) => changesFor(lang, launched).length > 0),
@@ -83,6 +84,8 @@ export interface InstanceConfig {
   marquee: readonly string[];
   /** the logo: KD 1035's blue shield with a crown, or the red one with the kingdom's number (shared/logo.ts) */
   mark: 'crown' | 'number';
+  /** the alliance's banner on the home page: its tag or an emblem on the shield (pages/home/alliance), the stars below */
+  banner: { emblem: 'tag' | 'owl'; stars: number };
   /** the kingdom's own picture on the home page with the players' reactions (target of /api/reactions/), or none */
   joke: {
     image: string;

@@ -68,6 +68,10 @@
   fill: var(--crest-1);
 }
 
+.banner__owl {
+  fill: var(--emblem-ink);
+}
+
 @keyframes sway {
   from {
     rotate: -1.4deg;

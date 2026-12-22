@@ -24,12 +24,16 @@
   ],
   "art": {
     "towerFlags": [],
+    "banner": {
+      "emblem": "owl",
+      "stars": 2
+    },
     "tagline": "INTERNATIONAL · RISE OF KINGDOMS",
     "discordTagline": "INTERNATIONAL KINGDOM"
   },
   "seed": {
     "alliance": {
-      "tag": "",
+      "tag": "LT92",
       "name": "Looney Tunes"
     },
     "officers": [],

@@ -20,19 +20,36 @@
               </defs>
               <path d="M26 20 H174 V252 L100 292 L26 252 Z" [attr.fill]="'url(#cloth-' + a.id + ')'" />
               <path d="M36 20 H164 V246 L100 280 L36 246 Z" fill="none" [attr.stroke]="'url(#trim-' + a.id + ')'" stroke-width="2" opacity=".75" />
+              @if (banner.emblem === 'owl') {
+                <path d="M26 20 H174 V46 L100 88 L26 46 Z" [attr.fill]="'url(#trim-' + a.id + ')'" />
+                <path d="M26 52 L100 94 L174 52 V55 L100 97 L26 55 Z" [attr.fill]="'url(#trim-' + a.id + ')'" />
+              }
               <rect x="8" y="10" width="184" height="12" rx="6" [attr.fill]="'url(#trim-' + a.id + ')'" />
               <circle cx="10" cy="16" r="9" [attr.fill]="'url(#trim-' + a.id + ')'" />
               <circle cx="190" cy="16" r="9" [attr.fill]="'url(#trim-' + a.id + ')'" />
               <path
+                [attr.transform]="banner.emblem === 'owl' ? 'translate(-22 -4) scale(1.22)' : null"
                 d="M100 62 L140 76 V112 C140 138 124 154 100 164 C76 154 60 138 60 112 V76 Z"
-                style="fill: var(--crest-field)"
+                [style.fill]="banner.emblem === 'owl' ? 'var(--emblem-field)' : 'var(--crest-field)'"
                 [attr.stroke]="'url(#trim-' + a.id + ')'"
                 stroke-width="4"
               />
-              <text x="100" y="122" text-anchor="middle" class="banner__tag">{{ a.tag || initials(a.name) }}</text>
-              @for (x of [64, 88, 112, 136]; track x) {
+              @if (banner.emblem === 'owl') {
+                <g class="banner__owl" transform="translate(100 131)">
+                  <path d="M-37 -33 C-27 -29 -11 -25 0 -11 C11 -25 27 -29 37 -33 C38 -21 33 -12 23 -9 C14 -6.5 5 -3 0 7 C-5 -3 -14 -6.5 -23 -9 C-33 -12 -38 -21 -37 -33 Z"/>
+                  <path d="M-19 -33 C-7 -38 7 -38 19 -33 C10 -30 4 -26 0 -20 C-4 -26 -10 -30 -19 -33 Z"/>
+                  <path fill-rule="evenodd" d="M-29 -6.5 C-18 -4.5 -8 -.5 -3.5 9 C-4 20 -10 25.5 -18 25.5 C-28 25.5 -34 18 -34 8.5 C-34 2.5 -32 -3 -29 -6.5 Z M-27 .5 C-29 11 -25 19.5 -18 19.5 C-12.5 19.5 -9.5 16 -9 10.5 C-13 5 -19 2 -27 .5 Z"/>
+                  <path fill-rule="evenodd" d="M29 -6.5 C18 -4.5 8 -.5 3.5 9 C4 20 10 25.5 18 25.5 C28 25.5 34 18 34 8.5 C34 2.5 32 -3 29 -6.5 Z M27 .5 C29 11 25 19.5 18 19.5 C12.5 19.5 9.5 16 9 10.5 C13 5 19 2 27 .5 Z"/>
+                  <circle cx="-18" cy="10.5" r="4.6"/>
+                  <circle cx="18" cy="10.5" r="4.6"/>
+                  <path d="M0 13 L7 22 L0 40 L-7 22 Z"/>
+                </g>
+              } @else {
+                <text x="100" y="122" text-anchor="middle" class="banner__tag">{{ a.tag || initials(a.name) }}</text>
+              }
+              @for (x of stars; track x) {
                 <path
-                  [attr.transform]="'translate(' + x + ' 206)'"
+                  [attr.transform]="'translate(' + x + (banner.emblem === 'owl' ? ' 219)' : ' 206)')"
                   d="M0 -9 L2.6 -2.8 L9.4 -2.8 L4 1.4 L6 8 L0 4.2 L-6 8 L-4 1.4 L-9.4 -2.8 L-2.6 -2.8 Z"
                   [attr.fill]="'url(#trim-' + a.id + ')'"
                 />

@@ -2,15 +2,17 @@
 
 import re
 from datetime import UTC, date, datetime, timedelta
+from importlib import import_module
 from types import SimpleNamespace
 
+from django.apps import apps
 from django.test import TestCase, override_settings
 
 from accounts.hall import forts_payload
 from accounts.notices import over_cap_text
 
 from . import discord, event_templates, events
-from .models import EventNotification, EventRun, EventVariant, KingdomEvent
+from .models import Alliance, EventNotification, EventRun, EventVariant, KingdomEvent
 
 ENGLISH = {
     'id': 'kd2492', 'kd': '2492', 'langs': ['en'], 'defaultLang': 'en', 'timeZone': 'Europe/Bratislava',
@@ -75,3 +77,18 @@ class EnglishKingdomTests(TestCase):
         problem = {'stats': {'damage': 24.5}, 'stats_problem': ['damage']}
         self.assertRegex(over_cap_text(problem, 'en'), r'24\.5% \(max [\d.]+%\)$')
         self.assertRegex(over_cap_text(problem, 'sk'), r'24,5 % \(max [\d,]+ %\)$')
+
+
+class LooneyTunesTagTests(TestCase):
+    """kingdom/0034 fills in the alliance tag of the running KD 2492 – and touches nothing else."""
+
+    def test_only_the_empty_tag_of_looney_tunes(self):
+        home = list(Alliance.objects.values_list('tag', 'name'))
+        empty = Alliance.objects.create(tag='', name='Looney Tunes')
+        edited = Alliance.objects.create(tag='LTX', name='Looney Tunes')
+        fill_tag = import_module('kingdom.migrations.0034_looney_tunes_tag').fill_tag
+        fill_tag(apps, None)
+        empty.refresh_from_db()
+        edited.refresh_from_db()
+        self.assertEqual((empty.tag, edited.tag), ('LT92', 'LTX'))
+        self.assertEqual(list(Alliance.objects.exclude(name='Looney Tunes').values_list('tag', 'name')), home)

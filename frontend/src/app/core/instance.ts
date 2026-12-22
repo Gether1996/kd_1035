@@ -22,6 +22,8 @@ export interface InstanceConfig {
   marquee: readonly string[];
   /** the logo: KD 1035's blue shield with a crown, or the red one with the kingdom's number (shared/logo.ts) */
   mark: 'crown' | 'number';
+  /** the alliance's banner on the home page: its tag or an emblem on the shield (pages/home/alliance), the stars below */
+  banner: { emblem: 'tag' | 'owl'; stars: number };
   /** the kingdom's own picture on the home page with the players' reactions (target of /api/reactions/), or none */
   joke: {
     image: string;
@@ -63,6 +65,10 @@ export const INSTANCE: InstanceConfig = {
     "Rise of Kingdoms"
   ],
   "mark": "crown",
+  "banner": {
+    "emblem": "tag",
+    "stars": 4
+  },
   "joke": {
     "image": "/img/fun/brana-8.webp",
     "width": 736,

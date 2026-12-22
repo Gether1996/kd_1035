@@ -4,6 +4,7 @@ Udržiava ho workflow `kd-improve` (fáza Backlog). Stav k 19. 10. 2026 – v1.3
 
 ## Hotové
 
+- **22. 12. 2026 – v1.76.2:** zástava aliancie KD 2492 podľa hry – sova na štíte (vlastná kresba), dve hviezdy (`art.banner` v `site.json`), tag LT92 (`kingdom/0034` ho doplní na bežiacom webe).
 - **22. 12. 2026 – v1.76.1:** logo podľa kráľovstva (`art.mark` v `site.json`): 1035 modrý štít s korunou, každé iné KD červený s číslom na stuhe – hlavička, pätička, ukážka správy bota, ikony aplikácie, Discord; v karte prehliadača červený štít bez čísla (na 16 px nečitateľné).
 - **22. 12. 2026 – v1.76.0:** Trónna sieň prekreslená na pokojnú, deviaty dizajn Hrad v hmle (`mist`, migrácia `kingdom/0033`), bez vzorov pod textom v Mesačnom hrade a Hvozde; karty v Prehľade účtu priesvitné, bez farieb a ikony typu jednotiek.
 - **22. 12. 2026 – v1.75.0:** tri nové všeobecné stredoveké dizajny – Trónna sieň, Mesačný hrad, Kráľovský hvozd (`docs/dizajny.md`); každý dizajn okrem pôvodného má vlastný CSS súbor; všetko špecifické pre 1035 je v `instances/kd1035` a nový web (`tools/new-kd.sh`) začína všeobecne; Podmienky opravené (prihlásenie aj bez Discordu), hráči ich potvrdia znova.
