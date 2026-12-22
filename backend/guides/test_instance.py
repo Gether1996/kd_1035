@@ -123,7 +123,7 @@ class EnglishSeoTests(TestCase):
 class EnglishMessagesTests(TestCase):
     def test_time_in_english(self):
         moment = datetime(2026, 11, 13, 19, tzinfo=UTC)
-        self.assertEqual(when(moment, 'en'), 'Friday 13 November 2026 at 20:00')
+        self.assertEqual(when(moment, 'en'), 'Friday 13 November 2026 at 20:00 CET')
         self.assertEqual(when(moment, 'sk'), 'piatok 13. novembra 2026 o 20:00')
 
     @english()

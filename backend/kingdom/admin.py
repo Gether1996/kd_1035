@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.utils.html import format_html, format_html_join
 
 from accounts.reminders import duration
+from config import site
 
 from . import event_icons
 from .discord import MAX_DELAY, deliver
@@ -42,7 +43,7 @@ WEEKDAYS = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne']
 REMINDER_LABELS = dict(REMINDER_CHOICES)
 # fields whose change alters the planned reminders (web-only fields do not replan)
 PLAN_FIELDS = {
-    'name_sk',
+    'name_sk',  # + the name in the channel's language, plan_fields()
     'message',
     'starts_at',
     'duration_minutes',
@@ -55,6 +56,13 @@ PLAN_FIELDS = {
     'notify_discord',
     'is_active',
 }
+
+
+def plan_fields() -> set[str]:
+    """PLAN_FIELDS and the name the channel says: the one in the website's default language (name_en on KD 2492)."""
+    return PLAN_FIELDS | {f'name_{site.default_lang()}'}
+
+
 REPLAN_NOTE = (
     'Po uložení sa budúce naplánované pripomienky tohto eventu vytvoria nanovo – ich ručné úpravy sa stratia. '
     'Odoslané, chybné a zrušené ostanú.'
@@ -367,7 +375,7 @@ class KingdomEventAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
 
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)
-        if change and not PLAN_FIELDS & set(form.changed_data):
+        if change and not plan_fields() & set(form.changed_data):
             return  # e.g. only "show on web" toggled – keep the planned reminders as they are
         planned = replan(obj)
         if not settings.DISCORD_WEBHOOK_URL:

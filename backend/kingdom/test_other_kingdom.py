@@ -4,14 +4,17 @@ import re
 from datetime import UTC, date, datetime, timedelta
 from importlib import import_module
 from types import SimpleNamespace
+from unittest import mock
 
 from django.apps import apps
+from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 
 from accounts.hall import forts_payload
 from accounts.notices import over_cap_text
 
 from . import discord, event_templates, events
+from .channel_api import preview_message
 from .models import Alliance, EventNotification, EventRun, EventVariant, KingdomEvent, Officer
 
 ENGLISH = {
@@ -32,12 +35,12 @@ class EnglishKingdomTests(TestCase):
         for stored in (event_templates.MESSAGE, '**{name}** začíná {start} ({relative}).'):
             self.assertEqual(
                 events.render(KingdomEvent(name_sk='Lov na draka', name_en='Dragon hunt', message=stored), START, before),
-                '**Dragon hunt** starts Saturday 12 December 2026 at 20:00 (in 15 min).',
+                '**Dragon hunt** starts Saturday 12 December 2026 at 20:00 CET (in 15 min).',
             )
 
     def test_a_text_the_superadmin_wrote_stays(self):
         event = KingdomEvent(name_sk='Lov', message='Come at {start}!')
-        self.assertEqual(events.render(event, START, START), 'Come at Saturday 12 December 2026 at 20:00!')
+        self.assertEqual(events.render(event, START, START), 'Come at Saturday 12 December 2026 at 20:00 CET!')
 
     def test_a_message_without_a_text_and_a_typed_run(self):
         event = self.event(mention_everyone=True)
@@ -48,7 +51,7 @@ class EnglishKingdomTests(TestCase):
         row = EventNotification(event=event, title='Dragon hunt', event_start=START, occurrence_start=START)
         payload = discord.build_payload(row)
         self.assertEqual(payload['username'], 'Kingdom 2492')
-        self.assertRegex(payload['content'], r'^@everyone \*\*Dragon hunt\*\* starts Saturday 12 December 2026 at 20:00 \(.+\)\.')
+        self.assertRegex(payload['content'], r'^@everyone \*\*Dragon hunt\*\* starts Saturday 12 December 2026 at 20:00 CET \(.+\)\.')
         self.assertIn('Training Day', payload['content'])
         self.assertIn('8,100 minutes', payload['content'])
         self.assertIsNone(SLOVAK_OR_CZECH.search(payload['content']))
@@ -56,7 +59,23 @@ class EnglishKingdomTests(TestCase):
     def test_an_event_without_a_text_is_planned_under_its_english_name(self):
         row = events.notification_for(self.event(message=''), START, 15)
         self.assertEqual(row.title, 'Dragon hunt')
-        self.assertTrue(discord.channel_line(row).startswith('**Dragon hunt** starts Saturday 12 December 2026 at 20:00'))
+        self.assertTrue(discord.channel_line(row).startswith('**Dragon hunt** starts Saturday 12 December 2026 at 20:00 CET'))
+
+    @override_settings(DISCORD_WEBHOOK_URL='https://discord.test/hook')
+    def test_a_new_english_name_plans_the_channel_messages_again(self):
+        event = self.event(notify_discord=True, reminders=[60], message='{name}!')
+        with mock.patch('django.utils.timezone.now', return_value=START - timedelta(hours=5)):
+            events.replan(event)
+            self.client.force_login(User.objects.create_superuser('gether', password='x'))
+            response = self.client.patch(
+                f'/api/events/manage/{event.pk}/', {'name_en': 'Lizard hunt'}, content_type='application/json'
+            )
+        self.assertEqual(response.status_code, 200, response.content)
+        row = event.notifications.get()
+        self.assertEqual((row.title, row.message), ('Lizard hunt', 'Lizard hunt!'))
+
+    def test_the_preview_is_announced_in_english(self):
+        self.assertTrue(preview_message(self.event(), START)['content'].startswith('Preview: '))
 
     def test_every_event_a_new_server_starts_with(self):
         KingdomEvent.objects.all().delete()

@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -57,7 +57,7 @@ describe('SiteSearch (the header search)', () => {
   afterEach(() => http.verify());
 
   /** opens the search at `url`; `fail` lists the API sources that answer with an error */
-  async function open(url = '/', fail: string[] = [], events: object = EVENTS) {
+  async function open(url = '/', fail: string[] = [], events: object = EVENTS, later: object = { occurrences: [], irregular: [] }) {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url);
     const fixture = TestBed.createComponent(SiteSearch);
@@ -72,7 +72,17 @@ describe('SiteSearch (the header search)', () => {
     };
     answer('/api/guides/', GUIDES);
     answer('/api/commanders/', COMMANDERS);
-    answer('/api/events/', events);
+    // two windows of days, asked after their helpers were imported
+    const windows: TestRequest[] = [];
+    for (let i = 0; i < 200 && windows.length < 2; i++) {
+      windows.push(...http.match((req) => req.url === '/api/events/'));
+      if (windows.length < 2) await new Promise((resolve) => setTimeout(resolve, 5));
+    }
+    expect(windows.length).toBe(2);
+    windows.forEach((req, i) => {
+      if (fail.includes('/api/events/')) req.flush(null, { status: 500, statusText: 'Error' });
+      else req.flush(i ? later : events);
+    });
     // the glossary and the helpers are dynamic imports – wait until every source answered (a slow machine needs more)
     const loading = () => (fixture.componentInstance as unknown as { loading(): boolean }).loading();
     for (let i = 0; i < 200 && loading(); i++) await new Promise((resolve) => setTimeout(resolve, 5));
@@ -94,7 +104,7 @@ describe('SiteSearch (the header search)', () => {
           a.getAttribute('href'),
         ]),
       }));
-    return { fixture, el, type, groups, closed: () => closed };
+    return { fixture, el, type, groups, closed: () => closed, windows };
   }
 
   it('opens as a modal dialog with a hint until two characters are typed', async () => {
@@ -155,6 +165,28 @@ describe('SiteSearch (the header search)', () => {
       expect(groups().find((g) => g.title === 'Eventy')?.hits).toEqual([
         ['Wheel of Fortune', '/kalendar?event=7&on=2026-12-29'],
         ['Wheel of Past', '/kalendar?event=8&on=2026-12-09'],
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('finds the next run of an event that comes back after months, within the days the API allows', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-31T12:00:00Z'), toFake: ['Date'] });
+    try {
+      const run = (start: string, end: string) => ({ id: 7, name_sk: 'MGE', name_cs: '', start, end });
+      const { type, groups, windows } = await open(
+        '/',
+        [],
+        { occurrences: [run('2026-12-14T00:00:00Z', '2026-12-20T00:00:00Z')], irregular: [] },
+        { occurrences: [run('2027-02-08T00:00:00Z', '2027-02-14T00:00:00Z')], irregular: [] },
+      );
+      await type('mge');
+      expect(groups().find((g) => g.title === 'Eventy')?.hits).toEqual([['MGE', '/kalendar?event=7&on=2027-02-08']]);
+      // no gap between the windows, each at most 62 days (MAX_CALENDAR_DAYS), a 12-week cycle fits
+      expect(windows.map((req) => [req.request.params.get('from'), req.request.params.get('to')])).toEqual([
+        ['2026-12-03', '2027-02-01'],
+        ['2027-02-02', '2027-04-04'],
       ]);
     } finally {
       vi.useRealTimers();

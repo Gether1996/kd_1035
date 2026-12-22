@@ -529,9 +529,35 @@ class EventPayloadTests(TestCase):
         self.event.save()
         events.replan(self.event, now=utc(2026, 10, 7, 12))
         n = self.event.notifications.get()
-        self.assertEqual(
-            discord.channel_line(n), 'Ruiny o chvíľu: štvrtok 8. októbra 2026 o 20:00 (o 1 h) – 21:30'
-        )
+        with mock.patch('django.utils.timezone.now', return_value=n.send_at):
+            self.assertEqual(
+                discord.channel_line(n), 'Ruiny o chvíľu: štvrtok 8. októbra 2026 o 20:00 (o 1 h) – 21:30'
+            )
+
+    def test_a_message_sent_early_or_late_says_how_long_is_left_then(self):
+        self.event.message = '**{name}** začína {start} ({relative}).'
+        self.event.save()
+        events.plan_reminders(now=utc(2026, 10, 7, 12))
+        n = self.event.notifications.get()  # planned for 17:00 UTC, an hour before
+        for now, left in (
+            (utc(2026, 10, 7, 13), 'o 1 deň 5 h'),  # "Odoslať na Discord hneď"
+            (utc(2026, 10, 8, 17, 0, 45), 'o 1 h'),  # the worker's usual tick
+            (utc(2026, 10, 8, 17, 40), 'o 20 min'),  # Discord was down
+        ):
+            with mock.patch('django.utils.timezone.now', return_value=now):
+                self.assertEqual(
+                    discord.channel_line(n), f'**Ruiny** začína vo štvrtok 8. októbra 2026 o 20:00 ({left}).'
+                )
+        with (
+            mock.patch('django.utils.timezone.now', return_value=utc(2026, 10, 8, 17, 40)),
+            mock.patch('kingdom.discord.post'),
+        ):
+            self.assertTrue(discord.deliver(n))
+        self.assertIn('(o 20 min)', self.event.notifications.get().message)  # the admin shows what was sent
+        # a text edited by hand in the admin is sent as it was written
+        n.message = 'Ruiny už o hodinu!'
+        with mock.patch('django.utils.timezone.now', return_value=utc(2026, 10, 8, 17, 40)):
+            self.assertEqual(discord.channel_line(n), 'Ruiny už o hodinu!')
 
     def test_role_fallback_order(self):
         n = EventNotification(title='MGE', send_at=timezone.now(), event=self.event, mention_role_id='111111')
@@ -1391,7 +1417,7 @@ class DiscordTimeTests(SimpleTestCase):
         from .discord_time import when
 
         self.assertEqual(when(utc(2026, 11, 11, 19), 'cs', in_sentence=True), 've středu 11. listopadu 2026 ve 20:00')
-        self.assertEqual(when(utc(2026, 11, 11, 19), 'en', in_sentence=True), 'Wednesday 11 November 2026 at 20:00')
+        self.assertEqual(when(utc(2026, 11, 11, 19), 'en', in_sentence=True), 'Wednesday 11 November 2026 at 20:00 CET')
 
     def test_how_long_until_it(self):
         from .discord_time import until

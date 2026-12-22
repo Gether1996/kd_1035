@@ -1053,7 +1053,7 @@ export const cs: Dict = {
     activeHint: 'Vypnutý event neposílá připomínky a na webu není.',
     more: 'Další nastavení',
     message: 'Text na Discord',
-    messageHint: '{name}, {start}, {relative}, {end} – Discord je každému ukáže v jeho čase. Prázdné = jen nadpis a čas.',
+    messageHint: '{name}, {start}, {relative}, {end} – časy v čase království. Prázdné = jen nadpis a čas.',
     role: 'ID role',
     roleHint: 'Prázdné = role z nastavení serveru.',
     save: 'Uložit',

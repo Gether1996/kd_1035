@@ -28,6 +28,8 @@ export interface ReminderEvent {
   offsets: number[] | null;
   /** the superadmin's channel tab only: the channel message pings @everyone */
   everyone?: boolean;
+  /** the channel tab: the event's messages were switched on before – @everyone is suggested only the first time */
+  used?: boolean;
 }
 
 /** /api/events/channel/ – the superadmin's reminders in the kingdom's Discord channel (Gether 29. 10. 2026) */

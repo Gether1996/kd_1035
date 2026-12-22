@@ -26,12 +26,12 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-22',
-    version: '1.76.2',
+    version: '1.76.3',
     sk: [
       'Podmienky používania už správne uvádzajú aj prihlásenie menom v hre a heslom – prihlásený hráč ich raz potvrdí znova.',
       'Prihláška na KvK: rozpísané formuláre sa už nestrácajú po uložení alebo zrušení inej prihlášky.',
       'Fórum: po odoslaní správy hneď uvidíš aj správy, ktoré medzitým napísali ostatní.',
-      'Hľadanie otvorí najbližší termín eventu, nie ten, čo už skončil, a desiatky ďalších drobných opráv.',
+      'Hľadanie otvorí najbližší termín eventu, aj keď je až o dva mesiace, nie ten, čo už skončil, a desiatky ďalších drobných opráv.',
       'HP a All DMG sa delia o 4 armamenty (každý dá buď 3,5 % HP, alebo 2 % All DMG) – počíta s tým vyhodnocovanie aj červené upozornenie pri marchi.',
       'Prehľad účtu má nový vzhľad: tvoje čísla na zástave dizajnu a priesvitné karty marchov s bonusmi armamentov k maximu.',
       'Hľadanie v návodoch reaguje hneď a text napísaný počas načítania stránky sa už nestratí.',
@@ -41,7 +41,7 @@ export const CHANGES: Change[] = [
       'Podmínky používání už správně uvádějí i přihlášení jménem ve hře a heslem – přihlášený hráč je jednou potvrdí znovu.',
       'Přihláška na KvK: rozepsané formuláře se už neztrácejí po uložení nebo zrušení jiné přihlášky.',
       'Fórum: po odeslání zprávy hned uvidíš i zprávy, které mezitím napsali ostatní.',
-      'Hledání otevře nejbližší termín eventu, ne ten, co už skončil, a desítky dalších drobných oprav.',
+      'Hledání otevře nejbližší termín eventu, i když je až za dva měsíce, ne ten, co už skončil, a desítky dalších drobných oprav.',
       'HP a All DMG se dělí o 4 armamenty (každý dá buď 3,5 % HP, nebo 2 % All DMG) – počítá s tím vyhodnocování i červené upozornění u marche.',
       'Přehled účtu má nový vzhled: tvoje čísla na zástavě vzhledu a průsvitné karty marchů s bonusy armamentů k maximu.',
       'Hledání v návodech reaguje hned a text napsaný během načítání stránky se už neztratí.',
@@ -50,11 +50,11 @@ export const CHANGES: Change[] = [
     en: [
       'KvK sign-up: a form you are filling in is no longer lost when you save or withdraw another sign-up.',
       'Forum: after sending a message you see right away what others wrote in the meantime.',
-      'The search opens the next run of an event instead of one that is over, plus dozens of other small fixes.',
+      'The search opens the next run of an event, even one two months away, instead of one that is over, plus dozens of other small fixes.',
       'HP and All DMG share the 4 armaments (each gives either 3.5% HP or 2% All DMG) – the evaluation and the red warning on a march count with it.',
       'The account overview has a new look: your numbers on a banner of the design and see-through march cards, with armament bonuses shown against their cap.',
       'The guide search answers at once and keeps what you type while the page is still loading.',
-      'Dates and numbers are written the English way everywhere.',
+      'Dates and numbers are written the English way everywhere, and the bot’s messages say which time zone they use.',
     ],
   },
   {

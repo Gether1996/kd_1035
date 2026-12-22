@@ -1092,7 +1092,7 @@ export const en: Dict = {
     activeHint: 'An event that is off sends no reminders and is not on the website.',
     more: 'More settings',
     message: 'Text for Discord',
-    messageHint: '{name}, {start}, {relative}, {end} – Discord shows them to everyone in their own time. Empty = title and time only.',
+    messageHint: '{name}, {start}, {relative}, {end} – times are in the kingdom’s time zone. Empty = title and time only.',
     role: 'Role ID',
     roleHint: 'Empty = the role from the server settings.',
     save: 'Save',

@@ -27,7 +27,7 @@ from rest_framework.settings import api_settings
 from guides.models import Guide
 
 from . import event_icons, events, history
-from .admin import PLAN_FIELDS
+from .admin import plan_fields
 from .event_templates import NOT_PLANNED
 from .models import REMINDER_CHOICES, EventRun, KingdomEvent
 from .views import iso, variant_data
@@ -108,7 +108,7 @@ class EventSerializer(serializers.ModelSerializer):
         return attrs
 
     def save(self, **kwargs):
-        before = None if self.instance is None else {name: getattr(self.instance, name) for name in PLAN_FIELDS}
+        before = None if self.instance is None else {name: getattr(self.instance, name) for name in plan_fields()}
         event = super().save(**kwargs)
         # like the admin: only a change of the schedule or the Discord settings drops and re-plans the reminders
         if before is None or any(getattr(event, name) != value for name, value in before.items()):

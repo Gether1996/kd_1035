@@ -13,7 +13,7 @@ from django.utils import timezone
 from config import site
 
 from .discord_time import until, when
-from .events import occurrences, run_variant
+from .events import occurrences, render, run_variant, send_time
 from .models import EventNotification
 
 log = logging.getLogger(__name__)
@@ -24,6 +24,8 @@ GOLD = 0xF5C451
 MAX_DELAY = timedelta(hours=6)
 # a reminder this late still goes out although its run has already started (the one at the start, a short deploy)
 START_GRACE = timedelta(minutes=10)
+# a message this far from its planned time says how long is left now, not then
+ON_TIME = timedelta(minutes=2)
 
 
 # no answer after the message was sent: it may or may not be in the channel (never sent again)
@@ -63,6 +65,18 @@ def channel_text(variant, field: str, lang: str) -> str:
     return getattr(variant, f'{field}_{lang}', '') or getattr(variant, f'{field}_sk')
 
 
+def message_text(notification: EventNotification) -> str:
+    """The row's own text. It was rendered for the planned send time; sent early (admin "Odoslať hneď") or late (Discord
+    or the worker was down) its "(o 7 h)" would be wrong, so it is rendered again. A text edited by hand stays."""
+    text, event, start = notification.message.strip(), notification.event, notification.occurrence_start
+    if not text or not event or not start or notification.offset_minutes is None:
+        return text
+    planned, now = send_time(start, notification.offset_minutes), timezone.now()
+    if abs(now - planned) > ON_TIME and text == render(event, start, planned).strip():
+        return render(event, start, now).strip()
+    return text
+
+
 def channel_line(notification: EventNotification) -> str:
     """The message in the channel: one short line of plain text, no embed, no title, no footer (Gether 13. 11. 2026:
     "veľmi krátke, ideálne na jeden riadok, nech keď budú pribúdať upozornenia do kanála, nech to nie je chaotické").
@@ -71,7 +85,7 @@ def channel_line(notification: EventNotification) -> str:
     planned). The channel speaks the website's default language (Slovak on KD 1035)."""
     lang = site.default_lang()
     words = CHANNEL_WORDS.get(lang, CHANNEL_WORDS['sk'])
-    text = notification.message.strip()
+    text = message_text(notification)
     start = notification.event_start
     if not text:
         text = f'**{notification.title}**'
@@ -163,6 +177,7 @@ def deliver(notification: EventNotification, retry: bool = False) -> bool:
     )
     if not claimed:
         return False  # sent, cancelled or deleted meanwhile
+    text = message_text(notification)
     try:
         post(notification)
     except DiscordError as exc:
@@ -176,6 +191,8 @@ def deliver(notification: EventNotification, retry: bool = False) -> bool:
         # never left as sent without being sent
         rows.update(status=EventNotification.Status.FAILED, sent_at=None, error=f'Neočakávaná chyba: {exc!r}'[:500])
         raise
+    if text != notification.message.strip():
+        rows.update(message=text)  # the admin shows what the channel got
     return True
 
 

@@ -5,7 +5,7 @@
 <article class="container article">
   @for (section of page.sections; track $index) {
     <section class="block" appReveal>
-      <h2><span class="block__num">0{{ $index + 1 }}</span>{{ section.title }}</h2>
+      <h2><span class="block__num">{{ $index < 9 ? '0' : '' }}{{ $index + 1 }}</span>{{ section.title }}</h2>
       <p>{{ section.text }}</p>
       @if (section.list.length) {
         <ul class="checks">
@@ -23,7 +23,7 @@
   }
 
   <section class="block" appReveal>
-    <h2><span class="block__num">0{{ page.sections.length + 1 }}</span>{{ page.contact.title }}</h2>
+    <h2><span class="block__num">{{ page.sections.length < 9 ? '0' : '' }}{{ page.sections.length + 1 }}</span>{{ page.contact.title }}</h2>
     <p>{{ page.contact.text }}</p>
     <div class="links">
       <a class="contact-link" [routerLink]="i18n.path('account')">

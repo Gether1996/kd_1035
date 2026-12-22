@@ -139,16 +139,27 @@ export class SiteSearch {
         ),
       ),
       Promise.all([
-        firstValueFrom(this.http.get<EventsRow>('/api/events/')),
+        Promise.all([import('../../pages/calendar/month'), import('../../core/kingdom-zone')]).then(
+          ([{ addDays, dayKey }, { KINGDOM_ZONE }]) => {
+            // the longest cycle is 12 weeks and the API answers at most 62 days: the last four weeks and 13 ahead in two
+            const today = dayKey(new Date(), KINGDOM_ZONE);
+            const days = (from: number, to: number) =>
+              firstValueFrom(
+                this.http.get<EventsRow>('/api/events/', { params: { from: addDays(today, from), to: addDays(today, to) } }),
+              );
+            // without the later ones the near events are still found
+            return Promise.all([days(-28, 32), days(33, 94).catch((): EventsRow => ({ occurrences: [] }))]);
+          },
+        ),
         import('../../pages/calendar/deep-link'),
-      ]).then(([data, { eventLink }]) => {
+      ]).then(([[near, far], { eventLink }]) => {
         const now = new Date();
         const over = (e: EventRow) => Date.parse(e.end ?? e.start ?? '') <= now.getTime();
-        const runs = data.occurrences ?? [];
-        // one hit per event: the running or next run; the API sends the whole month, so a run that is over (the newest
-        // one) is left only for an event with nothing ahead
+        const runs = [...(near.occurrences ?? []), ...(far.occurrences ?? [])];
+        // one hit per event: the running or next run; a run that is over (the newest one) is left only for an event
+        // with nothing ahead
         const seen = new Set<number>();
-        const events = [...runs.filter((e) => !over(e)), ...(data.irregular ?? []), ...runs.filter(over).reverse()].filter(
+        const events = [...runs.filter((e) => !over(e)), ...(near.irregular ?? []), ...runs.filter(over).reverse()].filter(
           (e) => !seen.has(e.id) && seen.add(e.id),
         );
         this.set(

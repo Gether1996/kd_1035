@@ -67,7 +67,7 @@ def clock(moment: datetime) -> str:
 
 
 def when(moment: datetime, lang: str = 'sk', in_sentence: bool = False) -> str:
-    """'piatok 13. novembra 2026 o 20:00' / 'pátek 13. listopadu 2026 ve 20:00' / 'Friday 13 November 2026 at 20:00';
+    """'piatok 13. novembra 2026 o 20:00' / 'pátek 13. listopadu 2026 ve 20:00' / 'Friday 13 November 2026 at 20:00 CET';
     `in_sentence` after a verb: 'v piatok 13. novembra 2026 o 20:00'"""
     lang = lang_of(lang)
     local = moment.astimezone(LOCAL_TZ)
@@ -75,7 +75,9 @@ def when(moment: datetime, lang: str = 'sk', in_sentence: bool = False) -> str:
     month = MONTHS[lang][local.month - 1]
     day = f'{local.day}' if lang == 'en' else f'{local.day}.'
     at = 've' if lang == 'cs' and local.hour in CS_VE_HOURS else AT[lang]
-    return f'{weekday} {day} {month} {local.year} {at} {clock(local)}'
+    # English is the language of kingdoms with players from many countries: the zone is said ("20:00 CET")
+    zone = f' {local:%Z}' if lang == 'en' else ''
+    return f'{weekday} {day} {month} {local.year} {at} {clock(local)}{zone}'
 
 
 def span(minutes: int, lang: str = 'sk') -> str:

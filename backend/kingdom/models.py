@@ -222,6 +222,8 @@ class KingdomEvent(models.Model):
     )
     # off until the superadmin picks the events for the channel (Gether 29. 10. 2026: "chcem nastaviť sám")
     notify_discord = models.BooleanField('posielať na Discord', default=False)
+    # the channel tab suggests @everyone only for the first switch-on; later the superadmin's choice stays
+    channel_used = models.BooleanField('kanál už bol zapnutý', default=False, editable=False)
     show_on_web = models.BooleanField(
         'zobraziť na webe',
         default=True,
@@ -392,14 +394,16 @@ class EventNotification(models.Model):
         FAILED = 'failed', 'Chyba'
         CANCELLED = 'cancelled', 'Zrušená'
 
-    title = models.CharField('nadpis', max_length=200)
+    title = models.CharField(
+        'nadpis', max_length=200, help_text='Do kanála ide, len keď je text prázdny – inak sa pošle iba text.'
+    )
     message = models.TextField('text', blank=True, max_length=3500)
     send_at = models.DateTimeField('odoslať', help_text='Čas v Európe/Bratislave.')
     event_start = models.DateTimeField(
         'začiatok eventu (nepovinné)',
         null=True,
         blank=True,
-        help_text='Discord ho každému ukáže v jeho časovom pásme aj s odpočtom.',
+        help_text='Napíše sa do správy v čase kráľovstva aj s odpočtom, keď je text prázdny.',
     )
     mention_role = models.BooleanField(
         'označiť rolu', default=True, help_text='Pingne rolu z poľa ID roly, inak DISCORD_EVENT_ROLE_ID.'

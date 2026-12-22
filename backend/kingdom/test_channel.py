@@ -70,6 +70,26 @@ class ChannelApiTests(TestCase):
         self.assertEqual((rows['Skrytý']['id'], rows['Skrytý']['everyone']), (hidden.pk, False))
         self.assertIn(15, rows['20 GH']['offered'])
 
+    def test_the_tab_knows_that_the_channel_was_on_before(self, _now):
+        """@everyone is only suggested for the first switch-on, also after a reload of the page."""
+        self.login()
+        used = lambda: self.client.get('/api/events/channel/').json()['events'][0]['used']  # noqa: E731
+        self.assertFalse(used())
+        self.call('put', self.url, {'offsets': [10], 'everyone': True})
+        self.call('patch', self.url, {'everyone': False})
+        self.call('delete', self.url)
+        self.assertTrue(used())
+
+    def test_an_event_with_six_times_can_be_switched_on_again(self, _now):
+        self.login()
+        times = [DAY, EVENING_BEFORE, 180, 60, 30, 15]
+        self.gh.reminders = times
+        self.gh.save()
+        self.assertEqual(self.call('put', self.url, {'offsets': times}).status_code, 200)
+        self.gh.refresh_from_db()
+        self.assertEqual((self.gh.notify_discord, len(self.gh.reminders)), (True, 6))
+        self.assertEqual(self.call('put', self.url, {'offsets': [*times, 5]}).status_code, 400)
+
     def test_put_sets_any_times_with_everyone_and_plans_them(self, _now):
         self.login()
         response = self.call('put', self.url, {'offsets': [10, EVENING_BEFORE], 'everyone': True})
@@ -83,7 +103,7 @@ class ChannelApiTests(TestCase):
 
     def test_bad_times_are_refused(self, _now):
         self.login()
-        for offsets in ([], [-5], [10] * 2 + [1, 2, 3, 4], 'x'):
+        for offsets in ([], [-5], [10] * 2 + [1, 2, 3, 4, 5], 'x'):
             self.assertEqual(self.call('put', self.url, {'offsets': offsets}).status_code, 400, offsets)
         self.assertEqual(self.call('patch', self.url, {'everyone': 'maybe'}).status_code, 400)
 
@@ -155,7 +175,9 @@ class ChannelPreviewTests(TestCase):
             'Ukážka: 20 GH začína piatok 30. októbra 2026 o 01:00 (o 12 h). Typ: Training Day, max. odmena 8 100 min.',
         )
         events.plan_reminders(now=NOW)
-        planned = discord.build_payload(EventNotification.objects.get(event=self.gh))
+        row = EventNotification.objects.get(event=self.gh)
+        with mock.patch('django.utils.timezone.now', return_value=row.send_at):
+            planned = discord.build_payload(row)
         self.assertIn('(o 10 min). Typ: Training Day', planned['content'])
 
     def test_errors(self, send_dm, _now):

@@ -6,6 +6,7 @@
   class="modal"
   aria-labelledby="date-title"
   (close)="closed.emit()"
+  (mousedown)="pressed = $event.target"
   (click)="backdrop($event)"
 >
   <form class="modal__body" novalidate (submit)="save($event)">

@@ -242,8 +242,13 @@ export class EventDialog {
     else this.closed.emit();
   }
 
-  /** a click on the backdrop lands on the <dialog> itself, the content is inside its panel */
+  /** where the mouse went down: text selected with a drag that ends on the backdrop also clicks the <dialog> */
+  protected pressed: EventTarget | null = null;
+  private readonly notes = viewChild<EventNotes>('notes');
+
+  /** a click on the backdrop lands on the <dialog> itself, the content is inside its panel; an unsaved note stays */
   protected backdrop(event: MouseEvent): void {
-    if (event.target === this.dialog().nativeElement) this.close();
+    const dialog = this.dialog().nativeElement;
+    if (event.target === dialog && this.pressed === dialog && !this.notes()?.unsaved()) this.close();
   }
 }

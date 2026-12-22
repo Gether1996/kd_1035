@@ -50,6 +50,11 @@ export class EventNotes {
   /** the note being edited and its text */
   protected readonly editing = signal<number | null>(null);
   protected readonly editText = signal('');
+  /** a new note or an edited one is not saved yet – the dialog then ignores a click next to it */
+  readonly unsaved = computed(() => {
+    const edited = this.notes().find((note) => note.id === this.editing());
+    return !!this.draft().trim() || (!!edited && edited.text !== this.editText());
+  });
   /** the note whose "Zmazať" was clicked once */
   protected readonly confirming = signal<number | null>(null);
   protected readonly copied = signal<number | null>(null);

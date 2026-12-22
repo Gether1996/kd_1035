@@ -22,16 +22,17 @@ from rest_framework.throttling import UserRateThrottle
 
 from accounts import discord_bot
 from accounts.reminder_views import event_data, next_start
-from accounts.serializers import OffsetsSerializer
+from accounts.serializers import Minutes, OffsetsSerializer
+from config import site
 
 from . import discord, events
 from .manage_api import IsSuperuser
-from .models import REMINDER_CHOICES, KingdomEvent, lead_order
+from .models import MAX_OFFERED_REMINDERS, REMINDER_CHOICES, KingdomEvent, lead_order
 
 log = logging.getLogger(__name__)
 
 OFFERED = [minutes for minutes, _ in REMINDER_CHOICES]
-PREVIEW_PREFIX = 'Ukážka: '
+PREVIEW_PREFIX = {'sk': 'Ukážka: ', 'cs': 'Ukázka: ', 'en': 'Preview: '}
 
 
 class PreviewThrottle(UserRateThrottle):
@@ -39,6 +40,12 @@ class PreviewThrottle(UserRateThrottle):
 
     scope = 'event_test'
     rate = '6/minute'
+
+
+class ChannelOffsetsSerializer(OffsetsSerializer):
+    """As many times as the event itself may have (the admin and the calendar's editor) – one more than a player."""
+
+    offsets = serializers.ListField(child=Minutes(), min_length=1, max_length=MAX_OFFERED_REMINDERS)
 
 
 class EveryoneSerializer(serializers.Serializer):
@@ -57,6 +64,7 @@ def channel_data(event: KingdomEvent, now) -> dict:
         **event_data(event, channel_offsets(event), next_start(event, now), now),
         'offered': OFFERED,
         'everyone': event.mention_everyone,
+        'used': event.channel_used,
     }
 
 
@@ -91,7 +99,7 @@ def channel_event(request, pk):
         data.is_valid(raise_exception=True)
         event.mention_everyone = data.validated_data['everyone']
     else:
-        data = OffsetsSerializer(data=request.data)
+        data = ChannelOffsetsSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         event.reminders = data.validated_data['offsets']
         event.notify_discord = True
@@ -99,7 +107,8 @@ def channel_event(request, pk):
             everyone = EveryoneSerializer(data=request.data)
             everyone.is_valid(raise_exception=True)
             event.mention_everyone = everyone.validated_data['everyone']
-    event.save(update_fields=['notify_discord', 'reminders', 'mention_everyone', 'updated_at'])
+    event.channel_used = True
+    event.save(update_fields=['notify_discord', 'reminders', 'mention_everyone', 'channel_used', 'updated_at'])
     # new times or the channel on/off: the planned rows follow; @everyone is read when a message is sent
     if (event.notify_discord, list(event.reminders or [])) != before:
         events.replan(event)
@@ -109,13 +118,14 @@ def channel_event(request, pk):
 
 
 def preview_message(event: KingdomEvent, start) -> dict:
-    """The channel message of the run as a DM: the same line (discord.channel_line), led by "Ukážka:", without
-    username, avatar or any mention."""
+    """The channel message of the run as a DM: the same line (discord.channel_line), led by "Ukážka:" in the channel's
+    language, without username, avatar or any mention."""
     offsets = channel_offsets(event)
     # the reminder sent closest to the start; the offset only moves the embed's timestamp
     # sent now: "o …" in the text counts from now, like the Začiatok field
     row = events.notification_for(event, start, offsets[-1] if offsets else 0, at=timezone.now())
-    return {'content': f'{PREVIEW_PREFIX}{discord.channel_line(row)}'[: discord.MAX_CONTENT], 'allowed_mentions': {'parse': []}}
+    prefix = site.pick(PREVIEW_PREFIX, site.default_lang())
+    return {'content': f'{prefix}{discord.channel_line(row)}'[: discord.MAX_CONTENT], 'allowed_mentions': {'parse': []}}
 
 
 @never_cache

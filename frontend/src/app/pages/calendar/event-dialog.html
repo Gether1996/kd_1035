@@ -6,6 +6,7 @@
   class="modal"
   aria-labelledby="event-dialog-title"
   (close)="closed.emit()"
+  (mousedown)="pressed = $event.target"
   (click)="backdrop($event)"
 >
   <div class="modal__body">
@@ -197,7 +198,7 @@
           }
         }
         <!-- the superadmin's notes to this event, with their history (Gether 12. 11. 2026) -->
-        <app-event-notes [eventId]="item().id" [runStart]="occurrence()?.start ?? null" />
+        <app-event-notes #notes [eventId]="item().id" [runStart]="occurrence()?.start ?? null" />
       </div>
     }
   </div>

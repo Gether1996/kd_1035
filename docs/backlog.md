@@ -4,6 +4,7 @@ Udržiava ho workflow `kd-improve` (fáza Backlog). Stav k 19. 10. 2026 – v1.3
 
 ## Hotové
 
+- **22. 12. 2026 – v1.76.3 (autopilot, kolo 1: kalendár a eventy, KD 2492):** hľadanie na webe nájde najbližší termín aj eventu, ktorý príde až o týždne (dve okná dní, −4 až +13 týždňov); poznámka superadmina k eventu sa nestratí pri výbere textu myšou ani kliknutím vedľa dialógu; @everyone sa po vypnutí a zapnutí kanála samo nezapne (`KingdomEvent.channel_used`, migrácia `kingdom/0036`); „(o 7 h)“ v správe odoslanej skôr alebo neskoro sa prepočíta; premenovanie eventu na KD 2492 preplánuje správy; kanál zapne aj event so 6 časmi; anglické správy uvádzajú pásmo (CET), ukážka a archív pevností v jazyku webu; čísla oddielov Ochrany údajov (010 → 10); pravdivé popisky textu pre Discord.
 - **22. 12. 2026 – v1.76.2:** zástava aliancie KD 2492 podľa hry – sova na štíte (vlastná kresba), dve hviezdy (`art.banner` v `site.json`), tag LT92 (`kingdom/0034` ho doplní na bežiacom webe).
 - **22. 12. 2026 – v1.76.1:** logo podľa kráľovstva (`art.mark` v `site.json`): 1035 modrý štít s korunou, každé iné KD červený s číslom na stuhe – hlavička, pätička, ukážka správy bota, ikony aplikácie, Discord; v karte prehliadača červený štít bez čísla (na 16 px nečitateľné).
 - **22. 12. 2026 – v1.76.0:** Trónna sieň prekreslená na pokojnú, deviaty dizajn Hrad v hmle (`mist`, migrácia `kingdom/0033`), bez vzorov pod textom v Mesačnom hrade a Hvozde; karty v Prehľade účtu priesvitné, bez farieb a ikony typu jednotiek.

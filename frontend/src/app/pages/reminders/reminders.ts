@@ -153,11 +153,16 @@ export class Reminders {
   private readonly inChannel = linkedSignal<ReadonlySet<number>>(
     () => new Set((this.settings()?.events ?? []).filter((event) => event.offsets?.length).map((event) => event.id)),
   );
+  /** events whose channel was on before (`used`, or during this visit): switched on again they keep their @everyone */
+  private readonly usedBefore = linkedSignal<ReadonlySet<number>>(
+    () => new Set((this.settings()?.events ?? []).filter((event) => event.used).map((event) => event.id)),
+  );
   /** the channel's times; an event switched on for the first time pings @everyone (Gether: "s @everyone značkou") */
   private readonly saveChannel = async (id: number, offsets: number[]): Promise<void> => {
-    const first = offsets.length > 0 && !this.inChannel().has(id);
+    const first = offsets.length > 0 && !this.inChannel().has(id) && !this.usedBefore().has(id);
     if (first) this.everyone.update((map) => new Map(map).set(id, true));
     await this.api.setChannel(id, offsets, first || undefined);
+    this.usedBefore.update((ids) => new Set(ids).add(id));
     this.inChannel.update((ids) => {
       const next = new Set(ids);
       if (offsets.length) next.add(id);

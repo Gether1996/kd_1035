@@ -606,7 +606,8 @@ def forts_archive(request):
             week.week_to = picked.validated_data['week_to']
         if entries:
             # the week is shown under the title in Sieň legiend
-            saved = HallArchive.objects.create(label='Ničitelia pevností', week_from=week.week_from, week_to=week.week_to)
+            label = site.pick(FORTS_TEXTS, site.default_lang())['title'].removeprefix('🏰 ')
+            saved = HallArchive.objects.create(label=label, week_from=week.week_from, week_to=week.week_to)
             HallArchiveEntry.objects.bulk_create(
                 HallArchiveEntry(archive=saved, category=e.category, place=e.place, name=shown_name(e)[:64], count=e.count)
                 for e in entries

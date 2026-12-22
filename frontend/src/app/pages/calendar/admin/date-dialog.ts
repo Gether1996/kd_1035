@@ -159,8 +159,12 @@ export class DateDialog {
     else this.closed.emit();
   }
 
+  /** where the mouse went down: a drag from a field that ends on the backdrop also clicks the <dialog> */
+  protected pressed: EventTarget | null = null;
+
   protected backdrop(event: MouseEvent): void {
-    if (event.target === this.dialog().nativeElement) this.close();
+    const dialog = this.dialog().nativeElement;
+    if (event.target === dialog && this.pressed === dialog) this.close();
   }
 
   protected newEvent(): void {

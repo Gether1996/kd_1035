@@ -1089,7 +1089,7 @@ export const sk = {
     activeHint: 'Vypnutý event neposiela pripomienky a na webe nie je.',
     more: 'Ďalšie nastavenia',
     message: 'Text na Discord',
-    messageHint: '{name}, {start}, {relative}, {end} – Discord ich každému ukáže v jeho čase. Prázdne = len nadpis a čas.',
+    messageHint: '{name}, {start}, {relative}, {end} – časy v čase kráľovstva. Prázdne = len nadpis a čas.',
     role: 'ID roly',
     roleHint: 'Prázdne = rola z nastavení servera.',
     save: 'Uložiť',

@@ -351,7 +351,7 @@ describe('Reminders on /pripomienky', () => {
     fixture.detectChanges();
     http.expectOne('/api/events/channel/').flush({
       webhook: false,
-      events: [event(1, { name_sk: '20 GH', offsets: [10], everyone: true }), event(2, { name_sk: 'MGE' })],
+      events: [event(1, { name_sk: '20 GH', offsets: [10], everyone: true }), event(2, { name_sk: 'MGE' }), event(4, { name_sk: 'Ark', used: true })],
     });
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
@@ -387,6 +387,29 @@ describe('Reminders on /pripomienky', () => {
     const stop = http.expectOne('/api/events/channel/1/');
     expect(stop.request.method).toBe('DELETE');
     stop.flush(null);
+    await answered();
+
+    // switched on again (another time picked): @everyone stays as the superadmin left it, never back on by itself
+    const gh = tiles(el).find((tile) => text(tile).includes('20 GH'))!;
+    gh.click();
+    await fixture.whenStable();
+    el.querySelector<HTMLInputElement>('dialog .picker__head .switch')!.click();
+    const again = http.expectOne('/api/events/channel/1/');
+    expect(again.request.method).toBe('PUT');
+    expect(again.request.body).not.toHaveProperty('everyone');
+    again.flush({});
+    await answered();
+    el.querySelector<HTMLButtonElement>('dialog .modal__close')!.click();
+    await fixture.whenStable();
+
+    // the same for an event switched off on an earlier visit
+    tiles(el).find((tile) => text(tile).includes('Ark'))!.click();
+    await fixture.whenStable();
+    el.querySelector<HTMLInputElement>('dialog .picker__head .switch')!.click();
+    const later = http.expectOne('/api/events/channel/4/');
+    expect(later.request.body).not.toHaveProperty('everyone');
+    later.flush({});
+    await answered();
   });
 
   it('"Poslať ukážku mne" sends the channel message privately and says how it went', async () => {

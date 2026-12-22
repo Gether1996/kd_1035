@@ -508,6 +508,25 @@ describe('Calendar', () => {
       await fixture.whenStable();
       expect(dialog()).not.toBeNull();
       expect(dialog()!.querySelector('app-event-notes .notes__empty')).not.toBeNull();
+      // selecting the note's text with a drag that ends next to the dialog, or a click there, never drops the note
+      const box = dialog()!.querySelector('dialog')!;
+      const field = box.querySelector<HTMLTextAreaElement>('app-event-notes textarea')!;
+      const press = async (from: Element) => {
+        from.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        box.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        await fixture.whenStable();
+      };
+      await press(field);
+      expect(dialog()).not.toBeNull();
+      const write = async (value: string) => {
+        field.value = value;
+        field.dispatchEvent(new Event('input'));
+        await fixture.whenStable();
+      };
+      await write('1. Gether');
+      await press(box);
+      expect(dialog()).not.toBeNull();
+      await write('');
       expect(dialog()!.querySelector('.variant')).toBeNull();
 
       const select = dialog()!.querySelector<HTMLSelectElement>('.manage__variant select')!;
@@ -539,6 +558,9 @@ describe('Calendar', () => {
       await fixture.whenStable();
       expect(dialog()!.querySelector('.variant')).toBeNull();
       expect(dialog()!.querySelector('.event-pic img')?.getAttribute('src')).toBe(GH.icon);
+      // nothing unsaved: a click next to the dialog closes it
+      await press(box);
+      expect(dialog()).toBeNull();
     });
   });
 
