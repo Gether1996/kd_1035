@@ -3,6 +3,17 @@
 Web vylepšujú traja agenti v kolách a raz za mesiac sa sama aktualizuje meta v návodoch. Konfigurácia a stav sú v [`.claude/kd-agents.json`](../.claude/kd-agents.json), zoznam hotového a čakajúceho v [`backlog.md`](backlog.md).
 UX analýza webu (prečo ho hráči používajú, čo chýba, čo zámerne nie): [`ux-analyza.md`](ux-analyza.md).
 
+## Autopilot (od 22. 12. 2026)
+
+Naplánovaná úloha desktop appky **`kd1035-autopilot`** každé 4 hodiny spustí jedno kolo podľa skillu [`kd-autopilot`](../.claude/skills/kd-autopilot/SKILL.md). Beží len keď je appka otvorená a beží Docker, a iba na PC, kde bola vytvorená (`E:\PC\projekty\kd_1035`) – na druhom ju nevytváraj.
+
+- **Zastaviť:** povedz „zastav autopilota“ (alebo úlohu pozastav v appke). **Pokračovať:** „spusti autopilota“. **Čo robil:** „čo robil autopilot?“ – denník `.autopilot/log.md`.
+- Najprv lov chýb po oblastiach; po 3 kolách bez významného nálezu `kd-ideator` navrhne novinky a `kd-critic` vyberie najviac jednu.
+- Pracuje vo vlastnom worktree `.autopilot/worktree`, dev stack ani dev databázu nepoužíva. Na `main` ide len commit so zeleným CI (`tools/autopilot/autopilot.sh`). Nasadenie ostáva na Getherovi.
+- Rozhodnutia, ktoré patria Getherovi, zapisuje do [`odporucania.md`](odporucania.md).
+
+Kolá `kd-improve` nižšie sú história; spúšťajú sa už len na výslovný pokyn.
+
 ## Cieľ
 
 Spúšťať kolá `kd-improve`, kým kritik nepovie, že je web viac-menej hotový (`site_finished: true`, prázdne `must_haves_left`). Potom napísať `docs/odporucania.md` so všetkým, čo potrebuje Getherovu pozornosť.

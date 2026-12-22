@@ -44,3 +44,6 @@ backups/
 # the Hall of Fame clowns: the source picture and the cut-out model (tools/hall)
 tools/hall/clowns-source.png
 tools/hall/.cache/
+
+# the autopilot's state and worktree (skill kd-autopilot)
+/.autopilot/
