@@ -4,6 +4,7 @@ Udržiava ho workflow `kd-improve` (fáza Backlog). Stav k 19. 10. 2026 – v1.3
 
 ## Hotové
 
+- **22. 12. 2026 – v1.73.1:** Text napísaný do hľadania v návodoch, Slovníka a kalkulačky pasov počas načítania sa nestratí (`shared/typed-early.ts` – hydratácia prepísala políčko prázdnou hodnotou) a výsledky hľadania v návodoch nečakajú na navigáciu.
 - **22. 12. 2026 – v1.73.0:** Štyri nové dizajny webu (`fjord`, `oasis`, `jade`, `siege`) vrátane vlastnej Siene slávy, prepínanie na `/dizajn` pre superadmina (`docs/dizajny.md`, migrácia `kingdom/0031`); 1035 ostáva pri `dusk`. Texty a SEO o Slovákoch a Čechoch len pre KD s `community: czsk`. Správy do Discord kanála v jazyku webu, EN preklady skontrolované, dátumy v EN slovom.
 - **2. 12. 2026 – v1.71.0:** Návod Crystal Tech na KvK (Tipy a triky) s klikacím stromom a postupom pre F2P/low spenderov podľa Sttuu, Omniarcha a fóra + odkaz na simulátor; karta „Nový návod“ na úvode a navrchu /navody (`docs/navody.md`).
 - **19. 12. 2026 – v1.72.0:** Jeden kód pre viac kráľovstiev (`docs/multi-kd-plan.md`): balíky `instances/kd1035` a `instances/kd2492` (len EN, kd2492.eu, aliancia Looney Tunes), `en.ts` a EN vo všetkých textoch, meta návodoch a správach bota, slovníky sa načítavajú podľa jazyka (úvodný bundle 619 → 562 kB), stĺpce `_en` (`guides/0021`, `kingdom/0029–0030`, `accounts/0070`), `init_instance`, grafika KD 2492; z pätičky odstránený spolupracovník. Čaká: tag aliancie, vedenie, odkazy, KvK, Discord aplikácia, DNS a `.env` kd2492.

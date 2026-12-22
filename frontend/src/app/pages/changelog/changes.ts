@@ -18,10 +18,19 @@ export interface Change {
 export const CHANGES: Change[] = [
   {
     date: '2026-12-22',
-    version: '1.73.0',
-    sk: ['Názov aliancie na úvode je opäť čitateľný – medzi značkou a menom chýbala medzera.'],
-    cs: ['Název aliance na úvodu je opět čitelný – mezi značkou a jménem chyběla mezera.'],
-    en: ['Dates and numbers are written the English way everywhere.'],
+    version: '1.73.1',
+    sk: [
+      'Hľadanie v návodoch reaguje hneď a text napísaný počas načítania stránky sa už nestratí.',
+      'Názov aliancie na úvode je opäť čitateľný – medzi značkou a menom chýbala medzera.',
+    ],
+    cs: [
+      'Hledání v návodech reaguje hned a text napsaný během načítání stránky se už neztratí.',
+      'Název aliance na úvodu je opět čitelný – mezi značkou a jménem chyběla mezera.',
+    ],
+    en: [
+      'The guide search answers at once and keeps what you type while the page is still loading.',
+      'Dates and numbers are written the English way everywhere.',
+    ],
   },
   {
     date: '2026-12-19',

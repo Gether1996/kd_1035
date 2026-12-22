@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, linkedSignal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { GUIDE_SPECIALTIES, GuideSpecialty, GuideSummary, GuidesApi } from '../../core/guides-api';
 import { GUIDE_CATEGORIES, I18n } from '../../core/i18n/i18n';
@@ -8,6 +8,7 @@ import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { Reveal } from '../../shared/reveal';
 import { fold } from '../../shared/search';
+import { typedEarly } from '../../shared/typed-early';
 import { CommanderFinder } from './commander-finder';
 import { MyCommanders } from './my-commanders';
 
@@ -42,8 +43,13 @@ export class GuideHub {
   protected readonly groups = computed(() =>
     GUIDE_CATEGORIES.map((key) => ({ key, items: this.guides.byCategory(key) })).filter((g) => g.items.length),
   );
-  protected readonly query = computed(() => this.q() ?? '');
-  protected readonly chosen = computed(
+  private readonly typed = typedEarly('guide-search');
+  // set at once, the address follows: a navigation waits for a view transition, on a busy phone for seconds
+  protected readonly query = linkedSignal(() => {
+    const q = this.q() ?? '';
+    return this.typed() || q;
+  });
+  protected readonly chosen = linkedSignal(
     () => new Set((this.typ() ?? '').split(',').filter((s): s is GuideSpecialty => GUIDE_SPECIALTIES.includes(s as GuideSpecialty))),
   );
   /** the specialties some guide has, in the fixed order, with the game's tag */
@@ -77,21 +83,28 @@ export class GuideHub {
   }
 
   protected setQuery(value: string): void {
-    this.navigate({ q: value || null });
+    this.query.set(value);
+    this.navigate();
   }
 
   protected toggle(key: GuideSpecialty): void {
     const chosen = new Set(this.chosen());
     if (chosen.has(key)) chosen.delete(key);
     else chosen.add(key);
-    this.navigate({ typ: GUIDE_SPECIALTIES.filter((s) => chosen.has(s)).join(',') || null });
+    this.chosen.set(chosen);
+    this.navigate();
   }
 
   protected clear(): void {
-    this.navigate({ q: null, typ: null });
+    this.query.set('');
+    this.chosen.set(new Set());
+    this.navigate();
   }
 
-  private navigate(queryParams: Record<string, string | null>): void {
+  /** both, always: a navigation replaces the one still under way */
+  private navigate(): void {
+    const typ = GUIDE_SPECIALTIES.filter((s) => this.chosen().has(s)).join(',');
+    const queryParams = { q: this.query() || null, typ: typ || null };
     void this.router.navigate([], { queryParams, queryParamsHandling: 'merge', replaceUrl: true });
   }
 

@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { fold } from '../../shared/search';
+import { typedEarly } from '../../shared/typed-early';
 import { TERMS, Term, TermGroup } from './terms';
 
 const GROUPS: TermGroup[] = ['kingdom', 'battle', 'account', 'alliance'];
@@ -20,7 +21,7 @@ const GROUPS: TermGroup[] = ['kingdom', 'battle', 'account', 'alliance'];
 export class Glossary {
   protected readonly i18n = inject(I18n);
   protected readonly t = computed(() => this.i18n.t().glossary);
-  protected readonly query = signal('');
+  protected readonly query = linkedSignal(typedEarly('glossary-search'));
 
   protected readonly crumbs = computed(() => [
     { label: this.i18n.t().nav.home, link: this.i18n.path('home') },

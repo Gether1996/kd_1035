@@ -30,6 +30,18 @@ describe('Glossary', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
 
+  it('keeps what was typed into the prerendered field before the page came alive', async () => {
+    const early = Object.assign(document.createElement('input'), { id: 'glossary-search', value: 'tazko' });
+    document.body.prepend(early);
+    try {
+      const { el } = await render('/slovnik');
+      expect(el.querySelector<HTMLInputElement>('#glossary-search')!.value).toBe('tazko');
+      expect(Array.from(el.querySelectorAll('.term'), (t) => t.id)).toEqual(['deads']);
+    } finally {
+      early.remove();
+    }
+  });
+
   it('lists the terms by group and filters them without diacritics', async () => {
     const { fixture, el } = await render('/slovnik');
     expect(el.querySelectorAll('.term').length).toBe(TERMS.length);

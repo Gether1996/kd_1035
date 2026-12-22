@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { I18n } from '../../core/i18n/i18n';
 import { parsePower } from '../../shared/power';
+import { typedEarly } from '../../shared/typed-early';
 
 /**
  * Passport Pages needed to migrate, by account power: [upper limit in millions (inclusive), pages]. Same in
@@ -70,7 +71,7 @@ export class Passports {
     pages,
   }));
 
-  protected readonly text = signal('');
+  protected readonly text = linkedSignal(typedEarly('passports-power'));
   protected readonly t4 = signal(0);
   protected readonly t5 = signal(0);
   protected readonly power = computed(() => parsePower(this.text()));

@@ -13,6 +13,19 @@ describe('passports', () => {
     expect(passportsFor(42_500_000, { t4: 400_000, t5: 100_000 }).pages).toBe(12);
   });
 
+  it('keeps the power typed before the prerendered page came alive', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const early = Object.assign(document.createElement('input'), { id: 'passports-power', value: '42,5' });
+    document.body.prepend(early);
+    try {
+      const fixture = TestBed.createComponent(Passports);
+      fixture.detectChanges();
+      expect((fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('#passports-power')!.value).toBe('42,5');
+    } finally {
+      early.remove();
+    }
+  });
+
   it('shows the pages, the credits and what a little less power would cost', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(Passports);

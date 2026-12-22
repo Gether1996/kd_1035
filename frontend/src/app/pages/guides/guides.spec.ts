@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { GuideHub } from './guide-hub';
 import { GuideList } from './guide-list';
 import { GuidePage } from './guide-page';
@@ -169,6 +169,44 @@ describe('Guide pages', () => {
       await fixture.whenStable();
       expect(found()).toEqual(['/navody/commanderi/pary-pre-jazdu', '/navody/commanderi/garrison']);
       expect([...el.querySelectorAll<HTMLInputElement>('.search__chips input')].map((i) => i.checked)).toEqual([true, true]);
+    });
+
+    describe('typing', () => {
+      const guides = [
+        { ...summary('pary-pre-jazdu', 'commanderi'), title_sk: 'Páry pre jazdu', specialty: 'cavalry', specialty_icon: '/c.webp' },
+        summary('mge', 'eventy'),
+      ];
+      const found = (el: HTMLElement) => [...el.querySelectorAll('.results a.row')].map((a) => a.getAttribute('href'));
+
+      it('shows the matches at once, the address follows', async () => {
+        const el = await open((req) => req.flush(guides));
+        // the router waits for a view transition, on a busy phone for seconds
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockReturnValue(new Promise(() => {}));
+        const field = el.querySelector<HTMLInputElement>('#guide-search')!;
+        field.value = 'jazdu';
+        field.dispatchEvent(new Event('input'));
+        TestBed.tick();
+        expect(found(el)).toEqual(['/navody/commanderi/pary-pre-jazdu']);
+        // a chip clicked before the address caught up keeps the text in it
+        el.querySelector<HTMLInputElement>('.search__chips input')!.click();
+        TestBed.tick();
+        expect(navigate.mock.lastCall?.[1]?.queryParams).toEqual({ q: 'jazdu', typ: 'cavalry' });
+        el.querySelector<HTMLButtonElement>('.results__clear')?.click();
+        TestBed.tick();
+        expect(found(el)).toEqual([]);
+      });
+
+      it('keeps what was typed into the prerendered field before the page came alive', async () => {
+        const early = Object.assign(document.createElement('input'), { id: 'guide-search', value: 'jazdu' });
+        document.body.prepend(early);
+        try {
+          const el = await open((req) => req.flush(guides));
+          expect(el.querySelector<HTMLInputElement>('#guide-search')!.value).toBe('jazdu');
+          expect(found(el)).toEqual(['/navody/commanderi/pary-pre-jazdu']);
+        } finally {
+          early.remove();
+        }
+      });
     });
 
     it('hides the search when the API fails', async () => {
