@@ -36,7 +36,22 @@
       "tag": "LT92",
       "name": "Looney Tunes"
     },
-    "officers": [],
+    "officers": [
+      {
+        "name": "JusTKris",
+        "title_sk": "R5",
+        "title_cs": "R5",
+        "title_en": "R5",
+        "discord_id": "748932387118907473"
+      },
+      {
+        "name": "ᴸᵀStrinkaa",
+        "title_sk": "R5",
+        "title_cs": "R5",
+        "title_en": "R5",
+        "discord_id": "232155862746005504"
+      }
+    ],
     "links": []
   },
   "seo": {

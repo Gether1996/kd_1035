@@ -201,7 +201,7 @@ class InstanceSeedTests(TestCase):
         own = KingdomEvent.objects.create(name_sk='Own', message='Custom', starts_at=datetime(2026, 11, 1, tzinfo=UTC))
         apply_seed()
         self.assertEqual([str(a) for a in Alliance.objects.all()], ['[LT92] Looney Tunes'])
-        self.assertFalse(Officer.objects.exists())
+        self.assertEqual([(o.name, o.title_en) for o in Officer.objects.all()], [('JusTKris', 'R5'), ('ᴸᵀStrinkaa', 'R5')])
         self.assertFalse(SocialLink.objects.filter(url__contains='550189483954751').exists())
         event.refresh_from_db()
         own.refresh_from_db()

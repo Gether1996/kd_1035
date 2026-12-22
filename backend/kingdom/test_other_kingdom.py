@@ -12,7 +12,7 @@ from accounts.hall import forts_payload
 from accounts.notices import over_cap_text
 
 from . import discord, event_templates, events
-from .models import Alliance, EventNotification, EventRun, EventVariant, KingdomEvent
+from .models import Alliance, EventNotification, EventRun, EventVariant, KingdomEvent, Officer
 
 ENGLISH = {
     'id': 'kd2492', 'kd': '2492', 'langs': ['en'], 'defaultLang': 'en', 'timeZone': 'Europe/Bratislava',
@@ -79,8 +79,8 @@ class EnglishKingdomTests(TestCase):
         self.assertRegex(over_cap_text(problem, 'sk'), r'24,5 % \(max [\d,]+ %\)$')
 
 
-class LooneyTunesTagTests(TestCase):
-    """kingdom/0034 fills in the alliance tag of the running KD 2492 – and touches nothing else."""
+class LooneyTunesTests(TestCase):
+    """kingdom/0034 and 0035 fill in the tag and leadership of the running KD 2492 – and touch nothing else."""
 
     def test_only_the_empty_tag_of_looney_tunes(self):
         home = list(Alliance.objects.values_list('tag', 'name'))
@@ -92,3 +92,17 @@ class LooneyTunesTagTests(TestCase):
         edited.refresh_from_db()
         self.assertEqual((empty.tag, edited.tag), ('LT92', 'LTX'))
         self.assertEqual(list(Alliance.objects.exclude(name='Looney Tunes').values_list('tag', 'name')), home)
+
+    def test_the_leadership_only_of_an_alliance_without_one(self):
+        home = set(Officer.objects.values_list('name', flat=True))
+        empty = Alliance.objects.create(tag='LT92', name='Looney Tunes')
+        edited = Alliance.objects.create(tag='LTX', name='Looney Tunes')
+        Officer.objects.create(alliance=edited, name='Somebody', title_sk='R4', title_cs='R4')
+        migration = import_module('kingdom.migrations.0035_looney_tunes_leadership')
+        migration.add_leadership(apps, None)
+        migration.add_leadership(apps, None)
+        self.assertEqual([(o.name, o.title_en, o.discord_id) for o in empty.officers.all()], [
+            ('JusTKris', 'R5', '748932387118907473'), ('ᴸᵀStrinkaa', 'R5', '232155862746005504'),
+        ])  # fmt: skip
+        self.assertEqual([o.name for o in edited.officers.all()], ['Somebody'])
+        self.assertEqual(set(Officer.objects.exclude(alliance__name='Looney Tunes').values_list('name', flat=True)), home)
