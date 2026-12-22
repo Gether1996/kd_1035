@@ -1,12 +1,12 @@
 @let x = t();
 @let k = m();
 @let u = user();
-<!-- the war map behind the whole window (tools/overview/war_map.py) -->
-<div class="ov-backdrop" aria-hidden="true"><div class="ov-backdrop__map"></div></div>
 @if (u) {
   <!-- the account: who, VIP and the game's numbers written down on /ucet (Gether 10. 11. 2026) -->
   <header class="ov-head">
-    <img class="ov-head__avatar" [src]="u.avatar_url" alt="" width="64" height="64" />
+    <!-- the landscape of the design -->
+    <div class="ov-head__art" aria-hidden="true"></div>
+    <span class="ov-frame ov-head__avatar"><img [src]="avatar()" alt="" width="128" height="128" /></span>
     <div class="ov-head__who">
       <h2 class="ov-head__name">
         {{ u.ingame_name || u.name }}
@@ -20,15 +20,15 @@
     </div>
     <dl class="ov-stats">
       <div>
-        <dt>{{ x.power }}</dt>
+        <dt><svg appIcon="swords"></svg>{{ x.power }}</dt>
         <dd>{{ u.power != null ? short(u.power * 1_000_000) : '–' }}</dd>
       </div>
       <div>
-        <dt>{{ x.kp }}</dt>
+        <dt><svg appIcon="skull"></svg>{{ x.kp }}</dt>
         <dd>{{ u.kill_points != null ? short(u.kill_points) : '–' }}</dd>
       </div>
       <div>
-        <dt>{{ x.acclaim }}</dt>
+        <dt><svg appIcon="trophy"></svg>{{ x.acclaim }}</dt>
         <dd>{{ u.highest_acclaim != null ? short(u.highest_acclaim) : '–' }}</dd>
       </div>
     </dl>
@@ -36,6 +36,17 @@
       {{ updated() || x.notUpdated }}
       <a [routerLink]="i18n.path('account')" fragment="game-stats">{{ x.edit }}</a>
     </p>
+    @if (trophies().length) {
+      <ul class="ov-trophies" [attr.aria-label]="x.trophies.title">
+        @for (trophy of trophies(); track trophy.key) {
+          <li class="ov-trophy ov-trophy--{{ trophy.key }}">
+            <svg [appIcon]="trophy.icon"></svg>
+            <span class="ov-trophy__count">{{ trophy.count }}</span>&ngsp;
+            <span class="ov-trophy__label">{{ trophy.label }}</span>
+          </li>
+        }
+      </ul>
+    }
   </header>
 }
 
@@ -46,17 +57,67 @@
 } @else if (!columns().length) {
   <p class="ov-state">{{ x.empty }}</p>
 } @else {
+  <!-- the show cabinet: the commanders with expertise, the best items (Gether 22. 12. 2026) -->
+  @if (experts().length || pieces().length) {
+    <div class="ov-cabinet">
+      @if (experts().length) {
+        <section class="ov-shelf" aria-labelledby="ov-experts" appReveal>
+          <h3 class="ov-shelf__title" id="ov-experts">{{ x.commanders }}</h3>
+          <ul class="ov-shelf__row">
+            @for (cmd of experts(); track cmd.name) {
+              <li class="ov-expert">
+                <span class="ov-frame">
+                  @if (cmd.src) {
+                    <img [src]="cmd.src" alt="" width="96" height="96" loading="lazy" />
+                  } @else {
+                    <span class="ov-frame__text" aria-hidden="true">{{ initials(cmd.name) }}</span>
+                  }
+                </span>
+                <span class="ov-shelf__name">{{ cmd.name }}</span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+      @if (pieces().length) {
+        <section class="ov-shelf ov-shelf--gear" aria-labelledby="ov-pieces" [appReveal]="80">
+          <h3 class="ov-shelf__title" id="ov-pieces">{{ x.pieces }}</h3>
+          <ul class="ov-shelf__row">
+            @for (p of pieces(); track p.item.id) {
+              <li class="ov-piece">
+                <span class="ov-piece__stand">
+                  <span class="ov-piece__tile"><img [src]="p.item.icon" alt="" width="96" height="96" loading="lazy" /></span>
+                  @if (p.crit) {
+                    <img class="ov-piece__crit" src="/static/guides/crit/{{ p.crit }}.webp" [alt]="k.build.crit" [title]="k.build.crit" width="96" height="96" />
+                  }
+                  @if (p.iconic) {
+                    <span class="ov-piece__iconic" role="img" [attr.aria-label]="k.build.iconic + ' ' + p.numeral" [title]="k.build.iconic + ' ' + p.numeral">{{ p.numeral }}</span>
+                  }
+                </span>
+                <span class="ov-shelf__name">{{ p.item.name }}</span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  }
+
   <!-- every march as a column, as many side by side as fit (Gether: "kľudne aj 7 marchov vedľa seba") -->
   <ol class="ov-marches" [style.--count]="columns().length" [attr.aria-label]="x.marches">
     @for (c of columns(); track c.march.id) {
       @let mr = c.march;
-      <li class="ov-march">
+      <li class="ov-march" [attr.data-troop]="mr.kind || null" [appReveal]="($index % 7) * 70">
         <div class="ov-march__heads">
           @for (cmd of c.commanders; track $index) {
             @if (cmd.src) {
-              <img class="ov-face" [class.ov-face--second]="$index" [src]="cmd.src" alt="" width="96" height="96" loading="lazy" />
+              <span class="ov-frame ov-face" [class.ov-face--second]="$index">
+                <img [src]="cmd.src" alt="" width="96" height="96" loading="lazy" />
+              </span>
             } @else {
-              <span class="ov-face ov-face--text" [class.ov-face--second]="$index" aria-hidden="true">{{ initials(cmd.name) }}</span>
+              <span class="ov-frame ov-face" [class.ov-face--second]="$index" aria-hidden="true">
+                <span class="ov-frame__text">{{ initials(cmd.name) }}</span>
+              </span>
             }
           }
           @if (mr.kind) {
@@ -66,12 +127,13 @@
         <h3 class="ov-march__names">
           @for (cmd of c.commanders; track $index) {
             <span [class.ov-primary]="!$index" [class.ov-secondary]="$index">
-              {{ cmd.name }}
+              {{ cmd.lead }}<span class="ov-last">{{ cmd.last }}
               @if (cmd.skills === '5555') {
                 <span class="ov-expertise" role="img" [attr.aria-label]="k.skills.expertise" [title]="k.skills.expertise"><svg appIcon="crown"></svg></span>
               } @else if (cmd.skills) {
                 <span class="ov-skills" [title]="k.skills.title">{{ cmd.skills }}</span>
               }
+              </span>
             </span>
           } @empty {
             <span class="ov-secondary">–</span>
@@ -118,6 +180,8 @@
                 }
                 <span class="ov-bonuses__label">{{ s.label }}</span>
                 <span class="ov-bonuses__value">+{{ s.value }}%</span>
+                <!-- how close to the cap of the game; full = gold -->
+                <span class="ov-bonuses__bar" [class.is-max]="s.max" aria-hidden="true"><span [style.--fill]="s.fill"></span></span>
               </li>
             }
           </ul>

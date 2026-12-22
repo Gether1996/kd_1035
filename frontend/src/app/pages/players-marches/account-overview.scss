@@ -1,99 +1,139 @@
 // "Prehľad účtu" on /marche – the account on top, the marches as columns like the game's overview
 
 :host {
-  position: relative;
-  isolation: isolate;
+  // metal in the design's accent: --gold-gradient is the buttons' colour and red in Jade, where a full bar must not
+  // look like a mistake
+  --gilt: linear-gradient(180deg, var(--gold-100), var(--gold-400) 55%, var(--gold-600));
   display: grid;
-  gap: 22px;
+  gap: 18px;
 }
 
-// a war map on the commander's table behind the overview (Gether 10. 11. 2026: "pekné pozadie … nie moc
-// distracting"): the full width of the window from just above the tabs to the footer, fading in under the page's
-// header and out before the footer; the map itself stays put in the window while the marches scroll over it
-.ov-backdrop {
-  position: absolute;
-  top: -80px;
-  bottom: -96px;
-  left: 50%;
-  z-index: -1;
-  width: 100vw;
-  translate: -50% 0;
-  overflow: clip;
-  background: var(--bg);
-  mask-image: linear-gradient(transparent, #000 200px, #000 calc(100% - 240px), transparent);
-  // it reaches over the tabs above the overview: clicks go through to them (Gether 11. 11. 2026: "po kliknutí sa
-  // neviem dostať na ostatné záložky")
-  pointer-events: none;
-}
-
-.ov-backdrop__map {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  background: url('/img/overview/war-map.svg') center / cover no-repeat;
-}
+// ---------------------------------------------------------------- the banner: who, the numbers, the trophies
 
 .ov-head {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 12px 16px;
-  padding: 16px 18px;
+  gap: 14px 18px;
+  padding: clamp(18px, 2.4vw, 32px) clamp(14px, 2.4vw, 36px) 0;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
-  background: var(--card-bg);
+  background: var(--bg-raised);
 
   @media (min-width: 900px) {
     grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 28px;
+  }
+}
+
+// the landscape of the design's page headers, darker where the text is
+.ov-head__art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    var(--art-mid) 50% 62% / cover no-repeat,
+    var(--art-far) 50% 62% / cover no-repeat,
+    var(--art-page-sky) 50% 40% / cover no-repeat;
+
+  // the landmark of the design – the castle, the hall, the pagoda – between the name and the numbers
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 60px;
+    background: var(--art-castle) var(--art-castle-x) 52% / 800px auto no-repeat;
+    mask-image: linear-gradient(90deg, transparent 28%, #000 40%, #000 58%, transparent 70%);
+
+    @media (max-width: 1199px) {
+      display: none;
+    }
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(transparent 20%, rgba(var(--ink-rgb), 0.86) 82%),
+      linear-gradient(90deg, rgba(var(--ink-rgb), 0.78), rgba(var(--ink-rgb), 0.2) 50%, rgba(var(--ink-rgb), 0.78));
+  }
+}
+
+// a portrait in the frame of the design (--portrait-shape in designs.scss)
+.ov-frame {
+  position: relative;
+  display: grid;
+  aspect-ratio: 1;
+  padding: 3px;
+  background: var(--gilt);
+  clip-path: var(--portrait-shape);
+
+  img,
+  .ov-frame__text {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    background: var(--bg-raised);
+    clip-path: var(--portrait-shape);
+    object-fit: cover;
+  }
+
+  .ov-frame__text {
+    display: grid;
+    place-items: center;
+    color: var(--gold-300);
+    font: 700 1.25rem / 1 var(--font-display);
   }
 }
 
 .ov-head__avatar {
-  width: 64px;
-  height: 64px;
-  border: 2px solid var(--gold-400);
-  border-radius: 50%;
-  object-fit: cover;
+  width: clamp(76px, 9vw, 128px);
+  padding: 4px;
 }
 
 .ov-head__name {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 12px;
+  gap: 6px 14px;
   margin: 0;
-  font: 700 1.375rem / 1.2 var(--font-display);
+  font: 700 clamp(1.5rem, 1.1rem + 1.8vw, 2.75rem) / 1.1 var(--font-display);
   color: var(--gold-100);
   overflow-wrap: anywhere;
 }
 
 .ov-head__discord {
-  margin: 2px 0 0;
-  font-size: 0.875rem;
+  margin: 4px 0 0;
   color: var(--text-dim);
 }
 
 .ov-vip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 2px 10px;
-  border: 1px solid var(--gold-400);
+  gap: 6px;
+  padding: 5px 14px;
   border-radius: var(--radius-pill);
-  color: var(--gold-300);
-  font: 700 0.8125rem / 1.4 var(--font-body);
+  background: var(--gilt);
+  color: var(--bg);
+  font: 700 0.9375rem / 1.2 var(--font-body);
   letter-spacing: 0.06em;
+  white-space: nowrap;
 
   .icon {
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
   }
 }
 
 .ov-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 8px clamp(12px, 2.6vw, 44px);
   grid-column: 1 / -1;
   margin: 0;
 
@@ -103,21 +143,42 @@
 
   div {
     display: grid;
-    gap: 2px;
+    align-content: start;
+    gap: 4px;
   }
 
   dt {
-    font-size: 0.75rem;
-    letter-spacing: 0.1em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-dim);
+
+    .icon {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      color: var(--gold-300);
+    }
+
+    // a phone: three numbers in a row, the icons would push the labels onto more lines
+    @media (max-width: 599px) {
+      letter-spacing: 0.02em;
+
+      .icon {
+        display: none;
+      }
+    }
   }
 
   dd {
     margin: 0;
-    font: 700 1.25rem / 1.2 var(--font-body);
-    color: var(--gold-100);
-    font-variant-numeric: tabular-nums;
+    font: 700 clamp(1.625rem, 1.1rem + 2vw, 3rem) / 1.05 var(--font-display);
+    color: var(--gold-300);
+    font-variant-numeric: lining-nums tabular-nums;
+    white-space: nowrap;
   }
 }
 
@@ -130,6 +191,240 @@
   a {
     margin-left: 8px;
     color: var(--gold-300);
+  }
+}
+
+// the numbers of the whole account along the bottom edge of the banner
+.ov-trophies {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  margin: 4px calc(-1 * clamp(14px, 2.4vw, 36px)) 0;
+  padding: 0;
+  border-top: 1px solid var(--line-strong);
+  background: rgba(var(--ink-rgb), 0.55);
+  list-style: none;
+}
+
+.ov-trophy {
+  --tone: var(--gold-300);
+  flex: 1 1 18%;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: center;
+  column-gap: 10px;
+  padding: 14px 10px;
+  // the lines between them; the first of every row hides its own behind the edge
+  margin-left: -1px;
+  border-left: 1px solid var(--line);
+
+  .icon {
+    grid-row: span 2;
+    width: 28px;
+    height: 28px;
+    color: var(--tone);
+  }
+
+  @media (max-width: 599px) {
+    flex-basis: 33%;
+    padding: 12px 4px;
+    column-gap: 8px;
+
+    .icon {
+      width: 22px;
+      height: 22px;
+    }
+  }
+}
+
+.ov-trophy--legendary {
+  --tone: var(--rarity-legendary);
+}
+
+.ov-trophy--crit {
+  --tone: var(--red-300);
+}
+
+.ov-trophy--gold {
+  --tone: var(--insc-gold);
+}
+
+.ov-trophy__count {
+  font: 700 1.625rem / 1 var(--font-display);
+  color: var(--text);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.ov-trophy__label {
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  color: var(--text-dim);
+}
+
+// ---------------------------------------------------------------- the show cabinet: commanders and the best items
+
+.ov-cabinet {
+  display: grid;
+  gap: 14px;
+
+  // both on one row: the commanders as wide as they need (up to a half), the items the rest
+  @media (min-width: 1200px) {
+    display: flex;
+  }
+}
+
+.ov-shelf {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 18px clamp(12px, 1.6vw, 24px) 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card-bg);
+}
+
+.ov-shelf--gear {
+  flex: 1 1 0;
+}
+
+.ov-shelf:not(.ov-shelf--gear):not(:last-child) {
+  @media (min-width: 1200px) {
+    max-width: 48%;
+  }
+}
+
+// alone (no items clicked together yet): the full width
+.ov-shelf:only-child {
+  flex-grow: 1;
+}
+
+.ov-shelf__title {
+  margin: 0 0 16px;
+  font: 700 1.125rem / 1.2 var(--font-display);
+  color: var(--gold-100);
+  text-align: center;
+}
+
+.ov-shelf__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 12px;
+
+  @media (max-width: 599px) {
+    column-gap: 8px;
+  }
+
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ov-expert,
+.ov-piece {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  width: 92px;
+  text-align: center;
+
+  // a phone: four in a row
+  @media (max-width: 599px) {
+    width: calc((100% - 3 * 8px) / 4);
+  }
+
+  // three on the smallest ones: "Conqueror" would break in the middle
+  @media (max-width: 359px) {
+    width: calc((100% - 2 * 8px) / 3);
+  }
+}
+
+// … and two rows of the items
+.ov-piece:nth-child(n + 9) {
+  @media (max-width: 599px) {
+    display: none;
+  }
+}
+
+.ov-piece:nth-child(n + 7) {
+  @media (max-width: 359px) {
+    display: none;
+  }
+}
+
+.ov-expert .ov-frame {
+  width: min(100%, 84px);
+  transition: translate 0.35s var(--ease-out);
+}
+
+.ov-shelf__name {
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+
+// a legendary item on its diamond, like on the equipment screen of the game but bigger
+.ov-piece__stand {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  transition: translate 0.35s var(--ease-out);
+}
+
+.ov-piece__tile {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--rarity-legendary);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    background: linear-gradient(180deg, var(--bg-raised) 25%, color-mix(in srgb, var(--rarity-legendary) 42%, var(--bg-raised)));
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  }
+
+  img {
+    position: relative;
+    width: 60%;
+    height: 60%;
+    object-fit: contain;
+  }
+}
+
+.ov-piece__crit {
+  position: absolute;
+  right: 12%;
+  bottom: 12%;
+  width: 24%;
+  height: 24%;
+}
+
+.ov-piece__iconic {
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 18px;
+  padding: 0 6px;
+  translate: -50% 0;
+  border-radius: 3px;
+  background: var(--gilt);
+  color: var(--bg);
+  font: 700 0.75rem / 1 var(--font-display);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ov-expert:hover .ov-frame,
+  .ov-piece:hover .ov-piece__stand {
+    translate: 0 -5px;
   }
 }
 
@@ -168,66 +463,113 @@
 // six parts – faces, names, equipment, inscriptions, formation, bonuses – each a row shared with the other columns of
 // the grid's row (subgrid): the formation and the bonuses sit on one line whether a march has 4 or 8 inscriptions
 // (Gether 11. 11. 2026: "nech je to zarovnané všetko vždy tak isto")
+// the march in the colour of its troops: the band on top, the light behind the commanders, the bars
 .ov-march {
+  --troop: var(--gold-400);
+  position: relative;
+  overflow: hidden;
   display: grid;
   grid-row: span 6;
   grid-template-rows: subgrid;
   justify-items: center;
-  row-gap: 12px;
+  row-gap: 14px;
   min-width: 0;
-  padding: 14px 8px 16px;
-  border: 1px solid var(--line);
+  padding: 0 8px 18px;
+  border: 1px solid color-mix(in srgb, var(--troop) 34%, transparent);
+  border-top: 3px solid var(--troop);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(180deg, rgba(var(--panel-hi-rgb), 0.86), rgba(var(--panel-lo-rgb), 0.9));
+  text-align: center;
 
   @media (min-width: 600px) {
-    padding: 16px 12px 18px;
+    padding: 0 14px 20px;
   }
-  border-radius: var(--radius-sm);
-  background: var(--card-bg);
-  text-align: center;
+
+  &[data-troop='infantry'] {
+    --troop: var(--troop-infantry);
+  }
+
+  &[data-troop='cavalry'] {
+    --troop: var(--troop-cavalry);
+  }
+
+  &[data-troop='archer'] {
+    --troop: var(--troop-archer);
+  }
+
+  &[data-troop='engineering'] {
+    --troop: var(--troop-engineering);
+  }
 }
 
+// the stage of the commanders: the full width of the card
 .ov-march__heads {
   position: relative;
-  width: 84px;
-  height: 72px;
+  justify-self: stretch;
+  height: 134px;
+  margin: 0 -8px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--troop) 30%, transparent), transparent);
+
+  @media (min-width: 600px) {
+    height: 150px;
+    margin: 0 -14px;
+  }
 }
 
+// the primary commander big in the middle, the secondary one over their shoulder
 .ov-face {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 64px;
-  height: 64px;
-  border: 2px solid var(--gold-400);
-  border-radius: 12px;
-  background: var(--bg-raised);
-  object-fit: cover;
+  bottom: 0;
+  left: 50%;
+  width: 92px;
+  margin-left: -62px;
+  background: color-mix(in srgb, var(--troop) 80%, var(--text));
+  transition: translate 0.45s var(--ease-out);
+
+  @media (min-width: 600px) {
+    width: 108px;
+    margin-left: -72px;
+  }
 }
 
 .ov-face--second {
-  top: auto;
-  right: 0;
-  bottom: 0;
-  left: auto;
-  width: 40px;
-  height: 40px;
-  border-width: 1px;
-  border-radius: 9px;
+  bottom: -4px;
+  z-index: 1;
+  width: 54px;
+  margin-left: 8px;
+  padding: 2px;
+
+  @media (min-width: 600px) {
+    width: 64px;
+    margin-left: 14px;
+  }
 }
 
-.ov-face--text {
-  display: grid;
-  place-items: center;
-  color: var(--gold-300);
-  font: 700 1rem / 1 var(--font-display);
+// alone on the stage: right in the middle
+.ov-face:first-child:nth-last-child(-n + 2):not(:has(+ .ov-face--second)) {
+  margin-left: -46px;
+
+  @media (min-width: 600px) {
+    margin-left: -54px;
+  }
 }
 
 .ov-march__kind {
   position: absolute;
-  top: -6px;
-  right: 2px;
-  width: 24px;
-  height: 24px;
+  top: 8px;
+  left: 8px;
+  width: 30px;
+  height: 30px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ov-march:hover .ov-face {
+    translate: -4px 0;
+  }
+
+  .ov-march:hover .ov-face--second {
+    translate: 6px 0;
+  }
 }
 
 .ov-march__names {
@@ -235,12 +577,16 @@
   display: grid;
   gap: 2px;
   margin: 0;
-  font: 400 0.9375rem / 1.25 var(--font-body);
+  font: 400 1rem / 1.25 var(--font-body);
 }
 
 .ov-primary {
-  font-weight: 700;
-  color: var(--text);
+  font: 700 1.125rem / 1.2 var(--font-display);
+  color: var(--gold-100);
+
+  @media (max-width: 599px) {
+    font-size: 1rem;
+  }
 }
 
 .ov-secondary {
@@ -249,6 +595,10 @@
 }
 
 // right after the name, not under it
+.ov-last {
+  white-space: nowrap;
+}
+
 .ov-expertise {
   display: inline-flex;
   margin-left: 3px;
@@ -269,7 +619,7 @@
 
 .ov-gear {
   align-self: start;
-  width: min(100%, 170px);
+  width: min(100%, 196px);
 }
 
 .ov-gear--loading {
@@ -297,53 +647,95 @@
 
 .ov-formation {
   align-self: center;
-  min-height: 22px;
+  min-height: 34px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
-  font-size: 0.8125rem;
-  color: var(--text-dim);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--text);
 }
 
 .ov-formation__icon {
-  width: 22px;
-  height: 22px;
+  width: 32px;
+  height: 32px;
 }
 
 .ov-bonuses {
   align-self: start;
   justify-self: stretch;
   display: grid;
-  gap: 3px;
+  gap: 9px;
   width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 
   li {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 6px;
+    gap: 4px 6px;
   }
 }
 
 .ov-bonuses__icon {
-  flex: none;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 
 .ov-bonuses__label {
-  flex: 1 1 auto;
-  min-width: 0;
   text-align: left;
   color: var(--text-dim);
 }
 
 .ov-bonuses__value {
-  color: var(--gold-300);
-  font-weight: 600;
+  color: var(--text);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+.ov-bonuses__bar {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--dim-rgb), 0.18);
+
+  > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--troop);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.9s var(--ease-out) 0.35s;
+  }
+
+  &.is-max > span {
+    background: var(--gilt);
+  }
+}
+
+.ov-march.is-visible .ov-bonuses__bar > span {
+  transform: scaleX(var(--fill));
+}
+
+.ov-bonuses li:has(.is-max) .ov-bonuses__value {
+  color: var(--gold-300);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ov-bonuses__bar > span {
+    transform: scaleX(var(--fill));
+    transition: none;
+  }
+
+  .ov-expert .ov-frame,
+  .ov-piece__stand,
+  .ov-face {
+    transition: none;
+  }
 }

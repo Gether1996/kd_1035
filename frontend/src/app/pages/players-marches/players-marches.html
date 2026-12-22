@@ -31,6 +31,10 @@
       <button type="button" [attr.aria-pressed]="account()" (click)="showTab('ucet')">{{ p.tabs.account }}</button>
       <button type="button" [attr.aria-pressed]="!mine() && !account()" (click)="showTab('hraci')">{{ p.tabs.all }}</button>
     </div>
+    @if (account() || mine()) {
+      <!-- the design's map behind the whole window (tools/overview) -->
+      <div class="backdrop" [class.is-quiet]="mine()" aria-hidden="true"><div class="backdrop__map"></div></div>
+    }
     @if (account()) {
       <app-account-overview />
     } @else if (mine()) {

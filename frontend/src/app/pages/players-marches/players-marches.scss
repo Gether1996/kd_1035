@@ -20,6 +20,39 @@
 .content.is-marches {
   width: min(100% - 2 * var(--gutter), 92%, 2200px);
   max-width: none;
+  position: relative;
+  isolation: isolate;
+}
+
+// the map of the design behind the player's own marches and account (Gether 10. 11. 2026: "pekné pozadie … nie moc
+// distracting"; one per design since 22. 12. 2026): the full width of the window from just above the tabs to the footer,
+// fading in under the page's header and out before the footer; the map itself stays put in the window while the
+// marches scroll over it
+.backdrop {
+  position: absolute;
+  top: -40px;
+  bottom: 0;
+  left: 50%;
+  z-index: -1;
+  width: 100vw;
+  translate: -50% 0;
+  overflow: clip;
+  background: var(--bg);
+  mask-image: linear-gradient(transparent, #000 200px, #000 calc(100% - 200px), transparent);
+  // it reaches over the tabs: clicks go through to them (Gether 11. 11. 2026)
+  pointer-events: none;
+}
+
+.backdrop__map {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  background: var(--art-map) center / cover no-repeat;
+
+  // the cards of the own marches are translucent and full of text
+  .is-quiet & {
+    opacity: 0.4;
+  }
 }
 
 // the player's own marches: cards as wide as the players' ones

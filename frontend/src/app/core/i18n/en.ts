@@ -619,6 +619,10 @@ export const en: Dict = {
       power: 'Power',
       kp: 'Kill points',
       acclaim: 'Highest acclaim',
+      // the showcase (Gether 22. 12. 2026): the numbers of the whole account and its best commanders and items
+      trophies: { title: 'Trophies', expertise: 'Expertise', legendary: 'Legendary', iconic: 'Iconic', crit: 'Crit', gold: 'Gold inscriptions' },
+      commanders: 'Expertise commanders',
+      pieces: 'Best pieces',
       updated: 'Data from {date}',
       notUpdated: 'Add your VIP, kill points and highest acclaim on My account.',
       edit: 'Edit data',

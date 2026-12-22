@@ -18,16 +18,19 @@ export interface Change {
 export const CHANGES: Change[] = [
   {
     date: '2026-12-22',
-    version: '1.73.1',
+    version: '1.74.0',
     sk: [
+      'Prehľad účtu je vitrína: tvoje čísla, commanderi s expertise, najlepšie kúsky výbavy a marche vo farbách jednotiek s bonusmi armamentov k maximu.',
       'Hľadanie v návodoch reaguje hneď a text napísaný počas načítania stránky sa už nestratí.',
       'Názov aliancie na úvode je opäť čitateľný – medzi značkou a menom chýbala medzera.',
     ],
     cs: [
+      'Přehled účtu je vitrína: tvoje čísla, commandeři s expertise, nejlepší kousky výbavy a marche v barvách jednotek s bonusy armamentů k maximu.',
       'Hledání v návodech reaguje hned a text napsaný během načítání stránky se už neztratí.',
       'Název aliance na úvodu je opět čitelný – mezi značkou a jménem chyběla mezera.',
     ],
     en: [
+      'The account overview is a showcase now: your numbers, expertise commanders, best pieces of equipment and marches in the colours of their troops, with armament bonuses shown against their cap.',
       'The guide search answers at once and keeps what you type while the page is still loading.',
       'Dates and numbers are written the English way everywhere.',
     ],

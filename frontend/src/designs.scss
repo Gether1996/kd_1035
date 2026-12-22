@@ -34,6 +34,8 @@
   --art-far: url('#{$path}/hero/far.svg');
   --art-mid: url('#{$path}/hero/mid.svg');
   --art-castle: url('#{$path}/hero/castle.svg');
+  // the landmark in the middle of an 800 px wide castle layer (the banner of the account overview)
+  --art-castle-x: 50%;
   --art-near: url('#{$path}/hero/near.svg');
   --art-night-far: url('#{$path}/scenery/far.svg');
   --art-night-near: url('#{$path}/scenery/near.svg');
@@ -89,6 +91,11 @@
   --rarity-elite: var(--insc-blue);
   --rarity-advanced: #74c98d;
   --rarity-common: #8a97ad;
+  // the troops in the colours of their tags in the game (marchIcon in core/kvk-api.ts); the rest of the marches: gold
+  --troop-infantry: #5aa2ff;
+  --troop-cavalry: #62c27e;
+  --troop-archer: #f0685c;
+  --troop-engineering: #d8a45c;
 
   // "1035" and "Kingdom" in the hero, the crest (shared/logo.ts) and the alliance's banner
   --hero-number: linear-gradient(180deg, #fff3cf 8%, #ffd97a 40%, #f0b23a 66%, #a86f1f 100%);
@@ -108,11 +115,15 @@
   --radius: 16px;
   --radius-sm: 10px;
   --radius-pill: 999px;
+  // the frame of the portraits on the account overview (a clip-path)
+  --portrait-shape: inset(0 round 20%);
 
   @include derived;
   @include art('/img');
 
   // the Hall of Fame (pages/hall): the arena behind it, the banners, the stones of the zero, the wood
+  // the map behind the account overview on /marche (tools/overview)
+  --art-map: url('/img/overview/war-map.svg');
   --hall-arena: url('/img/hall/tournament.svg');
   --hall-zero: url('/img/hall/tournament-grave.svg');
   --hall-mascots: url('/img/hall/tournament-circus.svg');
@@ -207,6 +218,8 @@
   --page-veil: 0.25;
 
   // the Hall of Fame (pages/hall): the arena behind it, the banners, the stones of the zero, the wood
+  --portrait-shape: polygon(50% 0, 100% 16%, 100% 78%, 50% 100%, 0 78%, 0 16%);
+  --art-map: url('/img/designs/fjord/map.svg');
   --hall-arena: url('/img/designs/fjord/hall/arena.svg');
   --hall-zero: url('/img/designs/fjord/hall/zero.svg');
   --hall-mascots: url('/img/designs/fjord/hall/mascots.svg');
@@ -290,6 +303,8 @@
   --page-veil: 0.42;
 
   // the Hall of Fame (pages/hall): the arena behind it, the banners, the stones of the zero, the wood
+  --portrait-shape: inset(0 round 50% 50% 14% 14% / 42% 42% 14% 14%);
+  --art-map: url('/img/designs/oasis/map.svg');
   --hall-arena: url('/img/designs/oasis/hall/arena.svg');
   --hall-zero: url('/img/designs/oasis/hall/zero.svg');
   --hall-mascots: url('/img/designs/oasis/hall/mascots.svg');
@@ -374,6 +389,9 @@
   --page-veil: 0.5;
 
   // the Hall of Fame (pages/hall): the arena behind it, the banners, the stones of the zero, the wood
+  --portrait-shape: inset(0 round 4px);
+  --art-castle-x: calc(50% - 160px);
+  --art-map: url('/img/designs/jade/map.svg');
   --hall-arena: url('/img/designs/jade/hall/arena.svg');
   --hall-zero: url('/img/designs/jade/hall/zero.svg');
   --hall-mascots: url('/img/designs/jade/hall/mascots.svg');
@@ -456,6 +474,9 @@
   --page-veil: 0.25;
 
   // the Hall of Fame (pages/hall): the arena behind it, the banners, the stones of the zero, the wood
+  --portrait-shape: polygon(16% 0, 100% 0, 100% 84%, 84% 100%, 0 100%, 0 16%);
+  --art-castle-x: calc(50% - 160px);
+  --art-map: url('/img/designs/siege/map.svg');
   --hall-arena: url('/img/designs/siege/hall/arena.svg');
   --hall-zero: url('/img/designs/siege/hall/zero.svg');
   --hall-mascots: url('/img/designs/siege/hall/mascots.svg');

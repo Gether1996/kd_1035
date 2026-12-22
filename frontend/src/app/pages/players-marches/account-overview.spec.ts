@@ -112,9 +112,10 @@ describe('AccountOverview – "Prehľad účtu" on /marche (Gether 10. 11. 2026)
     const [first, second] = columns;
     expect(text(first.querySelector('.ov-march__names'))).toBe('Attila Takeda Shingen 5511');
     expect(first.querySelector('.ov-expertise')).not.toBeNull();
-    expect(first.querySelector<HTMLImageElement>('.ov-face')!.getAttribute('src')).toBe('/static/attila.webp');
+    expect(first.querySelector<HTMLImageElement>('.ov-face img')!.getAttribute('src')).toBe('/static/attila.webp');
     // the commander without a portrait: initials
-    expect(text(first.querySelector('.ov-face--text'))).toBe('TS');
+    expect(text(first.querySelector('.ov-face--second .ov-frame__text'))).toBe('TS');
+    expect(first.getAttribute('data-troop')).toBe('cavalry');
     expect(first.querySelector('app-gear-grid')).not.toBeNull();
     expect(Array.from(first.querySelectorAll('.ov-inscs .insc'), (i) => [text(i), i.className])).toEqual([
       ['Thrasher', 'insc insc--special'],
@@ -135,6 +136,43 @@ describe('AccountOverview – "Prehľad účtu" on /marche (Gether 10. 11. 2026)
     expect(second.querySelector('.ov-inscs .insc')).toBeNull();
     expect(text(second.querySelector('.ov-formation'))).toBe('');
     for (const column of columns) expect(column.children.length).toBe(6);
+  });
+
+  it('the showcase: the numbers of the whole account, the commanders with expertise once, the best items first (Gether 22. 12. 2026)', async () => {
+    const setup = render({ ...USER, avatar_url: 'https://cdn.discordapp.com/avatars/1/a.png?size=64' }, [
+      march(1, 1, {
+        gear: { weapon: { item: 'sacred-dominion', crit: false, iconic: 2 } },
+        formation: 'delta',
+        inscriptions: ['delta-emblem-relentless', 'delta-scroll-thrasher'],
+      }),
+      march(2, 2, { gear: { weapon: { item: 'sacred-dominion', crit: true, iconic: 5 } }, secondary_skills: '5555' }),
+    ]);
+    await load(setup);
+    const { el } = setup;
+    expect(Array.from(el.querySelectorAll('.ov-trophy'), text)).toEqual(['2 Expertise', '2 Legendary', '2 Iconic', '1 Crit', '1 Zlaté inscriptions']);
+    expect(Array.from(el.querySelectorAll('.ov-expert .ov-shelf__name'), text)).toEqual(['Attila', 'Takeda Shingen']);
+    // the same item in two marches: once, the more awakened one, with its crit
+    expect(el.querySelectorAll('.ov-piece').length).toBe(1);
+    expect(text(el.querySelector('.ov-piece__iconic'))).toBe('V');
+    expect(el.querySelector('.ov-piece__crit')!.getAttribute('src')).toBe('/static/guides/crit/cavalry.webp');
+    // Discord's avatar in a size for the big frame
+    expect(el.querySelector('.ov-head__avatar img')!.getAttribute('src')).toBe('https://cdn.discordapp.com/avatars/1/a.png?size=256');
+  });
+
+  it('nothing to show off yet: no empty numbers, no empty shelves', async () => {
+    const setup = render(USER, [march(1, 1, { primary_skills: '5511' })]);
+    await load(setup);
+    expect(setup.el.querySelector('.ov-trophies')).toBeNull();
+    expect(setup.el.querySelector('.ov-cabinet')).toBeNull();
+    expect(setup.el.querySelectorAll('.ov-march').length).toBe(1);
+  });
+
+  it('a bonus as a bar towards its cap: 14 % ATK, DEF and HP, 8 % All DMG', async () => {
+    const setup = render(USER, [march(1, 1, { attack: 7, defense: 14, health: 20, damage: 8 })]);
+    await load(setup);
+    const bars = Array.from(setup.el.querySelectorAll('.ov-bonuses__bar'));
+    expect(bars.map((b) => (b.firstElementChild as HTMLElement).style.getPropertyValue('--fill'))).toEqual(['0.5', '1', '1', '1']);
+    expect(bars.map((b) => b.classList.contains('is-max'))).toEqual([false, true, true, true]);
   });
 
   it('says so when the marches do not load', async () => {
