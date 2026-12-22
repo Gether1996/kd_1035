@@ -55,6 +55,11 @@ describe('TermsGate', () => {
     const cancel = new Event('cancel', { cancelable: true });
     dialog.dispatchEvent(cancel);
     expect(cancel.defaultPrevented).toBe(true);
+    expect(dialog.getAttribute('closedby')).toBe('none');
+    // a browser that closes it all the same (a second Esc): it opens again
+    dialog.close();
+    dialog.dispatchEvent(new Event('close'));
+    expect(dialog.open).toBe(true);
 
     el.querySelector<HTMLButtonElement>('.gate__actions .pill-btn')!.click();
     const req = http.expectOne('/api/auth/terms/');

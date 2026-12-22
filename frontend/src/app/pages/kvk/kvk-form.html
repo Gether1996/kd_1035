@@ -18,9 +18,17 @@
         autocomplete="off"
         required
         [value]="ingameName()"
+        [readOnly]="nameLocked()"
         [attr.aria-invalid]="formError() === 'name' || null"
+        [attr.aria-describedby]="nameLocked() ? 'kvk-name-hint' : null"
         (input)="ingameName.set(nameInput.value)"
       />
+      @if (nameLocked()) {
+        <!-- the name is the login of a player without Discord: it changes on /ucet -->
+        <p class="field__hint" id="kvk-name-hint">
+          {{ i18n.t().account.local.loginName }} <a [routerLink]="i18n.path('account')">{{ i18n.t().account.title }}</a>
+        </p>
+      }
     </div>
 
     <!-- rally and garrison are two sign-ups, each with its own army (Gether 11. 10. 2026) -->

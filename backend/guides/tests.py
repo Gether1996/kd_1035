@@ -452,6 +452,20 @@ class AdminAutoUpdateTests(TestCase):
         self.save(html_sk='<p>c</p>')  # ticking the box in the same save keeps it on
         self.assertTrue(self.guide.auto_update)
 
+    def test_a_field_the_next_sync_restores_warns(self):
+        for change in ({'order': 3}, {'category': 'eventy'}, {'specialty': 'archer'}, {'slug': 'set-2'}):
+            with self.subTest(change=change), mock.patch('guides.admin.messages.warning') as warning:
+                self.save(**change)
+                warning.assert_called_once()
+                self.assertIn('aktualizovať automaticky', warning.call_args.args[1])
+                self.assertTrue(self.guide.auto_update)
+                self.save()  # back
+        with mock.patch('guides.admin.messages.warning') as warning:
+            self.save()  # nothing changed
+            self.save(order=3, html_sk='<p>b</p>')  # a hand edit: the guide is no longer updated
+        warning.assert_not_called()
+        self.assertFalse(self.guide.auto_update)
+
 
 class SiteStatusTests(TestCase):
     def test_reports_the_meta_check_or_a_newer_guide_change(self):
@@ -631,6 +645,12 @@ class MarchCommanderTests(TestCase):
         # every commander of our guides is listed (Gonzalo de Cordoba is missing on rokstats)
         self.assertLessEqual({c['name'] for c in commander_index.commander_index()}, set(items))
         self.assertTrue(items['Gonzalo de Cordoba']['pick'])
+
+    def test_a_hidden_or_hand_edited_siege_guide_keeps_its_commanders_pickable(self):
+        for change in ({'is_published': False}, {'is_published': True, 'auto_update': False}):
+            Guide.objects.filter(slug='pary-pre-siege').update(**change)
+            picked = {item['name'] for item in roster.march_commanders() if item['pick']}
+            self.assertLessEqual({'Gonzalo de Cordoba', 'Gajah Mada'}, picked)
 
     def test_api_gives_the_troop_and_the_meta_rank_of_every_commander(self):
         items = {item['name']: item for item in self.client.get('/api/commanders/marches/').json()}

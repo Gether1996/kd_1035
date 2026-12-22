@@ -203,6 +203,35 @@ describe('Reminders on /pripomienky', () => {
     expect(tiles(el).map((tile) => text(tile.querySelector('.tile__name')))).toEqual(['Silk Road']);
   });
 
+  it('a reminder that could not be saved does not stay in the overview', async () => {
+    const { fixture, el } = await render();
+    tiles(el)[2].click();
+    await fixture.whenStable();
+    const dialog = el.querySelector('dialog')!;
+    dialog.querySelector<HTMLInputElement>('.switch')!.click();
+    await fixture.whenStable();
+    http.expectOne('/api/me/reminders/2/').flush('down', { status: 502, statusText: 'Bad Gateway' });
+    await new Promise((done) => setTimeout(done));
+    await fixture.whenStable();
+    expect(dialog.querySelector<HTMLInputElement>('.switch')!.checked).toBe(false);
+    expect(dialog.querySelector('.picker__state.is-error')).not.toBeNull();
+    expect(mine(el).map((row) => text(row.querySelector('.mine__name')))).toEqual(['20 GH', 'Silk Road']);
+    expect(text(tiles(el)[2].querySelector('.tile__action'))).toBe('Nastaviť');
+  });
+
+  it('an English name is searched and reaches the dialog (KD 2492)', async () => {
+    const cavalry = event(5, { name_sk: 'MGE – Jazda', name_en: 'MGE – Cavalry' });
+    const { fixture, el } = await render({ ...SETTINGS, events: [...SETTINGS.events, cavalry] });
+    const search = el.querySelector<HTMLInputElement>('.tools__search input')!;
+    search.value = 'cavalry';
+    search.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(tiles(el).length).toBe(1);
+    tiles(el)[0].click();
+    const page = fixture.componentInstance as unknown as { dialogItem(): { name_en?: string } };
+    expect(page.dialogItem().name_en).toBe('MGE – Cavalry');
+  });
+
   it('one switch for the Discord messages from the bot; off warns the player', async () => {
     const { fixture, el } = await render();
     const toggle = el.querySelector<HTMLInputElement>('#remind-discord')!;
@@ -331,14 +360,29 @@ describe('Reminders on /pripomienky', () => {
     expect(el.querySelector('app-alarms')).toBeNull();
     expect(text(el.querySelector('.discord__state'))).toContain('DISCORD_WEBHOOK_URL');
 
-    // the first times of an event ping @everyone; Zrušiť switches the channel off
-    const page = fixture.componentInstance as unknown as {
-      saveChannel(id: number, offsets: number[]): Promise<unknown>;
+    // the first times of an event ping @everyone, a time added later leaves the ping as it is
+    const answered = async () => {
+      await new Promise((done) => setTimeout(done)); // the answer passes through a few awaits
+      await fixture.whenStable();
     };
-    void page.saveChannel(2, [10]);
+    tiles(el)[1].click();
+    await fixture.whenStable();
+    const dialog = el.querySelector('dialog')!;
+    dialog.querySelector<HTMLInputElement>('.picker__head .switch')!.click();
     const put = http.expectOne('/api/events/channel/2/');
     expect([put.request.method, put.request.body]).toEqual(['PUT', { offsets: [10], everyone: true }]);
     put.flush({});
+    await answered();
+    expect(dialog.querySelector<HTMLInputElement>('.everyone .switch')!.checked).toBe(true);
+    dialog.querySelectorAll<HTMLInputElement>('.chip input')[1].click();
+    const more = http.expectOne('/api/events/channel/2/');
+    expect(more.request.body).toEqual({ offsets: [60, 10] });
+    more.flush({});
+    await answered();
+    dialog.querySelector<HTMLButtonElement>('.modal__close')!.click();
+    await fixture.whenStable();
+
+    // Zrušiť switches the channel off
     (el.querySelector('.icon-btn--stop') as HTMLButtonElement).click();
     const stop = http.expectOne('/api/events/channel/1/');
     expect(stop.request.method).toBe('DELETE');

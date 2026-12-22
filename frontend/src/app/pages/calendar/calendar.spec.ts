@@ -384,6 +384,30 @@ describe('Calendar', () => {
     expect(dialog()).toBeNull();
   });
 
+  it('a link followed on the calendar itself (the header search) opens the month of its run', async () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    await render({ login_enabled: false, user: null });
+    el().querySelector<HTMLButtonElement>('.toolbar__controls .round-btn:last-child')!.click();
+    TestBed.tick();
+    http.expectOne((req) => req.url === '/api/events/').flush({ ...DATA, occurrences: [], irregular: [] });
+    await settle();
+    await fixture.whenStable();
+    expect(el().querySelector('.toolbar__title')?.textContent).toContain('november 2026');
+
+    fixture.componentRef.setInput('event', '2');
+    fixture.componentRef.setInput('on', '2026-10-08');
+    await settle();
+    const events = http.expectOne((req) => req.url === '/api/events/');
+    expect(events.request.params.get('from')).toBe('2026-09-27');
+    events.flush(DATA);
+    await settle();
+    await fixture.whenStable();
+    expect(el().querySelector('.toolbar__title')?.textContent).toContain('október 2026');
+    expect(dialog()?.textContent).toContain('MGE – Jazda');
+    // the address already names this run
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
   it('says when the month has no events', async () => {
     await render(
       { login_enabled: false, user: null },

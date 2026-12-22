@@ -440,6 +440,12 @@
   @media (max-width: 420px) {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  // --text-mute is too faint on the lighter panel
+  .ct__sub,
+  dt {
+    color: var(--text-dim);
+  }
 }
 
 .ct__detail-icon {

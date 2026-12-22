@@ -31,6 +31,10 @@ def _content_edited(form) -> bool:
     return any(normalize(form.initial.get(f)) != normalize(form.cleaned_data.get(f)) for f in fields)
 
 
+# set by the meta modules like the content, but changing them does not stop the updates (guides/meta/sync.py)
+META_FIELDS = {'category', 'specialty', 'slug', 'order'}
+
+
 class GuideImageInline(admin.TabularInline):
     model = GuideImage
     extra = 1
@@ -86,6 +90,13 @@ class GuideAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
         if change and obj.auto_update and 'auto_update' not in form.changed_data and _content_edited(form):
             obj.auto_update = False
             messages.info(request, 'Návod bol upravený ručne, automatická aktualizácia mety je preň vypnutá.')
+        elif change and obj.auto_update and META_FIELDS & set(form.changed_data):
+            messages.warning(
+                request,
+                f'Návod „{obj.title_sk}“: kategóriu, špecializáciu, adresu a poradie nastavuje automatická aktualizácia '
+                'mety. Pri ďalšom štarte webu sa vrátia pôvodné (pri zmenenej adrese sa tento návod skryje a vznikne '
+                'nový na pôvodnej). Ak majú ostať tvoje, vypni „aktualizovať automaticky“.',
+            )
         super().save_model(request, obj, form, change)
 
     @admin.display(description='Náhľad (po uložení)')

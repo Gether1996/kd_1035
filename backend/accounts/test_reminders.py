@@ -447,7 +447,7 @@ class MessageTests(TestCase):
             czech = reminders.discord_message(self.event, start, 'cs')['embeds'][0]
         self.assertEqual(embed['title'], 'Ruiny')
         self.assertIn('Začiatok: sobota 10. októbra 2026 o 20:00 (o 1 h)', embed['description'])
-        self.assertIn('Začátek: sobota 10. října 2026 v 20:00 (za 1 h)', czech['description'])
+        self.assertIn('Začátek: sobota 10. října 2026 ve 20:00 (za 1 h)', czech['description'])
         self.assertNotIn('<t:', embed['description'] + czech['description'])
         self.assertIn('[Zmeniť pripomienky](https://kd1035.test/pripomienky)', embed['description'])
         self.assertEqual(

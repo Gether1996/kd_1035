@@ -53,9 +53,3 @@ export function toInstant(date: string, time: string, zone: string): string | nu
   ms = guess - offset(ms, zone);
   return new Date(ms).toISOString().replace('.000Z', 'Z');
 }
-
-/** YYYY-MM-DD `days` days after `date`. */
-export function shiftDate(date: string, days: number): string {
-  const [y, m, d] = date.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
-}

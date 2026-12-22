@@ -15,35 +15,29 @@
     </header>
 
     <div class="grid">
-      <div class="field">
-        <label class="field__label" for="ev-name-sk">{{ a.nameSk }}</label>
-        <input
-          id="ev-name-sk"
-          class="input"
-          maxlength="80"
-          required
-          [value]="nameSk()"
-          [attr.aria-invalid]="!!error('name_sk') || null"
-          [attr.aria-describedby]="error('name_sk') ? 'ev-name-sk-error' : null"
-          (input)="nameSk.set($any($event.target).value)"
-        />
-        @if (error('name_sk'); as e) {
-          <p class="field__error" id="ev-name-sk-error">{{ e }}</p>
-        }
-      </div>
-      <div class="field">
-        <label class="field__label" for="ev-name-cs">{{ a.nameCs }}</label>
-        <input
-          id="ev-name-cs"
-          class="input"
-          maxlength="80"
-          [placeholder]="nameSk()"
-          [value]="nameCs()"
-          aria-describedby="ev-name-cs-hint"
-          (input)="nameCs.set($any($event.target).value)"
-        />
-        <p class="field__hint" id="ev-name-cs-hint">{{ a.nameCsHint }}</p>
-      </div>
+      @for (lang of langs(); track lang) {
+        @let field = nameKey(lang);
+        @let main = lang === mainLang();
+        <div class="field">
+          <label class="field__label" [for]="'ev-name-' + lang">{{ nameLabel(lang) }}</label>
+          <input
+            [id]="'ev-name-' + lang"
+            class="input"
+            maxlength="80"
+            [required]="main"
+            [attr.placeholder]="main ? null : name()"
+            [value]="names()[lang]"
+            [attr.aria-invalid]="!!error(field) || null"
+            [attr.aria-describedby]="error(field) ? 'ev-name-' + lang + '-error' : main ? null : 'ev-name-' + lang + '-hint'"
+            (input)="setName(lang, $any($event.target).value)"
+          />
+          @if (error(field); as e) {
+            <p class="field__error" [id]="'ev-name-' + lang + '-error'">{{ e }}</p>
+          } @else if (!main) {
+            <p class="field__hint" [id]="'ev-name-' + lang + '-hint'">{{ a.nameCsHint }}</p>
+          }
+        </div>
+      }
     </div>
 
     <fieldset class="field">

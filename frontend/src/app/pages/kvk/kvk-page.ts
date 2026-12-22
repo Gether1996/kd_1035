@@ -81,26 +81,23 @@ const QUERY: Record<Tab, string | null> = { mine: null, list: 'prihlasky' };
           </div>
         }
         <!-- only the reviewers have the list – a player with ?tab=prihlasky gets the own sign-up -->
-        @switch (!(s.reviewer || s.superuser) ? 'mine' : s.player || tab() !== 'mine' ? tab() : 'list') {
-          @case ('mine') {
-            @if (s.approved) {
-              <app-kvk-form [state]="s" (changed)="reloadSignups()" />
-            } @else {
-              <!-- a new player waits for the superadmin (Gether 12. 10. 2026) -->
-              <app-pending-approval />
-            }
-          }
-          @case ('list') {
-            <app-kvk-signups
-              [data]="signups"
-              [superuser]="s.superuser"
-              [online]="online()"
-              [focus]="focus()"
-              [scrollToFocus]="!back"
-              [canEvaluate]="auth.canEvaluate()"
-              (changed)="reloadSignups()"
-            />
-          }
+        @if (s.approved && ownOpened()) {
+          <!-- hidden under the list, not removed: what was saved last and what is not saved yet live in the form -->
+          <app-kvk-form [hidden]="view() !== 'mine'" [state]="s" (changed)="reloadSignups()" />
+        } @else if (view() === 'mine') {
+          <!-- a new player waits for the superadmin (Gether 12. 10. 2026) -->
+          <app-pending-approval />
+        }
+        @if (view() === 'list') {
+          <app-kvk-signups
+            [data]="signups"
+            [superuser]="s.superuser"
+            [online]="online()"
+            [focus]="focus()"
+            [scrollToFocus]="!back"
+            [canEvaluate]="auth.canEvaluate()"
+            (changed)="reloadAll()"
+          />
         }
       } @else {
         <div class="placeholder" aria-hidden="true"></div>
@@ -138,7 +135,17 @@ export class KvkPage {
   protected readonly signups = this.api.signups(() => this.canReview());
   /** the tab of the address; a click sets it at once and writes the address after it */
   protected readonly tab = linkedSignal<Tab>(() => (this.tabQuery() === QUERY.list ? 'list' : 'mine'));
-  /** the own sign-up's form – only on its tab */
+  /** the tab shown: a player who is not a reviewer has only the own one, a reviewer without a player only the list */
+  protected readonly view = computed<Tab>(() => {
+    if (!this.canReview()) return 'mine';
+    return this.state.value()?.player ? this.tab() : 'list';
+  });
+  /** the own tab was open – from then on its form stays on the page */
+  protected readonly ownOpened = linkedSignal<boolean, boolean>({
+    source: () => this.state.hasValue() && this.view() === 'mine',
+    computation: (now, previous) => now || !!previous?.value,
+  });
+  /** the own sign-up's form, also while the list hides it */
   private readonly form = viewChild(KvkForm);
   protected readonly focus = computed(() => {
     const id = Number(this.hrac());
@@ -174,7 +181,7 @@ export class KvkPage {
     void this.router.navigate([], { queryParams: { tab: QUERY[tab] }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
-  /** for the route's leave guard: the form on screen has nothing unsaved, or the player agrees to drop it */
+  /** for the route's leave guard: the form (hidden under the list too) has nothing unsaved, or the player agrees to drop it */
   canLeave(): boolean {
     return this.form()?.canLeave() ?? true;
   }
@@ -182,5 +189,11 @@ export class KvkPage {
   /** a sign-up changed: the reviewers' list asks again (the form keeps its own state) */
   protected reloadSignups(): void {
     if (this.canReview()) this.signups.reload();
+  }
+
+  /** the superuser withdrew a sign-up in the list – maybe their own, so the form's state asks again too */
+  protected reloadAll(): void {
+    this.reloadSignups();
+    this.state.reload();
   }
 }

@@ -132,11 +132,13 @@ def render(event: KingdomEvent, occurrence: datetime, at: datetime | None = None
     end = clock(occurrence + timedelta(minutes=event.duration_minutes)) if event.duration_minutes else ''
     lang = site.default_lang()
     text = event.message
-    if text.strip() in STANDARD_MESSAGES.values():
+    # "začína v stredu …" in the standard sentence; a text Gether wrote keeps the plain "streda …"
+    standard = text.strip() in STANDARD_MESSAGES.values()
+    if standard:
         text = STANDARD_MESSAGES[lang]
     for key, value in {
         '{name}': site.localized(event, 'name', lang),
-        '{start}': when(occurrence, lang),
+        '{start}': when(occurrence, lang, in_sentence=standard),
         '{relative}': until(occurrence, at or timezone.now(), lang),
         '{end}': end,
     }.items():
@@ -191,7 +193,7 @@ def notification_for(event: KingdomEvent, start, offset: int, at=None) -> EventN
         event=event,
         occurrence_start=start,
         offset_minutes=offset,
-        title=event.name_sk,
+        title=site.localized(event, 'name', site.default_lang()),
         message=render(event, start, at or send_time(start, offset)),
         send_at=send_time(start, offset),
         event_start=start,

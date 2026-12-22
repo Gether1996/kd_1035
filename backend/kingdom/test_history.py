@@ -82,6 +82,10 @@ class EventDateHistoryTests(TestCase):
         summary = history.summary(self.silk)
         self.assertEqual((summary['every_days'], summary['guess']), (28, '2026-10-09T18:00:00Z'))
         now.return_value = utc(2026, 10, 12)
+        # 20:00 in Bratislava also after the clocks went back on 25. 10.
+        self.assertEqual(history.summary(self.silk)['guess'], '2026-11-06T19:00:00Z')
+        # a game event keeps its UTC hour
+        self.silk.time_basis = KingdomEvent.TimeBasis.UTC
         self.assertEqual(history.summary(self.silk)['guess'], '2026-11-06T18:00:00Z')
 
     def test_the_calendar_editor_gets_it_for_irregular_events_only(self, _now):

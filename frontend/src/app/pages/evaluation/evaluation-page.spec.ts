@@ -457,6 +457,52 @@ describe('EvaluationPage', () => {
     field('Anna').dispatchEvent(new Event('change'));
     expect(http.match('/api/evaluation/players/1/')).toEqual([]);
     expect(field('Anna').value).toBe('0,001');
+    // an explicit 0 is 0 %, not a dash
+    field('Anna').value = '0';
+    field('Anna').dispatchEvent(new Event('change'));
+    await tick(fixture);
+    expect(done('Anna').querySelector('.ev-done__value')?.textContent?.trim()).toBe('0 %');
+    // refused by the server: the number and its % go back, and the same number can be sent again
+    http.expectOne('/api/evaluation/players/1/').flush({}, { status: 400, statusText: 'Bad Request' });
+    await tick(fixture);
+    await tick(fixture);
+    expect(field('Anna').value).toBe('0,001');
+    expect(el.querySelector('.ev-note--error')?.textContent?.trim()).toBe('Zmenu sa nepodarilo uložiť. Skús to znova.');
+    field('Anna').value = '0';
+    field('Anna').dispatchEvent(new Event('change'));
+    expect(http.expectOne('/api/evaluation/players/1/').request.body).toEqual({ current_acclaim: 0 });
+  });
+
+  it('reports the pasted power only once it is saved, a refused list stays in the box', async () => {
+    const p = { ingame_name: '', avatar_url: '', approved: true, t4: false, marches: [], power: null };
+    const fixture = await open(SUPERUSER, undefined, [{ ...p, id: 1, name: 'Anna' }]);
+    const http = TestBed.inject(HttpTestingController);
+    const el = fixture.nativeElement as HTMLElement;
+    button(fixture, 'Vyplniť power všetkým').click();
+    await tick(fixture);
+    const box = el.querySelector<HTMLTextAreaElement>('#ev-bulk-text')!;
+    const result = () => el.querySelector('.ev-bulk [role=status]')?.textContent?.trim();
+    const list = 'Anna 60\nNikto 50';
+    box.value = list;
+
+    button(fixture, 'Uložiť power').click();
+    await tick(fixture);
+    expect(result()).toBe('');
+    http.expectOne('/api/evaluation/players/').flush({}, { status: 400, statusText: 'Bad Request' });
+    await tick(fixture);
+    await tick(fixture);
+    expect([result(), box.value]).toEqual(['', list]);
+    expect(el.querySelector('.ev-note--error')?.textContent?.trim()).toBe('Zmenu sa nepodarilo uložiť. Skús to znova.');
+
+    button(fixture, 'Uložiť power').click();
+    const req = http.expectOne('/api/evaluation/players/');
+    expect(req.request.body).toEqual({ players: [{ id: 1, power: 60 }] });
+    req.flush({ players: [{ id: 1, power: 60, t4: false, acclaim_bonus: 0, missed_last: false }] });
+    await tick(fixture);
+    await tick(fixture);
+    expect(result()).toMatch(/^Uložené: 1\. Nenájdení: /);
+    expect(box.value).toBe('Nikto 50');
+    expect(el.querySelector('.ev-note--error')?.textContent?.trim()).toBe('');
   });
 
   it('never asks on the server', () => {
@@ -509,6 +555,9 @@ describe('EvaluationPage', () => {
       expect(row.classList).toContain('is-focus');
       expect(el.querySelector('#ev-player-1')?.classList).not.toContain('is-open');
       expect(scroll.mock.calls).toEqual([['ev-player-2']]);
+      // the detail spans the whole table
+      const columns = el.querySelectorAll('.ev-scroll--results thead th').length;
+      expect(el.querySelector<HTMLTableCellElement>('#ev-detail-2 > td')!.colSpan).toBe(columns);
       // the detail links to the player's marches – what the visitor sees there, /marche decides
       const link = el.querySelector<HTMLAnchorElement>('#ev-detail-2 a[href^="/marche"]')!;
       expect(link.getAttribute('href')).toBe('/marche?hrac=2');

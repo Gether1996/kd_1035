@@ -98,7 +98,7 @@ export class Reminders {
     const found = this.events().filter(
       (event) =>
         (filter === 'all' || (filter === 'irregular') === event.irregular) &&
-        (!query || fold(`${event.name_sk} ${event.name_cs}`).includes(query)),
+        (!query || fold(`${event.name_sk} ${event.name_cs} ${event.name_en ?? ''}`).includes(query)),
     );
     return [...found.filter((event) => event.irregular), ...found.filter((event) => !event.irregular)];
   });
@@ -126,6 +126,7 @@ export class Reminders {
       id: event.id,
       name_sk: event.name_sk,
       name_cs: event.name_cs,
+      name_en: event.name_en,
       icon: event.icon,
       offered: event.offered,
       guide: null,
@@ -148,11 +149,21 @@ export class Reminders {
       : { kind: 'player', event: this.selected(), noChannel: this.noChannel() },
   );
 
+  /** the events with messages in the channel as the server knows them (`chosen` is ahead of it while a save runs) */
+  private readonly inChannel = linkedSignal<ReadonlySet<number>>(
+    () => new Set((this.settings()?.events ?? []).filter((event) => event.offsets?.length).map((event) => event.id)),
+  );
   /** the channel's times; an event switched on for the first time pings @everyone (Gether: "s @everyone značkou") */
-  private readonly saveChannel = (id: number, offsets: number[]) => {
-    const first = offsets.length > 0 && !this.chosen().get(id)?.length;
+  private readonly saveChannel = async (id: number, offsets: number[]): Promise<void> => {
+    const first = offsets.length > 0 && !this.inChannel().has(id);
     if (first) this.everyone.update((map) => new Map(map).set(id, true));
-    return this.api.setChannel(id, offsets, first || undefined);
+    await this.api.setChannel(id, offsets, first || undefined);
+    this.inChannel.update((ids) => {
+      const next = new Set(ids);
+      if (offsets.length) next.add(id);
+      else next.delete(id);
+      return next;
+    });
   };
   protected readonly now = signal(new Date());
   /** the tile or line that opened the dialog gets the focus back */
@@ -264,7 +275,7 @@ export class Reminders {
     this.stopping.update((ids) => new Set(ids).add(event.id));
     this.stopFailed.set(false);
     try {
-      await (this.channel() ? this.api.setChannel(event.id, []) : this.api.setOffsets(event.id, []));
+      await (this.channel() ? this.saveChannel(event.id, []) : this.api.setOffsets(event.id, []));
       this.changed(event.id, null);
     } catch {
       this.stopFailed.set(true);

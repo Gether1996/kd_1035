@@ -1,6 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
-import { Injectable, PLATFORM_ID, computed, inject } from '@angular/core';
+import { Injectable, PLATFORM_ID, computed, effect, inject, signal, untracked } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { I18n, Lang } from './i18n/i18n';
 
@@ -91,7 +91,13 @@ export class Auth {
   readonly ready = computed(() => this.me.hasValue() || !!this.me.error());
   readonly failed = computed(() => !!this.me.error());
   readonly enabled = computed(() => this.me.hasValue() && this.me.value().login_enabled);
-  readonly user = computed(() => (this.me.hasValue() ? this.me.value().user : null));
+  /** a language picked in the header before the first answer – it wins over the profile's until that is saved */
+  private readonly picked = signal<Lang | null>(null);
+  readonly user = computed(() => {
+    const user = this.me.hasValue() ? this.me.value().user : null;
+    const picked = this.picked();
+    return user?.lang && picked ? { ...user, lang: picked } : user;
+  });
   readonly discordLogin = computed(() => this.me.hasValue() && !!this.me.value().discord_login);
   readonly signupOpen = computed(() => this.me.hasValue() && this.me.value().signup_open !== false);
   /** signed in without an in-game name yet – the header shows a red "!" and the account page asks for it
@@ -121,6 +127,17 @@ export class Auth {
     const user = this.user();
     return !!user && (!!user.evaluation_settings || !!user.evaluation_overview || !!user.reviewer || user.is_superuser);
   });
+
+  constructor() {
+    // a language picked while loading goes to the profile once the player is known (nothing for a visitor)
+    effect(() => {
+      const picked = this.picked();
+      if (!picked || !this.ready()) return;
+      const saved = this.me.hasValue() ? this.me.value().user?.lang : undefined;
+      if (!saved || saved === picked) this.picked.set(null);
+      else untracked(() => this.patchLang(picked));
+    });
+  }
 
   /** Full navigation to Discord; afterwards the player comes back to `next` (the current page by default). */
   loginUrl(next = this.i18n.switchPath(this.i18n.lang())): string {
@@ -189,11 +206,23 @@ export class Auth {
 
   /** The language switch in the header saves the profile language too, else the next visit would load the page again
    * in the old one. Without waiting: the page has switched already, a failure leaves the old profile language.
-   * Nothing for a visitor, an account without a player (the admin signed in with the password) or the same language. */
+   * Nothing for a visitor, an account without a player (the admin signed in with the password) or the same language.
+   * Before the first answer it waits: the old profile language would switch the page back (App). */
   followLang(lang: Lang): void {
+    if (!this.ready()) return this.picked.set(lang);
     const current = this.user()?.lang;
     if (!current || current === lang) return;
-    this.http.patch<Me>('/api/auth/me/', { lang }).subscribe({ next: (me) => this.me.set(me), error: () => undefined });
+    this.patchLang(lang);
+  }
+
+  private patchLang(lang: Lang): void {
+    this.http.patch<Me>('/api/auth/me/', { lang }).subscribe({
+      next: (me) => {
+        this.me.set(me);
+        this.picked.set(null);
+      },
+      error: () => this.picked.set(null),
+    });
   }
 
   /** The player's current power in millions (null clears it) – the KvK evaluation counts with it. */

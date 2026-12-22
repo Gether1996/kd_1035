@@ -3,6 +3,7 @@ from datetime import timedelta
 from decimal import Decimal
 from unittest import mock
 
+from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.db import connection
 from django.test import Client, TestCase, override_settings
@@ -12,7 +13,7 @@ from django.utils import timezone
 from guides.models import CommanderFormation, CommanderPair
 
 from . import discord_bot, notices
-from .models import March, MarchNotice
+from .models import March, MarchNotice, Player
 from .reminders import DiscordPaused
 from .test_reminders import make_player
 
@@ -250,6 +251,25 @@ class MarchNoticeTests(RedMarches):
         March.objects.filter(player=self.nelly, position=1).update(secondary='')
         self.assertTrue(self.admin.get('/api/marches/notices/').json()['players'][0]['muted'])
         self.assertEqual(self.post({'players': [self.nelly.pk]}).json(), {'queued': 0})
+
+    def test_an_unapproved_or_blocked_player_is_neither_listed_nor_told(self):
+        """nobody sees an un-approved player's marches, and /marche would not let them in to fix them"""
+        for off, on in (
+            (lambda: Player.objects.filter(pk=self.nelly.pk).update(approved=False),
+             lambda: Player.objects.filter(pk=self.nelly.pk).update(approved=True)),
+            (lambda: User.objects.filter(pk=self.nelly.user_id).update(is_active=False),
+             lambda: User.objects.filter(pk=self.nelly.user_id).update(is_active=True)),
+        ):  # fmt: skip
+            MarchNotice.objects.all().delete()
+            self.assertEqual(self.post({'players': [self.nelly.pk]}).json(), {'queued': 1})
+            off()
+            with mock.patch.object(discord_bot, 'send_dm') as send:
+                self.assertEqual(notices.send_march_notices(), 0)
+            send.assert_not_called()
+            self.assertEqual(MarchNotice.objects.get().state, 'skipped')
+            self.assertEqual(self.admin.get('/api/marches/notices/').json()['players'], [])
+            self.assertEqual(self.post({'players': [self.nelly.pk]}).json(), {'queued': 0})
+            on()
 
     def test_blocked_dms_fail_discord_down_waits(self):
         self.post({'players': [self.nelly.pk]})

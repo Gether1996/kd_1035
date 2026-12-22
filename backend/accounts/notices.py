@@ -29,7 +29,7 @@ from config import site
 from guides.armory import armory, piece_name
 
 from . import discord_bot
-from .models import MarchNotice, Player
+from .models import APPROVED, MarchNotice, Player
 from .pair_check import ARMAMENT_CAPS, PROBLEMS, march_checker
 from .reminders import GOLD, DiscordPaused
 
@@ -268,7 +268,8 @@ def message(player: Player, problems: list[dict]) -> dict:
 def players_with_problems() -> list[tuple[Player, list[dict]]]:
     check = march_checker()
     players = (
-        Player.objects.filter(user__is_active=True, marches__isnull=False)
+        # nobody sees the marches of an un-approved player, and they could not fix them
+        Player.objects.filter(APPROVED, user__is_active=True, marches__isnull=False)
         .distinct()
         .prefetch_related('marches')
         .order_by('ingame_name', 'global_name', 'username')
@@ -336,9 +337,9 @@ def queue(ids: list[int], by) -> int:
 
 def send_march_notices(now: datetime | None = None) -> int:
     """The worker: the waiting messages, PER_TICK a tick. Each is claimed in one UPDATE first (a second worker never
-    sends it too); the marches are checked again – fixed meanwhile = skipped, else the message as they are now.
-    Discord rate limiting or down: the claim is released and DiscordPaused stops the round. Returns how many were
-    sent."""
+    sends it too); the player and the marches are checked again – fixed meanwhile = skipped, else the message as they
+    are now. Discord rate limiting or down: the claim is released and DiscordPaused stops the round. Returns how many
+    were sent."""
     now = now or timezone.now()
     MarchNotice.objects.filter(created_at__lt=now - KEEP).delete()
     for stuck in MarchNotice.objects.filter(state=MarchNotice.State.PENDING, claimed_at__lt=now - STUCK):
@@ -349,12 +350,14 @@ def send_march_notices(now: datetime | None = None) -> int:
     sent = 0
     check = march_checker()
     waiting = MarchNotice.objects.filter(state=MarchNotice.State.PENDING, claimed_at__isnull=True).order_by('created_at')
-    for notice in waiting.select_related('player')[:PER_TICK]:
+    for notice in waiting.select_related('player__user')[:PER_TICK]:
         if not MarchNotice.objects.filter(pk=notice.pk, claimed_at__isnull=True).update(claimed_at=now):
             continue  # another worker took it
         player = notice.player
         problems = problems_of(player, check)
-        if not problems or not player.remind_discord:
+        # un-approved or blocked since it was queued: /marche would not let them in
+        allowed = player.may_post and player.user.is_active
+        if not problems or not player.remind_discord or not allowed:
             notice.state = MarchNotice.State.SKIPPED
             notice.save(update_fields=['state'])
             continue

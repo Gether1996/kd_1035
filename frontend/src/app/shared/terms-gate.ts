@@ -16,14 +16,16 @@ import { I18n } from '../core/i18n/i18n';
  * After signing in with Discord the player agrees to the terms of use once per version (Gether 12. 10. 2026: a
  * recorded agreement instead of a link in the footer only). The server saves the version and the time and refuses
  * marches and KvK sign-ups until then. A modal that only "Súhlasím" or signing out closes; it steps aside on the terms
- * and privacy pages, so the player can read them first. No cookie banner: the site sets only the cookies it needs.
+ * and privacy pages, so the player can read them first. closedby="none": Esc and the back gesture of Android do not
+ * close it; a browser without it may close it past `cancel` (a second Esc), then it opens again. No cookie banner:
+ * the site sets only the cookies it needs.
  */
 @Component({
   selector: 'app-terms-gate',
   imports: [RouterLink],
   template: `
     @let g = i18n.t().termsGate;
-    <dialog #dialog class="modal" autofocus tabindex="-1" aria-labelledby="terms-gate-title" aria-describedby="terms-gate-text" (cancel)="$event.preventDefault()">
+    <dialog #dialog class="modal" autofocus tabindex="-1" aria-labelledby="terms-gate-title" aria-describedby="terms-gate-text" closedby="none" (cancel)="$event.preventDefault()" (close)="show()">
       <div class="modal__body">
         <header class="modal__head">
           <div class="modal__heading">
@@ -102,10 +104,15 @@ export class TermsGate {
 
   constructor() {
     effect(() => {
-      const dialog = this.dialog().nativeElement;
-      if (this.asking() && !dialog.open) dialog.showModal();
-      else if (!this.asking() && dialog.open) dialog.close();
+      if (this.asking()) this.show();
+      else if (this.dialog().nativeElement.open) this.dialog().nativeElement.close();
     });
+  }
+
+  /** opens the dialog while the player has not agreed – also when the browser closed it on its own */
+  protected show(): void {
+    const dialog = this.dialog().nativeElement;
+    if (this.asking() && !dialog.open) dialog.showModal();
   }
 
   protected async accept(): Promise<void> {

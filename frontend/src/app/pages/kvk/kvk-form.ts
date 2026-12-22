@@ -6,6 +6,7 @@ import {
   ElementRef,
   Injector,
   PLATFORM_ID,
+  WritableSignal,
   afterNextRender,
   computed,
   effect,
@@ -52,6 +53,24 @@ const keyOf = (role: KvkRole, slot: Slot): Key => `${role}-${slot}`;
 
 const perKey = <T,>(make: (key: Key) => T): PerKey<T> =>
   Object.fromEntries(KEYS.map((key) => [key, make(key)])) as PerKey<T>;
+
+/** the player's saved sign-ups */
+type Saved = PerKey<KvkSignup | null>;
+
+/**
+ * Which form's input the form of `key` goes on with once the saved sign-ups changed: the one of the same sign-up (the
+ * second one moves up when the first goes), or the same new form – a new second one becomes the first when the first is
+ * withdrawn. null = it starts anew: just saved, or its sign-up is gone.
+ */
+const inputFrom = (key: Key, now: Saved, was: Saved): Key | null => {
+  const signup = now[key];
+  if (signup) return KEYS.find((k) => was[k]?.id === signup.id) ?? null;
+  const role = key.split('-')[0] as KvkRole;
+  const [first, second] = [keyOf(role, 1), keyOf(role, 2)];
+  if (key === second) return now[first] && !was[second] ? second : null;
+  if (!was[first]) return first;
+  return was[second] ? null : second;
+};
 
 /** what a form would send, comparable: the note trimmed and the online times in the form's order, as saving does */
 const sent = (army: ArmyDraft, note: string, budget: KvkBudget | '', online: KvkOnline[]) =>
@@ -112,25 +131,30 @@ export class KvkForm {
   protected readonly portraits = computed(() => new Map(this.commanders().map((c) => [c.name, c.icon])));
 
   /** the player's sign-ups – the forms start from them */
-  protected readonly signups = linkedSignal<PerKey<KvkSignup | null>>(() => {
+  protected readonly signups = linkedSignal<Saved>(() => {
     const all = this.state().signups;
     return perKey((key) => all.find((s) => keyOf(s.role, s.slot ?? 1) === key) ?? null);
   });
-  protected readonly ingameName = linkedSignal(() => this.state().ingame_name);
-  protected readonly notes = linkedSignal(() => perKey((key) => this.signups()[key]?.note ?? ''));
-  protected readonly armies = linkedSignal(() => perKey((key) => armyDraft(this.signups()[key])));
+  // a computed first: the state asked again with the same name keeps what is typed
+  private readonly savedName = computed(() => this.state().ingame_name);
+  protected readonly ingameName = linkedSignal(this.savedName);
+  /** a player without Discord signs in with the name – the server changes it on /ucet only */
+  protected readonly nameLocked = computed(() => !!this.auth.user()?.local);
+  protected readonly notes = this.perForm((key, saved) => saved[key]?.note ?? '');
+  protected readonly armies = this.perForm((key, saved) => armyDraft(saved[key]));
   /** the survey of each form: its own answers, else those of another sign-up (the same player, the same KvK) */
-  protected readonly budgets = linkedSignal(() => perKey((key) => this.surveyStart(key).budget));
-  protected readonly onlines = linkedSignal(() => perKey((key) => this.surveyStart(key).online));
+  protected readonly budgets = this.perForm((key, saved) => this.surveyStart(key, saved).budget);
+  protected readonly onlines = this.perForm((key, saved) => this.surveyStart(key, saved).online);
   /** the form of a sign-up is open (the pencil) */
   protected readonly editing = signal<Key | null>(null);
 
   /** the tab: rally, or garrison when the player signed up only for that */
-  protected readonly role = linkedSignal<KvkRole>(() =>
+  private readonly startRole = computed<KvkRole>(() =>
     !this.state().signups.some((s) => s.role === 'rally') && this.state().signups.some((s) => s.role === 'garrison')
       ? 'garrison'
       : 'rally',
   );
+  protected readonly role = linkedSignal(this.startRole);
   /** the first or the second sign-up of the role */
   protected readonly slot = linkedSignal<KvkRole, Slot>({ source: this.role, computation: () => 1 });
   protected readonly key = computed(() => keyOf(this.role(), this.slot()));
@@ -164,7 +188,7 @@ export class KvkForm {
   /** none while loading or when the request failed – the select stays hidden */
   protected readonly marches = computed(() => (this.marchData.hasValue() ? (this.marchData.value().marches ?? []) : []));
   /** the march each form copies its build from on saving */
-  protected readonly copies = signal(perKey<March | null>(() => null));
+  protected readonly copies = this.perForm<March | null>(() => null);
   protected readonly copy = computed(() => this.copies()[this.key()]);
   /** the march whose copy waits for the confirmation – it would overwrite a filled form */
   protected readonly confirmCopy = signal<March | null>(null);
@@ -211,6 +235,23 @@ export class KvkForm {
         },
         { injector: this.injector },
       );
+    });
+  }
+
+  /**
+   * A value of every form: it begins with `start` of the saved sign-ups. When these change (one saved or withdrawn, the
+   * state asked again) the unsaved input of the other forms stays – only a form whose start changed takes the new one.
+   */
+  private perForm<T>(start: (key: Key, saved: Saved) => T): WritableSignal<PerKey<T>> {
+    return linkedSignal<Saved, PerKey<T>>({
+      source: this.signups,
+      computation: (saved, previous) =>
+        perKey<T>((key) => {
+          const value = start(key, saved);
+          const from = previous ? inputFrom(key, saved, previous.source) : null;
+          if (!previous || !from) return value;
+          return JSON.stringify(start(from, previous.source)) === JSON.stringify(value) ? previous.value[from] : value;
+        }),
     });
   }
 
@@ -291,9 +332,8 @@ export class KvkForm {
   }
 
   /** the answers a form starts with */
-  private surveyStart(key: Key): { budget: KvkBudget | ''; online: KvkOnline[] } {
+  private surveyStart(key: Key, signups: Saved = this.signups()): { budget: KvkBudget | ''; online: KvkOnline[] } {
     // the saved sign-ups – a sign-up just sent gives its answers to the other tabs
-    const signups = this.signups();
     const own = signups[key];
     const other = KEYS.map((k) => signups[k]).find((s) => s && !surveyMissing(s));
     const from = own && !surveyMissing(own) ? own : (other ?? own);
@@ -376,6 +416,8 @@ export class KvkForm {
         // like a new march: its equipment and armaments right away; the card's button gets the focus back
         afterNextRender(
           () => {
+            // the page shows the reviewers' list by now: a modal inside the hidden form would only block the page
+            if (this.host.nativeElement.hidden) return;
             const button = this.host.nativeElement.querySelector<HTMLElement>('.kvk-card .march__build');
             this.buildEditor().open(asMarch(signup), button);
           },
@@ -415,16 +457,12 @@ export class KvkForm {
       const [first, second] = [keyOf(role, 1), keyOf(role, 2)];
       if (slot === 1) {
         this.signups.update((all) => ({ ...all, [first]: all[second] && { ...all[second]!, slot: 1 }, [second]: null }));
-        this.armies.update((all) => ({ ...all, [first]: all[second], [second]: armyDraft() }));
-        this.notes.update((all) => ({ ...all, [first]: all[second], [second]: '' }));
       } else {
         this.signups.update((all) => ({ ...all, [second]: null }));
-        this.armies.update((all) => ({ ...all, [second]: armyDraft() }));
-        this.notes.update((all) => ({ ...all, [second]: '' }));
       }
+      // the forms follow the sign-ups (perForm)
       this.slot.set(1);
       this.editing.set(null);
-      this.copies.set(perKey(() => null));
       this.changed.emit();
     } catch {
       this.formError.set('failed');

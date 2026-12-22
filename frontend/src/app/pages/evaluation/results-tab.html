@@ -190,7 +190,8 @@
           </td>
           <td class="ev-num ev-done">
             <span class="ev-label">{{ c.done }}</span>
-            @if (done(r); as pct) {
+            @let pct = done(r);
+            @if (pct !== null) {
               <!-- red under 100 %, green from it (Slim); the look inline – the tab's stylesheet is at its budget -->
               <span class="ev-done__value" style="padding: 2px 8px; border-radius: 9px; font-weight: 700" [style.background]="doneColour(pct)">{{ percent(pct) }}</span>
             } @else {
@@ -242,7 +243,7 @@
         </tr>
         @if (open) {
           <tr class="ev-detail-row" [id]="'ev-detail-' + r.player.id">
-            <td colspan="9">
+            <td colspan="11">
               <div class="ev-detail">
                 <!-- how the acclaim adds up -->
                 <p class="ev-detail__sum">
@@ -347,7 +348,7 @@
         }
       } @empty {
         <tr>
-          <td colspan="9" class="ev-empty">{{ x.empty }}</td>
+          <td colspan="11" class="ev-empty">{{ x.empty }}</td>
         </tr>
       }
     </tbody>

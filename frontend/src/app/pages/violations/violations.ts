@@ -73,6 +73,8 @@ export class Violations {
   protected readonly reason = signal('');
   protected readonly adding = signal(false);
   protected readonly addState = signal<'added' | 'invalid' | 'failed' | null>(null);
+  /** who the form offers: the server takes a violation of an approved player only */
+  protected readonly candidates = computed(() => this.players().filter((p) => p.approved));
   /** "Bude to 2. strike – Kick z aliancie (14 dní)" */
   protected readonly preview = computed(() => {
     const rules = this.rules();

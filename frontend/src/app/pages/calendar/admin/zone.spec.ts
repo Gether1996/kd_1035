@@ -1,5 +1,5 @@
 import { durationMinutes, kindOf } from './event-editor';
-import { KINGDOM_ZONE, shiftDate, toInstant, wallClock } from './zone';
+import { KINGDOM_ZONE, toInstant, wallClock } from './zone';
 
 describe('event times for superusers', () => {
   it('our time follows daylight saving, UTC does not', () => {
@@ -29,9 +29,7 @@ describe('event times for superusers', () => {
     }
   });
 
-  it('days, durations and the kind of repeat', () => {
-    expect(shiftDate('2026-10-01', -2)).toBe('2026-09-29');
-    expect(shiftDate('2026-12-31', 1)).toBe('2027-01-01');
+  it('durations and the kind of repeat', () => {
     expect(durationMinutes('7', '', '')).toBe(10080);
     expect(durationMinutes('', '1', '30')).toBe(90);
     expect(durationMinutes('', '', '')).toBe(0);

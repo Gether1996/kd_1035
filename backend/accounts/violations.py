@@ -119,6 +119,8 @@ def player_data(player: Player, rules: ViolationSettings, today: date) -> dict:
         'id': player.pk,
         'name': player.ingame_name or player.name,
         'avatar_url': player.avatar_url,
+        # a new violation only for an approved player; the others stay in the list with their history
+        'approved': player.approved,
         'level': state['level'],
         'penalty_until': state['penalty_until'],
         # the text of the running penalty – maybe of an earlier strike than the current one

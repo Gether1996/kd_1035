@@ -142,8 +142,14 @@ export class SiteSearch {
         import('../../pages/calendar/deep-link'),
       ]).then(([data, { eventLink }]) => {
         const now = new Date();
+        const over = (e: EventRow) => Date.parse(e.end ?? e.start ?? '') <= now.getTime();
+        const runs = data.occurrences ?? [];
+        // one hit per event: the running or next run; the API sends the whole month, so a run that is over (the newest
+        // one) is left only for an event with nothing ahead
         const seen = new Set<number>();
-        const events = [...(data.occurrences ?? []), ...(data.irregular ?? [])].filter((e) => !seen.has(e.id) && seen.add(e.id));
+        const events = [...runs.filter((e) => !over(e)), ...(data.irregular ?? []), ...runs.filter(over).reverse()].filter(
+          (e) => !seen.has(e.id) && seen.add(e.id),
+        );
         this.set(
           'events',
           events.map((e) => ({

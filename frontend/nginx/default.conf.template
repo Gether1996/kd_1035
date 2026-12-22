@@ -42,6 +42,7 @@ real_ip_recursive on;
 limit_req_zone $binary_remote_addr zone=kd_api:10m rate=10r/s;
 limit_req_zone $binary_remote_addr zone=kd_login:10m rate=6r/m;
 limit_conn_zone $binary_remote_addr zone=kd_conn:10m;
+limit_conn_zone $binary_remote_addr zone=kd_static:10m;
 limit_req_status 429;
 limit_conn_status 429;
 limit_req_log_level info;
@@ -76,6 +77,8 @@ server {
     log_not_found off;
 
     gzip on;
+    # also for requests through the HTTPS proxy: Caddy adds a Via header and nginx would then compress nothing
+    gzip_proxied any;
     gzip_vary on;
     gzip_min_length 1024;
     gzip_types text/css text/plain text/xml application/javascript application/json application/xml
@@ -105,9 +108,12 @@ server {
     }
 
     # Django's static files – commander portraits, item, event and type icons, the admin's CSS: no rate limit (the march
-    # picker alone shows 110 portraits at once); ^~ so neither the API rule nor the image rule below takes them over
+    # picker alone shows 110 portraits at once); ^~ so neither the API rule nor the image rule below takes them over. Over
+    # HTTP/2 the proxy opens a connection per picture: a higher limit, counted apart (kd_static) so that the pictures
+    # do not use up the 30 connections of the pages and the API
     location ^~ /static/ {
         ssi off;
+        limit_conn kd_static 200;
         proxy_pass http://backend:8000;
         proxy_set_header Host $http_host;
         proxy_set_header X-Real-IP $remote_addr;

@@ -225,7 +225,7 @@ describe('ReminderPicker', () => {
   });
 
   it('shows a failed save in Czech, with the Czech name read by the switch', async () => {
-    const { fixture, el } = await render({ name_cs: 'Ruiny CZ' });
+    const { fixture, el } = await render({ name_cs: 'Ruiny CZ', offsets: [10] });
     await TestBed.inject(Router).navigateByUrl('/cz/ucet');
     await fixture.whenStable();
     expect(el.querySelector('.switch')?.getAttribute('aria-label')).toBe('Připomínat: Ruiny CZ');
@@ -240,5 +240,22 @@ describe('ReminderPicker', () => {
       'h',
       'min',
     ]);
+  });
+
+  it('a failed save goes back to the times the server has and tells the parent', async () => {
+    const { fixture, el } = await render({ offsets: [10] });
+    const [ten, hour] = el.querySelectorAll<HTMLInputElement>('.chip input');
+    hour.click(); // [60, 10] is saved
+    flush([60, 10]);
+    await new Promise((done) => setTimeout(done));
+    await fixture.whenStable();
+    ten.click(); // [60] is not
+    await fixture.whenStable();
+    http.expectOne('/api/me/reminders/7/').flush(null, { status: 429, statusText: 'Too Many Requests' });
+    await new Promise((done) => setTimeout(done));
+    await fixture.whenStable();
+    expect([ten.checked, hour.checked]).toEqual([true, true]);
+    expect(el.querySelector('.picker__state')?.classList).toContain('is-error');
+    expect(fixture.componentInstance.changes).toEqual([[60, 10], [60], [60, 10]]);
   });
 });

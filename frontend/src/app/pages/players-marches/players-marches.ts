@@ -57,7 +57,7 @@ export class PlayersMarches {
   readonly tab = input<string>();
   /** ?cmd=Attila – only the players with a march of this commander (a shareable link, kept across the tabs) */
   readonly cmd = input<string>();
-  /** ?hrac=12 – only this player, opened (the link from a row of /vyhodnocovanie; kept across the tabs like ?cmd=) */
+  /** ?hrac=12 – only this player, opened (the link from a row of /vyhodnocovanie); the own tabs drop it */
   readonly hrac = input<string>();
 
   protected readonly i18n = inject(I18n);
@@ -164,9 +164,10 @@ export class PlayersMarches {
 
   protected showTab(tab: 'hraci' | 'ucet' | null): void {
     // back on the players' marches after editing the own ones: the list asks again
-    if (tab === 'hraci' && this.mine() && !this.data.isLoading()) this.data.reload();
-    // merged: the tabs keep ?cmd= and the commander keeps ?tab=
-    void this.router.navigate([], { queryParams: { tab }, queryParamsHandling: 'merge', replaceUrl: true });
+    if (tab === 'hraci' && (this.mine() || this.account()) && !this.data.isLoading()) this.data.reload();
+    // merged: the tabs keep ?cmd= and the commander keeps ?tab=; ?hrac= belongs to the players' tab, it would keep it open
+    const queryParams = tab === 'hraci' ? { tab } : { tab, hrac: null };
+    void this.router.navigate([], { queryParams, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
   /** the commander filter in the address (?cmd=), so a reload or a shared link shows the same players */

@@ -100,6 +100,23 @@ class Hall(HallBase):
         self.assertFalse(HallEntry.objects.exists())
         self.assertEqual(list((Path(self.media.name) / 'hall').iterdir()), [])
 
+    def test_the_photo_stays_with_its_person_never_under_another_name(self):
+        bob = make_player('4')
+        url, folder = '/api/hall/rally/1/', Path(self.media.name) / 'hall'
+        photo = lambda: self.as_admin.post(f'{url}photo/', {'photo': jpeg()}, HTTP_X_CSRFTOKEN=self.as_admin.token)
+        self.put(self.as_admin, url, {'player': self.nelly.pk, 'count': '1'})
+        photo()
+        # the same player with a new number or another name on the page keeps it
+        self.assertTrue(self.put(self.as_admin, url, {'player': self.nelly.pk, 'name': 'Nel', 'count': '2'}).json()['photo'])
+        self.assertEqual(len(list(folder.iterdir())), 1)
+        # another player, then only a name, then another name: never the face of the one before, its file is gone
+        for other in ({'player': bob.pk}, {'name': 'Fox'}, {'name': 'Malkom'}):
+            self.assertEqual(self.put(self.as_admin, url, other).json()['photo'], '', other)
+            self.assertEqual(list(folder.iterdir()), [], other)
+            photo()
+        self.assertTrue(self.put(self.as_admin, url, {'name': 'Malkom', 'count': '3'}).json()['photo'])
+        self.assertEqual(len(list(folder.iterdir())), 1)
+
     def test_the_whole_ranking_at_once_photos_move_with_their_players(self):
         """/prepis-top-forty (Gether 29. 10. 2026): a new week's fort destroyers from a screenshot of the game"""
         for place, name in enumerate(['Fox', 'Malkom', 'Gether'], start=1):

@@ -6,8 +6,9 @@ from importlib import import_module
 from unittest import mock
 
 from django.apps import apps
+from django.conf import settings
 from django.core.cache import cache
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from . import violations
 from .models import Violation, ViolationSettings, default_violation_levels
@@ -98,6 +99,15 @@ class ViolationTests(TestCase):
         self.assertEqual(self.post({'player': waiting.pk, 'day': '2026-11-18', 'reason': 'x'}).status_code, 400)
         self.assertEqual(self.post({'player': self.nelly.pk, 'day': '2026-11-18', 'reason': ' '}).status_code, 400)
 
+    def test_the_list_tells_who_can_get_a_new_violation(self, _today):
+        self.card(date(2026, 11, 17))
+        self.nelly.approved = False
+        self.nelly.save()
+        # her history stays in the list, a new violation is refused
+        self.assertEqual((self.row()['approved'], len(self.row()['cards'])), (False, 1))
+        self.assertTrue(self.row(self.bob)['approved'])
+        self.assertEqual(self.post({'player': self.nelly.pk, 'day': '2026-11-18', 'reason': 'x'}).status_code, 400)
+
     def test_the_board_every_approved_player_sees_no_reasons(self, _today):
         """Gether: "druhý tab, ktorý budú vidieť všetci, kde už bude zverejnená tabuľa ľudí s priestupkami a ich timerom" """
         self.card(date(2026, 11, 1))  # Nelly: the kick ended 8. 11. – still on the board until the reset
@@ -155,6 +165,24 @@ class ViolationTests(TestCase):
         self.assertTrue(self.client.get('/api/auth/me/').json()['user']['violations'])
         self.client.force_login(self.nelly.user)
         self.assertFalse(self.client.get('/api/auth/me/').json()['user']['violations'])
+
+
+class FirstRulesTests(TestCase):
+    """the rules a kingdom starts with, in the default language of its website"""
+
+    def test_slovak_on_kd_1035_english_on_an_english_website(self):
+        ViolationSettings.objects.all().delete()
+        self.assertEqual(ViolationSettings.load().levels, default_violation_levels())
+        ViolationSettings.objects.all().delete()
+        with override_settings(INSTANCE={**settings.INSTANCE, 'langs': ['en'], 'defaultLang': 'en'}):
+            rules = ViolationSettings.load()
+            self.assertEqual([level['penalty'] for level in rules.levels], ['Kicked from the alliance'] * 2 + ['Zeroed'])
+            self.assertEqual([level['days'] for level in rules.levels], [7, 14, 0])
+            self.assertIn('1st strike', rules.description)
+            # only the start – what leadership writes stays
+            rules.description = 'Our rules'
+            rules.save()
+            self.assertEqual(ViolationSettings.load().description, 'Our rules')
 
 
 class StrikesMigrationTests(TestCase):

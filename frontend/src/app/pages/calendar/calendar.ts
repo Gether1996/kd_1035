@@ -224,6 +224,13 @@ export class Calendar {
       untracked(() => {
         const key = queryKey(event, on);
         if (key === this.shown) return;
+        const day = validDay(on);
+        // a link followed on the calendar itself (the header search) while another month is shown: that month first,
+        // the effect runs again once it is loaded
+        if (day && !this.isIn(day)) {
+          this.month.set(monthOf(day));
+          return;
+        }
         this.shown = key;
         if (!key) {
           // the query went away (the Kalendár link in the menu): the dialog closes
@@ -232,7 +239,6 @@ export class Calendar {
         }
         const id = Number(event);
         const now = Date.now();
-        const day = validDay(on);
         const runs = id ? this.all().filter((o) => o.id === id) : [];
         const item =
           (day ? runs.find((o) => runsOn(o, day)) : undefined) ??

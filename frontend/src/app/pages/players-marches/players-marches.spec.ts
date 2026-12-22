@@ -364,6 +364,29 @@ describe('PlayersMarches', () => {
       expect(el.querySelector('.focus__chip')).toBeNull();
     });
 
+    it('the own tabs leave the player: ?hrac= goes, ?cmd= stays', async () => {
+      const { fixture, router, el } = await load({ name: 'Nelly', approved: true }, '2', [player(1, 'nelly'), player(2, 'bob')]);
+      const tabs = el.querySelectorAll<HTMLButtonElement>('.tabs button');
+      expect(tabs[2].getAttribute('aria-pressed')).toBe('true');
+      tabs[1].click();
+      await tick(fixture);
+      expect(router.url).toBe('/?cmd=Attila&tab=ucet');
+      await router.navigateByUrl('/?cmd=Attila&hrac=2');
+      tabs[0].click();
+      await tick(fixture);
+      expect(router.url).toBe('/?cmd=Attila');
+    });
+
+    it('from the account tab the players\' marches ask again, the own ones may have changed', async () => {
+      const { fixture } = await load({ name: 'Nelly', approved: true }, undefined, [player(1, 'nelly')]);
+      fixture.componentRef.setInput('tab', 'ucet');
+      fixture.componentInstance['showTab']('hraci');
+      // the router gives the page the new address
+      fixture.componentRef.setInput('tab', 'hraci');
+      await tick(fixture);
+      TestBed.inject(HttpTestingController).expectOne('/api/marches/').flush({ reviewer: false, players: [player(1, 'nelly')] });
+    });
+
     it('a player the visitor does not see: a plain sentence, nothing about them in the page', async () => {
       // the API leaves out the player of ?hrac= (not public, not approved…) – the page asks nobody else for them
       const { fixture, router, el } = await load({ name: 'Nelly', approved: true }, '731', [player(1, 'nelly'), player(2, 'bob')]);

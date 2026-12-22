@@ -38,7 +38,7 @@ export const PLAYERS_TEXTS = {
       violations_manager: {
         short: 'Priestupky',
         label: 'Priestupky',
-        tip: 'Pridáva a maže žlté karty hráčov.',
+        tip: 'Pridáva a maže priestupky hráčov.',
       },
       // hidden in the list until "Zobraziť neaktívnych" (Gether 20. 10. 2026) – nothing else
       inactive: {
@@ -134,7 +134,7 @@ export const PLAYERS_TEXTS = {
       violations_manager: {
         short: 'Přestupky',
         label: 'Přestupky',
-        tip: 'Přidává a maže žluté karty hráčů.',
+        tip: 'Přidává a maže přestupky hráčů.',
       },
       inactive: {
         short: 'Neaktivní',

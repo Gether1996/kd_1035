@@ -51,6 +51,11 @@ class EnglishKingdomTests(TestCase):
         self.assertIn('8,100 minutes', payload['content'])
         self.assertIsNone(SLOVAK_OR_CZECH.search(payload['content']))
 
+    def test_an_event_without_a_text_is_planned_under_its_english_name(self):
+        row = events.notification_for(self.event(message=''), START, 15)
+        self.assertEqual(row.title, 'Dragon hunt')
+        self.assertTrue(discord.channel_line(row).startswith('**Dragon hunt** starts Saturday 12 December 2026 at 20:00'))
+
     def test_every_event_a_new_server_starts_with(self):
         KingdomEvent.objects.all().delete()
         event_templates.create_initial_events()

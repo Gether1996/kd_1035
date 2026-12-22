@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from django.conf import settings
+from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 
 from kingdom.backups import pre_restore_copy, private_archive, restore_backup, restore_private
@@ -24,6 +25,10 @@ class Command(BaseCommand):
         safety = pre_restore_copy(Path(settings.BACKUP_DIR))
         self.stdout.write(f'The current database was saved as {safety.name} first')
         restore_backup(archive)
+        # the backup may predate migrations the running code needs (the same steps as import_snapshot)
+        call_command('migrate', interactive=False, verbosity=0)
+        call_command('sync_meta_guides')
+        call_command('ensure_superuser')
         self.stdout.write(self.style.SUCCESS(f'Database restored from {archive.name}'))
         screenshots = private_archive(archive)
         if screenshots.is_file():

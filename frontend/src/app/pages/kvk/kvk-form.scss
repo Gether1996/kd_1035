@@ -1,5 +1,21 @@
 // the survey of the sign-up form (Gether 20. 10. 2026) – the rest of the form is in kvk.scss
 
+// the page keeps the form under the reviewers' list (its unsaved input) – over the display of :host in kvk.scss
+:host([hidden]) {
+  display: none;
+}
+
+// the name of a player without Discord: changed on /ucet, a link in the hint
+#kvk-name:read-only {
+  color: var(--text-dim);
+}
+
+#kvk-name-hint a {
+  color: var(--gold-300);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .survey {
   min-width: 0;
   margin: 0;
@@ -97,7 +113,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--red-500);
+  background: var(--badge-bg);
   color: var(--text);
   font: 700 0.6875rem/1 var(--font-body);
 }

@@ -539,6 +539,111 @@ describe('KvkForm', () => {
     flushMarches(http);
     http.verify();
   });
+
+  describe('unsaved input next to the saved sign-ups', () => {
+    const open = async (state: KvkState, user: object | null = null) => {
+      const http = setup();
+      const fixture = TestBed.createComponent(KvkForm);
+      fixture.componentRef.setInput('state', state);
+      fixture.detectChanges();
+      http.expectOne('/api/commanders/marches/').flush(COMMANDERS);
+      http.expectOne('/api/auth/me/').flush({ login_enabled: true, user });
+      const settle = async () => {
+        await flushAll(fixture);
+        http.match('/api/armory/').forEach((r) => r.flush(ARMORY));
+        flushMarches(http);
+        await flushAll(fixture);
+      };
+      await settle();
+      const el = fixture.nativeElement as HTMLElement;
+      const click = async (selector: string, index = 0) => {
+        el.querySelectorAll<HTMLButtonElement>(selector)[index].click();
+        await settle();
+      };
+      const withdraw = async () => {
+        await click('.withdraw button');
+        el.querySelector<HTMLButtonElement>('.withdraw button')!.click();
+        http
+          .expectOne((r) => r.method === 'DELETE' && r.url === '/api/kvk/signup/')
+          .flush(null, { status: 204, statusText: '' });
+        await settle();
+      };
+      const note = () => el.querySelector<HTMLTextAreaElement>('#kvk-note')!;
+      const write = async (text: string) => {
+        note().value = text;
+        note().dispatchEvent(new Event('input'));
+        await settle();
+      };
+      return { fixture, el, form: fixture.componentInstance, click, withdraw, note, write };
+    };
+    const GARRISON: KvkSignup = { ...SIGNUP, id: 10, role: 'garrison', kind: 'archer', note: 'mesto' };
+
+    it('the second sign-up that moved up opens in its form with its own commanders and note', async () => {
+      const second: KvkSignup = { ...SIGNUP, id: 11, slot: 2, primary: 'Takeda Shingen', secondary: 'Attila', note: 'druhá' };
+      const { el, form, click, withdraw, note } = await open({ ...STATE, signups: [SIGNUP, second] });
+      await withdraw();
+      await click('.kvk-card .icon-btn');
+      expect([...el.querySelectorAll('.tile__caption')].map((c) => c.textContent?.trim())).toEqual(['Takeda Shingen', 'Attila']);
+      expect(note().value).toBe('druhá');
+      expect(form.dirty()).toBe(false);
+    });
+
+    it('a new form stays filled in when another sign-up is saved or withdrawn', async () => {
+      const { el, form, click, withdraw, note, write } = await open({ ...STATE, signups: [GARRISON] });
+      await click('.role-tabs button', 0);
+      await click('.kind', 1);
+      await write('večer');
+      // the build of the garrison sign-up saved
+      await click('.role-tabs button', 1);
+      form['store']({ ...GARRISON, formation: 'delta' });
+      await click('.role-tabs button', 0);
+      expect(el.querySelectorAll('.kind')[1].getAttribute('aria-pressed')).toBe('true');
+      expect(note().value).toBe('večer');
+      expect(form.dirty()).toBe(true);
+      await click('.role-tabs button', 1);
+      await withdraw();
+      expect(note().value).toBe('');
+      await click('.role-tabs button', 0);
+      expect(note().value).toBe('večer');
+    });
+
+    it('a new second form becomes the first one when the first sign-up is withdrawn', async () => {
+      const { el, click, withdraw, note, write } = await open({ ...STATE, signups: [SIGNUP] });
+      await click('.slot-tabs button', 1);
+      await write('nová');
+      await click('.slot-tabs button', 0);
+      await withdraw();
+      expect(el.querySelector('.slot-tabs')).toBeNull();
+      expect(note().value).toBe('nová');
+    });
+
+    it('the state asked again keeps the typed name and note, and shows the newest sign-ups', async () => {
+      const { fixture, el, click, note, write } = await open({ ...STATE, signups: [SIGNUP, GARRISON] });
+      await click('.slot-tabs button', 1);
+      const name = el.querySelector<HTMLInputElement>('#kvk-name')!;
+      name.value = 'Nelly II';
+      name.dispatchEvent(new Event('input'));
+      await write('nová');
+      fixture.componentRef.setInput('state', { ...STATE, signups: [{ ...SIGNUP, note: 'novšia' }] });
+      await flushAll(fixture);
+      expect(name.value).toBe('Nelly II');
+      expect(note().value).toBe('nová');
+      expect(el.querySelectorAll('.role-tabs__done').length).toBe(1);
+      await click('.slot-tabs button', 0);
+      expect(el.querySelector('.kvk-note')?.textContent).toBe('novšia');
+    });
+
+    it('a player without Discord changes the in-game name on /ucet only', async () => {
+      const user = { discord_id: null, local: true, name: 'Nelly', avatar_url: '', ingame_name: 'Nelly', approved: true, terms_accepted: true, is_staff: false, is_superuser: false };
+      const local = await open(STATE, user);
+      expect(local.el.querySelector<HTMLInputElement>('#kvk-name')!.readOnly).toBe(true);
+      expect(local.el.querySelector('#kvk-name-hint a')?.getAttribute('href')).toBe('/ucet');
+      TestBed.resetTestingModule();
+      const discord = await open(STATE, { ...user, discord_id: '1', local: false });
+      expect(discord.el.querySelector<HTMLInputElement>('#kvk-name')!.readOnly).toBe(false);
+      expect(discord.el.querySelector('#kvk-name-hint')).toBeNull();
+    });
+  });
 });
 
 describe('KvkSignups', () => {
@@ -982,6 +1087,77 @@ describe('KvkPage', () => {
     await settle();
     expect(requested).toEqual(['/api/kvk/signups/']);
     expect(fixture.debugElement.query(By.directive(KvkForm)).componentInstance).toBe(form.componentInstance);
+  });
+
+  it('the reviewers\' list only hides the own form: unsaved input and the last saved sign-up are there on return', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } },
+      ],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(KvkPage);
+    const user = { discord_id: '1', name: 'Nelly', avatar_url: '', ingame_name: 'Nelly', approved: true, terms_accepted: true, is_staff: true, is_superuser: true };
+    const answers: Record<string, unknown> = {
+      '/api/auth/me/': { login_enabled: true, user },
+      '/api/kvk/': { ...STATE, reviewer: true, superuser: true },
+      '/api/kvk/signups/': { signups: [] },
+      '/api/commanders/marches/': COMMANDERS,
+      '/api/armory/': ARMORY,
+    };
+    const requested: string[] = [];
+    const settle = async () => {
+      for (let round = 0; round < 5; round++) {
+        fixture.detectChanges();
+        TestBed.tick();
+        for (const req of http.match(() => true)) {
+          requested.push(req.request.url);
+          // a new object every time, like a parsed answer
+          req.flush(structuredClone(answers[req.request.url] ?? []));
+        }
+        await new Promise((resolve) => setTimeout(resolve));
+      }
+    };
+    await settle();
+    const el = fixture.nativeElement as HTMLElement;
+    const own = () => el.querySelector<HTMLElement>('app-kvk-form')!;
+    const showTab = async (index: number) => {
+      el.querySelectorAll<HTMLButtonElement>('.kvk-tabs button')[index].click();
+      await settle();
+    };
+    const note = el.querySelector<HTMLTextAreaElement>('#kvk-note')!;
+    note.value = 'rozpísané';
+    note.dispatchEvent(new Event('input'));
+    await showTab(1);
+    expect(own().hidden).toBe(true);
+    expect(el.querySelector('app-kvk-signups')).not.toBeNull();
+    // leaving the page from the list asks too
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    expect(fixture.componentInstance.canLeave()).toBe(false);
+    confirm.mockRestore();
+    await showTab(0);
+    expect(own().hidden).toBe(false);
+    expect(el.querySelector('app-kvk-signups')).toBeNull();
+    expect(el.querySelector<HTMLTextAreaElement>('#kvk-note')!.value).toBe('rozpísané');
+
+    // a sign-up saved here is still there after the list
+    const form = fixture.debugElement.query(By.directive(KvkForm)).componentInstance as KvkForm;
+    form['store'](SIGNUP);
+    await showTab(1);
+    await showTab(0);
+    expect(el.querySelector('.kvk-card .mb__primary')?.textContent?.trim()).toBe('Attila');
+
+    // …until the superadmin withdraws it in the list
+    await showTab(1);
+    requested.length = 0;
+    fixture.debugElement.query(By.directive(KvkSignups)).componentInstance.changed.emit();
+    await settle();
+    expect([...requested].sort()).toEqual(['/api/kvk/', '/api/kvk/signups/']);
+    await showTab(0);
+    expect(el.querySelector('.kvk-card')).toBeNull();
   });
 
   it('?tab=prihlasky opens the reviewers\' list; a tab click writes the address; a player keeps the own sign-up', async () => {

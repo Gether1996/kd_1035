@@ -78,6 +78,7 @@
   --red-300: #f2958c;
   --red-500: #c9372c;
   --red-700: #8f231c;
+  --badge-bg: var(--red-500); // a number or "!" in --text on it, ≥ 4.5:1
   // done, on track (the share of the required acclaim on /vyhodnocovanie)
   --green-300: #8fd9a4;
   --green-500: #2f9a57;
@@ -195,6 +196,7 @@
   --red-300: #f0a58c;
   --red-500: #c2573a;
   --red-700: #7f321f;
+  --badge-bg: color-mix(in srgb, var(--red-500) 40%, var(--red-700));
 
   --hero-number: linear-gradient(180deg, #ffffff 8%, #d3eef6 40%, #8fcbe0 68%, #4a8ca6 100%);
   --hero-kingdom: #c9eadf;
@@ -279,6 +281,7 @@
   --red-300: #ffa596;
   --red-500: #e2604f;
   --red-700: #94302f;
+  --badge-bg: color-mix(in srgb, var(--red-500) 40%, var(--red-700));
 
   --hero-number: linear-gradient(180deg, #fff6e2 8%, #ffd9a0 45%, #f7a25c 75%, #d9694f 100%);
   --hero-kingdom: #ffd9b0;
@@ -364,6 +367,7 @@
   --red-300: #f5a08c;
   --red-500: #c8442c;
   --red-700: #862a1a;
+  --badge-bg: color-mix(in srgb, var(--red-500) 40%, var(--red-700));
 
   --hero-number: linear-gradient(180deg, #fdf8e8 20%, #e9dcb4 100%);
   --hero-kingdom: #ffcbb8;
@@ -451,6 +455,7 @@
   --red-300: #ff9f8a;
   --red-500: #cf3a24;
   --red-700: #8a2013;
+  --badge-bg: color-mix(in srgb, var(--red-500) 40%, var(--red-700));
 
   --hero-number: linear-gradient(180deg, #fff1dc 15%, #ffb469 55%, #f2641c 100%);
   --hero-kingdom: #ffcfa3;

@@ -84,6 +84,20 @@ describe('Sieň legiend', () => {
     expect(cats).toEqual([['1. Bobo 48'], ['1. Nelly 2.3B', '2. Fox 843M'], ['Maroš jazda']]);
   });
 
+  it("the mascots' corner shows only with a mascot, next to the zeros or alone", async () => {
+    let page = setup(HallPage);
+    page.http.expectOne('/api/hall/').flush({ entries: [entry('zero', 1, 'Nelly')], archive: [] });
+    await tick(page.fixture);
+    expect(page.el.querySelector('.zero')).not.toBeNull();
+    expect(page.el.querySelector('.mascots')).toBeNull();
+    TestBed.resetTestingModule();
+    page = setup(HallPage);
+    page.http.expectOne('/api/hall/').flush({ entries: [entry('mascot', 1, 'Bobo')], archive: [] });
+    await tick(page.fixture);
+    expect(page.el.querySelector('.zero')).toBeNull();
+    expect(page.el.querySelector('.mascots .plate__name')?.textContent).toBe('Bobo');
+  });
+
   it('has no block without an archive', async () => {
     const { fixture, http, el } = setup(HallPage);
     http.expectOne('/api/hall/').flush({ entries: [entry('rally', 1, 'Nelly')], archive: [] });

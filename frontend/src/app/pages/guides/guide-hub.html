@@ -73,6 +73,8 @@
             </li>
           }
         </ol>
+      } @else if (guides.failed()) {
+        <p class="state">{{ t.guides.error }}</p>
       } @else {
         <div class="list list--loading" aria-hidden="true">
           @for (i of [1, 2, 3]; track i) {

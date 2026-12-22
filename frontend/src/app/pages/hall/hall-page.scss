@@ -59,6 +59,18 @@
   padding: clamp(12px, 2vw, 24px) 0 clamp(32px, 5vw, 64px);
 }
 
+// the line for a signed-out visitor and a failed load: on the sky of the arena too, in a dark box of its own
+.is-hall > .state {
+  background: rgba(var(--ink-rgb), 0.8);
+  color: var(--text);
+
+  a {
+    color: var(--gold-300);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
 .hall__empty {
   margin: 120px 0;
   text-align: center;

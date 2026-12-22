@@ -1115,6 +1115,16 @@ class UnapprovedTests(KvkTestCase):
         self.assertEqual(len(r4.get('/api/kvk/signups/').json()['signups']), 1)
         self.assertEqual(len(other.get('/api/marches/').json()['players']), 1)
 
+    def test_the_sign_ups_of_a_blocked_player_leave_the_list(self):
+        self.sign_up()
+        reviewer = make_player('43')
+        reviewer.kvk_reviewer = True
+        reviewer.save()
+        r4 = self.login(reviewer.user)
+        self.assertEqual(len(r4.get('/api/kvk/signups/').json()['signups']), 1)
+        User.objects.filter(pk=self.player.user_id).update(is_active=False)
+        self.assertEqual(r4.get('/api/kvk/signups/').json()['signups'], [])
+
     def test_an_unapproved_player_neither_sees_nor_withdraws_their_sign_ups(self):
         """Like marches (Gether 14. 10. 2026: nesmie ani marche vidieť, ani editovať): the sign-ups wait for the approval"""
         self.assertEqual(self.sign_up(note='prvý rally').status_code, 200)

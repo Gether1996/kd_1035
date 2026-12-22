@@ -147,7 +147,7 @@ const TABS: Tab[] = ['settings', 'results', 'overview', 'equipment'];
               [filter]="filterQuery()"
               [focus]="focus()"
               (record)="saveRecord($event.id, $event.change)"
-              (records)="saveRecords($event)"
+              (records)="saveRecords($event.list, $event.done)"
               [publishedAt]="published().published_at"
               [changes]="changes()"
               [publishing]="publishing()"
@@ -388,7 +388,7 @@ export class EvaluationPage {
   }
 
   /** many players at once (the power pasted for everyone): saved first, then shown */
-  protected async saveRecords(list: (RecordChange & { id: number })[]): Promise<void> {
+  protected async saveRecords(list: (RecordChange & { id: number })[], done: (saved: boolean) => void): Promise<void> {
     this.recordFailed.set(false);
     try {
       const { players } = await this.api.saveRecords(list);
@@ -399,8 +399,10 @@ export class EvaluationPage {
           return s ? { ...p, power: s.power ?? null, t4: !!s.t4, acclaim_bonus: s.acclaim_bonus ?? 0, missed_last: !!s.missed_last } : p;
         }),
       );
+      done(true);
     } catch {
       this.recordFailed.set(true);
+      done(false);
     }
   }
 
@@ -414,7 +416,15 @@ export class EvaluationPage {
       const saved = await this.api.saveRecord(id, change);
       put({ power: saved.power, t4: saved.t4, acclaim_bonus: saved.acclaim_bonus ?? 0, missed_last: !!saved.missed_last });
     } catch {
-      if (before) put({ power: before.power, t4: before.t4, acclaim_bonus: before.acclaim_bonus ?? 0, missed_last: !!before.missed_last });
+      if (before) {
+        put({
+          power: before.power,
+          t4: before.t4,
+          acclaim_bonus: before.acclaim_bonus ?? 0,
+          missed_last: !!before.missed_last,
+          current_acclaim: before.current_acclaim ?? null,
+        });
+      }
       this.recordFailed.set(true);
     }
   }

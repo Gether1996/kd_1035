@@ -6,10 +6,12 @@ generated 26. 9. 2026) without those from the golden keys (the client lists the 
 gathering commanders; Torgny and Wafura are left out (not released, release date 2080). Epic and elite commanders stay
 out like before (all but Lohar, Keira and Diaochan come from the golden keys). Names are written like in our guides
 (Richard, Minamoto, Ivar the Boneless), the second value is the rokstats slug of the portrait
-(`manage.py fetch_commander_icons --roster`). Research: docs/commanderi-vyskum.md.
+(`manage.py fetch_commander_icons --roster`). Research: docs/commanderi-vyskum.md. Gajah Mada and Gonzalo de Cordoba
+are missing on rokstats: listed here too (portraits made by hand), so they stay pickable when the superadmin hides or
+edits the siege guide, the only one naming them.
 
 A commander of our guides is pickable too unless he is in EXCLUDED – so a commander the monthly meta update adds to
-the guides (or one missing on rokstats, like Gonzalo de Cordoba) shows up without touching this file.
+the guides shows up without touching this file.
 """
 
 import unicodedata
@@ -51,9 +53,11 @@ ROSTER = [
     ('Edward of Woodstock', 'edward-of-woodstock'),
     ('Elizabeth I', 'elizabeth-i'),
     ('Flavius Aetius', 'flavius-aetius'),
+    ('Gajah Mada', 'gajah-mada'),
     ('Gang Gamchan', 'gang-gamchan'),
     ('Genghis Khan', 'genghis-khan'),
     ('Gilgamesh', 'gilgamesh'),
+    ('Gonzalo de Cordoba', 'gonzalo-de-cordoba'),
     ('Gorgo', 'gorgo'),
     ('Guan Yu', 'guan-yu'),
     ('Hannibal Barca', 'hannibal-barca'),

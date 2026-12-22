@@ -112,11 +112,12 @@ def signer(request, named: bool):
     return player
 
 
-def signature(player) -> dict | None:
-    """what a signed message shows: the name in the game first, the avatar"""
+def signature(player, mine: 'Mine') -> dict | None:
+    """what a signed message shows: the name in the game first, the avatar – '' for a visitor who is not signed in: its
+    address has the player's Discord ID and loads from Discord (the privacy page promises neither to them)"""
     if player is None:
         return None
-    return {'name': player.ingame_name or player.name, 'avatar': player.avatar_url}
+    return {'name': player.ingame_name or player.name, 'avatar': player.avatar_url if mine.user is not None else ''}
 
 
 class Mine:
@@ -204,7 +205,7 @@ def post_data(post: ForumPost, mine: Mine) -> dict:
         'at': iso(post.created_at),
         'alias': post.alias,
         # written under the player's name: {name, avatar}; alias 0 and no signature = an account deleted since
-        'signed': signature(post.signed_by),
+        'signed': signature(post.signed_by, mine),
         'mine': post.pk in mine.posts,
         'edited': iso(post.edited_at) if post.edited_at else None,
         'likes': post.likes,
@@ -218,7 +219,7 @@ def quote(post: ForumPost, mine: Mine) -> dict:
     return {
         'id': post.pk,
         'alias': post.alias,
-        'signed': signature(post.signed_by),
+        'signed': signature(post.signed_by, mine),
         'mine': post.pk in mine.posts,
         'body': shorten(post.body, QUOTE),
     }

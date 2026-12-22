@@ -1,3 +1,4 @@
+from django import forms
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
@@ -6,7 +7,7 @@ from django.utils.html import format_html
 from kingdom.models import REMINDER_CHOICES
 from kingdom.permissions import SuperuserOnlyAdmin
 
-from .local_auth import login_key
+from .local_auth import NAME_MAX, clean_name, login_key, name_taken
 from .models import (
     Alarm,
     EvaluationChange,
@@ -28,12 +29,42 @@ from .reminders import duration
 REMINDER_LABELS = dict(REMINDER_CHOICES)
 
 
+class NamelessHistory:
+    """Admin mixin of the players' rows named after the player ("Nelly · MGE"): no admin history about them. An entry
+    outlives its row, so Player.delete_account could not find it any more – and the privacy page promises nothing is
+    left."""
+
+    def log_change(self, request, obj, message):
+        pass
+
+    def log_deletions(self, request, queryset):
+        pass
+
+
+class PlayerForm(forms.ModelForm):
+    def clean_ingame_name(self):
+        """A player without Discord signs in with it – the same rules as on /ucet (ProfileSerializer). Checked only when
+        it changes: a Discord player may have taken the same name later, the other switches still save."""
+        name = self.cleaned_data['ingame_name']
+        if not self.instance.local:
+            return name
+        name = clean_name(name)
+        if name and login_key(name) == login_key(self.instance.ingame_name):
+            return name
+        if not 2 <= len(name) <= NAME_MAX:
+            raise forms.ValidationError(f'Hráč bez Discordu sa menom prihlasuje – 2 až {NAME_MAX} znakov.')
+        if name_taken(name, exclude=self.instance):
+            raise forms.ValidationError('Toto meno v hre už má iný hráč.')
+        return name
+
+
 @admin.register(Player)
 class PlayerAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
     """Players appear by signing in with Discord (their Discord data is refreshed on every sign-in) or by signing up
     without Discord (`login`, local_auth.py). Only the in-game name (typed by the player), the KvK reviewer flag and
     the approval (marches, KvK sign-ups) can be changed here."""
 
+    form = PlayerForm
     list_display = [
         'thumbnail', 'name', 'ingame_name', 'approved', 'kvk_reviewer', 'evaluation_settings', 'discord_id', 'created_at',
         'last_login',
@@ -111,7 +142,7 @@ class PlayerAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
 
 
 @admin.register(SentReminder)
-class SentReminderAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
+class SentReminderAdmin(NamelessHistory, SuperuserOnlyAdmin, admin.ModelAdmin):
     """What the worker sent in the last 30 days and why a delivery failed (DMs closed, bot not on the server…)."""
 
     list_display = ['sent_at', 'player_name', 'event', 'occurrence', 'offset', 'channel', 'ok', 'error']
@@ -131,7 +162,7 @@ class SentReminderAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
         return obj.player.ingame_name or obj.player.name
 
 @admin.register(MarchNotice)
-class MarchNoticeAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
+class MarchNoticeAdmin(NamelessHistory, SuperuserOnlyAdmin, admin.ModelAdmin):
     """The notices about wrong pairs and formations sent from the preview on /ucet or /marche (30 days)."""
 
     list_display = ['created_at', 'player_name', 'state', 'sent_at', 'error']
@@ -167,9 +198,21 @@ class PlayerUserAdmin(UserAdmin):
         player = getattr(obj, 'player', None)
         return (player and player.ingame_name) or '—'
 
+    # a player's user goes like the player in PlayerAdmin – with the admin history ("discord_<ID>")
+    def delete_model(self, request, obj):
+        player = getattr(obj, 'player', None)
+        if player:
+            player.delete_account()
+        else:
+            super().delete_model(request, obj)
+
+    def delete_queryset(self, request, queryset):
+        for user in queryset.select_related('player'):
+            self.delete_model(request, user)
+
 
 @admin.register(EventReminder)
-class EventReminderAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
+class EventReminderAdmin(NamelessHistory, SuperuserOnlyAdmin, admin.ModelAdmin):
     """Who picked which event on the website – read only, players change it themselves on /pripomienky."""
 
     list_display = ['player_name', 'ingame_name', 'event', 'times', 'updated_at']
@@ -201,7 +244,7 @@ class EventReminderAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
 
 
 @admin.register(Violation)
-class ViolationAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
+class ViolationAdmin(NamelessHistory, SuperuserOnlyAdmin, admin.ModelAdmin):
     """Yellow cards (/priestupky) – the page counts their levels; here only to look them up or delete one."""
 
     list_display = ['day', 'player', 'reason', 'added_by', 'created_at']
@@ -243,7 +286,7 @@ class EventNoteAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
 
 
 @admin.register(Alarm)
-class AlarmAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
+class AlarmAdmin(NamelessHistory, SuperuserOnlyAdmin, admin.ModelAdmin):
     """Players' one-off alarms – read only, for a failed delivery; sent ones are deleted a day later."""
 
     list_display = ['remind_at', 'player_name', 'note', 'target_at', 'sent_at', 'ok', 'error']
@@ -279,7 +322,7 @@ class PlayerSettingsAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
 
 
 @admin.register(KvkSignup)
-class KvkSignupAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
+class KvkSignupAdmin(NamelessHistory, SuperuserOnlyAdmin, admin.ModelAdmin):
     """Sign-ups read only (screenshots are on /kvk) – delete stays allowed for the cascades."""
 
     list_display = ['player_name', 'role', 'kind', 'primary', 'secondary', 'updated_at']

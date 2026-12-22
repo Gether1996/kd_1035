@@ -21,7 +21,7 @@ from kingdom import snapshot
 from kingdom.models import KingdomEvent
 
 from . import discord_oauth
-from .models import EventReminder, Player, PlayerEvaluation, PlayerSettings, SentReminder
+from .models import EventReminder, MarchNotice, Player, PlayerEvaluation, PlayerSettings, SentReminder, Violation
 
 DISCORD = {'DISCORD_CLIENT_ID': '1234567890', 'DISCORD_CLIENT_SECRET': 'shh', 'SITE_URL': 'https://kd1035.test'}
 CALLBACK = 'https://kd1035.test/api/auth/discord/callback/'
@@ -479,7 +479,9 @@ class SessionActionTests(TestCase):
         sent = SentReminder.objects.create(
             player=player, event=event, occurrence=event.starts_at, offset=60, channel='discord'
         )
-        for obj in (player.user, player, reminder, sent, event):
+        violation = Violation.objects.create(player=player, day=timezone.localdate(), reason='MGE')
+        notice = MarchNotice.objects.create(player=player, fingerprint='x')
+        for obj in (player.user, player, reminder, sent, violation, notice, event):
             LogEntry.objects.log_actions(admin.pk, [obj], CHANGE, change_message='edited')
 
         self.assertEqual(self.client.delete('/api/auth/me/', HTTP_X_CSRFTOKEN=token).status_code, 204)
@@ -694,6 +696,53 @@ class PlayerAdminTests(TestCase):
         self.player.refresh_from_db()
         self.assertEqual((self.player.approved, self.player.welcome_due), (False, False))
 
+    def local_player(self, name):
+        user = User.objects.create_user(f'local_{name}')
+        return Player.objects.create(user=user, ingame_name=name, login=name.casefold(), announced=True)
+
+    def test_the_name_of_a_player_without_discord_is_checked(self):
+        """they sign in with it: a taken name was a server error, an empty one locked them out"""
+        Player.objects.filter(pk=self.player.pk).update(ingame_name='GetheR')
+        bob = self.local_player('Bob')
+        self.local_player('Ľubo')
+        self.client.force_login(self.admin)
+        url = f'{self.url}{bob.pk}/change/'
+        for bad in ('ľubo', 'gether', '', 'X'):
+            response = self.client.post(url, {'ingame_name': bad})
+            self.assertEqual(response.status_code, 200, bad)
+            self.assertIn('ingame_name', response.context['adminform'].form.errors, bad)
+        bob.refresh_from_db()
+        self.assertEqual((bob.ingame_name, bob.login), ('Bob', 'bob'))
+        self.assertEqual(self.client.post(url, {'ingame_name': 'Bobo  CZ'}).status_code, 302)
+        bob.refresh_from_db()
+        self.assertEqual((bob.ingame_name, bob.login), ('Bobo CZ', 'bobo cz'))
+        # a Discord player took the same name since: the other switches still save
+        Player.objects.filter(pk=self.player.pk).update(ingame_name='Bobo CZ')
+        self.assertEqual(self.client.post(url, {'ingame_name': 'Bobo CZ', 'approved': 'on'}).status_code, 302)
+        bob.refresh_from_db()
+        self.assertTrue(bob.approved)
+
+    def test_a_row_of_a_player_deleted_here_leaves_no_history(self):
+        """its entry ("Nelly · 18. 11. 2026") would outlive the account"""
+        self.client.force_login(self.admin)
+        one, two = (Violation.objects.create(player=self.player, day=timezone.localdate(), reason='MGE') for _ in range(2))
+        url = '/admin/accounts/violation/'
+        self.assertEqual(self.client.post(f'{url}{one.pk}/delete/', {'post': 'yes'}).status_code, 302)
+        self.client.post(url, {'action': 'delete_selected', '_selected_action': [two.pk], 'post': 'yes'})
+        self.assertFalse(Violation.objects.exists())
+        self.assertFalse(LogEntry.objects.exists())
+
+    def test_deleting_the_user_of_a_player_forgets_the_history_too(self):
+        other = make_player(discord_id='245662824171438090')
+        plain = User.objects.create_user('r4', password='x')
+        self.client.force_login(self.admin)
+        url = '/admin/auth/user/'
+        self.assertEqual(self.client.post(f'{url}{self.player.user.pk}/delete/', {'post': 'yes'}).status_code, 302)
+        self.client.post(url, {'action': 'delete_selected', '_selected_action': [other.user.pk, plain.pk], 'post': 'yes'})
+        self.assertEqual(list(User.objects.values_list('username', flat=True)), ['boss'])
+        self.assertFalse(Player.objects.exists())
+        # a user without a player is not one of the players – logged as usual
+        self.assertEqual(list(LogEntry.objects.values_list('object_repr', flat=True)), ['r4'])
 
     def test_users_list_shows_and_finds_the_in_game_name(self):
         Player.objects.filter(pk=self.player.pk).update(ingame_name='GetheR')

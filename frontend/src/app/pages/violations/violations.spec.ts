@@ -95,15 +95,16 @@ describe('Violations – the Správa tab (Gether 18. 11. 2026)', () => {
     penalty: 'Kick z aliancie',
     reset_on: '2026-12-31',
     cards: [card(11, '2026-11-16', 2), card(10, '2026-11-01', 1)],
+    approved: true,
   };
-  const bob: ViolationPlayer = { id: 2, name: 'Bob', avatar_url: '/b.png', level: 0, penalty_until: null, penalty: '', reset_on: null, cards: [] };
+  const bob: ViolationPlayer = { id: 2, name: 'Bob', avatar_url: '/b.png', level: 0, penalty_until: null, penalty: '', reset_on: null, cards: [], approved: true };
   const data: ViolationData = { rules: RULES, players: [bob, nelly], edit_rules: false };
 
-  async function render() {
+  async function render(answer = data) {
     const http = setup();
     const fixture = TestBed.createComponent(Violations);
     fixture.detectChanges();
-    http.expectOne('/api/violations/').flush(data);
+    http.expectOne('/api/violations/').flush(answer);
     await tick(fixture);
     return { fixture, http, el: fixture.nativeElement as HTMLElement };
   }
@@ -124,6 +125,12 @@ describe('Violations – the Správa tab (Gether 18. 11. 2026)', () => {
     el.querySelectorAll<HTMLButtonElement>('.segmented button')[2].click();
     fixture.detectChanges();
     expect(rows()).toEqual(['Bob', 'Nelly']);
+  });
+
+  it('offers approved players only for a new violation, the others stay in the list', async () => {
+    const { el } = await render({ ...data, players: [bob, { ...nelly, approved: false }] });
+    expect(Array.from(el.querySelectorAll('.add select option'), text).slice(1)).toEqual(['Bob']);
+    expect(Array.from(el.querySelectorAll('.row__name'), text)).toEqual(['Nelly']);
   });
 
   it('adds a violation with the strike it will get, deletes one on the second click', async () => {

@@ -57,7 +57,7 @@ describe('SiteSearch (the header search)', () => {
   afterEach(() => http.verify());
 
   /** opens the search at `url`; `fail` lists the API sources that answer with an error */
-  async function open(url = '/', fail: string[] = []) {
+  async function open(url = '/', fail: string[] = [], events: object = EVENTS) {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url);
     const fixture = TestBed.createComponent(SiteSearch);
@@ -72,7 +72,7 @@ describe('SiteSearch (the header search)', () => {
     };
     answer('/api/guides/', GUIDES);
     answer('/api/commanders/', COMMANDERS);
-    answer('/api/events/', EVENTS);
+    answer('/api/events/', events);
     // the glossary and the helpers are dynamic imports – wait until every source answered (a slow machine needs more)
     const loading = () => (fixture.componentInstance as unknown as { loading(): boolean }).loading();
     for (let i = 0; i < 200 && loading(); i++) await new Promise((resolve) => setTimeout(resolve, 5));
@@ -130,6 +130,35 @@ describe('SiteSearch (the header search)', () => {
     await type('kralovstvo');
     const glossary = groups().find((g) => g.title === 'Slovník pojmov');
     expect(glossary?.hits).toContainEqual(['KD', '/slovnik#kd']);
+  });
+
+  it('an event leads to its running or next run, to the last one only when nothing is ahead', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-22T12:00:00Z'), toFake: ['Date'] });
+    try {
+      // the API sends the whole month: runs that are over too
+      const run = (id: number, name_sk: string, day: number) => ({
+        id,
+        name_sk,
+        name_cs: '',
+        start: `2026-12-${String(day).padStart(2, '0')}T00:00:00Z`,
+        end: `2026-12-${String(day + 2).padStart(2, '0')}T00:00:00Z`,
+      });
+      const occurrences = [
+        run(7, 'Wheel of Fortune', 1),
+        run(8, 'Wheel of Past', 2),
+        run(8, 'Wheel of Past', 9),
+        run(7, 'Wheel of Fortune', 15),
+        run(7, 'Wheel of Fortune', 29),
+      ];
+      const { type, groups } = await open('/', [], { occurrences, irregular: [] });
+      await type('wheel of');
+      expect(groups().find((g) => g.title === 'Eventy')?.hits).toEqual([
+        ['Wheel of Fortune', '/kalendar?event=7&on=2026-12-29'],
+        ['Wheel of Past', '/kalendar?event=8&on=2026-12-09'],
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('shows at most six hits per group', async () => {

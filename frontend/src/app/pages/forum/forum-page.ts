@@ -72,6 +72,7 @@ export interface ForumPost {
 
 export interface ForumSignature {
   name: string;
+  /** '' for a visitor who is not signed in */
   avatar: string;
 }
 
@@ -238,6 +239,8 @@ export class ForumPage {
 
   protected async create(event: Event, trap: HTMLInputElement): Promise<void> {
     event.preventDefault();
+    // a double click would make two threads – and the cookie of the second answer forgets the first one is mine
+    if (this.sending() || this.wait()) return;
     const title = this.newTitle().trim();
     const body = this.newBody().trim();
     if (!title || !body) {
@@ -314,8 +317,11 @@ export class ForumPage {
         { params },
       ),
     );
-    this.thread.set(res.thread);
-    this.since = res.now;
+    // another thread may be open by now
+    if (this.threadId() === id) {
+      this.thread.set(res.thread);
+      this.since = res.now;
+    }
     this.setWait(res.wait);
     return res;
   }
@@ -326,29 +332,35 @@ export class ForumPage {
     if (!id || this.threadState() !== 'ready') return;
     const last = this.posts().at(-1)?.id;
     try {
-      const res = await this.fetchThread(id, last);
-      if (this.threadId() !== id) return;
-      // texts their authors changed meanwhile
-      const edited = new Map((res.edited ?? []).map((p) => [p.id, p]));
-      if (edited.size) this.posts.update((posts) => posts.map((p) => edited.get(p.id) ?? p));
-      // the hearts others gave meanwhile, and the messages their authors deleted (missing from the window)
-      const likes = res.likes ?? {};
-      const window = res.window ?? 0;
-      this.posts.update((posts) =>
-        posts
-          .filter((p) => p.id < window || p.id in likes || p.id > (last ?? 0))
-          .map((p) => (p.id in likes && likes[p.id] !== p.likes ? { ...p, likes: likes[p.id] } : p)),
-      );
-      if (!res.posts.length) return;
-      const known = new Set(this.posts().map((p) => p.id));
-      const fresh = res.posts.filter((p) => !known.has(p.id));
-      if (!fresh.length) return;
-      this.posts.update((posts) => [...posts, ...fresh]);
-      this.markSeen(res.thread);
-      this.scrollDown(false);
+      await this.loadNewer(id, last);
     } catch (err) {
       if (err instanceof HttpErrorResponse && err.status === 404) this.threadState.set('gone');
     }
+  }
+
+  /** what changed in the open thread since the message `last`, merged into the messages shown */
+  private async loadNewer(id: number, last: number | undefined): Promise<void> {
+    const res = await this.fetchThread(id, last);
+    if (this.threadId() !== id) return;
+    // texts their authors changed meanwhile
+    const edited = new Map((res.edited ?? []).map((p) => [p.id, p]));
+    if (edited.size) this.posts.update((posts) => posts.map((p) => edited.get(p.id) ?? p));
+    // the hearts others gave meanwhile, and the messages their authors deleted (missing from the window)
+    const likes = res.likes ?? {};
+    const window = res.window ?? 0;
+    this.posts.update((posts) =>
+      posts
+        .filter((p) => p.id < window || p.id in likes || p.id > (last ?? 0))
+        .map((p) => (p.id in likes && likes[p.id] !== p.likes ? { ...p, likes: likes[p.id] } : p)),
+    );
+    if (!res.posts.length) return;
+    const known = new Set(this.posts().map((p) => p.id));
+    const fresh = res.posts.filter((p) => !known.has(p.id));
+    if (!fresh.length) return;
+    // someone's message can be older than mine, sent before the room knew about it
+    this.posts.update((posts) => [...posts, ...fresh].sort((a, b) => a.id - b.id));
+    this.markSeen(res.thread);
+    this.scrollDown(false);
   }
 
   protected async send(event: Event, trap: HTMLInputElement): Promise<void> {
@@ -357,6 +369,7 @@ export class ForumPage {
     const body = this.message().trim();
     if (!id || !body || this.sending() || this.wait()) return;
     const reply = this.replyTo()?.id ?? null;
+    const last = this.posts().at(-1)?.id;
     const post = await this.write<ForumPost>(`${API}${id}/`, {
       body,
       website: trap.value,
@@ -368,8 +381,14 @@ export class ForumPage {
     this.replyTo.set(null);
     this.posts.update((posts) => [...posts.filter((p) => p.id !== post.id), post]);
     this.thread.update((t) => (t ? { ...t, posts: t.posts + 1, last_post_at: post.at } : t));
-    this.markSeen(this.thread());
     this.scrollDown(true);
+    // the next poll asks only from my message on – what others wrote just before it comes now
+    try {
+      await this.loadNewer(id, last);
+    } catch {
+      // only my message then
+    }
+    if (this.threadId() === id) this.markSeen(this.thread());
   }
 
   /** Ctrl/Cmd + Enter sends, Enter alone is a new line (phones have no Ctrl) */

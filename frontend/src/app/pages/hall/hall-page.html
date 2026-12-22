@@ -81,6 +81,7 @@
                 <p class="shame__text">{{ h.categories.zero.text }}</p>
               </aside>
             }
+            @if (mascots().length) {
               <!-- "Kútik hanby" – the mascots for fun (Gether 28. 10. 2026: "len png klaunov bez pozadia a bez menoviek, tie
                    budú dynamické"): the two clowns cut out of Gether's picture (tools/hall/cutout.py), a plate under each -->
               <aside class="shame" aria-labelledby="hall-shame">
@@ -97,6 +98,7 @@
                 </figure>
                 <p class="shame__text">{{ h.categories.mascot.text }}</p>
               </aside>
+            }
           </div>
         }
         @if (legends().length) {

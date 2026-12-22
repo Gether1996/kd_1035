@@ -538,7 +538,7 @@
   width: 17px;
   height: 17px;
   border-radius: 50%;
-  background: var(--red-500);
+  background: var(--badge-bg);
   box-shadow: 0 0 0 2px var(--bg);
   color: var(--text);
   font: 700 0.6875rem/1 var(--font-body);
@@ -554,7 +554,7 @@
   margin-left: auto;
   padding: 0 6px;
   border-radius: var(--radius-pill);
-  background: var(--red-500);
+  background: var(--badge-bg);
   color: var(--text);
   font: 700 0.6875rem/1 var(--font-body);
   font-variant-numeric: tabular-nums;

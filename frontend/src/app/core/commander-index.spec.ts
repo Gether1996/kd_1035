@@ -1,4 +1,4 @@
-import { CommanderEntry, IndexedCommander, commanderKey, pairGuideLink } from './commander-index';
+import { CommanderEntry, IndexedCommander, commanderKey, pairGuideLink, pairsOf } from './commander-index';
 
 const pic = (name: string) => ({ name, icon: `/static/guides/commanders/${commanderKey(name)}.webp` });
 const entry = (slug: string, role: CommanderEntry['role'], partners: string[]): CommanderEntry => ({
@@ -53,6 +53,17 @@ describe('pairGuideLink', () => {
     expect(link('Achilles', 'Attila')).toEqual({ kind: 'commander', name: 'Achilles', key: 'achilles' });
     // the pair is in a guide, but with a hidden commander: only the finder
     expect(link('Attila', 'Sun Tzu')).toEqual({ kind: 'commander', name: 'Attila', key: 'attila' });
+  });
+
+  it('keeps the English title and context of a guide (KD 2492)', () => {
+    const english: IndexedCommander[] = [
+      {
+        ...pic('Attila'),
+        entries: [{ ...entry('pary-pre-jazdu', 'primary', ['Achilles']), title_en: 'Commander pairs for cavalry', context_en: 'cavalry' }],
+      },
+    ];
+    expect(pairsOf(english)[0].guides[0]).toMatchObject({ title_en: 'Commander pairs for cavalry', context_en: 'cavalry' });
+    expect(pairGuideLink(english, 'Attila', 'Achilles')).toMatchObject({ title_en: 'Commander pairs for cavalry' });
   });
 
   it('gives a hidden or unknown primary no link', () => {

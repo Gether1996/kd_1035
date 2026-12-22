@@ -543,17 +543,31 @@
   cursor: zoom-in;
 }
 
+// a <dialog> over the whole window (the browser's own size limits, border and backdrop off)
 .lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  display: grid;
-  place-items: center;
-  padding: max(16px, env(safe-area-inset-top)) 16px;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
   border: 0;
   background: rgba(var(--ink-rgb), 0.92);
-  cursor: zoom-out;
   animation: fade-in 0.25s ease-out;
+
+  &::backdrop {
+    background: none;
+  }
+}
+
+.lightbox__close {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: max(16px, env(safe-area-inset-top)) 16px;
+  border: 0;
+  background: none;
+  cursor: zoom-out;
 
   img {
     max-width: min(100%, 1600px);

@@ -35,7 +35,6 @@ import { INSTANCE } from '../../core/instance';
   imports: [RouterLink, Breadcrumbs, CrystalTechTree, GuideEvents, Icon, NotFoundLinks],
   templateUrl: './guide-page.html',
   styleUrl: './guides.scss',
-  host: { '(document:keydown.escape)': 'lightbox.set(null)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GuidePage {
@@ -107,8 +106,9 @@ export class GuidePage {
     this.copyStatus.copy(this.doc.location.origin + this.i18n.guidePath(g.category, g.slug), this.title());
   }
 
-  /** image from the article shown full screen */
+  /** image from the article shown full screen – a modal dialog: above the header and the footer, Esc closes it */
   protected readonly lightbox = signal<string | null>(null);
+  private readonly lightboxDialog = viewChild<ElementRef<HTMLDialogElement>>('zoomed');
 
   protected zoom(event: MouseEvent): void {
     const target = event.target as HTMLElement;
@@ -118,6 +118,14 @@ export class GuidePage {
   constructor() {
     const seo = inject(Seo);
     const router = inject(Router);
+
+    effect(() => {
+      const dialog = this.lightboxDialog()?.nativeElement;
+      if (!dialog || dialog.open) return;
+      // older test DOMs only know the attribute
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else dialog.setAttribute('open', '');
+    });
 
     // a related guide opens in this same component: no copy feedback from the previous guide
     effect(() => {

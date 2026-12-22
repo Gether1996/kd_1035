@@ -22,12 +22,13 @@ import {
   ManagedEvent,
   TimeBasis,
 } from '../../../core/events-admin-api';
-import { I18n } from '../../../core/i18n/i18n';
+import { ENABLED_LANGS, I18n } from '../../../core/i18n/i18n';
 import { dayMonthOfIso } from '../../../core/i18n/dates';
+import { LANGS, Lang } from '../../../core/i18n/langs';
 import { EventIcon } from '../../../shared/event-icon';
 import { Icon } from '../../../shared/icon';
 import { EVENING_BEFORE, leadOrder, plural, reminderLabel } from '../../reminders/format';
-import { KINGDOM_ZONE, shiftDate, toInstant, wallClock, zoneOf } from './zone';
+import { KINGDOM_ZONE, toInstant, wallClock, zoneOf } from './zone';
 import { pick } from '../../../core/i18n/pick';
 
 export type Kind = 'once' | 'repeat' | 'irregular';
@@ -36,6 +37,11 @@ export type Kind = 'once' | 'repeat' | 'irregular';
 const PLAYER_PRESETS = [5, 10, 15, 30, 60, 180, 720, 1440, 2880, EVENING_BEFORE];
 const MAX_OFFERED = 6;
 const REPEAT_PRESETS = [7, 14, 28, 56];
+/** the day the server keeps for "no date yet" (NOT_PLANNED in backend/kingdom/event_templates.py): any other past day
+ * would go into the event's history as a real date */
+const NOT_PLANNED_DAY = '2026-10-01';
+
+const nameKey = (lang: Lang) => `name_${lang}` as const;
 
 /** "1 d 2 h 30 min" → minutes; null when a part is not a whole number ≥ 0. Empty fields = 0. */
 export function durationMinutes(days: string, hours: string, minutes: string): number | null {
@@ -67,6 +73,8 @@ export class EventEditor {
   readonly event = input<ManagedEvent | null>(null);
   /** a new event: the day clicked in the calendar (YYYY-MM-DD) */
   readonly day = input<string | null>(null);
+  /** a name is asked for in each language of the website */
+  readonly langs = input<readonly Lang[]>(ENABLED_LANGS);
   readonly closed = output<void>();
   /** saved or deleted – the calendar loads again */
   readonly changed = output<void>();
@@ -82,8 +90,17 @@ export class EventEditor {
 
   // ---------------------------------------------------------------- the form
 
-  protected readonly nameSk = linkedSignal(() => this.event()?.name_sk ?? '');
-  protected readonly nameCs = linkedSignal(() => this.event()?.name_cs ?? '');
+  protected readonly nameKey = nameKey;
+  /** the required name, shown where another language has none: the Slovak one, on a website without Slovak its own */
+  protected readonly mainLang = computed<Lang>(() => (this.langs().includes('sk') ? 'sk' : this.langs()[0]));
+  protected readonly names = linkedSignal<Record<Lang, string>>(() => {
+    const event = this.event();
+    const names = { sk: event?.name_sk ?? '', cs: event?.name_cs ?? '', en: event?.name_en ?? '' };
+    // without an English name the English website shows the Slovak one – that is the name to edit
+    names[this.mainLang()] = pick(event, 'name', this.mainLang());
+    return names;
+  });
+  protected readonly name = computed(() => this.names()[this.mainLang()].trim());
   protected readonly icon = linkedSignal(() => this.event()?.icon ?? '');
   protected readonly kind = linkedSignal<Kind>(() => kindOf(this.event()));
   protected readonly every = linkedSignal(() => String(this.event()?.repeat_days || 14));
@@ -133,7 +150,7 @@ export class EventEditor {
 
   // ---------------------------------------------------------------- derived
 
-  protected readonly title = computed(() => this.nameSk().trim() || this.t().newTitle);
+  protected readonly title = computed(() => this.name() || this.t().newTitle);
   protected readonly iconUrl = computed(
     () => this.data().icons.find((i) => i.slug === this.icon())?.url ?? null,
   );
@@ -184,6 +201,15 @@ export class EventEditor {
 
   protected label(minutes: number): string {
     return reminderLabel(minutes, this.i18n.t().reminders);
+  }
+
+  /** "Názov (SK)", "Name (EN)" */
+  protected nameLabel(lang: Lang): string {
+    return this.t().nameSk.replace(LANGS.sk.label, LANGS[lang].label);
+  }
+
+  protected setName(lang: Lang, value: string): void {
+    this.names.update((names) => ({ ...names, [lang]: value }));
   }
 
   protected error(field: keyof FieldErrors): string {
@@ -260,21 +286,14 @@ export class EventEditor {
     const kind = this.kind();
     const every = Number(this.every());
     const duration = this.duration();
-    if (!this.nameSk().trim()) errors.name_sk = [t.required];
+    if (!this.name()) errors[nameKey(this.mainLang())] = [t.required];
     if (kind === 'repeat' && !(Number.isInteger(every) && every >= 1 && every <= 32767))
       errors.repeat_days = [t.invalid];
     if (duration === null) errors.duration_minutes = [t.invalid];
     // an irregular event may stay without a date; then only its usual hour counts
     const noDate = kind === 'irregular' && !this.date();
     let start = noDate
-      ? toInstant(
-          shiftDate(
-            wallClock(Date.now(), this.zone()).date,
-            -2 - Math.ceil((duration ?? 0) / 1440),
-          ),
-          this.time(),
-          this.zone(),
-        )
+      ? toInstant(NOT_PLANNED_DAY, this.time(), this.zone())
       : this.start();
     if (!start) {
       errors.starts_at = [t.required];
@@ -285,9 +304,13 @@ export class EventEditor {
       this.state.set('failed');
       return null;
     }
+    const names = Object.fromEntries(
+      this.langs().map((lang) => [nameKey(lang), this.names()[lang].trim()]),
+    ) as Partial<Record<ReturnType<typeof nameKey>, string>>;
     return {
-      name_sk: this.nameSk().trim(),
-      name_cs: this.nameCs().trim(),
+      // always needed by the server: a website without Slovak keeps the event's own, a new event takes the name shown
+      name_sk: this.event()?.name_sk || this.name(),
+      ...names,
       icon: this.icon(),
       message: this.message(),
       starts_at: start,

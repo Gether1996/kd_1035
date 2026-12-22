@@ -307,7 +307,7 @@ export const TERMS: Term[] = [
     id: 'equipment',
     term: 'Equipment',
     group: 'account',
-    sk: 'Výbava commandera, ktorú vyrobíš v kováčovi (Blacksmith) z materiálov.',
+    sk: 'Výbava commandera, ktorú vyrobíš v kováčskej dielni (Blacksmith) z materiálov.',
     cs: 'Výbava commandera, kterou vyrobíš v kovárně (Blacksmith) z materiálů.',
     en: 'Commander gear you craft at the Blacksmith from materials.',
     guide: { category: 'vybava', slug: 'zaklady-vybavy-a-craftovania' },

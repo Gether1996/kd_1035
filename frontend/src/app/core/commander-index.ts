@@ -49,7 +49,7 @@ export interface Pair {
   key: string;
   primary: CommanderRef;
   secondary: CommanderRef | null;
-  guides: { slug: string; category: GuideCategory; title_sk: string; title_cs: string; title_en?: string; context_sk: string; context_cs: string }[];
+  guides: { slug: string; category: GuideCategory; title_sk: string; title_cs: string; title_en?: string; context_sk: string; context_cs: string; context_en?: string }[];
 }
 
 /** Every pair of the guides, once: from the primary commander's side (the secondary side mirrors it), one pair per
@@ -69,8 +69,10 @@ export function pairsOf(all: IndexedCommander[]): Pair[] {
             category: entry.category,
             title_sk: entry.title_sk,
             title_cs: entry.title_cs,
+            title_en: entry.title_en,
             context_sk: entry.context_sk,
             context_cs: entry.context_cs,
+            context_en: entry.context_en,
           });
         }
         pairs.set(key, pair);
@@ -82,7 +84,7 @@ export function pairsOf(all: IndexedCommander[]): Pair[] {
 
 /** Where a march card links: the guide of its pair, or the pairs of its primary commander in the finder on /navody. */
 export type PairGuideLink =
-  | { kind: 'pair'; slug: string; category: GuideCategory; title_sk: string; title_cs: string }
+  | { kind: 'pair'; slug: string; category: GuideCategory; title_sk: string; title_cs: string; title_en?: string }
   | { kind: 'commander'; name: string; key: string };
 
 /**
@@ -98,7 +100,10 @@ export function pairGuideLink(all: IndexedCommander[], primary: string, secondar
   const pairs = new Map(pairsOf([commander]).map((p) => [p.key, p]));
   const pair = (secondary && shownCommander(secondary) && pairs.get(`${key}+${commanderKey(secondary)}`)) || pairs.get(`${key}+`);
   const guide = pair && pair.guides[0];
-  if (guide) return { kind: 'pair', slug: guide.slug, category: guide.category, title_sk: guide.title_sk, title_cs: guide.title_cs };
+  if (guide) {
+    const { slug, category, title_sk, title_cs, title_en } = guide;
+    return { kind: 'pair', slug, category, title_sk, title_cs, title_en };
+  }
   return { kind: 'commander', name: commander.name, key };
 }
 

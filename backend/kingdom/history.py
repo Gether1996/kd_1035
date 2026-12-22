@@ -8,6 +8,7 @@ from statistics import median
 
 from django.utils import timezone
 
+from .discord_time import LOCAL_TZ
 from .models import EventDate, KingdomEvent
 
 # a guess from two dates on – the calendar calls it a guess; more dates make it better
@@ -37,16 +38,19 @@ def record(event: KingdomEvent, before: datetime | None, now: datetime | None = 
 
 def summary(event: KingdomEvent, now: datetime | None = None) -> dict:
     """{dates: newest first (ISO), every_days: the usual gap in whole days or None, guess: the next date after the last
-    one (ISO) or None} – the guess from GUESS_FROM dates on, moved forward past today by the same gap"""
+    one (ISO) or None} – the guess from GUESS_FROM dates on, moved forward past today by the same gap; a 'local' event
+    keeps its wall-clock hour across daylight saving changes (like events.occurrences)"""
     now = now or timezone.now()
     starts = sorted(d.start for d in event.past_dates.all())
     gaps = [(b - a).total_seconds() / 86400 for a, b in zip(starts, starts[1:])]
     every = round(median(gaps)) if gaps else None
     guess = None
     if every and len(starts) >= GUESS_FROM:
-        guess = starts[-1] + timedelta(days=every)
-        while guess < now:
-            guess += timedelta(days=every)
+        zone = LOCAL_TZ if event.time_basis == KingdomEvent.TimeBasis.LOCAL else UTC
+        clock = starts[-1].astimezone(zone).replace(tzinfo=None)
+        while guess is None or guess < now:
+            clock += timedelta(days=every)
+            guess = clock.replace(tzinfo=zone).astimezone(UTC)
     iso = lambda moment: moment.astimezone(UTC).isoformat().replace('+00:00', 'Z')  # noqa: E731
     return {
         'dates': [iso(start) for start in reversed(starts[-SHOWN:])],

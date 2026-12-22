@@ -184,6 +184,20 @@ class FortsWeekTests(HallBase):
         self.assertIsNone(saved['archive'][0]['week_from'])
         self.assertEqual(list(Path(self.media.name, 'hall').iterdir()), [])
 
+    def test_a_posted_ranking_everybody_left_is_unlocked_without_an_archive(self):
+        self.put(self.as_admin, '/api/hall/forts/1/', {'player': self.nelly.pk, 'count': '200'})
+        self.put(self.as_admin, '/api/hall/forts/week/', {'week_from': '2026-10-26', 'week_to': '2026-11-01'})
+        with mock.patch('accounts.hall.send'):
+            self.assertEqual(self.post(self.as_admin, '/api/hall/forts/publish/').status_code, 200)
+        self.nelly.delete_account()
+        self.assertEqual(self.put(self.as_admin, '/api/hall/forts/1/', {'name': 'X'}).status_code, 409)
+        saved = self.post(self.as_admin, '/api/hall/forts/archive/')
+        self.assertEqual((saved.status_code, saved.json()['archive']), (201, []))
+        self.assertEqual(
+            saved.json()['forts_week'], {'from': '2026-11-02', 'to': '2026-11-08', 'published_at': None, 'webhook': True}
+        )
+        self.assertEqual(self.put(self.as_admin, '/api/hall/forts/1/', {'name': 'X'}).status_code, 200)
+
     def test_the_archive_takes_the_week_of_the_picker(self):
         """8. 11. 2026: an archive got no week – it was shown in the picker but never saved"""
         self.put(self.as_admin, '/api/hall/forts/1/', {'name': 'CrazyFox CZE', 'count': '237'})

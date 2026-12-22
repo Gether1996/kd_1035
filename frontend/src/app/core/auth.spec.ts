@@ -102,6 +102,45 @@ describe('Auth', () => {
     expect(auth.user()?.ingame_name).toBe('GetheR');
   });
 
+  describe('the language switch', () => {
+    const player = (lang: 'sk' | 'cs'): Me => ({ ...PLAYER, user: { ...PLAYER.user!, lang } });
+    // no whenStable(): the PATCH stays pending until the test answers it
+    const settle = async () => {
+      for (let round = 0; round < 2; round++) {
+        TestBed.tick();
+        await new Promise((resolve) => setTimeout(resolve));
+      }
+    };
+
+    it('a language picked before the player is known wins over the profile and is saved to it', async () => {
+      auth.followLang('cs');
+      TestBed.tick();
+      http.expectOne('/api/auth/me/').flush(player('sk'));
+      await settle();
+      // App reads this once and would load the page again in the old language
+      expect(auth.user()?.lang).toBe('cs');
+      const patch = http.expectOne('/api/auth/me/');
+      expect(patch.request.method).toBe('PATCH');
+      expect(patch.request.body).toEqual({ lang: 'cs' });
+      patch.flush(player('cs'));
+      await settle();
+      expect(auth.user()?.lang).toBe('cs');
+    });
+
+    it('nothing is saved for a visitor or the same language', async () => {
+      auth.followLang('cs');
+      await answer({ login_enabled: true, user: null });
+      await settle();
+      expect(auth.user()).toBeNull();
+      auth.reload();
+      TestBed.tick();
+      http.expectOne('/api/auth/me/').flush(player('sk'));
+      await settle();
+      expect(auth.user()?.lang).toBe('sk');
+      auth.followLang('sk');
+    });
+  });
+
   it('a refused action rejects', async () => {
     await answer(PLAYER);
     const remove = auth.deleteAccount();

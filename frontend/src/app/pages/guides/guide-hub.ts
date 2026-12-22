@@ -13,8 +13,8 @@ import { CommanderFinder } from './commander-finder';
 import { MyCommanders } from './my-commanders';
 
 /**
- * /navody – every published guide on one page, grouped by category. Above them a search (title and intro in both
- * languages, without diacritics, every word must match) and chips of the commander specialties that some guide has;
+ * /navody – every published guide on one page, grouped by category. Above them a search (titles in every
+ * language and the intro, without diacritics, every word must match) and chips of the commander specialties that some guide has;
  * while either is set, a flat list of the matches takes the place of the rest of the hub. Both live in the URL
  * (?q=, ?typ=garrison,cavalry) – a shared link and back/forward keep them.
  */
@@ -75,11 +75,13 @@ export class GuideHub {
     { label: this.i18n.t().nav.guides, link: this.i18n.path('guideHub') },
   ]);
 
-  /** what a guide is found by: both titles, the intro in the page language, its category and specialty */
+  /** what a guide is found by: its titles in every language, the intro in the page language, its category and specialty */
   private haystack(g: GuideSummary): string {
     const t = this.i18n.t().guides;
     const specialty = g.specialty ? t.search.specialties[g.specialty] : '';
-    return fold([g.title_sk, g.title_cs, this.guides.excerpt(g), t.categories[g.category].title, specialty].join(' '));
+    return fold(
+      [g.title_sk, g.title_cs, g.title_en ?? '', this.guides.excerpt(g), t.categories[g.category].title, specialty].join(' '),
+    );
   }
 
   protected setQuery(value: string): void {

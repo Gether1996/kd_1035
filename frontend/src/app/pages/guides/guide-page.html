@@ -45,9 +45,11 @@
   }
 
   @if (lightbox(); as src) {
-    <button type="button" class="lightbox" [attr.aria-label]="t.nav.close" (click)="lightbox.set(null)">
-      <img [src]="src" alt="" />
-    </button>
+    <dialog #zoomed class="lightbox" [attr.aria-label]="title()" (close)="lightbox.set(null)">
+      <button type="button" class="lightbox__close" [attr.aria-label]="t.nav.close" (click)="lightbox.set(null)">
+        <img [src]="src" alt="" />
+      </button>
+    </dialog>
   }
 
   @if (categoryKey(); as key) {

@@ -162,7 +162,8 @@ def hall(request):
 @throttle_classes([WriteThrottle])
 def place(request, category, place):
     """PUT {player?, name?, note_sk?, note_cs?}: who stands on the place (a player of the website or a name – at least
-    one). DELETE: the place empty again, its photo too."""
+    one). The photo stays while the same person does – somebody else never gets their face. DELETE: the place empty
+    again, its photo too."""
     category, place = place_of(category, place)
     if refused := locked(category):
         return refused
@@ -173,17 +174,24 @@ def place(request, category, place):
     if not serializer.is_valid():
         return Response(serializer.errors, status=400)
     data = serializer.validated_data
-    entry, _ = HallEntry.objects.update_or_create(
-        category=category,
-        place=place,
-        defaults={
-            'player': data.get('player'),
-            'name': data.get('name', ''),
-            'note_sk': data.get('note_sk', ''),
-            'note_cs': data.get('note_cs', ''),
-            'count': data.get('count', ''),
-        },
-    )
+    player, name = data.get('player'), data.get('name', '')
+    defaults = {
+        'player': player,
+        'name': name,
+        'note_sk': data.get('note_sk', ''),
+        'note_cs': data.get('note_cs', ''),
+        'count': data.get('count', ''),
+    }
+    old = ''
+    with transaction.atomic():
+        before = HallEntry.objects.select_for_update().filter(category=category, place=place).first()
+        # with a player the name is only how the page calls them, without one it is the person
+        if before and (before.player_id != (player and player.pk) or (player is None and before.name != name)):
+            old = before.photo
+            defaults['photo'] = ''
+        entry, _ = HallEntry.objects.update_or_create(category=category, place=place, defaults=defaults)
+    if old:
+        remove_photo(old)
     return Response(entry_data(entry, superuser=True))
 
 
@@ -585,22 +593,24 @@ def forts_archive(request):
     """POST {week_from?, week_to?}: the fort ranking into Sieň legiend with its week (Gether 7. 11. 2026: "uloží sa do
     pamäte, nech vieme históriu"), then the category is emptied – photos too – and unlocked; the next 7 days are offered
     as the next week. The week is the one in the editor's picker (8. 11. 2026: an archive got no week when it was not
-    saved first) – once posted to Discord the posted one."""
+    saved first) – once posted to Discord the posted one. A posted ranking nobody is left in (deleted accounts) is only
+    unlocked, there is nothing to archive."""
     picked = WeekSerializer(data=request.data if isinstance(request.data, dict) else {})
     with transaction.atomic():
         week = the_week()
         entries = forts_entries()
-        if not entries:
+        if not entries and not week.published_at:
             return Response({'detail': 'empty'}, status=400)
         if not week.published_at and picked.is_valid() and picked.validated_data['week_from']:
             week.week_from = picked.validated_data['week_from']
             week.week_to = picked.validated_data['week_to']
-        # the week is shown under the title in Sieň legiend
-        saved = HallArchive.objects.create(label='Ničitelia pevností', week_from=week.week_from, week_to=week.week_to)
-        HallArchiveEntry.objects.bulk_create(
-            HallArchiveEntry(archive=saved, category=e.category, place=e.place, name=shown_name(e)[:64], count=e.count)
-            for e in entries
-        )
+        if entries:
+            # the week is shown under the title in Sieň legiend
+            saved = HallArchive.objects.create(label='Ničitelia pevností', week_from=week.week_from, week_to=week.week_to)
+            HallArchiveEntry.objects.bulk_create(
+                HallArchiveEntry(archive=saved, category=e.category, place=e.place, name=shown_name(e)[:64], count=e.count)
+                for e in entries
+            )
         # one by one: the delete signal removes each row's photo
         for entry in HallEntry.objects.filter(category=HallEntry.Category.FORTS):
             entry.delete()

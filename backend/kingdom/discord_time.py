@@ -20,6 +20,11 @@ WEEKDAYS = {
     'cs': ('pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota', 'neděle'),
     'en': ('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'),
 }
+# the day inside a sentence ("začína v stredu 14. októbra"); English says it without a preposition
+ON_WEEKDAYS = {
+    'sk': ('v pondelok', 'v utorok', 'v stredu', 'vo štvrtok', 'v piatok', 'v sobotu', 'v nedeľu'),
+    'cs': ('v pondělí', 'v úterý', 've středu', 've čtvrtek', 'v pátek', 'v sobotu', 'v neděli'),
+}
 # the day of the month takes the genitive: "13. novembra", "13. listopadu"
 MONTHS = {
     'sk': (
@@ -36,6 +41,8 @@ MONTHS = {
     ),
 }
 AT = {'sk': 'o', 'cs': 'v', 'en': 'at'}
+# Czech "ve" before the hours that start with two consonants: ve dvě, ve tři, ve čtyři, ve dvanáct … ve dvacet tři
+CS_VE_HOURS = frozenset({2, 3, 4, 12, 13, 14, 20, 21, 22, 23})
 # "o 11 h" / "za 11 h" / "in 11 h"; under a minute (or already started) "teraz" / "teď" / "now"
 IN = {'sk': 'o {span}', 'cs': 'za {span}', 'en': 'in {span}'}
 NOW = {'sk': 'teraz', 'cs': 'teď', 'en': 'now'}
@@ -59,14 +66,16 @@ def clock(moment: datetime) -> str:
     return moment.astimezone(LOCAL_TZ).strftime('%H:%M')
 
 
-def when(moment: datetime, lang: str = 'sk') -> str:
-    """'piatok 13. novembra 2026 o 20:00' / 'pátek 13. listopadu 2026 v 20:00' / 'Friday 13 November 2026 at 20:00'"""
+def when(moment: datetime, lang: str = 'sk', in_sentence: bool = False) -> str:
+    """'piatok 13. novembra 2026 o 20:00' / 'pátek 13. listopadu 2026 ve 20:00' / 'Friday 13 November 2026 at 20:00';
+    `in_sentence` after a verb: 'v piatok 13. novembra 2026 o 20:00'"""
     lang = lang_of(lang)
     local = moment.astimezone(LOCAL_TZ)
-    weekday = WEEKDAYS[lang][local.weekday()]
+    weekday = (ON_WEEKDAYS.get(lang, WEEKDAYS[lang]) if in_sentence else WEEKDAYS[lang])[local.weekday()]
     month = MONTHS[lang][local.month - 1]
     day = f'{local.day}' if lang == 'en' else f'{local.day}.'
-    return f'{weekday} {day} {month} {local.year} {AT[lang]} {clock(local)}'
+    at = 've' if lang == 'cs' and local.hour in CS_VE_HOURS else AT[lang]
+    return f'{weekday} {day} {month} {local.year} {at} {clock(local)}'
 
 
 def span(minutes: int, lang: str = 'sk') -> str:

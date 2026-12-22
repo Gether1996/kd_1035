@@ -1,4 +1,5 @@
 import gzip
+import io
 import os
 import json
 import sqlite3
@@ -321,6 +322,70 @@ class PlanRemindersTests(TestCase):
             discord.send_due(now=utc(2026, 10, 8, 17, 1))
         post.assert_not_called()
 
+    def test_a_reminder_is_not_sent_once_the_run_has_started(self):
+        # Discord or the worker was down from before the reminder until after the start
+        event = self.make()
+        events.plan_reminders(now=self.now)
+        event.notifications.filter(offset_minutes=60).update(error='Discord odpovedal 502')
+        with mock.patch.object(discord, 'post') as post:
+            self.assertEqual(discord.send_due(now=utc(2026, 10, 8, 19, 30)), 2)
+        post.assert_not_called()
+        self.assertEqual(
+            list(event.notifications.order_by('send_at').values_list('status', 'error')),
+            [
+                (Status.FAILED, 'Zmeškaná – event už začal: Discord odpovedal 502'),
+                (Status.FAILED, 'Zmeškaná – event už začal'),
+            ],
+        )
+
+    def test_a_late_worker_still_sends(self):
+        start = utc(2026, 10, 8, 18)
+        cases = [
+            # (offset, minutes the worker is late): long before the start, at the start, a short deploy over the start
+            (60, 45),
+            (0, 0),
+            (0, 9),
+            (5, 9),
+        ]
+        for offset, late in cases:
+            event = self.make(name_sk=f'Ruiny {offset} {late}', reminders=[offset])
+            events.plan_reminders(now=self.now, events=KingdomEvent.objects.filter(pk=event.pk))
+            with self.subTest(offset=offset, late=late), mock.patch.object(discord, 'post') as post:
+                discord.send_due(now=start - timedelta(minutes=offset - late))
+                post.assert_called_once()
+        # an event of whole days (00:00 UTC): its evening before, hours late
+        event = self.make(name_sk='MGE', starts_at=utc(2026, 10, 9), duration_minutes=6 * 1440, reminders=[EVENING_BEFORE])
+        events.plan_reminders(now=self.now, events=KingdomEvent.objects.filter(pk=event.pk))
+        with mock.patch.object(discord, 'post') as post:
+            discord.send_due(now=utc(2026, 10, 8, 20))
+        post.assert_called_once()
+        # a row whose time was edited by hand to after the start
+        event = self.make(name_sk='Ručne', reminders=[0])
+        events.plan_reminders(now=self.now, events=KingdomEvent.objects.filter(pk=event.pk))
+        event.notifications.update(send_at=start + timedelta(hours=1), message='Ešte hodinu!')
+        with mock.patch.object(discord, 'post') as post:
+            discord.send_due(now=start + timedelta(minutes=61))
+        post.assert_called_once()
+
+    def test_a_due_reminder_of_a_cancelled_run_is_not_sent(self):
+        off, moved = 'Zmeškaná – event alebo jeho kanál je vypnutý', 'Zmeškaná – termín eventu sa zmenil'
+        cases = [
+            ({'is_active': False}, off),
+            ({'notify_discord': False}, off),
+            ({'starts_at': utc(2026, 10, 8, 20)}, moved),
+            ({'until': date(2026, 10, 1)}, moved),
+        ]
+        for i, (change, error) in enumerate(cases):
+            event = self.make(name_sk=f'Ruiny {i}', reminders=[60])
+            rows = KingdomEvent.objects.filter(pk=event.pk)
+            events.plan_reminders(now=self.now, events=rows)
+            rows.update(**change)
+            with self.subTest(change=change), mock.patch.object(discord, 'post') as post:
+                discord.send_due(now=utc(2026, 10, 8, 17, 5))
+                post.assert_not_called()
+                row = event.notifications.get()
+                self.assertEqual((row.status, row.error), (Status.FAILED, error))
+
     def test_replan_after_time_change_keeps_history(self):
         event = self.make(reminders=[1440, 180, 60, 0])
         self.assertEqual(events.plan_reminders(now=self.now), 4)
@@ -455,7 +520,7 @@ class EventPayloadTests(TestCase):
         with mock.patch('urllib.request.urlopen') as urlopen, mock.patch('django.utils.timezone.now', return_value=n.send_at):
             discord.post(n)
         payload = json.loads(urlopen.call_args.args[0].data)
-        self.assertEqual(payload['content'], '<@&777777> **Ruiny** začína štvrtok 8. októbra 2026 o 20:00 (o 1 h).')
+        self.assertEqual(payload['content'], '<@&777777> **Ruiny** začína vo štvrtok 8. októbra 2026 o 20:00 (o 1 h).')
         self.assertNotIn('embeds', payload)
         self.assertEqual(payload['allowed_mentions'], {'parse': [], 'roles': ['777777']})
         # the event's own text when it has one, rendered when the row was planned
@@ -981,6 +1046,41 @@ class BackupTests(TransactionTestCase):
                 backups.restore_backup(first)
                 self.assertTrue(Alliance.objects.filter(tag='CS35').exists())
 
+    def test_restore_db_brings_an_old_schema_up_to_date(self):
+        from django.core.management import call_command
+
+        restored = []
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            with (
+                override_settings(BACKUP_DIR=folder, MEDIA_ROOT=folder / 'media', PRIVATE_MEDIA_ROOT=folder / 'private'),
+                mock.patch(
+                    'kingdom.management.commands.restore_db.call_command',
+                    # each step already runs on the restored database
+                    side_effect=lambda name, **_: restored.append((name, Alliance.objects.filter(tag='CS35').exists())),
+                ),
+            ):
+                archive = backups.create_backup(folder, keep=2)
+                Alliance.objects.all().delete()
+                call_command('restore_db', archive.name, stdout=io.StringIO())
+        self.assertEqual(restored, [('migrate', True), ('sync_meta_guides', True), ('ensure_superuser', True)])
+
+    def test_a_failed_backup_leaves_nothing_and_is_tried_again(self):
+        full = OSError('No space left on device')
+        with tempfile.TemporaryDirectory() as tmp:
+            folder, media = Path(tmp) / 'backups', Path(tmp) / 'media'
+            media.mkdir()
+            (media / 'a.webp').write_bytes(b'x')
+            with override_settings(MEDIA_ROOT=media, PRIVATE_MEDIA_ROOT=Path(tmp) / 'private'):
+                with mock.patch.object(backups.shutil, 'copyfileobj', side_effect=full), self.assertRaises(OSError):
+                    backups.create_backup(folder, keep=2)
+                self.assertEqual(list(folder.iterdir()), [])
+                self.assertTrue(backups.backup_due(folder, interval_days=7))
+                # only the uploads fail: the good database backup stays, no broken archive next to it
+                with mock.patch.object(backups.tarfile.TarFile, 'add', side_effect=full), self.assertRaises(OSError):
+                    backups.create_backup(folder, keep=2)
+                self.assertEqual([p.name.endswith('.sqlite3.gz') for p in folder.iterdir()], [True])
+
 
 class SnapshotTests(TransactionTestCase):
     serialized_rollback = True  # see BackupTests
@@ -1261,8 +1361,37 @@ class DiscordTimeTests(SimpleTestCase):
 
         # 19:00 UTC in November = 20:00 in Bratislava, 18:00 UTC in summer = 20:00 too
         self.assertEqual(when(utc(2026, 11, 13, 19)), 'piatok 13. novembra 2026 o 20:00')
-        self.assertEqual(when(utc(2026, 11, 13, 19), 'cs'), 'pátek 13. listopadu 2026 v 20:00')
-        self.assertEqual(when(utc(2026, 7, 5, 18), 'cs'), 'neděle 5. července 2026 v 20:00')
+        self.assertEqual(when(utc(2026, 11, 13, 19), 'cs'), 'pátek 13. listopadu 2026 ve 20:00')
+        self.assertEqual(when(utc(2026, 7, 5, 18), 'cs'), 'neděle 5. července 2026 ve 20:00')
+
+    def test_czech_ve_before_two_consonants(self):
+        from .discord_time import when
+
+        # November: Bratislava = UTC+1
+        texts = [when(utc(2026, 11, 12, 23) + timedelta(hours=hour), 'cs') for hour in range(24)]
+        self.assertEqual(
+            [hour for hour, text in enumerate(texts) if f' ve {hour:02}:00' in text], [2, 3, 4, 12, 13, 14, 20, 21, 22, 23]
+        )
+        self.assertTrue(all(f' v {hour:02}:00' in texts[hour] for hour in (0, 1, 5, 11, 15, 19)))
+
+    def test_the_weekday_in_the_channel_sentence(self):
+        from .discord_time import STANDARD_MESSAGES
+
+        expected = {
+            9: 'v pondelok', 10: 'v utorok', 11: 'v stredu', 12: 'vo štvrtok', 13: 'v piatok', 14: 'v sobotu', 15: 'v nedeľu',
+        }  # fmt: skip
+        for day, text in expected.items():
+            start = utc(2026, 11, day, 19)
+            event = KingdomEvent(name_sk='MGE', starts_at=start, message=STANDARD_MESSAGES['sk'])
+            sentence = f'**MGE** začína {text} {day}. novembra 2026 o 20:00 (o 1 h).'
+            self.assertEqual(events.render(event, start, at=start - timedelta(hours=1)), sentence)
+        # Gether's own text gets the plain day
+        event.message = 'Začiatok: {start}'
+        self.assertEqual(events.render(event, start), 'Začiatok: nedeľa 15. novembra 2026 o 20:00')
+        from .discord_time import when
+
+        self.assertEqual(when(utc(2026, 11, 11, 19), 'cs', in_sentence=True), 've středu 11. listopadu 2026 ve 20:00')
+        self.assertEqual(when(utc(2026, 11, 11, 19), 'en', in_sentence=True), 'Wednesday 11 November 2026 at 20:00')
 
     def test_how_long_until_it(self):
         from .discord_time import until

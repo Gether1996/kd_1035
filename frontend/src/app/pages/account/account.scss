@@ -343,7 +343,7 @@
   color: var(--gold-300);
 
   &.is-error {
-    color: var(--red-500);
+    color: var(--red-300);
   }
 }
 
@@ -415,7 +415,7 @@
   margin-left: 6px;
   padding: 0 6px;
   border-radius: var(--radius-pill);
-  background: var(--red-500);
+  background: var(--badge-bg);
   color: var(--text);
   font: 700 0.8125rem/1 var(--font-body);
   vertical-align: 2px;
@@ -576,7 +576,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--red-500);
+  background: var(--badge-bg);
   color: var(--text);
   font: 700 0.75rem/1 var(--font-body);
 }

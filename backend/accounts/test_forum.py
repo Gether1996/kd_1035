@@ -93,6 +93,12 @@ class Forum(TestCase):
             [('Ahoj', 0, 'Nelly'), ('Ja', 1, None), ('Tajne', 2, None)],
         )
         self.assertEqual(ForumPost.objects.get(body='Tajne').signed_by, None)
+        # the avatar's address has the Discord ID: only for a reader signed in – a visitor gets the name alone
+        self.assertEqual(posts[0]['signed']['avatar'], self.nelly.avatar_url)
+        self.assertEqual(posts[2]['reply']['signed']['avatar'], self.nelly.avatar_url)
+        posts = Client().get(f'/api/forum/{tid}/').json()['posts']
+        self.assertEqual(posts[0]['signed'], {'name': 'Nelly', 'avatar': ''})
+        self.assertEqual(posts[2]['reply']['signed'], {'name': 'Nelly', 'avatar': ''})
         # a deleted account leaves the message without a name – and still without a number
         self.nelly.user.delete()
         first = self.as_bob.get(f'/api/forum/{tid}/').json()['posts'][0]

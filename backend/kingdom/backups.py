@@ -69,27 +69,44 @@ def _stamp() -> str:
     return timezone.localtime().strftime('%Y-%m-%d_%H%M%S')
 
 
+def _part(archive: Path) -> Path:
+    """The archive while it is being written: a failed one (full disk) never counts as a backup, so the next check
+    tries again."""
+    return archive.with_name(f'{archive.name}.part')
+
+
 def _write_database(archive: Path) -> Path:
     raw = archive.with_name(archive.name.removesuffix('.gz'))
-    # SQLite online backup API – a consistent snapshot even while gunicorn writes
-    source = _connect_db()
-    target = sqlite3.connect(raw)
+    part = _part(archive)
     try:
-        source.backup(target)
+        # SQLite online backup API – a consistent snapshot even while gunicorn writes
+        source = _connect_db()
+        target = sqlite3.connect(raw)
+        try:
+            source.backup(target)
+        finally:
+            target.close()
+            source.close()
+        with raw.open('rb') as src, gzip.open(part, 'wb') as dst:
+            shutil.copyfileobj(src, dst)
+        part.chmod(MODE)
+        part.replace(archive)
     finally:
-        target.close()
-        source.close()
-    with raw.open('rb') as src, gzip.open(archive, 'wb') as dst:
-        shutil.copyfileobj(src, dst)
-    raw.unlink()
-    archive.chmod(MODE)
+        # never an unpacked copy of the players' data left behind (prune does not know it)
+        raw.unlink(missing_ok=True)
+        part.unlink(missing_ok=True)
     return archive
 
 
 def _write_tar(archive: Path, root: Path, arcname: str) -> None:
-    with tarfile.open(archive, 'w:gz') as tar:
-        tar.add(root, arcname=arcname)
-    archive.chmod(MODE)
+    part = _part(archive)
+    try:
+        with tarfile.open(part, 'w:gz') as tar:
+            tar.add(root, arcname=arcname)
+        part.chmod(MODE)
+        part.replace(archive)
+    finally:
+        part.unlink(missing_ok=True)
 
 
 def prune(folder: Path, keep: int) -> None:

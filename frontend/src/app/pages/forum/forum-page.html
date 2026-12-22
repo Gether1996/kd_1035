@@ -116,8 +116,9 @@
                 [class.is-editing]="editing() === p.id"
               >
                 <p class="msg__head">
-                  @if (p.signed; as s) {
-                    <img class="msg__avatar" [src]="s.avatar" alt="" width="22" height="22" loading="lazy" />
+                  <!-- no avatar for a visitor who is not signed in (its address has the Discord ID) -->
+                  @if (p.signed?.avatar; as avatar) {
+                    <img class="msg__avatar" [src]="avatar" alt="" width="22" height="22" loading="lazy" />
                   }
                   <span class="msg__who" [class.is-signed]="!!p.signed">{{ who(p) }}</span>
                   <time class="msg__time" [attr.datetime]="p.at">{{ when(p.at) }}</time>

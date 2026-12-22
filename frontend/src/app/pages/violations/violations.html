@@ -111,7 +111,7 @@
           <span class="field__label">{{ x.add.player }}</span>
           <select class="select" (change)="player.set(+$any($event.target).value || null); addState.set(null)">
             <option value="" [selected]="!player()">{{ x.add.choose }}</option>
-            @for (p of players(); track p.id) {
+            @for (p of candidates(); track p.id) {
               <option [value]="p.id" [selected]="player() === p.id">{{ p.name }}</option>
             }
           </select>

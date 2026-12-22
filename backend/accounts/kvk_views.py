@@ -241,9 +241,10 @@ def signup(request):
 @permission_classes([IsReviewer])
 def all_signups(request):
     """Every sign-up with the player (name, in-game name, Discord ID for "Kontaktovať") and their marches. The sign-ups
-    of players the superadmin has not approved (or un-approved) nobody sees, the superuser neither (Gether 20. 10. 2026)."""
+    of players the superadmin has not approved (or un-approved) or has blocked nobody sees, the superuser neither (Gether
+    20. 10. 2026)."""
     signups = (
-        KvkSignup.objects.filter(player__in=Player.objects.filter(APPROVED))
+        KvkSignup.objects.filter(player__in=Player.objects.filter(APPROVED, user__is_active=True))
         .select_related('player__user')
         .prefetch_related('player__marches')
     )

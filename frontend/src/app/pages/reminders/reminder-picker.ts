@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
   inject,
   input,
@@ -36,7 +37,8 @@ export function ownMinutes({ days, hours, minutes }: OwnTime): number | null {
 /**
  * The player's reminders of one event: the on/off switch, the offered times and an own time (days + hours + minutes).
  * Used on /ucet (EventRow) and in the event dialog of the calendar. Projected content is shown next to the switch.
- * Every change is saved at once; changes made while a save is running are sent right after it, in order.
+ * Every change is saved at once; changes made while a save is running are sent right after it, in order. A failed save
+ * goes back to the times the server has.
  */
 @Component({
   selector: 'app-reminder-picker',
@@ -78,6 +80,13 @@ export class ReminderPicker {
   private previous: number[] = [];
   private saving = false;
   private queued = false;
+  /** the times the server has, noted before the first change (the parent overwrites `event` with every change) */
+  private stored: { id: number; offsets: number[] } | null = null;
+  private destroyed = false;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => (this.destroyed = true));
+  }
 
   protected label(minutes: number): string {
     return reminderLabel(minutes, this.t());
@@ -121,6 +130,8 @@ export class ReminderPicker {
   }
 
   private change(offsets: number[]): void {
+    const id = this.event().id;
+    if (this.stored?.id !== id) this.stored = { id, offsets: this.offsets() };
     this.offsets.set([...offsets].sort((a, b) => leadOrder(b) - leadOrder(a)));
     this.invalid.set(false);
     this.changed.emit(this.offsets().length ? this.offsets() : null);
@@ -138,11 +149,18 @@ export class ReminderPicker {
       do {
         this.queued = false;
         const saver = this.saver() ?? ((id: number, offsets: number[]) => this.api.setOffsets(id, offsets));
-        await saver(this.event().id, this.offsets());
+        const sent = { id: this.event().id, offsets: this.offsets() };
+        await saver(sent.id, sent.offsets);
+        this.stored = sent;
       } while (this.queued);
       this.state.set('saved');
     } catch {
       this.state.set('failed');
+      // closed in the meantime: an output of a destroyed component cannot emit
+      if (!this.destroyed && this.stored?.id === this.event().id) {
+        this.offsets.set(this.stored.offsets);
+        this.changed.emit(this.stored.offsets.length ? this.stored.offsets : null);
+      }
     } finally {
       this.saving = false;
     }

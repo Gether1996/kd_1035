@@ -144,6 +144,10 @@ def discord_login(request):
     """/api/auth/discord/login/?next=/cz/ucet → discord.com, which sends the player back to the callback."""
     if not discord_oauth.login_enabled():
         raise Http404
+    # linking from a page opened before the session ended: signing in with Discord now would make a second account and
+    # block the link for good (`taken`) – the player signs in with the password first
+    if request.GET.get('link') == '1' and player_of(request.user) is None:
+        return back_to(account_page(safe_next(request.GET.get('next'))), 'error')
     state = secrets.token_urlsafe(24)
     request.session[STATE_KEY] = state
     request.session[NEXT_KEY] = safe_next(request.GET.get('next'))

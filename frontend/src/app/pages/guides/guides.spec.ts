@@ -209,6 +209,34 @@ describe('Guide pages', () => {
       });
     });
 
+    it('finds a guide by its English title (KD 2492)', async () => {
+      const el = await open((req) =>
+        req.flush([
+          { ...summary('zaklady', 'vybava'), title_sk: 'Základy výbavy', title_en: 'Equipment and crafting basics' },
+          summary('mge', 'eventy'),
+        ]),
+      );
+      vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      const field = el.querySelector<HTMLInputElement>('#guide-search')!;
+      field.value = 'crafting basics';
+      field.dispatchEvent(new Event('input'));
+      TestBed.tick();
+      expect([...el.querySelectorAll('.results a.row')].map((a) => a.getAttribute('href'))).toEqual(['/navody/vybava/zaklady']);
+    });
+
+    it('a shared search link says that the API failed instead of loading forever', async () => {
+      const fixture = TestBed.createComponent(GuideHub);
+      fixture.componentRef.setInput('q', 'rally');
+      fixture.detectChanges();
+      TestBed.inject(HttpTestingController)
+        .expectOne('/api/guides/')
+        .flush('down', { status: 502, statusText: 'Bad Gateway' });
+      await settle(fixture);
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('.results .state')?.textContent).toContain('Návody sa nepodarilo načítať');
+      expect(el.querySelector('.list--loading')).toBeNull();
+    });
+
     it('hides the search when the API fails', async () => {
       const el = await open((req) => req.flush('x', { status: 500, statusText: 'Server Error' }));
       expect(el.querySelector('.search')).toBeNull();
@@ -289,7 +317,7 @@ describe('Guide pages', () => {
       ...summary('pary-pre-jazdu', 'commanderi'),
       specialty: 'cavalry',
       title_sk: 'Páry pre jazdu',
-      html_sk: '<p>Úvod.</p>',
+      html_sk: '<p>Úvod.</p><img src="/uploads/rally.webp" alt="">',
       html_cs: '',
     };
     const listed = (slug: string, category: string, specialty = '') => ({
@@ -334,6 +362,29 @@ describe('Guide pages', () => {
       expect(rows[0].querySelector('img.row__specialty')?.getAttribute('src')).toBe(
         '/static/guides/specialties/cavalry.webp',
       );
+    });
+
+    it('opens an image in a modal dialog, so the header and the footer stay under it', async () => {
+      const fixture = await open((req) => req.flush([]));
+      const el = fixture.nativeElement as HTMLElement;
+      const view = () => el.querySelector<HTMLDialogElement>('dialog.lightbox');
+      const zoom = async () => {
+        el.querySelector<HTMLImageElement>('.prose img')!.click();
+        await fixture.whenStable();
+      };
+      expect(view()).toBeNull();
+      await zoom();
+      expect(view()!.hasAttribute('open')).toBe(true);
+      expect(view()!.querySelector('img')?.getAttribute('src')).toContain('/uploads/rally.webp');
+      view()!.querySelector('button')!.click();
+      await fixture.whenStable();
+      expect(view()).toBeNull();
+
+      // Esc: the browser closes the dialog itself
+      await zoom();
+      view()!.dispatchEvent(new Event('close'));
+      await fixture.whenStable();
+      expect(view()).toBeNull();
     });
 
     it('still shows the guide without the related block when the list fails', async () => {

@@ -212,7 +212,8 @@ class Player(models.Model):
     def delete_account(self):
         """Deletes the whole site account: the user cascades to this player, their reminders and sent reminders.
         Admin history about them goes too – it names the player ("Nelly · MGE") and the privacy page promises nothing
-        is left. Entries the user made themselves go with the user's cascade."""
+        is left. Entries the user made themselves go with the user's cascade; rows deleted in the admin before leave none
+        (admin.NamelessHistory)."""
         from django.contrib.admin.models import LogEntry
         from django.contrib.contenttypes.models import ContentType
 
@@ -223,6 +224,8 @@ class Player(models.Model):
             Alarm: self.alarms.values_list('pk', flat=True),
             KvkSignup: KvkSignup.objects.filter(player=self).values_list('pk', flat=True),
             March: self.marches.values_list('pk', flat=True),
+            Violation: self.violations.values_list('pk', flat=True),
+            MarchNotice: self.march_notices.values_list('pk', flat=True),
             SentReminder: SentReminder.objects.filter(player=self).values_list('pk', flat=True),
         }
         for model, pks in about.items():
@@ -364,6 +367,19 @@ DEFAULT_VIOLATION_DESCRIPTION = (
     '1. strike – týždeň kick z aliancie.\n2. strike – dva týždne kick z aliancie.\n3. strike – zero.'
 )
 
+# the same start on a website whose default language is not Slovak (site.default_lang()) – leadership writes one text
+VIOLATION_DEFAULTS = {
+    'en': {
+        'description': '1st strike – kicked from the alliance for a week.\n'
+        '2nd strike – kicked from the alliance for two weeks.\n3rd strike – zeroed.',
+        'levels': [
+            {'name': '1st strike', 'penalty': 'Kicked from the alliance', 'days': 7},
+            {'name': '2nd strike', 'penalty': 'Kicked from the alliance', 'days': 14},
+            {'name': '3rd strike', 'penalty': 'Zeroed', 'days': 0},
+        ],
+    },
+}
+
 
 class ViolationSettings(models.Model):
     """How strikes add up (Gether 18. 11. 2026: "1, 2 a tretí strike … po skončení priestupku sa to resetuje za X času",
@@ -399,7 +415,7 @@ class ViolationSettings(models.Model):
 
     @classmethod
     def load(cls) -> 'ViolationSettings':
-        return cls.objects.get_or_create(pk=1)[0]
+        return cls.objects.get_or_create(pk=1, defaults=VIOLATION_DEFAULTS.get(site.default_lang(), {}))[0]
 
 
 class Violation(models.Model):

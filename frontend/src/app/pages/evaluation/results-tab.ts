@@ -77,8 +77,8 @@ export class EvalResultsTab {
   /** "Rátať s power" – off: the estimate from the marches only */
   readonly usePower = model(true);
   readonly record = output<{ id: number; change: RecordChange }>();
-  /** the power of many players pasted at once */
-  readonly records = output<(RecordChange & { id: number })[]>();
+  /** the power of many players pasted at once; the page answers whether it was saved */
+  readonly records = output<{ list: (RecordChange & { id: number })[]; done: (saved: boolean) => void }>();
   /** when the required acclaim was published (null = never), how many players would see another value now */
   readonly publishedAt = input<string | null>(null);
   readonly changes = input(0);
@@ -188,18 +188,25 @@ export class EvalResultsTab {
 
   protected saveBulk(box: HTMLTextAreaElement): void {
     const b = this.texts().bulk;
-    const { found, unknown } = parsePowerList(box.value, this.evaluation().rows.map((r) => r.player));
-    const parts: string[] = [];
-    if (found.length) {
-      this.records.emit(found);
-      parts.push(b.done.replace('{n}', String(found.length)));
-      // the lines not understood stay for a second try
-      box.value = unknown.join('\n');
-    } else {
-      parts.push(b.none);
+    const text = box.value;
+    const { found, unknown } = parsePowerList(text, this.evaluation().rows.map((r) => r.player));
+    const report = (result: string) =>
+      this.bulkResult.set([result, ...(unknown.length ? [b.unknown.replace('{names}', unknown.join(', '))] : [])].join(' '));
+    if (!found.length) {
+      report(b.none);
+      return;
     }
-    if (unknown.length) parts.push(b.unknown.replace('{names}', unknown.join(', ')));
-    this.bulkResult.set(parts.join(' '));
+    this.bulkResult.set('');
+    this.records.emit({
+      list: found,
+      // all or nothing: a refused list stays in the box, the page shows the error
+      done: (saved) => {
+        if (!saved) return;
+        report(b.done.replace('{n}', String(found.length)));
+        // the lines not understood stay for a second try (what was typed meanwhile stays too)
+        if (box.value === text) box.value = unknown.join('\n');
+      },
+    });
   }
 
   /** nobody has power written down: the estimate is from the marches only */

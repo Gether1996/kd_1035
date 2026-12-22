@@ -13,7 +13,7 @@ from django.utils import timezone
 from config import site
 
 from .discord_time import until, when
-from .events import run_variant
+from .events import occurrences, run_variant
 from .models import EventNotification
 
 log = logging.getLogger(__name__)
@@ -22,6 +22,8 @@ log = logging.getLogger(__name__)
 GOLD = 0xF5C451
 # a notification the worker could not send for this long is not sent at all (worker was down)
 MAX_DELAY = timedelta(hours=6)
+# a reminder this late still goes out although its run has already started (the one at the start, a short deploy)
+START_GRACE = timedelta(minutes=10)
 
 
 # no answer after the message was sent: it may or may not be in the channel (never sent again)
@@ -74,7 +76,7 @@ def channel_line(notification: EventNotification) -> str:
     if not text:
         text = f'**{notification.title}**'
         if start:
-            text += f' {words["starts"]} {when(start, lang)} ({until(start, timezone.now(), lang)}).'
+            text += f' {words["starts"]} {when(start, lang, in_sentence=True)} ({until(start, timezone.now(), lang)}).'
     typed = notification.event_id and notification.occurrence_start
     variant = run_variant(notification.event, notification.occurrence_start) if typed else None
     if variant:
@@ -177,18 +179,36 @@ def deliver(notification: EventNotification, retry: bool = False) -> bool:
     return True
 
 
+def outdated(notification: EventNotification, now) -> str:
+    """Why a due reminder of an event makes no sense any more ('' = send it): the superadmin switched the event or its
+    channel off, moved or cancelled the run, or the run has started. A notification without an event is never outdated.
+    START_GRACE counts from `send_at`, so a time edited by hand (even after the start) is respected."""
+    event, start = notification.event, notification.occurrence_start
+    if not event or not start:
+        return ''
+    if not event.is_active or not event.notify_discord:
+        return 'event alebo jeho kanál je vypnutý'
+    if next(occurrences(event, start, start + timedelta(microseconds=1)), None) is None:
+        return 'termín eventu sa zmenil'
+    if now >= start and now > notification.send_at + START_GRACE:
+        return 'event už začal'
+    return ''
+
+
 def send_due(now=None) -> int:
     """Sends every pending notification whose time has come. Returns how many were processed.
 
     A row cancelled or sent (admin) while the loop runs is skipped – deliver() claims each row first. While Discord is
-    temporarily down the tick stops and the rest waits for the next one; past MAX_DELAY a row is given up.
+    temporarily down the tick stops and the rest waits for the next one; past MAX_DELAY, or when its run is off or has
+    started (outdated), a row is given up – an @everyone ping cannot be taken back.
     """
     now = now or timezone.now()
     due = EventNotification.objects.filter(status=EventNotification.Status.PENDING, send_at__lte=now)
     count = 0
     for notification in due.order_by('send_at'):
-        if notification.send_at < now - MAX_DELAY:
-            reason = notification.error or 'worker v tom čase nebežal'
+        gone = outdated(notification, now)
+        if gone or notification.send_at < now - MAX_DELAY:
+            reason = ': '.join(filter(None, [gone, notification.error])) or 'worker v tom čase nebežal'
             missed = EventNotification.objects.filter(pk=notification.pk, status=EventNotification.Status.PENDING)
             if missed.update(status=EventNotification.Status.FAILED, error=f'Zmeškaná – {reason}'[:500]):
                 count += 1

@@ -46,6 +46,8 @@ export interface ViolationPlayer {
   reset_on: string | null;
   /** the newest first */
   cards: ViolationCard[];
+  /** may get a new violation; the others are listed for their history only */
+  approved: boolean;
 }
 
 export interface ViolationData {
@@ -55,7 +57,7 @@ export interface ViolationData {
   edit_rules: boolean;
 }
 
-export type BoardPlayer = Omit<ViolationPlayer, 'cards'>;
+export type BoardPlayer = Omit<ViolationPlayer, 'cards' | 'approved'>;
 
 /** the Prehľad tab: what every approved player sees – no reasons */
 export interface ViolationBoard {

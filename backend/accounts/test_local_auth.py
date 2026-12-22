@@ -406,6 +406,15 @@ class LinkDiscordTests(LocalAuthTestCase):
         response = self.client.get('/api/auth/discord/callback/', {'error': 'access_denied'})
         self.assertRedirects(response, '/ucet?login=cancelled', fetch_redirect_response=False)
 
+    def test_linking_with_an_ended_session_asks_to_sign_in_first(self):
+        # the page was open since before – going on to Discord would make a second account and block the link
+        self.fresh_client()
+        for next_url, account in (('/kalendar?event=7', '/ucet'), ('/cz/pripomienky', '/cz/ucet')):
+            response = self.client.get('/api/auth/discord/login/', {'next': next_url, 'link': '1'})
+            self.assertRedirects(response, f'{account}?login=error', fetch_redirect_response=False)
+        self.assertNotIn('discord_oauth_state', self.client.session)
+        self.assertEqual(Player.objects.count(), 1)
+
     def test_without_link_a_discord_sign_in_is_another_account(self):
         self.link()
         self.assertEqual(Player.objects.count(), 2)
