@@ -50,6 +50,8 @@ def default_player_reminders():
     return [EVENING_BEFORE, 180]
 
 
+# the dates an event may have
+FIRST_YEAR, LAST_YEAR = 2000, 2100
 # a year; no event of the game is longer
 MAX_DURATION_MINUTES = 365 * 24 * 60
 
@@ -291,6 +293,15 @@ class KingdomEvent(models.Model):
         from .events import render  # events.py imports this module
 
         errors = {}
+        # a date at the edge of the calendar (year 9999 as "no end") would overflow in every calculation with it and take
+        # the calendar and the reminders of all events down
+        far = {
+            name: 'Rok musí byť od 2000 do 2100.'
+            for name in ('starts_at', 'until')
+            if (day := getattr(self, name)) and not FIRST_YEAR <= day.year <= LAST_YEAR
+        }
+        if far:
+            raise ValidationError(far)
         if self.until and self.starts_at and self.until < timezone.localdate(self.starts_at):
             errors['until'] = 'Dátum je pred prvým začiatkom.'
         if self.irregular and self.repeat_days:

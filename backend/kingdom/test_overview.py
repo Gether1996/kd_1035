@@ -141,6 +141,7 @@ class HeartbeatTests(TempStatusMixin, SimpleTestCase):
             with ExitStack() as stack:
                 for name in ('close_old_connections', 'send_due', 'send_personal_reminders', 'prune_sent'):
                     stack.enter_context(mock.patch(f'{WORKER}.{name}'))
+                stack.enter_context(mock.patch(f'{WORKER}.database_ready', return_value=True))  # a test without one
                 stack.enter_context(mock.patch(f'{WORKER}.call_command'))
                 stack.enter_context(mock.patch(f'{WORKER}.plan_reminders', return_value=0))
                 stack.enter_context(mock.patch(f'{WORKER}.backup_due', return_value=True))

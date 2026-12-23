@@ -189,6 +189,19 @@ class KingdomEventForm(forms.ModelForm):
         return data
 
 
+class KingdomEventListForm(forms.ModelForm):
+    """A row of the list has only the checkboxes: a reason about another field (a date saved years ago) is shown over
+    the row – Django would answer 500, there is no such field to put it at."""
+
+    def add_error(self, field, error):
+        reasons = getattr(error, 'error_dict', None)
+        if field is None and reasons:
+            for name, errors in reasons.items():
+                super().add_error(name if name in self.fields else None, errors)
+            return
+        super().add_error(field, error)
+
+
 class KingdomEventListFormSet(forms.BaseModelFormSet):
     """The list's checkboxes. Each row checks the database (KingdomEvent.clean), so two inactive copies switched
     on in one save would both pass – this compares them with each other."""
@@ -282,6 +295,9 @@ class KingdomEventAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
     def get_queryset(self, request):
         # players who picked the event on the website (accounts.EventReminder)
         return super().get_queryset(request).annotate(players_count=Count('subscriptions', distinct=True))
+
+    def get_changelist_form(self, request, **kwargs):
+        return super().get_changelist_form(request, form=KingdomEventListForm, **kwargs)
 
     def get_changelist_formset(self, request, **kwargs):
         return super().get_changelist_formset(request, formset=KingdomEventListFormSet, **kwargs)

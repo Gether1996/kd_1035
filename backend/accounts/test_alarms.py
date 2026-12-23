@@ -31,6 +31,7 @@ class AlarmApiTests(ApiTestCase):
     def test_rejects_past_too_far_and_over_the_limit(self, _now):
         for body, error in [
             ({'target': '2026-10-11T12:00:29Z'}, 'too_soon'),
+            ({'target': '0001-01-01T00:00:00Z', 'lead': 1}, 'too_soon'),
             # the reminder itself would be in the past
             ({'target': '2026-10-11T12:30:00Z', 'lead': 60}, 'too_soon'),
             ({'target': '2026-10-25T12:01:00Z'}, 'too_far'),

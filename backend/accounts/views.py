@@ -11,7 +11,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.http import Http404, HttpResponseRedirect
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -19,7 +19,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET
 from rest_framework.decorators import api_view, throttle_classes
-from rest_framework.exceptions import NotAuthenticated, PermissionDenied
+from rest_framework.exceptions import NotAuthenticated, PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.permissions import SAFE_METHODS
 from rest_framework.throttling import SimpleRateThrottle, UserRateThrottle
@@ -359,7 +359,11 @@ def update_profile(request):
     # the request: the author of the power change in the history of the evaluation
     profile = ProfileSerializer(player, data=request.data, partial=True, context={'request': request})
     profile.is_valid(raise_exception=True)
-    profile.save()
+    try:
+        with transaction.atomic():
+            profile.save()
+    except IntegrityError as error:  # two players took the same name at the same moment (its unique login)
+        raise ValidationError({'ingame_name': ['name_taken']}) from error
 
 
 def delete_account(request):

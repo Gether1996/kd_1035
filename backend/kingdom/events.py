@@ -12,7 +12,7 @@ from django.utils import timezone
 from config import site
 
 from .discord_time import STANDARD_MESSAGES, clock, until, when
-from .models import EVENING_BEFORE, EventNotification, EventRun, EventVariant, KingdomEvent
+from .models import EVENING_BEFORE, LAST_YEAR, EventNotification, EventRun, EventVariant, KingdomEvent
 
 # the kingdom's time zone (instances/<id>/site.json → settings.TIME_ZONE)
 LOCAL_TZ = ZoneInfo(settings.TIME_ZONE)
@@ -26,7 +26,8 @@ def occurrences(event: KingdomEvent, start: datetime, end: datetime | None = Non
     'utc' keeps the same UTC hour (a pure timedelta), 'local' keeps the same wall-clock hour in Bratislava
     across daylight saving changes.
     """
-    if event.until:
+    # (a year refused by KingdomEvent.clean, saved some other way, means no end)
+    if event.until and event.until.year <= LAST_YEAR:
         # inclusive: the whole local day of `until`
         until_end = datetime.combine(event.until + timedelta(days=1), time.min, tzinfo=LOCAL_TZ)
         end = until_end if end is None else min(end, until_end)

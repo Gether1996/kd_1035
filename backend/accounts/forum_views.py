@@ -336,13 +336,14 @@ def thread(request, thread_id):
         posts = item.posts.select_related('reply_to__signed_by', 'signed_by')
         edited = []
         after = request.query_params.get('after', '')
-        if after.isdigit():
+        if after.isdecimal() and len(after) < 19:
             posts = posts.filter(pk__gt=int(after))
             try:
                 since = parse_datetime(request.query_params.get('since', ''))
             except ValueError:
                 since = None
-            if since:
+            # (a year at the edge of the calendar overflows on the way to UTC)
+            if since and 2000 <= since.year <= 2100:
                 edited = item.posts.select_related('reply_to__signed_by', 'signed_by').filter(
                     pk__lte=int(after), edited_at__gte=since
                 )

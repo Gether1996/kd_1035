@@ -38,6 +38,8 @@ services:
     user: root
     entrypoint: ["sh", "/app/worker.sh"]
     command: []
+    # a stop lets the round in progress finish (reminders just being sent, a backup); a sleeping worker ends at once
+    stop_grace_period: 60s
     volumes:
       # same volume as backend: the admin overview reads the worker's heartbeat /app/data/worker_status.json
       - db_data:/app/data

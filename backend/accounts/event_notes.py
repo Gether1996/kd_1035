@@ -15,7 +15,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 
 from kingdom.manage_api import IsSuperuser
-from kingdom.models import KingdomEvent
+from kingdom.models import FIRST_YEAR, LAST_YEAR, KingdomEvent
 from kingdom.views import iso
 
 from .models import MAX_EVENT_NOTE, EventNote
@@ -27,6 +27,8 @@ class NoteSerializer(serializers.Serializer):
     run_start = serializers.DateTimeField(allow_null=True, required=False, default=None)
 
     def validate_run_start(self, value):
+        if value and not FIRST_YEAR <= value.year <= LAST_YEAR:
+            raise serializers.ValidationError('The year must be between 2000 and 2100.')
         return value.astimezone(UTC) if value else None
 
 

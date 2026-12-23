@@ -21,10 +21,11 @@ from django.views.decorators.cache import never_cache
 from PIL import Image, ImageOps, UnidentifiedImageError
 from rest_framework import serializers
 from rest_framework.decorators import api_view, parser_classes, permission_classes, throttle_classes
-from rest_framework.parsers import JSONParser, MultiPartParser
+from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 
 from config import site
+from config.parsers import SafeJSONParser
 from kingdom.discord import GOLD, UNCERTAIN, DiscordError, send
 
 from .kvk_views import IsSuperuser
@@ -256,7 +257,7 @@ def ranking(request, category):
 
 @api_view(['POST', 'DELETE'])
 @permission_classes([IsSuperuser])
-@parser_classes([MultiPartParser, JSONParser])
+@parser_classes([MultiPartParser, SafeJSONParser])
 @throttle_classes([WriteThrottle])
 def place_photo(request, category, place):
     """POST multipart `photo`: the place's photo (a JPEG, PNG, WebP… – stored as WebP, at most PHOTO_SIZE px, without

@@ -32,7 +32,7 @@ from guides.models import Guide
 from . import event_icons, events, history
 from .admin import plan_fields
 from .event_templates import NOT_PLANNED
-from .models import REMINDER_CHOICES, TWIN_EVENT_ERROR, EventRun, KingdomEvent, discord_id_validator
+from .models import FIRST_YEAR, LAST_YEAR, REMINDER_CHOICES, TWIN_EVENT_ERROR, EventRun, KingdomEvent, discord_id_validator
 from .views import iso, variant_data
 
 
@@ -44,6 +44,7 @@ ENGLISH = [
     ('Termín musí byť v budúcnosti, najviac o rok.', 'The date must be in the future, at most a year ahead.'),
     ('Event v tomto čase nezačína.', 'The event does not start at this time.'),
     ('Vyber typ tohto eventu.', 'Pick a type of this event.'),
+    ('Rok musí byť od 2000 do 2100.', 'The year must be between 2000 and 2100.'),
     ('Dátum je pred prvým začiatkom.', 'The date is before the first start.'),
     (
         'Nepravidelný event nemá cyklus – nechaj 0 a pred každým konaním zmeň termín.',
@@ -308,7 +309,7 @@ def run_variant(request, pk):
         start = parse_datetime(str(data.get('start', '')))
     except ValueError:  # well-formed, but no such day or hour
         start = None
-    if not start or not timezone.is_aware(start):
+    if not start or not timezone.is_aware(start) or not FIRST_YEAR <= start.year <= LAST_YEAR:
         raise ValidationError({'start': ['Dátum a čas v ISO 8601 s časovým pásmom.']})
     start = start.astimezone(UTC)
     if next(events.occurrences(event, start, start + timedelta(microseconds=1)), None) != start:

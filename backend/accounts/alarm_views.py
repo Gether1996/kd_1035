@@ -5,6 +5,7 @@ Same rules as the event reminders: players signed in with Discord only, session 
 
 from datetime import timedelta
 
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
@@ -28,6 +29,8 @@ class AlarmSerializer(serializers.Serializer):
 
     def validate(self, data):
         now = timezone.now()
+        if data['target'] < now:  # before counting with it: year 1 minus the lead is no date
+            raise serializers.ValidationError({'target': 'too_soon'})
         remind_at = data['target'] - timedelta(minutes=data['lead'])
         if data['target'] > now + timedelta(days=MAX_ALARM_DAYS):
             raise serializers.ValidationError({'target': 'too_far'})
@@ -58,12 +61,13 @@ def alarms(request):
     if request.method == 'POST':
         form = AlarmSerializer(data=request.data)
         form.is_valid(raise_exception=True)
-        if waiting.count() >= MAX_ALARMS:
-            return Response({'detail': 'limit', 'max': MAX_ALARMS}, status=400)
         data = form.validated_data
-        alarm = Alarm.objects.create(
-            player=player, note=data['note'], target_at=data['target'], remind_at=data['remind_at']
-        )
+        with transaction.atomic():  # IMMEDIATE: two clicks at once are counted one after the other
+            if waiting.count() >= MAX_ALARMS:
+                return Response({'detail': 'limit', 'max': MAX_ALARMS}, status=400)
+            alarm = Alarm.objects.create(
+                player=player, note=data['note'], target_at=data['target'], remind_at=data['remind_at']
+            )
         return Response(alarm_data(alarm), status=201)
     return Response({'alarms': [alarm_data(a) for a in waiting.order_by('remind_at')], 'max': MAX_ALARMS})
 

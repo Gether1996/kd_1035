@@ -98,7 +98,7 @@ Grafika KD: `docker run --rm -v "$PWD:/work" kd1035-artgen --instance instances/
 
 - Databáza (`db_data`) a nahrané súbory (`uploads`) sú v Docker volumes. Prežijú rebuild aj `docker compose down`.
 - **Nikdy nespúšťaj `docker compose down -v`.** Zmaže volumes aj s databázou.
-- Kontajner `worker` robí každých `BACKUP_INTERVAL_DAYS` (7) dní zálohu do `BACKUP_PATH` (`./backups`) a nechá posledných `BACKUP_KEEP` (8). Jedna záloha = databáza (`.sqlite3.gz`), nahrané súbory (`_uploads.tar.gz`) a súkromné fotky (`_private.tar.gz` – fotky Siene slávy a staré screenshoty hráčov, kým nejaké na disku ostali). Raz denne zmaže expirované prihlásenia (session).
+- Kontajner `worker` robí každých `BACKUP_INTERVAL_DAYS` (7) dní zálohu do `BACKUP_PATH` (`./backups`) a nechá posledných `BACKUP_KEEP` (8). Jedna záloha = databáza (`.sqlite3.gz`), nahrané súbory (`_uploads.tar.gz`) a súkromné fotky (`_private.tar.gz` – fotky Siene slávy a staré screenshoty hráčov, kým nejaké na disku ostali). Raz denne zmaže expirované prihlásenia (session). Po štarte čaká, kým `backend` dokončí migrácie a pri novom webe aj prvé naplnenie databázy (`docker compose logs worker`: „Waiting for the backend…“).
 - Úvod adminu (`/admin/`, iba superuser) ukazuje panel **Prehľad**: či worker beží, vek poslednej zálohy, najbližšie a zlyhané notifikácie a či sú v `.env` nastavené Discord premenné. Červené „Worker nebeží“ = `docker compose logs worker` a `docker compose up -d worker`. Pri zastavenom workeri, starej alebo zlyhanej zálohe a zlyhanej správe do kanála ukáže hlavička webu superadminovi červený „!“ s odkazom na admin (`docs/eventy.md`).
 
 ```bash

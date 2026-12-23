@@ -1089,7 +1089,7 @@ class WorkerTests(TestCase):
         steps = [
             'plan_reminders', 'send_due', 'send_personal_reminders', 'send_alarms', 'announce_new_players',
             'send_welcomes', 'send_march_notices', 'backup_due', 'call_command', 'prune_sent', 'prune_alarms',
-            'prune_evaluation_history', 'prune_violations', 'sweep_files',
+            'prune_evaluation_history', 'prune_violations', 'sweep_files', 'sweep_unfinished',
         ]  # fmt: skip
         for failing in (False, True):
             with self.subTest(failing=failing), ExitStack() as stack:

@@ -1,11 +1,14 @@
 import logging
+import signal
+import sys
 import time
 from pathlib import Path
 
 from django.conf import settings
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
-from django.db import close_old_connections
+from django.db import close_old_connections, connection
+from django.db.migrations.executor import MigrationExecutor
 from django.utils import timezone
 
 from accounts.alarms import prune_alarms, send_alarms
@@ -15,7 +18,7 @@ from accounts.violations import prune as prune_violations
 from accounts.newcomers import announce_new_players, send_welcomes
 from accounts.notices import send_march_notices
 from accounts.reminders import DiscordPaused, prune_sent, send_personal_reminders
-from kingdom.backups import backup_due, create_backup
+from kingdom.backups import backup_due, create_backup, sweep_unfinished
 from kingdom.discord import send_due
 from kingdom.events import plan_reminders
 from kingdom.overview import Heartbeat
@@ -23,9 +26,22 @@ from kingdom.overview import Heartbeat
 log = logging.getLogger(__name__)
 
 TICK_SECONDS = 30
+WAIT_SECONDS = 5
 PLAN_SECONDS = 300
 BACKUP_CHECK_SECONDS = 3600
 SESSION_CLEANUP_SECONDS = 24 * 3600
+
+
+def database_ready() -> bool:
+    """The backend has migrated the database and filled a new one (entrypoint.sh). The worker starts beside it: before
+    that it would back up an empty database – and count it as this week's backup – or read columns not there yet."""
+    path = Path(settings.SQLITE_PATH)
+    if (path.parent / 'first_start').exists():
+        return False
+    if not connection.is_in_memory_db() and not (path.exists() and path.stat().st_size):
+        return False  # not even connecting: that would create the file and hide the first start from the backend
+    executor = MigrationExecutor(connection)
+    return not executor.migration_plan(executor.loader.graph.leaf_nodes())
 
 
 class Command(BaseCommand):
@@ -35,7 +51,39 @@ class Command(BaseCommand):
         'BACKUP_INTERVAL_DAYS and deletes expired sessions and old reminder logs once a day.'
     )
 
+    stopping = sleeping = False
+
+    def stop(self, *_):
+        """docker stop / a new deploy: the message or backup in progress is finished, a sleeping worker ends at once
+        (without a handler the process with PID 1 ignores the signal and is killed after 10 s, whatever it does)"""
+        self.stopping = True
+        if self.sleeping:
+            sys.exit(0)
+
+    def pause(self, seconds):
+        self.sleeping = True
+        if self.stopping:
+            sys.exit(0)
+        time.sleep(seconds)
+        self.sleeping = False
+
+    def wait_for_database(self):
+        waiting = False
+        while True:
+            try:
+                if database_ready():
+                    return
+            except Exception:
+                log.exception('The database is not ready')
+            if not waiting:
+                waiting = True
+                log.info('Waiting for the backend to migrate the database')
+            close_old_connections()
+            self.pause(WAIT_SECONDS)
+
     def handle(self, *args, **options):
+        signal.signal(signal.SIGTERM, self.stop)
+        self.wait_for_database()
         folder = Path(settings.BACKUP_DIR)
         log.info('Worker started (backups → %s every %s days)', folder, settings.BACKUP_INTERVAL_DAYS)
         heartbeat = Heartbeat(folder)  # keeps the last backup across restarts
@@ -110,6 +158,11 @@ class Command(BaseCommand):
                 except Exception:
                     log.exception('Clearing expired sessions failed')
                 try:
+                    # a backup killed by a restart leaves its unpacked copy; the next one comes only in a week
+                    sweep_unfinished(folder)
+                except Exception:
+                    log.exception('Sweeping unfinished backups failed')
+                try:
                     prune_sent()
                     prune_alarms()
                 except Exception:
@@ -131,4 +184,4 @@ class Command(BaseCommand):
                     log.exception('Sweeping screenshot files failed')
 
             heartbeat.tick()  # a file for the admin overview, never a DB write
-            time.sleep(TICK_SECONDS)
+            self.pause(TICK_SECONDS)

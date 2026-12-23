@@ -23,6 +23,10 @@ PRE_RESTORE = 'pre-restore_'
 # backups hold personal data: only the owner (app) may read them
 MODE = 0o600
 INCOMPLETE = '.incomplete'
+# the unpacked database while it is being compressed – a name nobody else gives a file, so a killed backup's copy can go
+RAW = '.raw'
+# an archive of a database without a single table has about 130 bytes, one with the tables tens of kilobytes
+EMPTY_BYTES = 1024
 
 
 def prefix() -> str:
@@ -53,6 +57,10 @@ def latest_backup_time(folder: Path) -> datetime | None:
 def backup_due(folder: Path, interval_days: int) -> bool:
     if any(folder.glob(f'{prefix()}*{INCOMPLETE}')):
         return True
+    files = databases(folder)
+    if files and files[-1].stat().st_size < EMPTY_BYTES:
+        # a new website's worker used to back up the database before the backend created its tables
+        return True
     last = latest_backup_time(folder)
     return last is None or timezone.now() - last >= timedelta(days=interval_days)
 
@@ -61,6 +69,7 @@ def create_backup(folder: Path, keep: int) -> Path:
     """Writes kd1035_<time>.sqlite3.gz (+ _uploads.tar.gz and _private.tar.gz when there are such files) and prunes
     old ones."""
     folder.mkdir(parents=True, exist_ok=True)
+    sweep_unfinished(folder)
     stamp = _stamp()
     archive = _write_database(folder / f'{prefix()}{stamp}.sqlite3.gz')
     mark = folder / f'{prefix()}{stamp}{INCOMPLETE}'
@@ -83,6 +92,17 @@ def create_backup(folder: Path, keep: int) -> Path:
     mark.unlink(missing_ok=True)
     prune(folder, keep)
     return archive
+
+
+def sweep_unfinished(folder: Path) -> None:
+    """What a killed backup or restore left half-written: an unpacked copy holds the data of every player. Not the
+    fresh ones – backup_db by hand may be running beside the worker."""
+    leftover = (timezone.now() - timedelta(minutes=30)).timestamp()
+    for start in {prefix(), f'{site.HOME}_', PRE_RESTORE}:
+        for end in (RAW, f'{RAW}-journal', '.part', '.restore', '.restore-journal'):
+            for path in folder.glob(f'{start}*{end}'):
+                if path.stat().st_mtime < leftover:
+                    path.unlink(missing_ok=True)
 
 
 def pre_restore_copy(folder: Path) -> Path:
@@ -114,7 +134,7 @@ def _part(archive: Path) -> Path:
 
 
 def _write_database(archive: Path) -> Path:
-    raw = archive.with_name(archive.name.removesuffix('.gz'))
+    raw = archive.with_name(f'{archive.name}{RAW}')
     part = _part(archive)
     try:
         # SQLite online backup API – a consistent snapshot even while gunicorn writes
@@ -125,6 +145,7 @@ def _write_database(archive: Path) -> Path:
         finally:
             target.close()
             source.close()
+        raw.chmod(MODE)
         with raw.open('rb') as src, gzip.open(part, 'wb') as dst:
             shutil.copyfileobj(src, dst)
         part.chmod(MODE)
@@ -163,7 +184,11 @@ def prune(folder: Path, keep: int) -> None:
     # a safety copy from restore_db never outlives the backups (the privacy page: gone within keep × interval) –
     # pruning runs once per interval, so the copy goes one interval early
     oldest = timezone.now() - timedelta(days=max(keep - 1, 1) * settings.BACKUP_INTERVAL_DAYS)
-    for copy in [*folder.glob(f'{PRE_RESTORE}*.sqlite3.gz'), *folder.glob(f'{PRE_RESTORE}*_private.tar.gz')]:
+    copies = [*folder.glob(f'{PRE_RESTORE}*.sqlite3.gz'), *folder.glob(f'{PRE_RESTORE}*_private.tar.gz')]
+    # ... and so does an unpacked database: by hand, or left by a backup killed before v1.77.5
+    for start in {prefix(), f'{site.HOME}_', PRE_RESTORE}:
+        copies += [*folder.glob(f'{start}*.sqlite3'), *folder.glob(f'{start}*.sqlite3-journal')]
+    for copy in copies:
         if datetime.fromtimestamp(copy.stat().st_mtime, tz=timezone.get_current_timezone()) < oldest:
             copy.unlink()
 
@@ -197,9 +222,10 @@ def restore_files(archive: Path, arcname: str) -> int:
 def restore_backup(archive: Path) -> None:
     """Replaces the live database with the content of a .sqlite3.gz backup."""
     tmp = archive.with_name(archive.name.removesuffix('.gz') + '.restore')
-    with gzip.open(archive, 'rb') as src, tmp.open('wb') as dst:
-        shutil.copyfileobj(src, dst)
     try:
+        with gzip.open(archive, 'rb') as src, tmp.open('wb') as dst:
+            tmp.chmod(MODE)
+            shutil.copyfileobj(src, dst)
         _give_up_due_messages(tmp)
         restore_database(tmp, label=archive.name)
     finally:
