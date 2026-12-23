@@ -64,7 +64,11 @@ export class ForumUnreadCount {
     });
     inject(Router)
       .events.pipe(filter((e) => e instanceof NavigationEnd))
-      .subscribe(() => (Date.now() - this.asked > REFRESH_MS ? void this.refresh() : this.recount()));
+      .subscribe(() => {
+        if (!this.auth.user()) return;
+        if (Date.now() - this.asked > REFRESH_MS) void this.refresh();
+        else this.recount();
+      });
     setInterval(() => {
       if (this.auth.user() && document.visibilityState === 'visible') void this.refresh();
     }, REFRESH_MS);

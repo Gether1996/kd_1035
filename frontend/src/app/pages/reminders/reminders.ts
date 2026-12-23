@@ -352,7 +352,10 @@ export class Reminders {
   }
 
   protected more(): void {
+    const next = this.shown().length;
     this.limit.update((limit) => limit + PAGE);
+    // the last page takes the button away: on to the first of the new ones
+    focusWhenLost(this.injector, () => [document.querySelectorAll<HTMLElement>('.tile')[next]]);
   }
 
   /** "Poslať skúšobnú správu": the answer is announced under the button */

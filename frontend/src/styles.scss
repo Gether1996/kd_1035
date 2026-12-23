@@ -69,6 +69,8 @@ p {
   outline: 2px solid var(--gold-300);
   outline-offset: 3px;
   border-radius: 4px;
+  // Shift+Tab scrolls the control below the fixed header, not under it
+  scroll-margin-top: calc(var(--header-h) + 12px);
 }
 
 ::selection {
@@ -1224,6 +1226,14 @@ p {
     transform 0.9s var(--ease-out) var(--reveal-delay, 0ms);
 
   &.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// without JavaScript nothing would ever reveal them (a <noscript> style is escaped by the prerendering)
+@media (scripting: none) {
+  .reveal {
     opacity: 1;
     transform: none;
   }

@@ -26,7 +26,7 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-23',
-    version: '1.77.5',
+    version: '1.77.6',
     sk: [
       'Prehľad účtu: tlačidlo „Obrázok na pochválenie“ spraví z celého účtu obrázok, ktorý rovno vložíš do chatu na Discorde alebo stiahneš.',
       'Prehľad účtu a Prehľad marchov: menej prázdneho miesta hore, marche v rovnomerných radoch, zlaté rámy commanderov a na širšej obrazovke bonusy armamentov hneď vidno.',
@@ -37,6 +37,7 @@ export const CHANGES: Change[] = [
       'Kalkulačka pasov berie jednotky aj ako „300K“ a pri prepnutí jazyka ostanú vyplnené čísla, filter Slovníka aj krok v Crystal Tech.',
       'Pripomienky: dva časy, ktoré vyjdú na tú istú minútu, pošle bot ako jednu správu a budík „o 1 minútu“ už funguje.',
       'Mobil: na najužších displejoch sa dlhé názvy eventov nelámu uprostred slova.',
+      'Stránky pri načítavaní neposkakujú a pri ovládaní klávesnicou vždy vidíš, kde si.',
     ],
     cs: [
       'Přehled účtu: tlačítko „Obrázek na pochlubení“ udělá z celého účtu obrázek, který rovnou vložíš do chatu na Discordu nebo stáhneš.',
@@ -48,6 +49,7 @@ export const CHANGES: Change[] = [
       'Kalkulačka pasů bere jednotky i jako „300K“ a při přepnutí jazyka zůstanou vyplněná čísla, filtr Slovníku i krok v Crystal Tech.',
       'Připomínky: dva časy, které vyjdou na stejnou minutu, pošle bot jako jednu zprávu a budík „za 1 minutu“ už funguje.',
       'Mobil: na nejužších displejích se dlouhé názvy eventů nelámou uprostřed slova.',
+      'Stránky při načítání neposkakují a při ovládání klávesnicí vždy vidíš, kde jsi.',
     ],
     en: [
       'Account overview: the button “Picture to show off” turns your whole account into a picture to paste into a Discord chat or download.',
@@ -59,6 +61,7 @@ export const CHANGES: Change[] = [
       'The passport calculator also takes troops as “300K”, and the glossary filter keeps its place in the address.',
       'Reminders: two times that fall on the same minute now come as one message, and an alarm “in 1 minute” works.',
       'Times on the website now show their time zone, and the KvK sign-up asks when you are online in UTC.',
+      'Pages no longer jump while they load, and with a keyboard you always see where you are.',
     ],
   },
   {

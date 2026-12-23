@@ -18,6 +18,8 @@
 
 main {
   display: block;
+  // the footer waits below the screen until the content from the API comes, instead of jumping down with it
+  min-height: 100svh;
   outline: none;
 }
 

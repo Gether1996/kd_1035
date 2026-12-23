@@ -38,6 +38,7 @@ instances_of() {
 backend() {
   local log="$LOGS/backend.log"
   echo "== backend${REF:+ ($REF)}"
+  [ $# -gt 0 ] || set -- --parallel "${TEST_PROCESSES:-4}"  # the whole suite: 150 s in one process, 50 s in four
   { source_of backend --exclude=__pycache__ --exclude=data --exclude=media; instances_of; } |
     docker run -i --rm -u root -e DJANGO_DEBUG=1 -w /app --entrypoint sh kd1035-dev-backend \
       -c 'tar -xi && python manage.py test "$@"' sh "$@" 2>&1 | strip >"$log"

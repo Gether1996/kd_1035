@@ -146,7 +146,7 @@ server {
     }
 
     # Angular build output with hashed names – cache forever
-    location ~* ^/(?:main|polyfills|styles|chunk)-[A-Z0-9]+\.(?:js|css)$ {
+    location ~* ^/(?:main|polyfills|styles|chunk)-[\w-]+\.(?:js|css)$ {
         expires 1y;
         add_header Cache-Control "public, immutable";
         include /etc/nginx/snippets/security-headers.conf;

@@ -4,6 +4,7 @@ Udržiava ho workflow `kd-improve` (fáza Backlog). Stav k 19. 10. 2026 – v1.3
 
 ## Hotové
 
+- **23. 12. 2026 – v1.77.6 (autopilot, kolo 8: prístupnosť, rozloženie, rýchlosť):** `<main>` má aspoň výšku obrazovky, pätička pri načítaní z API neskáče (CLS); prvok s fokusom sa pri Shift+Tab neschová pod hlavičku ani lištu editora výbavy; nová stránka sa ohlási čítačke a stratený fokus ide na obsah; tlačidlá, ktoré po kliknutí zmiznú alebo čakajú, fokus nestratia; bez JS je obsah viditeľný; hľadanie commandera povie, že nič nenašlo; portréty a ikony ostanú deň v prehliadači (`WHITENOISE_MAX_AGE`), aj súbory s `-`/`_` v hashi sú nemenné; hrad sa prednačíta len na úvode; neprihlásený nevolá API fóra; pri 900–1279 px mesiac v `dusk` nezakrýva menu (`sky-page.svg`).
 - **23. 12. 2026 – v1.77.5 (autopilot, kolo 11: bezpečnosť, databáza, zálohy):** „opakovať do“ s rokom 9999 zhodilo kalendár aj všetky pripomienky → roky eventu len 2000 – 2100; worker čaká na migrácie a prvé naplnenie databázy (`database_ready`), prvá záloha nového webu bola prázdna a rátala sa na 7 dní → prázdna sa zopakuje; zabitá záloha nenechá rozbalenú kópiu dát hráčov (`sweep_unfinished`, aj raz denne), poškodený archív pri obnove tiež nie; worker po `docker stop` dokončí rozrobené a skončí hneď; JSON s polovicou emoji, nekonečnom, obrovským číslom alebo tisíckami zátvoriek = 400 (`config/parsers.py`), predtým sa uložil a zhodil vyhodnocovanie; dvaja s rovnakým menom naraz, limit pripomienok a parametre fóra bez chyby 500.
 - **23. 12. 2026 – v1.77.4 (autopilot, kolo 10: KD 2492 po anglicky):** pripomienka „the day before at 18:00 CET“ (predtým nevysvetlené „kingdom time“), dotazník KvK v EN s hodinami v UTC, pásmo aj pri časoch vo vyhodnocovaní, prihláškach na KvK a na `/hraci`; ochrana údajov v EN bez vecí, ktoré má len 1035 (obrázok s lajkmi, staré screenshoty, prepínač jazyka); texty vyhodnocovania v EN bez Excelu a výsledkov 1035; názvy ikon v editore eventov po anglicky; nový web nezačína s minulými termínmi nepravidelných eventov z 1035 (`init_instance`), kazili odhad ďalšieho; 320 px: záložka Armaments a dlhé názvy v dialógoch.
 - **23. 12. 2026 – v1.77.3 (autopilot, kolo 9: kalendár, pripomienky, worker):** typy termínov (`EventRun`) idú s eventom pri zmene jeho začiatku (`events.move_types`, posun o celý cyklus nič nemení); osobné pripomienky s tým istým časom odoslania = jedna správa (`record_joined`), ako v kanáli; typ termínu aj v bloku Nepravidelné eventy; náhľad odkazu píše deň aj hodinu v UTC; „Minulé termíny“ bez naplánovaného; budík „o 1 min“ (server berie od 30 s); poznámky k eventu prežijú obnovenie stránky (sessionStorage), text písaný počas ukladania ostane, pred zahodením upravenej poznámky sa pýta; kalendár po zmene superadmina neblikne a fokus sa vráti na event.
@@ -328,36 +329,14 @@ Udržiava ho workflow `kd-improve` (fáza Backlog). Stav k 19. 10. 2026 – v1.3
 
 ## Čaká na Gethera
 
-- ~~Testy z 3. 11. 2026~~ hotové 4. 11.: `site-search.spec.ts`, ukážka v Kanáli v `reminders.spec.ts`, audit má stav `search`; `audit.sh --superuser` hľadanie aj Kanál (s kanálovou pripomienkou) 0 porušení. Discord upozornenia z prevádzky Gether nechce (4. 11.) – zmazané, ostáva len „!“ v hlavičke.
+Nastavenia na serveroch a rozhodnutia sú v [`odporucania.md`](odporucania.md); tu ostávajú len otázky k hotovým funkciám (upratané 23. 12. 2026).
 
-- **Pred najbližším nasadením:** na serveri `docker compose exec -u app worker python manage.py backup_db` – migrácia `accounts/0055` zmaže nepoužívané stĺpce a `KvkSettings` (nevratné).
-- **Po nasadení v1.56.7:** na produkcii `docker compose exec -u app backend python manage.py count_rare_excess` (koľko marchov a prihlášok treba opraviť, len počty).
 - Voliteľne: majú commanderi z `MENTION_ONLY` (Archimedes, Cheok Jun-gyeong, Trajan, William Wallace) dostať pár v hľadaní? Každý pár potrebuje datovaný zdroj.
 - **Kolo nápadov 20. 10. 2026** (2 ideátori + kritik, na Getherovu žiadosť). Schválené na stavbu: (1) ~~dotazník raz na hráča v zozname Prihlášky~~ hotové v1.37.2; (2)–(5) ~~filter podľa času online, stav v adrese a prekliky, „Len prihlásení na KvK“ v Top 5 equip, upratanie~~ hotové v1.38.0. Príkaz `/eventy` a `/nastroje` – Gether 4. 11. 2026 nie. Zamietnuté kritikom: obnova dotazníka pred KvK a výber R4 vybraný/náhradník (vracajú kolá, zrušené v1.35.5), počítadlo hláv (skilly predvolene 5555 – nespoľahlivé), moje zásoby, MGE prahy, súpiska Ark, plánovač craftu. **Otázky pre Gethera:** je „prvá zóna, zvyčajne piatok ~15:00 UTC“ tvoj údaj? Smie vedenie filtrovať podľa sumy a smú ísť časy online do správy pre Discord? Chceš označovanie vybraných na KvK? Určuje vedenie poradie v MGE?
-- **Discord aplikácia:** lokálne zapnutá (Client ID a Secret v dev `.env`, redirect URI pre localhost aj kd1035.eu sú zaregistrované). Pred serverom **Reset Secret** a **Reset Token** bota (staré sú v histórii chatu), nové do `.env` na serveri aj lokálne; na serveri aj `DISCORD_ADMIN_IDS`.
-- **Webhook** `DISCORD_WEBHOOK_URL` (voliteľne `DISCORD_EVENT_ROLE_ID`) – na dev PC testovací kanál, ostrý iba na serveri (dev databáza sa cez git dostane na každé PC).
-- **Eventy:** šablóny bežnej rotácie (MGE, Ark, Wheel…) sú v admine neaktívne – skontrolovať dátumy, zapnúť a nastaviť „Časy pre hráčov“. Pred každým nepravidelným eventom (Silk Road, Shadow Legion, Karuak Boss) nastaviť nový termín.
-- **Verejné repo:** snapshot databázy obsahuje hash hesla dev admina – na serveri iné silné `DJANGO_SUPERUSER_PASSWORD`; zvážiť vrátenie repa na privátne.
-- **Ochrana údajov:** potvrdiť text prevádzkovateľa („Gether, R4 kráľovstva 1035, kontakt cez Discord“ – použité, kým nepovie inak). Na serveri v HTTPS proxy (Caddy) **nezapínať prístupový log** a kópie záloh mimo servera mazať po 8 týždňoch (stránka to sľubuje).
-- **Server:** DNS pre kd1035.eu a www, HTTPS proxy (Caddy), `.env` – postup v README → Doména kd1035.eu.
-- **Bot na Discord serveri:** pridaný (8. 10. 2026); DM príde len hráčom, ktorí majú povolené súkromné správy od členov servera.
-- Pre odložené funkcie: webhook testovacieho kanála (`DISCORD_TEST_WEBHOOK_URL`) a súkromného kanála vedenia (`DISCORD_STAFF_WEBHOOK_URL`).
-- **Skúšobná správa:** raz kliknúť „Poslať skúšobnú správu“ na `/pripomienky` (SK aj `/cz`) so skutočným Discord účtom.
-- **Úvod a návody:** na serveri zapnúť eventy rotácie so „zobraziť na webe“ (inak sekcia Najbližšie eventy ostane skrytá) a v admine prepojiť eventy s návodmi (pole „návod“).
-- **Vedenie – „na čo sa obrátiť“:** krátky text pre Methiu, Gethera a Hefariona v SK aj CZ (admin → Aliancia → vedenie); dovtedy riadok skrytý.
-- **Export eventu do kalendára:** na skutočnom zariadení stiahnuť .ics (napr. Ark of Osiris) a importovať do Google Kalendára a iPhone/macOS; overiť lokálny čas (00:00 UTC = 02:00 letný čas) a či Safari neuloží súbor do Files.
-- **Stav migrácie:** ak áno, aktuálny stav, poznámka a podmienky v SK aj CZ.
-- **Rozhodnúť:** týždenný prehľad na Discorde (`DISCORD_WEEKLY_DIGEST`, pondelok 9:00?), stav migrácie na webe, Discord Scheduled Events (`DISCORD_GUILD_ID` + právo Manage Events).
-- **Odber kalendára (v1.6.0):** po nasadení sa raz prihlásiť na odber v Google Kalendári (Iné kalendáre → Z URL, skopírovaný https odkaz) a na iPhone („Pridať do kalendára“); Google obnovuje hodiny až deň. Voliteľne `https://kd1035.eu/api/calendar.ics` do validátora (icalendar.org).
-- **Náhľad eventu (v1.6.2):** po nasadení vložiť odkaz na event do Discord kanála a skontrolovať kartu (čerstvý odkaz, Discord cachuje).
 - **Prihlášky na KvK (v1.24.2):** potvrdiť, že vedenie smie kopírovať zoznam prihlášok (meno v hre, rola, jednotky, commanderi) do Discord kanála – Ochrana údajov to už uvádza; ak nie, tlačidlo a dve vety von.
-- **Ukážka eventu do DM:** povoliť súkromné správy od bota (upozornenia na nových hráčov už chodia, asi áno).
 - **Hráči – neaktívni:** potvrdiť hranicu 90 dní (až po nasadení).
 - **Upozornenie na pár (v1.29.1):** smú hráči vidieť mená (nie body) až 3 hodnotených partnerov k primárnemu? Ak áno, `pair_hint.partners` ako PATCH.
-- **Vyhodnocovanie:** smú sa požiadavky na acclaim po hráčoch zverejniť (Discord kópia alebo /ucet – vybrať jedno)?
-- **Zrušené schválenie (v1.34.2):** potvrdiť, že neschválený hráč so zapnutým R4/vyhodnocovaním stratí prístup (po nasadení sa to prejaví).
 - **Prepínač jazyka (v1.34.3):** potvrdiť, že prepínač v hlavičke smie zmeniť jazyk profilu (aj jazyk bota); inak revert `89e63bb` ako PATCH.
 - **Typy 20 GH (v1.34.4):** v admine doplniť ostatné typy (názov, max. odmena SK/CZ) a skontrolovať texty max. odmeny – idú hráčom aj do kanála.
 - Hranica zastaranej power (21 dní), 14-dňové okno registrácií bez Discordu (`PENDING_WINDOW`) a jedinečné meno v hre – Gether 4. 11. 2026: „neriešme“, ostáva, ako je.
 - **Kolo 2. 11. 2026:** R4 uvidia zoznam schválených hráčov bez prihlášky na KvK (`kvk-unsigned-players`) – pri stavbe rozhodnuté áno, ak nie, povedz. Ukážka kanálovej pripomienky do DM potrebuje povolené DM od bota.
-- **Kolo 3. 11. 2026 (2):** povolené DM od bota (ukážka pripomienky); pred zavedením odpočtu KvK z adminu (najskôr 21. 11.) založiť event KvK so zaškrtnutým „odpočet na úvode“.

@@ -240,7 +240,7 @@ export class Marches {
   }
 
   /**
-   * One place up (-1) or down (1) – the KvK evaluation counts the first X in the player's order. The list moves at
+   * One place up (-1) or down (1) in the player's order. The list moves at
    * once and goes back when the server says no (a stale order from another tab: the list is loaded again).
    */
   protected async move(march: March, step: -1 | 1): Promise<void> {

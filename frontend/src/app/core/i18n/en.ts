@@ -749,6 +749,7 @@ export const en: Dict = {
     },
     search: 'Search commander',
     clear: 'No commander',
+    noMatch: 'We do not have this commander.',
     // the commander picker of an infantry, cavalry, archer or siege march
     pickerGroups: { meta: 'Meta · {kind}', leadership: 'Leadership', rest: 'Others' },
     kindFirst: 'Choose the march type first.',

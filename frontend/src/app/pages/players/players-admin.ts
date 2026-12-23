@@ -199,7 +199,7 @@ type KvkFilter = 'all' | 'any' | 'rally' | 'garrison' | 'none';
             @if (p.local) {
               <!-- without Discord (Gether 17. 10. 2026): a code for a new password; a waiting one can be deleted -->
               <div class="reviewer__local">
-                <button type="button" class="pill-btn pill-btn--quiet" [disabled]="busy()" (click)="code(p)">
+                <button type="button" class="pill-btn pill-btn--quiet" [attr.aria-disabled]="busy() || null" (click)="code(p)">
                   <svg appIcon="key-round"></svg>{{ k.local.code }}
                 </button>
                 @if (!p.approved) {
@@ -421,6 +421,7 @@ export class PlayersAdmin {
   }
 
   protected async code(player: ReviewerRow): Promise<void> {
+    if (this.busy()) return; // aria-disabled: the button keeps the keyboard focus
     await this.act(async () => {
       const { code, until } = await this.api.resetCode(player.id);
       const date = new Intl.DateTimeFormat(this.i18n.locale(), {

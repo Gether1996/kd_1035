@@ -711,6 +711,7 @@ export const cs: Dict = {
     },
     search: 'Hledat commandera',
     clear: 'Bez commandera',
+    noMatch: 'Takového commandera tu nemáme.',
     // the commander picker of an infantry, cavalry, archer or siege march (Gether 13. 10. 2026)
     pickerGroups: { meta: 'Meta · {kind}', leadership: 'Leadership', rest: 'Ostatní' },
     kindFirst: 'Nejdřív vyber typ marche.',

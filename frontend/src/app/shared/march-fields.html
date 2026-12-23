@@ -146,6 +146,10 @@
               </li>
             }
           </ul>
+        } @empty {
+          @if (search()) {
+            <p class="field__hint" role="status">{{ m.noMatch }}</p>
+          }
         }
       </div>
     </div>

@@ -27,7 +27,7 @@ type Tab = 'mine' | 'list';
 const QUERY: Record<Tab, string | null> = { mine: null, list: 'prihlasky' };
 
 /**
- * /kvk – KvK sign-ups for rally and garrison (Gether 11. 10. 2026). A player signs up with screenshots; the sign-ups
+ * /kvk – KvK sign-ups for rally and garrison (Gether 11. 10. 2026). A player signs up like with a march; the sign-ups
  * stay until withdrawn (no rounds, no heading – Gether 20. 10. 2026). The reviewers (R4) and the superuser see every
  * sign-up; the superuser withdraws sign-ups and picks the reviewers (Hráči on /hraci). A prerendered shell,
  * not indexed, not in the sitemap. The list is in the address (?tab=prihlasky, with ?online= and ?hrac=), so a reload

@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, EnvironmentInjector, computed, effect, inject, signal } from '@angular/core';
 import { Auth } from '../../core/auth';
 import { DESIGNS, Design, DesignId } from '../../core/design';
 import { INSTANCE } from '../../core/instance';
 import { I18n } from '../../core/i18n/i18n';
 import { Seo } from '../../core/seo';
 import { Icon } from '../../shared/icon';
+import { focusWhenLost } from '../../shared/keep-focus';
 import { PageHeader } from '../../shared/page-header';
 import { DESIGN_TEXTS } from './texts';
 
@@ -32,7 +33,7 @@ import { DESIGN_TEXTS } from './texts';
               <img class="design__art" [src]="'img/designs/' + id + '/preview.jpg'" width="960" height="540" alt="" />
               <div class="design__body">
                 <div class="design__head">
-                  <h2 class="design__name">{{ k.designs[id].name }}</h2>
+                  <h2 class="design__name" tabindex="-1">{{ k.designs[id].name }}</h2>
                   @if (design.published() === id) {
                     <span class="tag"><svg appIcon="check"></svg> {{ k.published }}</span>
                   } @else if (design.tried() === id) {
@@ -48,7 +49,7 @@ import { DESIGN_TEXTS } from './texts';
                     </button>
                   }
                   @if (design.published() !== id) {
-                    <button type="button" class="pill-btn pill-btn--quiet" [disabled]="busy()" (click)="publish(id)">
+                    <button type="button" class="pill-btn pill-btn--quiet" [attr.aria-disabled]="busy() || null" (click)="publish(id)">
                       {{ k.publish }}<span class="sr-only"> – {{ k.designs[id].name }}</span>
                     </button>
                   }
@@ -69,6 +70,7 @@ export class DesignPage {
   protected readonly design = inject(Design);
   protected readonly x = computed(() => DESIGN_TEXTS[this.i18n.lang()]);
   protected readonly designs = DESIGNS;
+  private readonly injector = inject(EnvironmentInjector);
   protected readonly shown = computed(() => this.design.tried() ?? this.design.published());
   protected readonly busy = signal(false);
   protected readonly failed = signal(false);
@@ -93,10 +95,18 @@ export class DesignPage {
     });
   }
 
+  /** the pressed button leaves its card */
+  private keepFocus(id: DesignId): void {
+    focusWhenLost(this.injector, () => [
+      ...document.querySelectorAll<HTMLElement>(`.design[data-design='${id}'] button, .design[data-design='${id}'] .design__name`),
+    ]);
+  }
+
   protected tryOn(id: DesignId): void {
     this.saved.set(null);
     this.failed.set(false);
     this.design.tryOn(id);
+    this.keepFocus(id);
   }
 
   protected async publish(id: DesignId): Promise<void> {
@@ -107,6 +117,7 @@ export class DesignPage {
     try {
       await this.design.publish(id);
       this.saved.set(id);
+      this.keepFocus(id);
     } catch {
       this.failed.set(true);
     } finally {

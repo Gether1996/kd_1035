@@ -116,9 +116,9 @@ export function localMessage(t: ReturnType<I18n['t']>['account']['local'], error
         </form>
       }
       @if (mode() === 'reset') {
-        <button type="button" class="local__link" (click)="switchTo('login')">{{ l.back }}</button>
+        <button type="button" class="local__link" (click)="switchTo('login', true)">{{ l.back }}</button>
       } @else if (mode() === 'login') {
-        <button type="button" class="local__link" (click)="switchTo('reset')">{{ l.forgot }}</button>
+        <button type="button" class="local__link" (click)="switchTo('reset', true)">{{ l.forgot }}</button>
       }
     </div>
   `,
@@ -140,9 +140,11 @@ export class LocalLogin {
   /** the server refuses a sign-up posted a moment after the form appeared */
   private opened = Date.now();
 
-  protected switchTo(mode: Mode): void {
+  protected switchTo(mode: Mode, link = false): void {
     this.mode.set(mode);
     this.message.set(null);
+    // the link leaves with its form: on to the first field of the other one
+    if (link) document.getElementById('local-name')?.focus();
   }
 
   protected async submit(

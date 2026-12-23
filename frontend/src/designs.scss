@@ -98,6 +98,11 @@
   @include m.derived;
   @include m.art('/img');
 
+  // on these widths the moon stands behind the last item of the menu
+  @media (min-width: 900px) and (max-width: 1279px) {
+    --art-page-sky: url('/img/hero/sky-page.svg');
+  }
+
   // the Hall of Fame (pages/hall): the arena behind it, the banners, the stones of the zero, the wood
   // the map behind the account overview on /marche (tools/overview)
   --art-map: url('/img/overview/war-map.svg');

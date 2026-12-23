@@ -1,5 +1,5 @@
 import { ViewportScroller } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DOCUMENT, afterNextRender, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, afterNextRender, effect, inject, signal } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router, RouterLink, RouterOutlet, Scroll } from '@angular/router';
 import { KingdomApi } from './core/api';
 import { Auth } from './core/auth';
@@ -33,6 +33,7 @@ import { TermsGate } from './shared/terms-gate';
       </div>
     </div>
     <app-footer />
+    <p class="sr-only" role="status">{{ opened() }}</p>
     <app-terms-gate />
     @defer (when design.tried()) {
       <app-design-bar />
@@ -62,6 +63,8 @@ export class App {
   protected readonly auth = inject(Auth);
   protected readonly design = inject(Design);
   private readonly kingdom = inject(KingdomApi);
+  /** the title of the page just opened: a screen reader hears nothing of a navigation inside the app */
+  protected readonly opened = signal('');
 
   constructor() {
     inject(Seo);
@@ -81,6 +84,8 @@ export class App {
     let changed = false;
     let popstate = false;
     let restoring: AbortController | undefined;
+    let announcing: ReturnType<typeof setTimeout> | undefined;
+    let left = ''; // the title of the page being left
     // Back/forward to a section link (/#alliance) returns to the section, not to the saved position: a visitor who left
     // before the next events loaded above it saved a position a whole section short. Per history entry: how far below
     // the section's landing spot the visitor was when they left. The router writes the id of every navigation, back
@@ -93,6 +98,8 @@ export class App {
         popstate = e.navigationTrigger === 'popstate';
         returning = e.restoredState?.navigationId ?? 0;
         restoring?.abort();
+        clearTimeout(announcing);
+        left = doc.title;
         // router.url and the page are still the ones being left
         const fragment = router.parseUrl(router.url).fragment;
         const section = fragment ? doc.getElementById(fragment) : null;
@@ -105,6 +112,20 @@ export class App {
         if (changed) {
           this.auth.retry();
           this.kingdom.retry();
+        }
+        if (changed && e.id > 1) {
+          // a guide has its title only once it is loaded: until then the old or a general one is there
+          const announce = (tries: number) => {
+            announcing = setTimeout(() => {
+              if (doc.title !== left || tries === 1) this.opened.set(doc.title);
+              if (tries > 1) announce(tries - 1);
+            }, ANNOUNCE_MS);
+          };
+          announce(8);
+          setTimeout(() => {
+            // the link that led here is gone (a list, the mobile menu): the keyboard goes on from the new content
+            if (!doc.activeElement || doc.activeElement === doc.body) doc.getElementById('main')?.focus({ preventScroll: true });
+          }, ANNOUNCE_MS);
         }
         const anchor = e.urlAfterRedirects.includes('#');
         // the first navigation is the prerendered page itself – a visitor may have scrolled before the app started
@@ -158,6 +179,9 @@ export class App {
     });
   }
 }
+
+/** the new page has its title and, mostly, its content by then */
+const ANNOUNCE_MS = 600;
 
 /**
  * How long restore() and follow() keep correcting the position while content from the API still arrives. Any scroll,

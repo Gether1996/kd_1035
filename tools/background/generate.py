@@ -19,6 +19,7 @@ import argparse
 import json
 import math
 import random
+import re
 import urllib.request
 from pathlib import Path
 
@@ -759,6 +760,11 @@ def main():
         (out / f'{name}.svg').write_text(doc, encoding='utf-8')
         layers.append(doc)
         print(f'{name}.svg  {len(doc) / 1024:.1f} kB')
+    # the header of the other pages on a small notebook has the menu where the moon is (designs.scss)
+    moonless, moons = re.subn(r'<circle [^>]*fill="url\(#halo\)"/><path [^>]*/>', '', layers[0])
+    if moons != 1:
+        raise SystemExit('sky-page.svg: the moon is drawn another way now – adapt the expression')
+    (out / 'sky-page.svg').write_text(moonless, encoding='utf-8')
 
     night_out = PUBLIC / 'img' / 'scenery'
     night_out.mkdir(parents=True, exist_ok=True)

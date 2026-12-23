@@ -11,7 +11,7 @@ import { join } from 'node:path';
 const dist = process.argv[2] ?? 'dist/frontend/browser';
 const attribute = /(<html [^>]*data-design=")([a-z]+)(")/;
 const pages = readdirSync(dist, { recursive: true }).filter((file) => file.endsWith('.html'));
-const styles = readdirSync(dist).find((file) => /^styles-[A-Z0-9]+\.css$/.test(file));
+const styles = readdirSync(dist).find((file) => /^styles-[\w-]+\.css$/.test(file));
 if (!pages.length || !styles) throw new Error(`design-ssi: no pages or no styles-*.css in ${dist}`);
 
 let fallback;
@@ -22,6 +22,8 @@ for (const page of pages) {
   const preload = '<link rel="preload" as="image" href="img/hero/castle.svg" fetchpriority="high">';
   if (!design || !html.includes(preload)) throw new Error(`design-ssi: ${page} has no data-design or no preload of the castle`);
   fallback ??= design;
+  // the castle stands only on the home page (/, /cz)
+  const castle = /^([a-z]{2}[\\/])?index\.html$/.test(page) ? preload : '';
   writeFileSync(
     file,
     html
@@ -29,7 +31,7 @@ for (const page of pages) {
       .replace(attribute, '$1<!--# echo var="design" default="' + design + '" -->$3')
       .replace(
         preload,
-        `<!--# if expr="$design = dusk" -->${preload}<!--# else --><link rel="stylesheet" href="${styles}"><link rel="stylesheet" href="design-<!--# echo var="design" default="${design}" -->.css"><!--# endif -->`,
+        `<!--# if expr="$design = dusk" -->${castle}<!--# else --><link rel="stylesheet" href="${styles}"><link rel="stylesheet" href="design-<!--# echo var="design" default="${design}" -->.css"><!--# endif -->`,
       ),
   );
 }

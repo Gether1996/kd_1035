@@ -744,6 +744,7 @@ export const sk = {
     },
     search: 'Hľadať commandera',
     clear: 'Bez commandera',
+    noMatch: 'Takého commandera tu nemáme.',
     // the commander picker of an infantry, cavalry, archer or siege march (Gether 13. 10. 2026)
     pickerGroups: { meta: 'Meta · {kind}', leadership: 'Leadership', rest: 'Ostatní' },
     kindFirst: 'Najprv vyber typ marchu.',

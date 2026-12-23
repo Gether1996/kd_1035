@@ -70,4 +70,31 @@ describe('App preferred-language redirect', () => {
       languages.mockRestore();
     }
   });
+
+  it('says the title of a page opened inside the app and moves a lost focus to it', async () => {
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/');
+    const app = TestBed.createComponent(App);
+    document.body.append(app.nativeElement);
+    vi.useFakeTimers();
+    try {
+      app.detectChanges();
+      const status = (app.nativeElement as HTMLElement).querySelector('p.sr-only[role=status]')!;
+      expect(status.textContent).toBe('');
+      const opened = router.navigateByUrl('/kalendar');
+      await vi.advanceTimersByTimeAsync(0);
+      await opened;
+      await vi.advanceTimersByTimeAsync(700);
+      app.detectChanges();
+      expect(status.textContent).toContain('Kalendár eventov');
+      document.title = 'Ark of Osiris'; // its data came
+      await vi.advanceTimersByTimeAsync(600);
+      app.detectChanges();
+      expect(status.textContent).toBe('Ark of Osiris');
+      expect(document.activeElement?.id).toBe('main');
+    } finally {
+      vi.useRealTimers();
+      app.nativeElement.remove();
+    }
+  });
 });

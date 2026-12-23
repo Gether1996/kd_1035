@@ -5,6 +5,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  EnvironmentInjector,
   Injector,
   PLATFORM_ID,
   afterNextRender,
@@ -51,6 +52,7 @@ import { FormationIcon } from '../../shared/formation-icon';
 import { GearGrid } from '../../shared/gear-grid';
 import { SetBonuses } from '../../shared/set-bonuses';
 import { Icon } from '../../shared/icon';
+import { focusWhenLost } from '../../shared/keep-focus';
 import { fold } from '../../shared/search';
 import { formatBonus, overCapText, readBonus, statLabel } from '../../shared/stat-label';
 
@@ -95,6 +97,7 @@ export class BuildEditor {
   protected readonly roman = roman;
 
   private readonly injector = inject(Injector);
+  private readonly environment = inject(EnvironmentInjector);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly keepButton = viewChild<ElementRef<HTMLButtonElement>>('keep');
   private opener: HTMLElement | null = null;
@@ -347,6 +350,8 @@ export class BuildEditor {
       delete gear[slot];
       return { ...d, gear };
     });
+    // the button went with the item: back to the slot
+    focusWhenLost(this.environment, () => [document.querySelector<HTMLElement>('.be__slots .gear__tile[aria-pressed="true"]')]);
   }
 
   /** what the equipment gives the march's troops, live; a 0 is left out */

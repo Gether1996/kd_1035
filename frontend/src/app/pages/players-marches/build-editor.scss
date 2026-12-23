@@ -353,6 +353,11 @@
   }
 }
 
+// ... and never covers the control with the keyboard focus
+.be :focus-visible {
+  scroll-margin-bottom: 96px;
+}
+
 // "Uložiť" stays in reach at the bottom of the dialog while the lists scroll
 .be__actions {
   position: sticky;

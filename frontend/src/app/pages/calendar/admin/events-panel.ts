@@ -47,6 +47,12 @@ export class EventsPanel {
   protected readonly saving = signal<ReadonlySet<number>>(new Set());
   protected readonly error = signal(false);
 
+  /** aria-disabled while saving: the switch keeps the keyboard focus. (Not `saving && preventDefault()` in the template:
+   * a listener that returns false cancels the click itself.) */
+  protected hold(click: Event, id: number): void {
+    if (this.saving().has(id)) click.preventDefault();
+  }
+
   protected name(event: ManagedEvent): string {
     return pick(event, 'name', this.i18n.lang());
   }

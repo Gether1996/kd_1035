@@ -106,6 +106,9 @@ USE_TZ = True
 # /media/ is taken by the Angular build output, uploads live under /uploads/.
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+# portraits and icons (addresses without a hash) stay a day in the browser, like /img/ in nginx – the default 60 s made
+# every visit ask for each of them again
+WHITENOISE_MAX_AGE = 0 if DEBUG else 86400
 MEDIA_URL = '/uploads/'
 MEDIA_ROOT = Path(env('MEDIA_ROOT', default=str(BASE_DIR / 'media')))
 STORAGES = {

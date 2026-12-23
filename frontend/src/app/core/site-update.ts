@@ -5,7 +5,7 @@ import { storageKey } from './storage';
 
 /** the app shell of the deployed build (served with no-cache) – it names the current main-<hash>.js */
 const SHELL = '/index.csr.html';
-const MAIN = /main-[A-Z0-9]+\.js/;
+const MAIN = /main-[\w-]+\.js/;
 /** checks at most this often: on return to the tab, before a navigation and while the tab stays open */
 const QUIET_MS = 60_000;
 const EVERY_MS = 10 * 60_000;
