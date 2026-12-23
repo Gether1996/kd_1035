@@ -18,6 +18,8 @@ from rest_framework.decorators import api_view, permission_classes, throttle_cla
 from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
 
+from config.api import writes_in_turn
+
 from . import private_images
 from .army import BUILD_FIELDS, BuildSerializer, current_of
 from .models import APPROVED, KVK_ONLINE, MARCH_STATS, EvaluationSettings, KvkSignup, March, Player, PlayerSettings
@@ -177,6 +179,7 @@ def state(request):
 @api_view(['PUT', 'PATCH', 'DELETE'])
 @permission_classes([IsSignedPlayer])
 @throttle_classes([WriteThrottle])
+@writes_in_turn
 def signup(request):
     """PUT {ingame_name, role, slot?, kind, primary, secondary?, primary_skills?, secondary_skills?, note?, budget, online}:
     sign up as rally or garrison, or change that sign-up (the in-game name is saved on the player too). PATCH {role,

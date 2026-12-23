@@ -81,6 +81,7 @@ _Detail k `CLAUDE.md` (sekcia Hráčske účty). Prečítaj pred prácou na prih
 - **Predvolene kompaktná** (Gether 13. 10. 2026: „skryť všetky %, … malé tlačidlo detail ukáže všetko“). Vlastný march má na širšej karte bonusy armamentov ako pruhy aj bez Detailu (`shared/stat-bars.ts`).
 - Prázdna výbava alebo armamenty (Gether 12. 10. 2026: „daj červeným“; `emptyParts()`) majú na vlastnej karte a v editore červené odkazy. Ostatní hráči nič červené nevidia.
 - Karty sú v stĺpcoch podľa šírky (Gether: „na ultrawide aj 3–5 stĺpcov“, „nemusí byť roztiahnuté na celú obrazovku“).
+- **Zápis, ktorý najprv číta riadok** (`march`, `signup`, fórum, eventy, poznámky), má `@writes_in_turn` (`config/api.py`): celý beží v jednej transakcii so zámkom, inak PATCH vrátil march, ktorý druhá karta medzitým zmazala. Nie na pohľady, ktoré volajú Discord alebo spracúvajú súbor.
 - **Marche hráčov:** karty sú zatvorené (Gether 11. 10. 2026: „spraviť otváracie, rolovacie“), zoradenie Najnovšie / Počet marchov / Meno, superadmin aj Najviac chýb. Typ a commander (`?cmd=`) musí spĺňať ten istý march. `?hrac=<id>` ukáže jedného hráča; koho návštevník nevidí, o tom dostane len vetu bez mena. **Porovnať s mojím** (`compare-dialog.ts`, pravidlá `compare.ts`, texty mimo slovníkov): dva marche v stĺpcoch, bez bodov, víťaza a chýb pre vyhodnocovanie; výbava oboch sa ráta pre jednotky marchu druhého hráča, doplnky nemajú poradie, dialóg drží stav z otvorenia.
 
 ### Prehľad účtu

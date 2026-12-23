@@ -14,6 +14,8 @@ from rest_framework.decorators import api_view, permission_classes, throttle_cla
 from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
 
+from config.api import writes_in_turn
+
 from . import discord_bot, notices, private_images
 from .army import BuildSerializer, current_of
 from .kvk_views import IsSuperuser, march_data
@@ -129,6 +131,7 @@ def march_order(request):
 @api_view(['PATCH', 'DELETE'])
 @permission_classes([IsApprovedPlayer])
 @throttle_classes([WriteThrottle])
+@writes_in_turn
 def march(request, march_id):
     """PATCH {kind?, primary?, secondary?, attack?, defense?, health?, damage?, white?, blue?, gold?, gear?, formation?,
     inscriptions?}. DELETE: the march; the later ones move up."""

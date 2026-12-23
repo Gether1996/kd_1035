@@ -26,7 +26,7 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-23',
-    version: '1.78.0',
+    version: '1.78.1',
     sk: [
       'Marche hráčov: „Porovnať s mojím“ ukáže march iného hráča vedľa tvojho – commanderov, výbavu, inscriptions aj bonusy, zhodné riadky sú stlmené.',
       'Prehľad účtu: tlačidlo „Obrázok na pochválenie“ spraví z celého účtu obrázok, ktorý rovno vložíš do chatu na Discorde alebo stiahneš.',
@@ -40,6 +40,8 @@ export const CHANGES: Change[] = [
       'Mobil: na najužších displejoch sa dlhé názvy eventov nelámu uprostred slova.',
       'Stránky pri načítavaní neposkakujú a pri ovládaní klávesnicou vždy vidíš, kde si.',
       'Marche: „späť“ sa pred zahodením rozklikanej výbavy opýta, otvorená výbava si načíta zmeny z iného zariadenia a rovnaký commander nemôže byť v marchi dvakrát – vybratím sa vymenia.',
+      'Marche hráčov: „Rozbaliť všetky“ a výber commandera už na mobile nezaseknú stránku.',
+      'Dve zmeny naraz (napríklad mobil a počítač) si už neprekážajú – zmazaný march sa nevráti a poradie marchov ostane.',
     ],
     cs: [
       'Marche hráčů: „Porovnat s mým“ ukáže march jiného hráče vedle tvého – commandery, výbavu, inscriptions i bonusy, shodné řádky jsou ztlumené.',
@@ -54,6 +56,8 @@ export const CHANGES: Change[] = [
       'Mobil: na nejužších displejích se dlouhé názvy eventů nelámou uprostřed slova.',
       'Stránky při načítání neposkakují a při ovládání klávesnicí vždy vidíš, kde jsi.',
       'Marche: „zpět“ se před zahozením rozklikané výbavy zeptá, otevřená výbava si načte změny z jiného zařízení a stejný commander nemůže být v marchi dvakrát – výběrem se prohodí.',
+      'Marche hráčů: „Rozbalit všechny“ a výběr commandera už na mobilu nezaseknou stránku.',
+      'Dvě změny najednou (třeba mobil a počítač) si už nepřekážejí – smazaný march se nevrátí a pořadí marchů zůstane.',
     ],
     en: [
       'Players’ marches: “Compare with mine” shows another player’s march next to yours – commanders, equipment, inscriptions and bonuses, with equal rows dimmed.',
@@ -68,6 +72,8 @@ export const CHANGES: Change[] = [
       'Times on the website now show their time zone, and the KvK sign-up asks when you are online in UTC.',
       'Pages no longer jump while they load, and with a keyboard you always see where you are.',
       'Marches: Back asks before dropping unsaved equipment, open equipment picks up changes from another device, and a commander cannot be in a march twice – picking them swaps the two.',
+      'Players’ marches: “Expand all” and picking a commander no longer freeze the page on a phone.',
+      'Two changes at once (say, on a phone and a computer) no longer clash – a deleted march stays deleted and the order of marches is kept.',
     ],
   },
   {

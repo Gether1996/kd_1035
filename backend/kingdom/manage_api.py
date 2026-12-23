@@ -14,6 +14,7 @@ from datetime import UTC, datetime, timedelta
 from django.conf import settings
 from django.core.exceptions import NON_FIELD_ERRORS
 from django.core.exceptions import ValidationError as ModelValidationError
+from django.db import models
 from django.db.models import Count
 from django.shortcuts import get_object_or_404
 from django.utils import timezone, translation
@@ -27,6 +28,7 @@ from rest_framework.response import Response
 from rest_framework.settings import api_settings
 
 from config import site
+from config.api import DateTimeField, writes_in_turn
 from guides.models import Guide
 
 from . import event_icons, events, history
@@ -51,6 +53,7 @@ ENGLISH = [
         'An irregular event has no cycle – keep 0 and set the date before every run.',
     ),
     ('Najviac rok (525 600 minút).', 'At most a year (525,600 minutes).'),
+    ('Najviac 3 650 dní (10 rokov).', 'At most 3,650 days (10 years).'),
     (
         'Pri trvaní 0 nemá event koniec – odstráň {end} z textu.',
         'With a duration of 0 the event has no end – take {end} out of the text.',
@@ -120,6 +123,7 @@ def unplanned(event: KingdomEvent) -> datetime:
 
 
 class EventSerializer(serializers.ModelSerializer):
+    serializer_field_mapping = {**serializers.ModelSerializer.serializer_field_mapping, models.DateTimeField: DateTimeField}
     icon = serializers.ChoiceField(choices=[], required=False, allow_blank=True)
     guide = serializers.PrimaryKeyRelatedField(
         queryset=Guide.objects.filter(category='eventy'), allow_null=True, required=False
@@ -215,6 +219,7 @@ def answer(event: KingdomEvent, code=status.HTTP_200_OK) -> Response:
 @api_view(['GET', 'POST'])
 @permission_classes([IsSuperuser])
 @in_site_language
+@writes_in_turn
 def event_list(request):
     """GET: all events (inactive drafts too) and what the editor offers; POST: a new event."""
     if request.method == 'POST':
@@ -250,6 +255,7 @@ def event_list(request):
 @api_view(['GET', 'PATCH', 'DELETE'])
 @permission_classes([IsSuperuser])
 @in_site_language
+@writes_in_turn
 def event_detail(request, pk):
     event = get_object_or_404(managed_events(), pk=pk)
     if request.method == 'DELETE':
@@ -267,6 +273,7 @@ def event_detail(request, pk):
 @api_view(['PUT', 'DELETE'])
 @permission_classes([IsSuperuser])
 @in_site_language
+@writes_in_turn
 def irregular_date(request, pk):
     """PUT {start: ISO 8601}: the next date of an irregular event (it replaces the one set before);
     DELETE: no date (players keep their choice for the next one). Discord reminders are planned again."""

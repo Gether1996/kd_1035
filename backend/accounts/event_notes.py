@@ -14,6 +14,7 @@ from rest_framework import serializers, status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 
+from config.api import DateTimeField, writes_in_turn
 from kingdom.manage_api import IsSuperuser
 from kingdom.models import FIRST_YEAR, LAST_YEAR, KingdomEvent
 from kingdom.views import iso
@@ -24,7 +25,7 @@ from .models import MAX_EVENT_NOTE, EventNote
 class NoteSerializer(serializers.Serializer):
     text = serializers.CharField(max_length=MAX_EVENT_NOTE, trim_whitespace=True)
     # the run the note is about; null = the event in general
-    run_start = serializers.DateTimeField(allow_null=True, required=False, default=None)
+    run_start = DateTimeField(allow_null=True, required=False, default=None)
 
     def validate_run_start(self, value):
         if value and not FIRST_YEAR <= value.year <= LAST_YEAR:
@@ -58,6 +59,7 @@ def notes(request, pk):
 @never_cache
 @api_view(['PATCH', 'DELETE'])
 @permission_classes([IsSuperuser])
+@writes_in_turn
 def note(request, note_id):
     found = get_object_or_404(EventNote, pk=note_id)
     if request.method == 'DELETE':

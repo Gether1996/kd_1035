@@ -204,7 +204,8 @@ def evaluation_settings(request):
     {settings: 'stale'}. A commander a march cannot name → 400 {pairs: 'unknown', names}."""
     body = request.data if isinstance(request.data, dict) else {}
     value = body.get('settings')
-    if value is not None and not isinstance(value, dict):
+    # only an explicit null goes back to the defaults – a body without them must not erase the variables
+    if 'settings' not in body or value is not None and not isinstance(value, dict):
         return Response({'settings': 'object'}, status=400)
     try:
         clean_settings(value)

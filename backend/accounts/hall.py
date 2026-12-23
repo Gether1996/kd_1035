@@ -18,7 +18,7 @@ from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageOps
 from rest_framework import serializers
 from rest_framework.decorators import api_view, parser_classes, permission_classes, throttle_classes
 from rest_framework.parsers import MultiPartParser
@@ -27,6 +27,7 @@ from rest_framework.response import Response
 from config import site
 from config.parsers import SafeJSONParser
 from kingdom.discord import GOLD, UNCERTAIN, DiscordError, send
+from kingdom.models import FIRST_YEAR, LAST_YEAR
 
 from .kvk_views import IsSuperuser
 from .march_views import IsApprovedPlayer
@@ -281,7 +282,7 @@ def place_photo(request, category, place):
                 image.thumbnail((PHOTO_SIZE, PHOTO_SIZE))
                 buffer = io.BytesIO()
                 image.save(buffer, 'WEBP', quality=84)
-        except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
+        except Exception:  # damaged files: every format of Pillow raises something else (ValueError, SyntaxError…)
             return Response({'photo': 'invalid'}, status=400)
         folder = root() / FOLDER
         folder.mkdir(parents=True, exist_ok=True)
@@ -529,6 +530,8 @@ class WeekSerializer(serializers.Serializer):
         if bool(start) != bool(end):
             raise serializers.ValidationError({'week': 'both'})
         # always a whole week, Monday to Sunday (Gether 7. 11. 2026: "vždy presne daný týždeň od pondelka do nedele")
+        if start and not FIRST_YEAR <= start.year <= LAST_YEAR:
+            raise serializers.ValidationError({'week': 'year'})
         if start and (start.weekday() != 0 or end != start + timedelta(days=6)):
             raise serializers.ValidationError({'week': 'monday'})
         return data

@@ -35,6 +35,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 
 from config import site
+from config.api import writes_in_turn
 
 from .local_auth import MIN_ELAPSED_MS, Csrf
 from .models import MAX_FORUM_POST, MAX_FORUM_TITLE, ForumPost, ForumThread
@@ -322,6 +323,7 @@ def threads(request):
 @api_view(['GET', 'POST', 'PATCH', 'DELETE'])
 @authentication_classes([Csrf])
 @permission_classes([AllowAny])
+@writes_in_turn
 def thread(request, thread_id):
     """GET ?after=<message id>&since=<time>: the thread and its latest messages (with after only the newer ones, with
     since also the older ones edited from then on – the open room asks again every few seconds; `now` is the next
@@ -413,6 +415,7 @@ def thread(request, thread_id):
 @api_view(['PATCH', 'DELETE'])
 @authentication_classes([Csrf])
 @permission_classes([AllowAny])
+@writes_in_turn
 def post(request, post_id):
     """PATCH {body}: a new text – its author only (Gether 25. 10. 2026: "edit nech majú autori povolený"); no pause,
     marked "upravené". DELETE: one message – its author or the superadmin. A thread left without messages goes with
@@ -448,6 +451,7 @@ def post(request, post_id):
 @api_view(['POST'])
 @authentication_classes([Csrf])
 @permission_classes([AllowAny])
+@writes_in_turn
 def like(request, post_id):
     """POST {liked: true|false}: a heart for someone else's message, or taken back (Gether 25. 10. 2026). Which
     messages this browser likes only its cookie knows – the database keeps the count."""

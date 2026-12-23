@@ -7,8 +7,10 @@ from django.utils.html import format_html
 from kingdom.models import REMINDER_CHOICES
 from kingdom.permissions import SuperuserOnlyAdmin
 
+from .evaluation_admin import PrettyJSONField
 from .local_auth import NAME_MAX, clean_name, login_key, name_taken
 from .models import (
+    MAX_VIOLATION_LEVELS,
     Alarm,
     EvaluationChange,
     EventNote,
@@ -24,6 +26,7 @@ from .models import (
     ViolationSettings,
 )
 from .reminders import duration
+from .violations import LevelSerializer
 
 # 'pri začiatku', 'deň vopred o 18:00'… – other times as '1 deň 6 h'
 REMINDER_LABELS = dict(REMINDER_CHOICES)
@@ -260,8 +263,31 @@ class ViolationAdmin(NamelessHistory, SuperuserOnlyAdmin, admin.ModelAdmin):
         return False
 
 
+class ViolationSettingsForm(forms.ModelForm):
+    levels = PrettyJSONField(
+        label='striky (JSON)',
+        widget=forms.Textarea(attrs={'rows': 20, 'cols': 80, 'style': 'font-family: monospace'}),
+        help_text='Pohodlnejšie na /priestupky → Správa. [{"name": "Strike 1", "penalty": "text", "days": 7}, …]',
+    )
+
+    class Meta:
+        model = ViolationSettings
+        fields = ['reset_days', 'keep_days', 'description', 'levels']
+
+    def clean_levels(self):
+        # the API's own check: a wrong value here took the page down for everyone
+        levels = self.cleaned_data['levels']
+        form = LevelSerializer(data=levels, many=True, min_length=1, max_length=MAX_VIOLATION_LEVELS)
+        if not form.is_valid():
+            raise forms.ValidationError(
+                f'Zoznam 1 až {MAX_VIOLATION_LEVELS} strikov, každý má name (text), penalty (text) a days (počet dní).'
+            )
+        return [dict(level) for level in form.validated_data]
+
+
 @admin.register(ViolationSettings)
 class ViolationSettingsAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
+    form = ViolationSettingsForm
     fields = ['reset_days', 'keep_days', 'description', 'levels']
 
     def has_add_permission(self, request):

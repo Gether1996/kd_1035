@@ -13,6 +13,8 @@ from rest_framework import serializers
 from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.response import Response
 
+from config.api import DateTimeField
+
 from .models import MAX_ALARM_DAYS, MAX_ALARMS, Alarm
 from .reminder_views import IsPlayer, WriteThrottle, iso
 
@@ -23,7 +25,7 @@ MAX_LEAD = 24 * 60
 class AlarmSerializer(serializers.Serializer):
     """POST {target: ISO time of the thing, lead: minutes before it (0 = at that time), note: short text}."""
 
-    target = serializers.DateTimeField()
+    target = DateTimeField()
     lead = serializers.IntegerField(min_value=0, max_value=MAX_LEAD, default=0)
     note = serializers.CharField(max_length=100, allow_blank=True, default='', trim_whitespace=True)
 

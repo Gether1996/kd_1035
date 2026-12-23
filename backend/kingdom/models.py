@@ -54,6 +54,8 @@ def default_player_reminders():
 FIRST_YEAR, LAST_YEAR = 2000, 2100
 # a year; no event of the game is longer
 MAX_DURATION_MINUTES = 365 * 24 * 60
+# the longest cycle of an event
+MAX_REPEAT_DAYS = 3650
 
 
 def is_reminder_minutes(value) -> bool:
@@ -306,6 +308,9 @@ class KingdomEvent(models.Model):
             errors['until'] = 'Dátum je pred prvým začiatkom.'
         if self.irregular and self.repeat_days:
             errors['repeat_days'] = 'Nepravidelný event nemá cyklus – nechaj 0 a pred každým konaním zmeň termín.'
+        elif self.repeat_days > MAX_REPEAT_DAYS:
+            # past the calendar of the computer (or the column) it would take the calendar and the worker down
+            errors['repeat_days'] = 'Najviac 3 650 dní (10 rokov).'
         if self.duration_minutes > MAX_DURATION_MINUTES:
             # its end would leave the calendar of the computer and take the whole calendar page down
             errors['duration_minutes'] = 'Najviac rok (525 600 minút).'
