@@ -14,6 +14,7 @@ from guides.models import CommanderFormation, CommanderPair
 
 from . import discord_bot, notices
 from .models import March, MarchNotice, Player
+from .names import name_key
 from .reminders import DiscordPaused
 from .test_reminders import make_player
 
@@ -210,6 +211,23 @@ class MarchNoticeTests(RedMarches):
         self.assertEqual(other.get('/api/marches/notices/').status_code, 403)
         self.assertEqual(self.post({'players': [self.nelly.pk]}, other).status_code, 403)
         self.assertEqual(Client().get('/api/marches/notices/').status_code, 403)
+
+    def test_the_list_is_in_the_order_of_names_and_costs_no_query_per_player(self):
+        self.assertEqual(
+            sorted(['Zofka', 'Čert', 'cyril', 'Žofka', 'Łukasz', 'Marek', 'Ľuboš'], key=name_key),
+            ['Čert', 'cyril', 'Ľuboš', 'Łukasz', 'Marek', 'Zofka', 'Žofka'],
+        )
+        with CaptureQueriesContext(connection) as few:
+            notices.preview()
+        for n, name in enumerate(('Šíp', 'Zora', 'Áron'), start=800):
+            player = self.player(str(n), name)
+            self.march(player, 1, 'Attila', '')
+        with CaptureQueriesContext(connection) as more:
+            rows = notices.preview()
+        names = [r['ingame_name'] for r in rows]
+        self.assertLess(names.index('Áron'), names.index('Šíp'))
+        self.assertLess(names.index('Šíp'), names.index('Zora'))
+        self.assertEqual(len(more), len(few))
 
     def test_preview_queue_and_send(self):
         data = self.admin.get('/api/marches/notices/').json()

@@ -30,6 +30,7 @@ from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
 
 from .models import MAX_VIOLATION_LEVELS, VIOLATION_DAYS_MAX, Player, Violation, ViolationSettings
+from .names import name_key
 from .reminder_views import WriteThrottle, iso
 from .views import player_of
 
@@ -203,7 +204,7 @@ def violations(request):
         return Response(player_data(player, rules, today), status=status.HTTP_201_CREATED)
 
     players = with_violations().filter(Q(approved=True) | Q(violations__isnull=False)).distinct()
-    rows = sorted((player_data(p, rules, today) for p in players), key=lambda row: row['name'].casefold())
+    rows = sorted((player_data(p, rules, today) for p in players), key=lambda row: name_key(row['name']))
     return Response({'rules': rules_data(rules), 'players': rows, 'edit_rules': request.user.is_superuser})
 
 
@@ -222,7 +223,7 @@ def board(request):
                 {key: row[key] for key in ('id', 'name', 'avatar_url', 'level', 'penalty_until', 'penalty', 'reset_on')}
             )
     # the penalties running first, the highest strike and the longest penalty on top
-    rows.sort(key=lambda r: (r['penalty_until'] is None, -r['level'], invert(r['penalty_until']), r['name'].casefold()))
+    rows.sort(key=lambda r: (r['penalty_until'] is None, -r['level'], invert(r['penalty_until']), name_key(r['name'])))
     return Response(
         {
             'description': rules.description,

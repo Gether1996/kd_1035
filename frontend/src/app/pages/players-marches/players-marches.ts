@@ -25,6 +25,7 @@ import { MARCH_KINDS, March, MarchKind, marchHasProblem } from '../../core/kvk-a
 import { MarchCommander, MarchesApi, PlayerMarches, marchCommandersUrl } from '../../core/marches-api';
 import { Seo } from '../../core/seo';
 import { CommanderFilter, marchCommanders } from '../../shared/commander-filter';
+import { drawInSteps } from '../../shared/draw-in-steps';
 import { Icon } from '../../shared/icon';
 import { MarchBuild } from '../../shared/march-build';
 import { PageHeader } from '../../shared/page-header';
@@ -132,6 +133,15 @@ export class PlayersMarches {
     return this.shown().length > 0 && this.shown().every((p) => opened.has(p.id));
   });
 
+  /** the opened cards whose marches are drawn already – many opened at once come a few at a time */
+  protected readonly drawn = drawInSteps(
+    () => {
+      const opened = this.opened();
+      return this.shown().filter((p) => opened.has(p.id)).map((p) => p.id);
+    },
+    () => [this.search(), this.kind(), this.commander(), this.sort()],
+  );
+
   protected readonly crumbs = computed(() => [
     { label: this.t().nav.home, link: this.i18n.path('home') },
     { label: this.t().playersMarches.title, link: this.i18n.path('playersMarches') },
@@ -234,6 +244,7 @@ export class PlayersMarches {
 
   /** "Rozbaliť všetky" / "Zbaliť všetky" – the players the search shows */
   protected toggleAll(): void {
+    this.drawn.restart();
     this.opened.set(this.allOpen() ? new Set() : new Set(this.shown().map((p) => p.id)));
   }
 

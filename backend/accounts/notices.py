@@ -23,6 +23,7 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import prefetch_related_objects
 from django.utils import timezone
 
 from config import site
@@ -30,6 +31,7 @@ from guides.armory import armory, piece_name
 
 from . import discord_bot
 from .models import APPROVED, MarchNotice, Player
+from .names import name_key
 from .pair_check import ARMAMENT_CAPS, PROBLEMS, march_checker
 from .reminders import GOLD, DiscordPaused
 
@@ -282,10 +284,14 @@ def preview() -> list[dict]:
     """GET /api/marches/notices/: every player with a red march, the message, whether the bot may write to them and
     what happened to the last one"""
     rows = []
-    for player, problems in players_with_problems():
+    found = players_with_problems()
+    prefetch_related_objects([player for player, _ in found], 'march_notices')
+    for player, problems in found:
         current = fingerprint(problems)
-        last = player.march_notices.order_by('-created_at').first()
-        told = player.march_notices.filter(fingerprint=current, state=MarchNotice.State.SENT).order_by('-sent_at').first()
+        notices = player.march_notices.all()
+        last = max(notices, key=lambda n: n.created_at, default=None)
+        sent = [n for n in notices if n.fingerprint == current and n.state == MarchNotice.State.SENT and n.sent_at]
+        told = max(sent, key=lambda n: n.sent_at, default=None)
         rows.append(
             {
                 'id': player.pk,
@@ -298,7 +304,7 @@ def preview() -> list[dict]:
                 'muted': not player.remind_discord,
                 # without Discord: the bot cannot write, the player sees the red marches on /marche
                 'local': player.local,
-                'told_at': told.sent_at.isoformat() if told and told.sent_at else None,
+                'told_at': told.sent_at.isoformat() if told else None,
                 'last': (
                     {
                         'state': last.state,
@@ -310,7 +316,7 @@ def preview() -> list[dict]:
                 ),
             }
         )
-    return sorted(rows, key=lambda r: (r['ingame_name'] or r['name']).casefold())
+    return sorted(rows, key=lambda r: name_key(r['ingame_name'] or r['name']))
 
 
 def queue(ids: list[int], by) -> int:

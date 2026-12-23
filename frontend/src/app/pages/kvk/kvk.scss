@@ -326,6 +326,7 @@
   display: grid;
   flex: 1 1 160px;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .signup__name {
@@ -351,6 +352,12 @@
   align-items: start;
   gap: 16px;
   margin-top: 12px;
+
+  // off the screen they are not laid out, as on /marche
+  > * {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 420px;
+  }
 }
 
 .signup__entry {
@@ -414,6 +421,7 @@
 }
 
 .signup__note {
+  overflow-wrap: anywhere; // a link in the note
   color: var(--text-dim);
   white-space: pre-line;
 }
@@ -606,10 +614,7 @@
   display: grid;
   flex: 1 1 140px;
   min-width: 0;
-
-  strong {
-    overflow-wrap: anywhere;
-  }
+  overflow-wrap: anywhere;
 
   > span {
     font-size: 0.875rem;
@@ -636,6 +641,7 @@
 }
 
 .kvk-note {
+  overflow-wrap: anywhere;
   margin: 10px 0 0;
   padding-left: 12px;
   border-left: 2px solid var(--gold-600);

@@ -199,6 +199,7 @@
   display: grid;
   flex: 1 1 140px;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .player__name {
@@ -244,6 +245,12 @@
   // as many march cards side by side as fit (one on a phone), like the own ones
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
   align-items: start;
+
+  // hundreds of cards can be open: those off the screen are not laid out
+  > li {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 420px;
+  }
 }
 
 .bar .pill-btn .icon {

@@ -155,7 +155,7 @@
               </span>
             }
           </button>
-          @if (open) {
+          @if (drawn.ids().has(player.id)) {
             <!-- to the player's row of the KvK evaluation – whoever has it in the account menu (only approved players are listed) -->
             @if (auth.canEvaluate()) {
               <p class="player__links">

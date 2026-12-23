@@ -244,7 +244,7 @@
               </a>
             }
           </div>
-          @if (open) {
+          @if (drawn.ids().has(g.key)) {
             <div class="signup__body" [id]="'signup-' + g.key">
               <!-- each sign-up of the player: rally and / or garrison, each with its own army -->
               <div class="signup__entries">

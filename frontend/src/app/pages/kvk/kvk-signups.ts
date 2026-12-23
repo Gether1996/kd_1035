@@ -41,6 +41,7 @@ import { normalizeSettings } from '../evaluation/settings';
 import { MarchCommander, marchCommandersUrl } from '../../core/marches-api';
 import { CommanderFilter, marchCommanders } from '../../shared/commander-filter';
 import { copyText } from '../../shared/copy-link';
+import { drawInSteps } from '../../shared/draw-in-steps';
 import { Icon } from '../../shared/icon';
 import { MarchBuild } from '../../shared/march-build';
 import { rosterText } from './roster-text';
@@ -231,6 +232,14 @@ export class KvkSignups {
     const opened = this.opened();
     return this.players().length > 0 && this.players().every((g) => opened.has(g.key));
   });
+  /** the opened cards whose sign-ups are drawn already – many opened at once come a few at a time */
+  protected readonly drawn = drawInSteps(
+    () => {
+      const opened = this.opened();
+      return this.players().filter((g) => opened.has(g.key)).map((g) => g.key);
+    },
+    () => [this.role(), this.troops(), this.commander(), this.onlineFilter()],
+  );
 
   private disarm?: ReturnType<typeof setTimeout>;
 
@@ -331,6 +340,7 @@ export class KvkSignups {
 
   /** "Rozbaliť všetky" / "Zbaliť všetky" – the players the filters show */
   protected toggleAll(): void {
+    this.drawn.restart();
     this.opened.set(this.allOpen() ? new Set() : new Set(this.players().map((g) => g.key)));
   }
 

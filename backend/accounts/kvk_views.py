@@ -21,6 +21,7 @@ from rest_framework.response import Response
 from . import private_images
 from .army import BUILD_FIELDS, BuildSerializer, current_of
 from .models import APPROVED, KVK_ONLINE, MARCH_STATS, EvaluationSettings, KvkSignup, March, Player, PlayerSettings
+from .names import name_key
 from .pair_check import PROBLEMS, march_checker, over_caps, rare_excess
 from .reminder_views import WriteThrottle, iso
 from .views import cannot_post, not_approved, player_of
@@ -264,7 +265,7 @@ def all_signups(request):
     rows = sorted(
         (signup_data(s, with_player=True) for s in signups),
         # by player, the rally sign-ups before the garrison ones, the first before the second (one card per player)
-        key=lambda s: ((s['player']['ingame_name'] or s['player']['name']).casefold(), s['role'] != 'rally', s['slot']),
+        key=lambda s: (name_key(s['player']['ingame_name'] or s['player']['name']), s['role'] != 'rally', s['slot']),
     )
     # who has not signed up yet – before KvK the leadership's first question (round of 2. 11. 2026): approved, active
     # players without a sign-up, the superadmin left out; nothing is sent to them, R4 follow up themselves
@@ -284,7 +285,7 @@ def all_signups(request):
             }
             for p in waiting
         ),
-        key=lambda p: (p['ingame_name'] or p['name']).casefold(),
+        key=lambda p: name_key(p['ingame_name'] or p['name']),
     )
     # the scoring of the equipment for the "Top 3" per troop type above the list (Gether 23. 10. 2026)
     return Response({'signups': rows, 'settings': equipment_settings(), 'unsigned': unsigned})
@@ -353,7 +354,7 @@ def reviewers(request):
             }
             for p in players
         ),
-        key=lambda p: (p['ingame_name'] or p['name']).casefold(),
+        key=lambda p: name_key(p['ingame_name'] or p['name']),
     )
     settings = PlayerSettings.load()
     return Response({'players': rows, 'auto_approve': settings.auto_approve, 'power_locked': settings.power_locked})
