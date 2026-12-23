@@ -88,6 +88,8 @@ describe('ViolationsBoard – the Prehľad tab every approved player sees (Gethe
 });
 
 describe('Violations – the Správa tab (Gether 18. 11. 2026)', () => {
+  afterEach(() => vi.useRealTimers());
+
   const nelly: ViolationPlayer = {
     id: 1,
     name: 'Nelly',
@@ -176,6 +178,7 @@ describe('Violations – the Správa tab (Gether 18. 11. 2026)', () => {
   });
 
   it('adds a violation with the strike it will get, deletes one on the second click', async () => {
+    vi.useFakeTimers({ now: new Date('2026-11-18T11:00:00Z'), toFake: ['Date'] }); // the day typed below is within a year
     const { answer, el, fixture, http } = await render();
     const select = el.querySelector<HTMLSelectElement>('.add select')!;
     select.value = '1';

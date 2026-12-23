@@ -26,7 +26,7 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-23',
-    version: '1.78.1',
+    version: '1.78.2',
     sk: [
       'Marche hráčov: „Porovnať s mojím“ ukáže march iného hráča vedľa tvojho – commanderov, výbavu, inscriptions aj bonusy, zhodné riadky sú stlmené.',
       'Prehľad účtu: tlačidlo „Obrázok na pochválenie“ spraví z celého účtu obrázok, ktorý rovno vložíš do chatu na Discorde alebo stiahneš.',
@@ -42,6 +42,9 @@ export const CHANGES: Change[] = [
       'Marche: „späť“ sa pred zahodením rozklikanej výbavy opýta, otvorená výbava si načíta zmeny z iného zariadenia a rovnaký commander nemôže byť v marchi dvakrát – vybratím sa vymenia.',
       'Marche hráčov: „Rozbaliť všetky“ a výber commandera už na mobile nezaseknú stránku.',
       'Dve zmeny naraz (napríklad mobil a počítač) si už neprekážajú – zmazaný march sa nevráti a poradie marchov ostane.',
+      'Môj účet hovorí presne, kto vidí tvoju power: vedenie a po zverejnení požadovaného acclaimu všetci schválení hráči.',
+      'Priestupky, Vyhodnocovanie a Sieň slávy ponúknu neprihlásenému hráčovi prihlásenie a vrátia ho späť na stránku.',
+      'Kalendár a eventy v návodoch sa v otvorenej karte samy posunú na nový deň aj mesiac a pri starších marchoch, prihláškach a správach na fóre vidíš aj rok.',
     ],
     cs: [
       'Marche hráčů: „Porovnat s mým“ ukáže march jiného hráče vedle tvého – commandery, výbavu, inscriptions i bonusy, shodné řádky jsou ztlumené.',
@@ -58,6 +61,9 @@ export const CHANGES: Change[] = [
       'Marche: „zpět“ se před zahozením rozklikané výbavy zeptá, otevřená výbava si načte změny z jiného zařízení a stejný commander nemůže být v marchi dvakrát – výběrem se prohodí.',
       'Marche hráčů: „Rozbalit všechny“ a výběr commandera už na mobilu nezaseknou stránku.',
       'Dvě změny najednou (třeba mobil a počítač) si už nepřekážejí – smazaný march se nevrátí a pořadí marchů zůstane.',
+      'Můj účet říká přesně, kdo vidí tvou power: vedení a po zveřejnění požadovaného acclaimu všichni schválení hráči.',
+      'Přestupky, Vyhodnocování a Síň slávy nabídnou nepřihlášenému hráči přihlášení a vrátí ho zpět na stránku.',
+      'Kalendář a eventy v návodech se v otevřené kartě samy posunou na nový den i měsíc a u starších marchů, přihlášek a zpráv na fóru vidíš i rok.',
     ],
     en: [
       'Players’ marches: “Compare with mine” shows another player’s march next to yours – commanders, equipment, inscriptions and bonuses, with equal rows dimmed.',
@@ -74,6 +80,9 @@ export const CHANGES: Change[] = [
       'Marches: Back asks before dropping unsaved equipment, open equipment picks up changes from another device, and a commander cannot be in a march twice – picking them swaps the two.',
       'Players’ marches: “Expand all” and picking a commander no longer freeze the page on a phone.',
       'Two changes at once (say, on a phone and a computer) no longer clash – a deleted march stays deleted and the order of marches is kept.',
+      'My account says exactly who sees your power: the leadership and, once the required acclaim is published, all approved players.',
+      'Violations, Evaluation and the Hall of Fame offer a signed-out player to sign in and bring them back to the page.',
+      'The calendar and the events in guides move on to the new day and month by themselves in an open tab, and older marches, sign-ups and forum messages show their year.',
     ],
   },
   {

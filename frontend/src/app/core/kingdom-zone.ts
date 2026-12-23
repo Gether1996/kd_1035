@@ -20,5 +20,10 @@ const DAY = new Intl.DateTimeFormat('en-CA', { timeZone: KINGDOM_ZONE });
 /** the day of a moment on the kingdom's calendar, YYYY-MM-DD */
 export const kingdomDay = (date = new Date()): string => DAY.format(date);
 
+/** the year of a moment of another year than this one – "30. 11. 13:00" alone would read as this year's. Spread into
+ *  the options of Intl.DateTimeFormat next to the day and month. */
+export const otherYear = (date: Date, now = new Date()): { year?: 'numeric' } =>
+  DAY.format(date).slice(0, 4) === DAY.format(now).slice(0, 4) ? {} : { year: 'numeric' };
+
 /** is the moment today, on the kingdom's calendar (not the visitor's)? */
 export const isKingdomToday = (date: Date, now = new Date()): boolean => DAY.format(date) === DAY.format(now);

@@ -41,6 +41,8 @@ def occurrences(event: KingdomEvent, start: datetime, end: datetime | None = Non
         anchor = event.starts_at.astimezone(LOCAL_TZ).replace(tzinfo=None)
 
         def at(k):
+            if not k:  # the moment itself: the wall clock says 2:30 twice when daylight saving ends
+                return event.starts_at.astimezone(UTC)
             return (anchor + k * step).replace(tzinfo=LOCAL_TZ).astimezone(UTC)
 
         target = start.astimezone(LOCAL_TZ).replace(tzinfo=None)

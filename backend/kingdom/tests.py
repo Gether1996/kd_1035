@@ -252,6 +252,12 @@ class OccurrenceTests(SimpleTestCase):
         self.assertEqual(got, [utc(2026, 10, 18, 18), utc(2026, 10, 25, 19), utc(2026, 11, 1, 19)])
         self.assertEqual([d.astimezone(events.LOCAL_TZ).hour for d in got], [20, 20, 20])
 
+    def test_the_first_run_is_the_moment_saved(self):
+        # 2:30 comes twice on 31 October 2027 – the second one stays the second one
+        event = self.event(starts_at=utc(2027, 10, 31, 1, 30), time_basis='local')
+        got = list(events.occurrences(event, utc(2027, 10, 1), utc(2027, 11, 8)))
+        self.assertEqual(got, [utc(2027, 10, 31, 1, 30), utc(2027, 11, 7, 1, 30)])
+
     def test_jumps_straight_to_the_window(self):
         daily = self.event(starts_at=utc(2026, 1, 1, 12), repeat_days=1)
         self.assertEqual(next(events.occurrences(daily, utc(2030, 6, 1, 12, 0, 1))), utc(2030, 6, 2, 12))

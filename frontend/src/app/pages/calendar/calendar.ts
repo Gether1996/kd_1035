@@ -231,7 +231,17 @@ export class Calendar {
         if (!channel) this.changed({ id, offsets });
       });
     afterNextRender(() => {
-      const tick = () => this.now.set(new Date());
+      const tick = () => {
+        const before = this.now();
+        const now = new Date();
+        this.now.set(now);
+        // the page left open into a new month (a phone picked up on the 1st): the month of today moves on with today
+        const month = this.month();
+        const old = before && monthOf(dayKey(before));
+        const today = monthOf(dayKey(now));
+        const same = (a: Month, b: Month) => a.year === b.year && a.month === b.month;
+        if (month && old && same(month, old) && !same(old, today)) this.month.set(today);
+      };
       tick();
       this.month.set(monthOf(validDay(this.on()) ?? dayKey(this.now()!)));
       this.zone.set(Intl.DateTimeFormat().resolvedOptions().timeZone ?? '');

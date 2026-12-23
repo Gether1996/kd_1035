@@ -20,7 +20,7 @@ import { MarchNotices } from '../../shared/march-notices';
 import { Auth } from '../../core/auth';
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
-import { KINGDOM_ZONE, zoneName } from '../../core/kingdom-zone';
+import { KINGDOM_ZONE, otherYear, zoneName } from '../../core/kingdom-zone';
 import { MARCH_KINDS, March, MarchKind, marchHasProblem } from '../../core/kvk-api';
 import { MarchCommander, MarchesApi, PlayerMarches, marchCommandersUrl } from '../../core/marches-api';
 import { Seo } from '../../core/seo';
@@ -270,21 +270,25 @@ export class PlayersMarches {
   }
 
   /** one for all the rows – making it for each of 120 players again and again was a tenth of the drawing */
-  private readonly dates = computed(
-    () =>
+  private readonly dates = computed(() => {
+    const format = (year: { year?: 'numeric' }) =>
       new Intl.DateTimeFormat(this.i18n.locale(), {
         day: 'numeric',
         month: monthStyle(this.i18n.locale()),
+        ...year,
         hour: '2-digit',
         minute: '2-digit',
         timeZone: KINGDOM_ZONE,
         ...zoneName(this.i18n.locale()),
-      }),
-  );
+      });
+    return { thisYear: format({}), older: format({ year: 'numeric' }) };
+  });
 
   /** "upravené 12. 10. 14:32" – when one of the player's marches changed last, in the kingdom's time (Gether 12. 10. 2026) */
   protected updated(iso: string): string {
-    const date = this.dates().format(new Date(iso));
+    const changed = new Date(iso);
+    const { thisYear, older } = this.dates();
+    const date = (otherYear(changed).year ? older : thisYear).format(changed);
     return this.t().playersMarches.updated.replace('{date}', date);
   }
 }

@@ -93,7 +93,7 @@ describe('DateDialog – the dates an irregular event had (Gether 7. 11. 2026)',
       return text(el.querySelector('.error'));
     };
     expect(save('2020-01-01')).toBe('Termín musí byť v budúcnosti, najviac o rok.');
-    expect(save(`${new Date().getFullYear() + 2}-01-01`)).toBe('Termín musí byť v budúcnosti, najviac o rok.');
+    expect(save(`${new Date().getFullYear() + 3}-01-01`)).toBe('Termín musí byť v budúcnosti, najviac o rok.');
     TestBed.inject(HttpTestingController).verify(); // nothing sent
   });
 

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, afterNextRender, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { eventName } from '../../core/events-api';
 import { GuideEvent } from '../../core/guides-api';
@@ -77,7 +77,17 @@ export class GuideEvents {
   protected readonly t = computed(() => this.i18n.t().guides.inCalendar);
 
   /** the guide is fetched in the browser only, so "now" is the visitor's */
-  protected readonly rows = computed<Row[]>(() => this.events().map((event) => this.row(event, new Date())));
+  private readonly now = signal(new Date());
+  protected readonly rows = computed<Row[]>(() => this.events().map((event) => this.row(event, this.now())));
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    // "Dnes", "Zajtra" and "Prebieha" move on by themselves, like on the home page
+    afterNextRender(() => {
+      const timer = setInterval(() => this.now.set(new Date()), 60_000);
+      destroyRef.onDestroy(() => clearInterval(timer));
+    });
+  }
 
   private row(event: GuideEvent, now: Date): Row {
     const base = { id: event.id, name: eventName(event, this.i18n.lang()), icon: event.icon };

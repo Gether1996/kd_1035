@@ -154,6 +154,25 @@ describe('Calendar', () => {
     expect(dialog()).not.toBeNull();
   }
 
+  it('left open into a new month it moves on with today – not when another month is shown', async () => {
+    const every = vi.spyOn(globalThis, 'setInterval');
+    await render({ login_enabled: true, user: null });
+    const at = async (iso: string) => {
+      vi.setSystemTime(new Date(iso));
+      for (const [tick, ms] of every.mock.calls) if (ms === 60_000) (tick as () => void)();
+      await settle();
+      return http.match((req) => req.url === '/api/events/').map((r) => r.request.params.get('from'));
+    };
+    expect(await at('2026-10-31T21:00:00Z')).toEqual([]);
+    expect(await at('2026-11-01T08:00:00Z')).toEqual(['2026-10-25']);
+    // October picked by hand: the next midnight leaves it alone
+    (fixture.componentInstance as unknown as { month: { set(m: object): void } }).month.set({ year: 2026, month: 9 });
+    await settle();
+    http.match((req) => req.url === '/api/events/');
+    expect(await at('2026-12-01T08:00:00Z')).toEqual([]);
+    every.mockRestore();
+  });
+
   it('has no start time for an irregular event that runs for days', async () => {
     const mobilization = {
       ...SILK_ROAD,
