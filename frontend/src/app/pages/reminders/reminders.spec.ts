@@ -284,6 +284,14 @@ describe('Reminders on /pripomienky', () => {
     await fixture.whenStable();
     expect(text(el.querySelector('.discord__state'))).toBe('Vypnuté – pripomienky ti neprídu.');
     expect(el.querySelector('.discord.is-off')).not.toBeNull();
+    // not saved: the switch goes back – the bot still does not write
+    toggle.click();
+    const failed = http.expectOne('/api/me/reminders/');
+    await new Promise((resolve) => setTimeout(resolve));
+    failed.flush(null, { status: 500, statusText: 'Server Error' });
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+    expect(toggle.checked).toBe(false);
   });
 
   it('a test message says at once whether the bot can reach the player', async () => {

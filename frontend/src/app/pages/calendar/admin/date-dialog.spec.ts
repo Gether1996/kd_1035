@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ManageData, ManagedEvent } from '../../../core/events-admin-api';
 import { DateDialog } from './date-dialog';
 
@@ -34,12 +34,12 @@ const silk = (history: ManagedEvent['history']): ManagedEvent => ({
   history,
 });
 
-function render(history: ManagedEvent['history']) {
+function render(history: ManagedEvent['history'], event: Partial<ManagedEvent> = {}) {
   TestBed.configureTestingModule({
     providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
   });
   const fixture = TestBed.createComponent(DateDialog);
-  const data: ManageData = { events: [silk(history)], icons: [], guides: [], reminder_choices: [], webhook: true };
+  const data: ManageData = { events: [{ ...silk(history), ...event }], icons: [], guides: [], reminder_choices: [], webhook: true };
   fixture.componentRef.setInput('data', data);
   fixture.componentRef.setInput('day', '2026-11-20');
   fixture.detectChanges();
@@ -95,5 +95,42 @@ describe('DateDialog – the dates an irregular event had (Gether 7. 11. 2026)',
     expect(save('2020-01-01')).toBe('Termín musí byť v budúcnosti, najviac o rok.');
     expect(save(`${new Date().getFullYear() + 2}-01-01`)).toBe('Termín musí byť v budúcnosti, najviac o rok.');
     TestBed.inject(HttpTestingController).verify(); // nothing sent
+  });
+
+  it('saves the picked day of the event, says why the server refused it and cancels a date', async () => {
+    const { fixture, el } = render(null, { next_start: '2026-11-13T19:00:00Z' });
+    const http = TestBed.inject(HttpTestingController);
+    const dialog = el.querySelector('dialog')!;
+    dialog.close = vi.fn();
+    const changed = vi.fn();
+    fixture.componentInstance.changed.subscribe(changed);
+    const day = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+    const input = el.querySelector<HTMLInputElement>('#date-day')!;
+    input.value = day;
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    const submit = () => el.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    const settle = async () => {
+      await new Promise((resolve) => setTimeout(resolve));
+      fixture.detectChanges();
+    };
+    submit();
+    http
+      .expectOne((r) => r.method === 'PUT' && r.url === '/api/events/manage/1/date/')
+      .flush({ start: ['Taký event už v ten deň je.'] }, { status: 400, statusText: 'Bad Request' });
+    await settle();
+    expect(text(el.querySelector('.error'))).toBe('Taký event už v ten deň je.');
+    expect(changed).not.toHaveBeenCalled();
+    submit();
+    const put = http.expectOne((r) => r.method === 'PUT' && r.url === '/api/events/manage/1/date/');
+    expect(put.request.body.start.slice(0, 10)).toBe(day);
+    put.flush(silk(null));
+    await settle();
+    expect(changed).toHaveBeenCalledTimes(1);
+    el.querySelector<HTMLButtonElement>('.current .danger')!.click();
+    http.expectOne((r) => r.method === 'DELETE' && r.url === '/api/events/manage/1/date/').flush(silk(null));
+    await settle();
+    expect(changed).toHaveBeenCalledTimes(2);
+    expect(dialog.close).toHaveBeenCalledTimes(2);
   });
 });

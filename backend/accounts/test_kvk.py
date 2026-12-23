@@ -764,6 +764,11 @@ class MarchTests(KvkTestCase):
         data = self.login(reviewer.user).get('/api/marches/').json()
         self.assertTrue(data['reviewer'])
         self.assertEqual(len(data['players']), 1)
+        # what is wrong with the march is for the player and the superadmin only
+        self.assertNotIn('pair_problem', data['players'][0]['marches'][0])
+        # a blocked account's marches are gone for R4 too
+        User.objects.filter(pk=self.player.user_id).update(is_active=False)
+        self.assertEqual(self.login(reviewer.user).get('/api/marches/').json()['players'], [])
 
 
 class ApprovalTests(KvkTestCase):
@@ -1197,6 +1202,15 @@ class UnapprovedTests(KvkTestCase):
         self.assertEqual(len(r4.get('/api/kvk/signups/').json()['signups']), 1)
         User.objects.filter(pk=self.player.user_id).update(is_active=False)
         self.assertEqual(r4.get('/api/kvk/signups/').json()['signups'], [])
+
+    def test_the_menu_offers_a_reviewer_nothing_once_the_approval_is_taken_back(self):
+        Player.objects.filter(pk=self.player.pk).update(kvk_reviewer=True, violations_manager=True, evaluation_settings=True)
+        flags = lambda: [  # noqa: E731
+            self.client.get('/api/auth/me/').json()['user'][key] for key in ('reviewer', 'violations', 'evaluation_settings')
+        ]
+        self.assertEqual(flags(), [True, True, True])
+        Player.objects.filter(pk=self.player.pk).update(approved=False)
+        self.assertEqual(flags(), [False, False, False])
 
     def test_an_unapproved_player_neither_sees_nor_withdraws_their_sign_ups(self):
         """Like marches (Gether 14. 10. 2026: nesmie ani marche vidieť, ani editovať): the sign-ups wait for the approval"""

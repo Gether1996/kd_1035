@@ -164,4 +164,27 @@ describe('Sieň legiend', () => {
     expect(el.querySelector('.archive__edit')).toBeNull();
     expect(el.querySelector('.archive__meta')?.textContent).toContain('26. 10. – 1. 11. 2026');
   });
+
+  it('an unticked category stays out of the archive; an archive is deleted after asking', async () => {
+    const { fixture, http, el } = setup(HallAdmin);
+    http.expectOne('/api/hall/').flush({ entries: [entry('kp', 1, 'Nelly'), entry('zero', 1, 'Fox')], archive: [KVK3], places: PLACES });
+    http.expectOne('/api/kvk/reviewers/').flush({ players: [] });
+    await tick(fixture);
+    el.querySelectorAll<HTMLInputElement>('.archive .chip input')[1].click();
+    const label = el.querySelector<HTMLInputElement>('#hall-archive-label')!;
+    label.value = 'KvK 4';
+    label.dispatchEvent(new Event('input'));
+    el.querySelector<HTMLFormElement>('.archive form')!.dispatchEvent(new Event('submit'));
+    const post = http.expectOne('/api/hall/archive/');
+    expect(post.request.body).toEqual({ label: 'KvK 4', categories: ['kp'] });
+    post.flush({ archive: [KVK3] });
+    await tick(fixture);
+    el.querySelector<HTMLButtonElement>('.archive__delete')!.click();
+    fixture.detectChanges();
+    http.expectNone((r) => r.method === 'DELETE');
+    el.querySelector<HTMLButtonElement>('.archive__row .danger')!.click();
+    http.expectOne((r) => r.method === 'DELETE' && r.url === '/api/hall/archive/7/').flush(null);
+    await tick(fixture);
+    expect(el.querySelector('.archive__row')).toBeNull();
+  });
 });

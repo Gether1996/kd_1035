@@ -368,6 +368,35 @@ describe('EvaluationPage', () => {
     expect(page['dirty']()).toBe(false);
   });
 
+  it('sends a changed pair table and formation over their own versions and names the commanders nobody has', async () => {
+    const pairs = [
+      ['Attila', 'Takeda Shingen', 100],
+      ['Nevsky', 'Joan of Arc', 90],
+    ];
+    const fixture = await open(SUPERUSER, 'premenne', [], { settings_version: 'v1', pairs, pairs_version: 'p7', formations_version: 'f9' });
+    const http = TestBed.inject(HttpTestingController);
+    const el = fixture.nativeElement as HTMLElement;
+    const change = async (field: HTMLInputElement | HTMLSelectElement, value: string) => {
+      field.value = value;
+      field.dispatchEvent(new Event('change'));
+      await tick(fixture);
+    };
+    await change(el.querySelector<HTMLInputElement>('.ev-table--pairs .ev-input--points')!, '75');
+    el.querySelectorAll<HTMLButtonElement>('.ev-table--pairs .ev-icon-btn')[1].click();
+    await tick(fixture);
+    await change(el.querySelector<HTMLSelectElement>('.ev-input--formation')!, 'delta');
+    button(fixture, 'Uložiť').click();
+    const put = http.expectOne('/api/evaluation/settings/');
+    expect(put.request.body).toMatchObject({
+      ...{ settings_version: 'v1', pairs: [['Attila', 'Takeda Shingen', 75]], pairs_version: 'p7' },
+      ...{ formations: { Attila: ['delta'] }, formations_version: 'f9' },
+    });
+    put.flush({ names: ['Atila'] }, { status: 400, statusText: 'Bad Request' });
+    await tick(fixture);
+    await tick(fixture);
+    expect(el.querySelector('.ev-actions .is-error')?.textContent).toContain('neznámi commanderi: Atila');
+  });
+
   it('the power saved and T4 ticked right after it do not undo each other', async () => {
     const player = { id: 7, name: 'nelly', ingame_name: 'Nelly', avatar_url: '', approved: true, marches: [], power: 90, t4: false };
     const fixture = await open(SUPERUSER, undefined, [player]);

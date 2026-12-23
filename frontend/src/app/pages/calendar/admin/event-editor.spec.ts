@@ -1,9 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ManageData, ManagedEvent } from '../../../core/events-admin-api';
 import { Lang } from '../../../core/i18n/langs';
+import { sk } from '../../../core/i18n/sk';
 import { EventEditor } from './event-editor';
 
 const DATA: ManageData = { events: [], icons: [], guides: [], reminder_choices: [60], webhook: true };
@@ -38,13 +39,14 @@ const EVENT: ManagedEvent = {
 
 describe('EventEditor', () => {
   let http: HttpTestingController;
+  let fixture: ComponentFixture<EventEditor>;
 
   function render(event: ManagedEvent | null, langs?: Lang[]) {
     TestBed.configureTestingModule({
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
     http = TestBed.inject(HttpTestingController);
-    const fixture = TestBed.createComponent(EventEditor);
+    fixture = TestBed.createComponent(EventEditor);
     fixture.componentRef.setInput('data', DATA);
     fixture.componentRef.setInput('event', event);
     if (langs) fixture.componentRef.setInput('langs', langs);
@@ -160,5 +162,55 @@ describe('EventEditor', () => {
     http.expectOne((r) => r.method === 'DELETE').flush(null, { status: 404, statusText: '' });
     await vi.waitFor(() => expect(dialog.hasAttribute('open')).toBe(false));
     expect(el.querySelector('[role="alert"], .is-error')).toBeNull();
+  });
+
+  it('every switch, chip and choice of a new event reaches the server', async () => {
+    const { el, names, type, save } = render(null);
+    const dialog = el.querySelector('dialog')!;
+    dialog.close = () => dialog.removeAttribute('open');
+    const changed = vi.fn();
+    fixture.componentInstance.changed.subscribe(changed);
+    const press = (text: string) => {
+      [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === text)!.click();
+      fixture.detectChanges();
+    };
+    const toggle = (label: string) => {
+      const found = [...el.querySelectorAll('.inline-switch, .chip')].find((l) => l.textContent?.trim() === label)!;
+      found.querySelector('input')!.click();
+      fixture.detectChanges();
+    };
+    const before = { web: fixture.componentInstance['web'](), active: fixture.componentInstance['active'](), mention: fixture.componentInstance['mention']() };
+    type(names()[0], 'Ruiny');
+    press(sk.eventAdmin.kinds.repeat);
+    type(el.querySelector<HTMLInputElement>('#ev-every')!, '14');
+    type(el.querySelector<HTMLInputElement>('.start__date')!, '2026-12-29');
+    type(el.querySelector<HTMLInputElement>('.start__time')!, '20:00');
+    el.querySelector<HTMLInputElement>('[aria-labelledby="ev-discord"].switch')!.click();
+    fixture.detectChanges();
+    const chips = () => [...el.querySelectorAll<HTMLInputElement>('.box .chip input')];
+    const wasOn = chips()[0].checked;
+    chips()[0].click();
+    toggle(sk.eventAdmin.mention);
+    toggle(sk.eventAdmin.web);
+    toggle(sk.eventAdmin.active);
+    save();
+    // refused: the server's reason stands at its field and nothing is reported as saved
+    const refused = http.expectOne('/api/events/manage/');
+    refused.flush({ repeat_days: ['Príliš často.'] }, { status: 400, statusText: 'Bad Request' });
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect([...el.querySelectorAll('.field__error')].map((e) => e.textContent?.trim())).toEqual(['Príliš často.']);
+    });
+    expect(changed).not.toHaveBeenCalled();
+    save();
+    const req = http.expectOne('/api/events/manage/');
+    const { body } = req.request;
+    expect(body).toMatchObject({
+      ...{ name_sk: 'Ruiny', repeat_days: 14, irregular: false, notify_discord: true },
+      ...{ mention_role: !before.mention, show_on_web: !before.web, is_active: !before.active },
+    });
+    expect(body.reminders.includes(60)).toBe(!wasOn);
+    req.flush(EVENT);
+    await vi.waitFor(() => expect(changed).toHaveBeenCalledOnce()); // the calendar loads again
   });
 });

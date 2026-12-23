@@ -3,8 +3,9 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Auth } from '../../core/auth';
+import { UnsavedWork } from '../../core/unsaved';
 import { HallAdmin, addDays, lastWeek } from './hall-admin';
 import { HallEntry, weekRange } from './hall-data';
 import { HallPage } from './hall-page';
@@ -167,6 +168,27 @@ describe('Ničiteľ pevností – the week (Gether 7. 11. 2026)', () => {
     input.value = value;
     input.dispatchEvent(new Event('input'));
   };
+
+  it('empties a place only after asking, and a name typed but not saved is asked about before leaving', async () => {
+    const { fixture, http, el } = await editor({ from: null, to: null, published_at: null, webhook: true });
+    const ask = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const work = TestBed.inject(UnsavedWork);
+    expect(work.canLeave()).toBe(true);
+    typeIn(el, '#forts-2-name', 'Bobo');
+    expect(work.canLeave()).toBe(false);
+    typeIn(el, '#forts-2-name', '');
+    expect(work.canLeave()).toBe(true);
+    ask.mockRestore();
+    const rally = el.querySelector('[aria-labelledby="hall-edit-rally"] form.slot')!;
+    rally.querySelector<HTMLButtonElement>('.slot__clear')!.click();
+    fixture.detectChanges();
+    http.expectNone((r) => r.method === 'DELETE');
+    rally.querySelector<HTMLButtonElement>('.slot__confirm .danger')!.click();
+    http.expectOne((r) => r.method === 'DELETE' && r.url === '/api/hall/rally/1/').flush(null);
+    await tick(fixture);
+    expect(rally.classList.contains('is-filled')).toBe(false);
+    expect(el.querySelector<HTMLInputElement>('#rally-1-name')!.value).toBe('');
+  });
 
   it('posts the week in the picker, and nothing while a change of the ranking is not saved', async () => {
     const { fixture, http, el, button } = await editor({ from: '2026-10-26', to: '2026-11-01', published_at: null, webhook: true });

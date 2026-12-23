@@ -131,4 +131,13 @@ describe('Alarms', () => {
     await fixture.whenStable();
     expect(el.querySelector('.alarms__warn')?.textContent).toContain('vypnuté');
   });
+
+  it('an alarm that could not be cancelled stays in the list – the bot will still write', async () => {
+    const { fixture, el, http } = await render();
+    el.querySelector<HTMLButtonElement>('.alarm .icon-btn')!.click();
+    http.expectOne('/api/me/alarms/1/').flush(null, { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+    await fixture.whenStable();
+    expect(el.querySelector('.alarm__note')?.textContent).toBe('Končí mi štít');
+  });
 });

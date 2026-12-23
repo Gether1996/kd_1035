@@ -122,6 +122,10 @@ class ViolationTests(TestCase):
             [('Bob', 1, '2026-11-24', '2026-12-25'), ('Nelly', 1, None, '2026-12-09')],
         )
         self.assertNotIn('MGE', json.dumps(board))
+        # a blocked account is not shown to anyone
+        self.bob.user.is_active = False
+        self.bob.user.save()
+        self.assertEqual([p['name'] for p in self.client.get('/api/violations/board/').json()['players']], ['Nelly'])
         # not for a fresh account waiting for approval or a visitor
         self.client.force_login(make_player('9', approved=False).user)
         self.assertEqual(self.client.get('/api/violations/board/').status_code, 403)

@@ -112,6 +112,13 @@ class SendAlarmsTests(TestCase):
         self.alarm(-1)
         self.assertEqual(alarms.send_alarms(NOW), 0)
 
+    def test_a_blocked_account_gets_no_alarm(self):
+        self.player.user.is_active = False
+        self.player.user.save()
+        self.alarm(-1)
+        self.assertEqual(alarms.send_alarms(NOW), 0)
+        self.dm.assert_not_called()
+
     def test_a_switched_off_alarm_is_no_failed_delivery(self):
         self.player.remind_discord = False
         self.player.save()

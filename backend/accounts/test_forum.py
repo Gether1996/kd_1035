@@ -147,6 +147,17 @@ class Forum(TestCase):
             self.assertEqual(self.thread(visitor, body=text).json(), {'detail': 'links'}, text)
         self.assertEqual(bob(body='https://rok.lilith.com').status_code, 201)
 
+    def test_a_visitor_edits_no_link_in(self):
+        visitor = Client(enforce_csrf_checks=True)
+        visitor.token = visitor.get('/api/auth/me/').cookies['csrftoken'].value
+        tid = self.thread(visitor).json()['id']
+        for url, data in (
+            (f'/api/forum/posts/{ForumPost.objects.get().pk}/', {'body': 'pozri https://x.y'}),
+            (f'/api/forum/{tid}/', {'title': 'lacne-gemy.com'}),
+        ):
+            res = self.send(visitor, 'patch', url, data)
+            self.assertEqual((res.status_code, res.json()), (400, {'detail': 'links'}), url)
+
     def test_the_whole_forum_has_a_ceiling(self):
         with mock.patch('accounts.forum_views.BUSY_THREADS', 1):
             self.thread()

@@ -789,6 +789,9 @@ class SnapshotPrivacyTests(TransactionTestCase):
         group = Group.objects.create(name='Leaders')
         player.user.groups.add(group)
         kept.groups.add(group)
+        # a player without Discord: another kind of username, just as private
+        local = User.objects.create_user('local_1a2b', password='x', first_name='Bezdiskordu')
+        Player.objects.create(user=local, ingame_name='Bezdiskordu', login='bezdiskordu')
         # about a player, a Discord user, by a Discord user → removed; about discordX → kept
         logged = ((admin, player), (admin, player.user), (player.user, kept), (admin, kept))
         for actor, obj in logged:
@@ -818,13 +821,14 @@ class SnapshotPrivacyTests(TransactionTestCase):
                 self.assertNotIn('80351110224678912', dump)
                 self.assertNotIn('Nelly', dump)
                 self.assertNotIn('Zlatovlaska', dump)
+                self.assertNotIn('Bezdiskordu', dump)
 
                 # another local sign-in does not change the committed file
                 make_player('90351110224678912', ingame_name='Popoluska')
                 self.assertFalse(snapshot.export_snapshot())
 
         # the live database keeps its players
-        self.assertEqual(Player.objects.count(), 2)
+        self.assertEqual(Player.objects.count(), 3)
 
 
 ADMIN_ID = '80351110224678912'

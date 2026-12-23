@@ -41,14 +41,14 @@ const tick = async (fixture: { detectChanges(): void }) => {
   }
 };
 
-async function setup(url: string) {
+async function setup(url: string, user: object | null = null) {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true, onFrame: () => () => {} } },
-      { provide: Auth, useValue: { ready: signal(true), user: signal(null) } },
+      { provide: Auth, useValue: { ready: signal(true), user: signal(user) } },
     ],
   });
   await TestBed.inject(Router).navigateByUrl(url);
@@ -254,5 +254,57 @@ describe('ForumPage', () => {
     await tick(fixture);
     expect(el.querySelector('.msg__who')?.textContent).toBe('Nelly');
     expect(el.querySelector('.msg__avatar')).toBeNull();
+  });
+
+  it('the superadmin pins and deletes a thread, signs and edits a message; a failed heart goes back', async () => {
+    const gether = { name: 'gether', ingame_name: 'Gether', approved: true, is_superuser: true };
+    const { fixture, http, el } = await setup('/?vlakno=3', gether);
+    http
+      .expectOne((r) => r.method === 'GET' && r.url === '/api/forum/3/')
+      .flush({ thread: thread(2, at(2)), posts: [post(1), post(2, { mine: true })], now: at(2), wait: 0 });
+    await tick(fixture);
+    const press = async (selector: string) => {
+      el.querySelector<HTMLElement>(selector)!.click();
+      await tick(fixture);
+    };
+    const pin = () => el.querySelector('.room [aria-pressed]:not(.like)')!;
+    (pin() as HTMLElement).click();
+    const pinned = http.expectOne((r) => r.method === 'PATCH' && r.url === '/api/forum/3/');
+    expect(pinned.request.body).toEqual({ pinned: true });
+    pinned.flush({ ...thread(2, at(2)), pinned: true });
+    await tick(fixture);
+    expect(pin().getAttribute('aria-pressed')).toBe('true');
+
+    await press('#forum-post-1 .like');
+    const heart = () => el.querySelector('#forum-post-1 .like')!;
+    expect(heart().getAttribute('aria-pressed')).toBe('true');
+    http.expectOne('/api/forum/posts/1/like/').flush(null, { status: 500, statusText: 'Server Error' });
+    await tick(fixture);
+    expect([heart().getAttribute('aria-pressed'), heart().textContent?.trim()]).toEqual(['false', '']);
+
+    fixture.componentInstance['startEdit'](post(2, { mine: true }));
+    await tick(fixture);
+    fill(el.querySelector<HTMLTextAreaElement>('#forum-post-2 textarea')!, ' opravené ');
+    submit(el.querySelector<HTMLFormElement>('#forum-post-2 form')!);
+    const edit = http.expectOne('/api/forum/posts/2/');
+    expect(edit.request.body).toEqual({ body: 'opravené' });
+    edit.flush(post(2, { mine: true, body: 'opravené' }));
+    await tick(fixture);
+
+    await press('.named__switch');
+    fill(el.querySelector<HTMLTextAreaElement>('#forum-message')!, 'Ahoj');
+    submit(el.querySelector<HTMLFormElement>('.composer')!);
+    await tick(fixture);
+    const sent = http.expectOne((r) => r.method === 'POST');
+    expect(sent.request.body).toMatchObject({ body: 'Ahoj', named: true });
+    sent.flush({ detail: 'cooldown', wait: 60 }, { status: 429, statusText: '' });
+    await tick(fixture);
+
+    await press('.room__delete');
+    http.expectNone((r) => r.method === 'DELETE');
+    await press('.room .confirm .danger');
+    http.expectOne((r) => r.method === 'DELETE' && r.url === '/api/forum/3/').flush(null);
+    await tick(fixture);
+    expect(TestBed.inject(Router).url).toBe('/');
   });
 });

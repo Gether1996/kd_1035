@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ViolationBoard, ViolationData, ViolationPlayer, levelOf, nextLevel } from './violations-api';
 import { UnsavedWork } from '../../core/unsaved';
+import { VIOLATION_TEXTS } from './texts';
 import { Violations } from './violations';
 import { ViolationsBoard } from './violations-board';
 
@@ -212,5 +213,48 @@ describe('Violations – the Správa tab (Gether 18. 11. 2026)', () => {
     http.expectOne((r) => r.method === 'DELETE' && r.url === '/api/violations/12/').flush(nelly);
     await tick(fixture);
     expect(el.querySelectorAll('.card').length).toBe(2);
+  });
+
+  it('the superadmin rewrites the strikes: a too short keeping is refused here, the rest is saved and the list asked again', async () => {
+    const { answer, el, fixture, http } = await render({ ...data, edit_rules: true });
+    const click = async (label: string) => {
+      [...el.querySelectorAll<HTMLButtonElement>('.rules button')].find((b) => text(b) === label)!.click();
+      await tick(fixture);
+    };
+    const type = (field: Element, value: string) => {
+      (field as HTMLInputElement).value = value;
+      field.dispatchEvent(new Event('input'));
+    };
+    const x = VIOLATION_TEXTS.sk.rules;
+    await click(x.edit);
+    const save = async () => {
+      el.querySelector('.rules__form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+      await tick(fixture);
+    };
+    const [reset, keep, , , days] = el.querySelectorAll('.rules__form input');
+    type(days, '10');
+    type(reset, '60');
+    type(keep, '30');
+    await save();
+    http.expectNone((r) => r.method === 'PUT');
+    expect(text(el.querySelector('.rules .is-error'))).toBe(x.keepShort.replace('{n}', '74'));
+    type(keep, '400');
+    type(el.querySelector('.rules__form textarea')!, ' Nové pravidlá ');
+    el.querySelectorAll<HTMLButtonElement>('.rules__remove')[2].click();
+    await tick(fixture);
+    await click(x.addLevel);
+    type([...el.querySelectorAll('.rules__form input')].at(-3)!, 'Ban');
+    await save();
+    const put = http.expectOne((r) => r.method === 'PUT' && r.url === '/api/violations/settings/');
+    const saved = {
+      ...{ reset_days: 60, keep_days: 400, description: 'Nové pravidlá' },
+      levels: [{ ...LEVELS[0], days: 10 }, LEVELS[1], { name: 'Ban', penalty: '', days: 0 }],
+    };
+    expect(put.request.body).toEqual(saved);
+    put.flush(saved);
+    await tick(fixture);
+    expect(el.querySelector('.rules__form')).toBeNull();
+    expect(text(el.querySelector('.rules__description'))).toBe('Nové pravidlá');
+    http.expectOne('/api/violations/').flush({ ...answer, rules: saved });
   });
 });
