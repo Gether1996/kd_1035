@@ -39,6 +39,26 @@ describe('Auth', () => {
 
   afterEach(() => http.verify());
 
+  it('a visitor learns that the sign-up is full', async () => {
+    await answer({ login_enabled: true, signup_open: true, user: null });
+    auth.reload();
+    http.expectOne('/api/auth/me/').flush({ login_enabled: true, signup_open: false, user: null });
+    TestBed.tick();
+    expect([auth.signupOpen(), auth.signedOut()]).toEqual([false, false]);
+  });
+
+  it('signing out is not undone by an older answer still on its way', async () => {
+    await answer(PLAYER);
+    auth.reload();
+    const old = http.expectOne('/api/auth/me/');
+    const out = auth.logout();
+    http.expectOne('/api/auth/logout/').flush(null);
+    await out;
+    expect(old.cancelled).toBe(true);
+    await answer({ login_enabled: true, user: null });
+    expect(auth.user()).toBeNull();
+  });
+
   it('asking again keeps the player when no answer comes; the last question wins', async () => {
     await answer(PLAYER);
     auth.reload();

@@ -239,7 +239,7 @@ export class Auth {
     const before = this.me.value();
     this.refreshing = this.http.get<Me>('/api/auth/me/').subscribe({
       next: (me) => {
-        if (!me.user) this.lost.set(!!this.user());
+        if (!me.user && this.user()) this.lost.set(true);
         // something was saved meanwhile: this answer may be older
         else if (this.me.hasValue() && this.me.value() !== before) this.reload();
         else this.me.set(me);
@@ -250,6 +250,7 @@ export class Auth {
 
   async logout(): Promise<void> {
     await firstValueFrom(this.http.post('/api/auth/logout/', null));
+    this.refreshing?.unsubscribe(); // its older answer would bring the player back
     this.me.reload();
   }
 
@@ -295,6 +296,7 @@ export class Auth {
   /** Deletes the player's account on the website (their Discord account is not touched). */
   async deleteAccount(): Promise<void> {
     await firstValueFrom(this.http.delete('/api/auth/me/'));
+    this.refreshing?.unsubscribe(); // its older answer would bring the player back
     this.me.reload();
   }
 }

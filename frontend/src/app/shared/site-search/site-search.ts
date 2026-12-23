@@ -121,6 +121,13 @@ export class SiteSearch {
       detail: '',
       link: this.i18n.path(page),
     }));
+    // the sections a player looks for by name, each with the words players use for it
+    const words = SEARCH_TEXTS[lang].sections;
+    pages.push(
+      { title: t.aboutPage.migration.title, extra: words.migration, detail: '', link: `${this.i18n.path('about')}#migracia` },
+      { title: t.nav.alliance, extra: words.alliance, detail: '', link: `${this.i18n.path('home')}#alliance` },
+      { title: t.nav.community, extra: words.community, detail: '', link: `${this.i18n.path('home')}#community` },
+    );
     this.sources.update((s) => ({ ...s, pages }));
     const tasks: Promise<void>[] = [
       firstValueFrom(this.http.get<GuideRow[]>('/api/guides/')).then((rows) =>

@@ -12,6 +12,12 @@ export const SEARCH_TEXTS = {
     found: 'Počet výsledkov: {n}',
     close: 'Zavrieť',
     commanderDetail: 'Páry v našich návodoch',
+    /** also searched: what players call the sections of the pages */
+    sections: {
+      migration: 'presťahovanie prestup pasy passport pages kalkulačka',
+      alliance: 'vedenie kontakt vodca leader R4 R5',
+      community: 'discord facebook pozvánka odkaz pridať sa',
+    },
     groups: { pages: 'Stránky', guides: 'Návody', glossary: 'Slovník pojmov', commanders: 'Commanderi', events: 'Eventy' },
   },
   cs: {
@@ -24,6 +30,12 @@ export const SEARCH_TEXTS = {
     found: 'Počet výsledků: {n}',
     close: 'Zavřít',
     commanderDetail: 'Páry v našich návodech',
+    /** also searched: what players call the sections of the pages */
+    sections: {
+      migration: 'přestěhování přestup pasy passport pages kalkulačka',
+      alliance: 'vedení kontakt vůdce leader R4 R5',
+      community: 'discord facebook pozvánka odkaz přidat se',
+    },
     groups: { pages: 'Stránky', guides: 'Návody', glossary: 'Slovník pojmů', commanders: 'Commandeři', events: 'Eventy' },
   },
   en: {
@@ -36,6 +48,12 @@ export const SEARCH_TEXTS = {
     found: 'Results: {n}',
     close: 'Close',
     commanderDetail: 'Pairs in our guides',
+    /** also searched: what players call the sections of the pages */
+    sections: {
+      migration: 'migrate moving transfer passport pages calculator',
+      alliance: 'leadership contact leader officers R4 R5',
+      community: 'discord facebook invite link join us',
+    },
     groups: { pages: 'Pages', guides: 'Guides', glossary: 'Glossary', commanders: 'Commanders', events: 'Events' },
   },
 } satisfies Record<Lang, unknown>;

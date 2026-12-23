@@ -181,6 +181,23 @@ describe('Calendar', () => {
     every.mockRestore();
   });
 
+  it('under an open dialog it stays in the old month and moves on after it closes', async () => {
+    const every = vi.spyOn(globalThis, 'setInterval');
+    await render({ login_enabled: true, user: null });
+    await open(bar('Silk Road'));
+    const page = fixture.componentInstance as unknown as { selected: { set(e: null): void } };
+    const minute = async (iso: string) => {
+      vi.setSystemTime(new Date(iso));
+      for (const [tick, ms] of every.mock.calls) if (ms === 60_000) (tick as () => void)();
+      await settle();
+      return http.match((req) => req.url === '/api/events/').map((r) => r.request.params.get('from'));
+    };
+    expect(await minute('2026-11-01T08:00:00Z')).toEqual([]);
+    page.selected.set(null);
+    expect(await minute('2026-11-01T08:01:00Z')).toEqual(['2026-10-25']);
+    every.mockRestore();
+  });
+
   it('has no start time for an irregular event that runs for days', async () => {
     const mobilization = {
       ...SILK_ROAD,

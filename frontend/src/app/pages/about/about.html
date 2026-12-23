@@ -45,7 +45,7 @@
   </section>
 
   <div class="cta" appReveal>
-    <a class="btn btn--gold" [routerLink]="i18n.path('home')" fragment="community">
+    <a class="btn btn--gold" [routerLink]="i18n.path('home')" [fragment]="joinAt()">
       {{ page.cta }} <svg appIcon="arrow-right"></svg>
     </a>
   </div>

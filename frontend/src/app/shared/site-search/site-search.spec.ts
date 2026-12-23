@@ -142,6 +142,19 @@ describe('SiteSearch (the header search)', () => {
     expect(glossary?.hits).toContainEqual(['KD', '/slovnik#kd']);
   });
 
+  it('finds the sections by what players call them: migration, leadership, Discord', async () => {
+    const { type, groups } = await open();
+    const pages = () => groups().find((g) => g.title === 'Stránky')?.hits;
+    await type('migracia');
+    expect(pages()).toEqual([['Migrácia do KD 1035', '/o-nas#migracia']]);
+    await type('pasy');
+    expect(pages()?.[0][1]).toBe('/o-nas#migracia');
+    await type('vedenie');
+    expect(pages()).toEqual([['Aliancia', '/#alliance']]);
+    await type('discord');
+    expect(pages()).toEqual([['Komunita', '/#community']]);
+  });
+
   it('an event leads to its running or next run, to the last one only when nothing is ahead', async () => {
     vi.useFakeTimers({ now: new Date('2026-12-22T12:00:00Z'), toFake: ['Date'] });
     try {
