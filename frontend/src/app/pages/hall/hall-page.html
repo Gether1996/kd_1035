@@ -16,6 +16,8 @@
   </div>
   @if (!auth.ready()) {
     <div class="placeholder" aria-hidden="true"></div>
+  } @else if (auth.failed()) {
+    <p class="state">{{ h.error }}</p>
   } @else if (!auth.user()) {
     <p class="state">
       {{ h.loginText }}

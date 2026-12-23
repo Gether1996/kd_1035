@@ -231,16 +231,21 @@ export class Calendar {
         if (!channel) this.changed({ id, offsets });
       });
     afterNextRender(() => {
+      const same = (a: Month, b: Month) => a.year === b.year && a.month === b.month;
+      /** the month of today the calendar knows about */
+      let current = monthOf(dayKey(new Date()));
       const tick = () => {
-        const before = this.now();
         const now = new Date();
         this.now.set(now);
-        // the page left open into a new month (a phone picked up on the 1st): the month of today moves on with today
-        const month = this.month();
-        const old = before && monthOf(dayKey(before));
+        // the page left open into a new month (a phone picked up on the 1st): the month of today moves on with today –
+        // under an open dialog later, closing it returns the focus to its event
         const today = monthOf(dayKey(now));
-        const same = (a: Month, b: Month) => a.year === b.year && a.month === b.month;
-        if (month && old && same(month, old) && !same(old, today)) this.month.set(today);
+        const month = this.month();
+        if (!same(today, current)) {
+          if (this.selected() || this.editing() || this.dating()) return;
+          if (month && same(month, current)) this.month.set(today);
+          current = today;
+        } else if (this.failed()) this.version.update((v) => v + 1); // the signal came back
       };
       tick();
       this.month.set(monthOf(validDay(this.on()) ?? dayKey(this.now()!)));

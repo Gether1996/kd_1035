@@ -212,9 +212,9 @@ export class EvalResultsTab {
     });
   }
 
-  /** nobody has power written down: the estimate is from the marches only */
-  /** nothing to count: no approved player with a march (overviewRows) */
+  /** nothing to count: no approved player with a march the evaluation counts (overviewRows) */
   protected readonly nobody = computed(() => !overviewRows(this.evaluation()).length);
+  /** nobody has power written down: the estimate is from the marches only */
   protected readonly noPower = computed(() => this.evaluation().rows.every((r) => r.player.power === null));
 
   // ---------------------------------------------------------------- formatting

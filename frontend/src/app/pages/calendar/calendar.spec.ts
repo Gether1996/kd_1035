@@ -164,7 +164,15 @@ describe('Calendar', () => {
       return http.match((req) => req.url === '/api/events/').map((r) => r.request.params.get('from'));
     };
     expect(await at('2026-10-31T21:00:00Z')).toEqual([]);
-    expect(await at('2026-11-01T08:00:00Z')).toEqual(['2026-10-25']);
+    vi.setSystemTime(new Date('2026-11-01T08:00:00Z'));
+    for (const [tick, ms] of every.mock.calls) if (ms === 60_000) (tick as () => void)();
+    await settle();
+    const november = http.expectOne((req) => req.url === '/api/events/');
+    expect(november.request.params.get('from')).toBe('2026-10-25');
+    // the phone is not online yet: asked again with the next minute
+    november.error(new ProgressEvent('offline'));
+    await settle();
+    expect(await at('2026-11-01T08:01:00Z')).toEqual(['2026-10-25']);
     // October picked by hand: the next midnight leaves it alone
     (fixture.componentInstance as unknown as { month: { set(m: object): void } }).month.set({ year: 2026, month: 9 });
     await settle();

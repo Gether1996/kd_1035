@@ -39,6 +39,27 @@ describe('Auth', () => {
 
   afterEach(() => http.verify());
 
+  it('asking again keeps the player when no answer comes; the last question wins', async () => {
+    await answer(PLAYER);
+    auth.reload();
+    http.expectOne('/api/auth/me/').error(new ProgressEvent('offline'));
+    TestBed.tick();
+    expect(auth.user()?.name).toBe('Nelly');
+    expect(auth.failed()).toBe(false);
+    auth.reload();
+    const first = http.expectOne('/api/auth/me/');
+    auth.reload();
+    expect(first.cancelled).toBe(true);
+    http.expectOne('/api/auth/me/').flush({ ...PLAYER, user: { ...PLAYER.user!, pending_players: 1 } });
+    TestBed.tick();
+    expect(auth.user()?.pending_players).toBe(1);
+    // signed out in another tab: said, the page stays
+    auth.reload();
+    http.expectOne('/api/auth/me/').flush({ ...PLAYER, user: null });
+    TestBed.tick();
+    expect([auth.user()?.name, auth.signedOut()]).toEqual(['Nelly', true]);
+  });
+
   it('knows nothing until the API answers', async () => {
     expect(auth.ready()).toBe(false);
     expect(auth.enabled()).toBe(false);

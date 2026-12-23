@@ -25,6 +25,8 @@ import { ViolationsBoard } from './violations-board';
     <div class="container content is-wide">
       @if (!auth.ready()) {
         <div class="placeholder" aria-hidden="true"></div>
+      } @else if (auth.failed()) {
+        <p class="state">{{ x.error }}</p>
       } @else if (!auth.user()) {
         <p class="state">{{ x.noAccess }} <a [routerLink]="login().path" [queryParams]="login().query">{{ t().nav.login }}</a></p>
       } @else if (!member()) {

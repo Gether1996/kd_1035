@@ -47,7 +47,7 @@ function setup(component: Type<unknown>) {
       { provide: PLATFORM_ID, useValue: 'browser' },
       {
         provide: Auth,
-        useValue: { ready: signal(true), user: signal({ name: 'Nelly', approved: true, is_superuser: false }) },
+        useValue: { ready: signal(true), failed: () => false, user: signal({ name: 'Nelly', approved: true, is_superuser: false }) },
       },
     ],
   });

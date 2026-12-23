@@ -38,7 +38,7 @@ function setup(component: Type<unknown>, superuser = true) {
       { provide: PLATFORM_ID, useValue: 'browser' },
       {
         provide: Auth,
-        useValue: { ready: signal(true), user: signal({ name: 'Gether', approved: true, is_superuser: superuser }) },
+        useValue: { ready: signal(true), failed: () => false, user: signal({ name: 'Gether', approved: true, is_superuser: superuser }) },
       },
     ],
   });

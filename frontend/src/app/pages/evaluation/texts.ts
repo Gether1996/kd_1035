@@ -139,7 +139,7 @@ const sk = {
   missingTitle: 'Chýbajúce marche podľa power',
   empty: 'Žiadny hráč nezodpovedá.',
   /** a new website: no approved player has a march, so there is nothing to count or publish */
-  nobody: 'Zatiaľ žiadny schválený hráč nemá march, preto nie je čo počítať ani zverejniť.',
+  nobody: 'Zatiaľ žiadny schválený hráč nemá march, ktorý sa dá vyhodnotiť, preto nie je čo počítať ani zverejniť.',
   showApproved: 'Ukázať všetkých schválených',
   saveFailed: 'Zmenu sa nepodarilo uložiť. Skús to znova.',
   detail: {
@@ -539,7 +539,7 @@ const cs: EvalTexts = {
   currentPlaceholder: 'např. 5,6',
   missingTitle: 'Chybějící marche podle power',
   empty: 'Žádný hráč neodpovídá.',
-  nobody: 'Zatím žádný schválený hráč nemá march, takže není co počítat ani zveřejnit.',
+  nobody: 'Zatím žádný schválený hráč nemá march, který se dá vyhodnotit, takže není co počítat ani zveřejnit.',
   showApproved: 'Ukázat všechny schválené',
   saveFailed: 'Změnu se nepodařilo uložit. Zkus to znovu.',
   detail: {
@@ -928,7 +928,7 @@ const en: EvalTexts = {
   currentPlaceholder: 'e.g. 5.6',
   missingTitle: 'Marches missing according to power',
   empty: 'No player matches.',
-  nobody: 'No approved player has a march yet, so there is nothing to count or publish.',
+  nobody: 'No approved player has a march that can be evaluated yet, so there is nothing to count or publish.',
   showApproved: 'Show all approved',
   saveFailed: 'Could not save the change. Try again.',
   detail: {

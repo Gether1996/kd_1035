@@ -81,7 +81,7 @@ export const CHANGES: Change[] = [
       'Players’ marches: “Expand all” and picking a commander no longer freeze the page on a phone.',
       'Two changes at once (say, on a phone and a computer) no longer clash – a deleted march stays deleted and the order of marches is kept.',
       'My account says exactly who sees your power: the leadership and, once the required acclaim is published, all approved players.',
-      'Violations, Evaluation and the Hall of Fame offer a signed-out player to sign in and bring them back to the page.',
+      'Violations, Evaluation and the Hall of Fame let a signed-out player sign in and bring them back to the page.',
       'The calendar and the events in guides move on to the new day and month by themselves in an open tab, and older marches, sign-ups and forum messages show their year.',
     ],
   },

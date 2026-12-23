@@ -1,7 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
 import { DOCUMENT, Injectable, PLATFORM_ID, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Subscription } from 'rxjs';
 import { I18n, Lang } from './i18n/i18n';
 
 export interface Player {
@@ -226,9 +226,26 @@ export class Auth {
     }
   }
 
-  /** ask the server again – e.g. the KvK sign-up saved the in-game name */
+  private refreshing: Subscription | null = null;
+
+  /** ask the server again – e.g. the KvK sign-up saved the in-game name, a player was approved. The page stays as it is
+   * when the answer does not come (a weak signal, a deploy); the last question wins. */
   reload(): void {
-    this.me.reload();
+    if (!this.me.hasValue()) {
+      this.me.reload();
+      return;
+    }
+    this.refreshing?.unsubscribe();
+    const before = this.me.value();
+    this.refreshing = this.http.get<Me>('/api/auth/me/').subscribe({
+      next: (me) => {
+        if (!me.user) this.lost.set(!!this.user());
+        // something was saved meanwhile: this answer may be older
+        else if (this.me.hasValue() && this.me.value() !== before) this.reload();
+        else this.me.set(me);
+      },
+      error: () => {},
+    });
   }
 
   async logout(): Promise<void> {

@@ -67,6 +67,8 @@ const TABS: Tab[] = ['settings', 'results', 'overview', 'equipment'];
     <div class="container content is-evaluation">
       @if (!auth.ready()) {
         <div class="placeholder" aria-hidden="true"></div>
+      } @else if (auth.failed()) {
+        <p class="state">{{ x.loadError }}</p>
       } @else if (!auth.user()) {
         <p class="state">{{ x.onlySuperuser }} <a [routerLink]="login().path" [queryParams]="login().query">{{ t().nav.login }}</a></p>
       } @else if (!allowed()) {

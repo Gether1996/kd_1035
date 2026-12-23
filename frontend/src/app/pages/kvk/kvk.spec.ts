@@ -1267,8 +1267,9 @@ describe('KvkPage', () => {
     http.expectNone('/api/kvk/');
     now.mockRestore();
 
+    answers['/api/auth/logout/'] = {};
     answers['/api/auth/me/'] = { login_enabled: true, user: null };
-    TestBed.inject(Auth).reload();
+    void TestBed.inject(Auth).logout();
     await settle();
     expect(page['current']()).toBeUndefined();
   });
