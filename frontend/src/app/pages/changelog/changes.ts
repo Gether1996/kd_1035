@@ -25,6 +25,13 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 
 export const CHANGES: Change[] = [
   {
+    date: '2026-12-24',
+    version: '1.80.0',
+    sk: ['Nový nástroj Hlavy na skilly: zadaj skilly commandera a cieľ (napr. 5511) a uvidíš, koľko hláv to bude stáť, keď budeš mať šťastie aj keď nie.'],
+    cs: ['Nový nástroj Hlavy na skilly: zadej skilly commandera a cíl (např. 5511) a uvidíš, kolik hlav to bude stát, když budeš mít štěstí i když ne.'],
+    en: ['New tool Heads for skills: enter a commander’s skills and your target (such as 5511) to see how many heads it takes, with good luck and with bad.'],
+  },
+  {
     date: '2026-12-23',
     version: '1.79.0',
     sk: [

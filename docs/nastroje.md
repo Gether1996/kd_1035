@@ -9,6 +9,11 @@ Gether 23. 12. 2026: „sprav na to nejakú sekciu tools, časom tam môžeme pr
 4. Výpočet oddelene od komponentu (`model.ts`) s testom na overené čísla. Stav v adrese, aby sa dal poslať odkazom.
 5. Pod nástrojom zdroje a čo výpočet zanedbáva. Cudzí nástroj nekopírujeme: vlastný kód, čísla s uvedením autora.
 
+Spoločné diely v `pages/tools/`: `toolPage(page, texts)` (omrvinky + SEO), `<app-tool-share>` (Kopírovať odkaz), `_tool.scss`. Stav, ktorý závisí od adresy, viaž cez `[attr.data-…]` alebo `[class.x]`, nie `[class]="…"` – hydratácia prerendrovanej stránky nechá pri `[class]` starú triedu (zdieľaný odkaz mal farby predvoľby; e2e „a shared address of a tool“).
+
+## Hlavy na skilly (`/nastroje/hlavy`, `pages/heads/`)
+Cena patrí poradiu vylepšenia, nie skillu: legendárny spolu 690, epický 440 (`COSTS` v `model.ts`; Heaven Guardian 16. 12. 2026, Packsify 3. 12. 2026). Ukazujeme len presný najlepší a najhorší prípad – šance hra nezverejňuje, priemer nevymýšľame. Bez 10 sôch na získanie a sôch na hviezdy. Adresa `?n=5111&t=5511&h=300&r=epic` (0 = zamknutý skill).
+
 ## Porovnanie skinov mesta (`/nastroje/skiny`, `pages/skins/`)
 Podľa **City Skin Comparatora 1.1 od Davora** (offline HTML, buymeacoffee.com/davorrok; nesťahovali sme ho). Výsledky jeho nástroja sme odčítali z videí ROK with Cao (`DAKSCQxr7jQ`) a WarDaddyChadski (`L78-bErtMXg`, `AZXfP7u2XoM`) a model na ne napasovali.
 

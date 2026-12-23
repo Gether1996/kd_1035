@@ -1,0 +1,173 @@
+@use '../tools/tool';
+
+.form {
+  display: grid;
+  gap: 20px;
+
+  .panel__head {
+    flex-wrap: wrap;
+  }
+}
+
+// ------------------------------------------------------------- skills
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+
+  .field__label {
+    margin-right: 4px;
+  }
+
+  @media (max-width: 480px) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    .field__label {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.preset {
+  flex: 0 1 72px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-sm);
+  background: var(--field-bg);
+  color: var(--text-dim);
+  font: 600 1rem/1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: border-color 0.2s;
+
+  &:hover {
+    border-color: var(--line-strong);
+    color: var(--text);
+  }
+
+  &[aria-pressed='true'] {
+    border-color: var(--gold-400);
+    color: var(--gold-300);
+  }
+}
+
+.skills {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 16px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 12px;
+
+  .icon {
+    width: 16px;
+    height: 16px;
+    color: var(--text-mute);
+  }
+
+  // "zamknutý" has to fit next to a one-digit target on a 320 px phone
+  @media (max-width: 480px) {
+    grid-template-columns: auto minmax(0, 2.2fr) 16px minmax(0, 1fr);
+    column-gap: 8px;
+
+    .select {
+      padding: 0 26px 0 10px;
+      background-position:
+        calc(100% - 15px) 50%,
+        calc(100% - 10px) 50%;
+    }
+  }
+}
+
+.skills__name {
+  white-space: nowrap;
+  font-weight: 600;
+
+  &.is-locked {
+    color: var(--text-mute);
+  }
+}
+
+.own .input {
+  max-width: 220px;
+}
+
+// ------------------------------------------------------------- the sixteen upgrades
+
+.steps__title {
+  margin-top: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 1rem;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+
+  li {
+    display: grid;
+    place-items: center;
+    min-height: 36px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    color: var(--text-dim);
+    font-size: 0.9375rem;
+  }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-dim);
+  font-size: 0.875rem;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  i {
+    width: 12px;
+    height: 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+  }
+}
+
+.steps li,
+.legend i {
+  &[data-state='done'] {
+    border-color: transparent;
+    background: rgba(var(--dim-rgb), 0.16);
+  }
+
+  &[data-state='need'] {
+    border-color: var(--gold-400);
+    background: rgba(var(--gold-rgb), 0.2);
+    color: var(--gold-100);
+  }
+
+  &[data-state='maybe'] {
+    border: 1px dashed var(--gold-400);
+    color: var(--gold-300);
+  }
+
+  &[data-state='locked'] {
+    border-style: dotted;
+    color: var(--text-mute);
+  }
+}

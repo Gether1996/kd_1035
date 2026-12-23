@@ -12,6 +12,7 @@ export const PUBLIC = [
   '/kalendar',
   '/nastroje',
   '/nastroje/skiny',
+  '/nastroje/hlavy',
   '/slovnik',
   '/podmienky',
   '/ochrana-udajov',

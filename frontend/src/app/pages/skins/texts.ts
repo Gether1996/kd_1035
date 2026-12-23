@@ -64,7 +64,6 @@ const sk = {
     weighting: 'Davor: Stats Weighting',
     video: 'ROK with Cao: Cavalry Zenith (12/2026, YouTube)',
   },
-  share: { copy: 'Kopírovať odkaz', copied: 'Odkaz skopírovaný', failed: 'Skopíruj odkaz ručne:' },
 };
 
 export type SkinTexts = typeof sk;
@@ -130,7 +129,6 @@ const cs: SkinTexts = {
     weighting: 'Davor: Stats Weighting',
     video: 'ROK with Cao: Cavalry Zenith (12/2026, YouTube)',
   },
-  share: { copy: 'Kopírovat odkaz', copied: 'Odkaz zkopírován', failed: 'Zkopíruj odkaz ručně:' },
 };
 
 const en: SkinTexts = {
@@ -194,7 +192,6 @@ const en: SkinTexts = {
     weighting: 'Davor: Stats Weighting',
     video: 'ROK with Cao: Cavalry Zenith (12/2026, YouTube)',
   },
-  share: { copy: 'Copy link', copied: 'Link copied', failed: 'Copy the link by hand:' },
 };
 
 export const SKIN_TEXTS = { sk, cs, en };

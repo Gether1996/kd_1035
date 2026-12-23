@@ -17,6 +17,7 @@ import { I18n, Page } from '../../core/i18n/i18n';
 import { INSTANCE } from '../../core/instance';
 import { Icon } from '../icon';
 import { fold } from '../search';
+import { TOOL_TEXTS } from '../../pages/tools/texts';
 import { SEARCH_TEXTS } from './texts';
 import { pick } from '../../core/i18n/pick';
 
@@ -128,6 +129,7 @@ export class SiteSearch {
       { title: t.nav.alliance, extra: words.alliance, detail: '', link: `${this.i18n.path('home')}#alliance` },
       { title: t.nav.community, extra: words.community, detail: '', link: `${this.i18n.path('home')}#community` },
       { title: t.guides.featured.skins.title, extra: words.skins, detail: '', link: this.i18n.path('skins') },
+      { title: TOOL_TEXTS[lang].items.heads.title, extra: words.heads, detail: '', link: this.i18n.path('heads') },
     );
     this.sources.update((s) => ({ ...s, pages }));
     const tasks: Promise<void>[] = [

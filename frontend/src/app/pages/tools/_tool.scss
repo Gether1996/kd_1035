@@ -1,0 +1,153 @@
+// What the pages of the tools share (/nastroje/…): panels, two columns, the notes under the tool.
+
+:host {
+  display: block;
+}
+
+.content {
+  display: grid;
+  gap: clamp(16px, 2.4vw, 24px);
+  padding-block: clamp(28px, 4vw, 48px) clamp(64px, 9vw, 112px);
+}
+
+.panel {
+  min-width: 0;
+  padding: clamp(16px, 2.4vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card-bg);
+}
+
+.panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+
+  h2 {
+    font-size: clamp(1.125rem, 1rem + 0.6vw, 1.375rem);
+  }
+}
+
+.panel__hint {
+  margin: 4px 0 16px;
+  color: var(--text-dim);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: start;
+  gap: inherit;
+
+  @media (max-width: 960px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.select {
+  text-overflow: ellipsis;
+}
+
+.notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: clamp(20px, 3vw, 40px);
+  margin-top: 8px;
+
+  h2 {
+    font-size: 1.125rem;
+  }
+
+  p {
+    margin: 8px 0 0;
+    color: var(--text-dim);
+    line-height: 1.55;
+  }
+
+  a {
+    color: var(--gold-300);
+  }
+}
+
+.notes__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 600;
+
+  .icon {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.notes__sources {
+  font-size: 0.9375rem;
+}
+
+// ------------------------------------------------------------- the big number and the facts under it
+
+.result__title {
+  font: 600 0.8125rem/1.2 var(--font-body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.result__number {
+  margin: 10px 0 0;
+  color: var(--gold-300);
+  font: 700 clamp(2.25rem, 1.8rem + 2vw, 3.25rem) / 1.05 var(--font-body);
+  font-variant-numeric: tabular-nums;
+
+  small {
+    color: var(--text-dim);
+    font-size: 1.125rem;
+    font-weight: 400;
+  }
+}
+
+.result__text {
+  margin: 10px 0 0;
+  line-height: 1.5;
+}
+
+.facts {
+  display: grid;
+  margin: 16px 0 0;
+
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  dt {
+    color: var(--text-dim);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .icon {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+
+  .is-plus {
+    color: var(--green-300);
+  }
+}

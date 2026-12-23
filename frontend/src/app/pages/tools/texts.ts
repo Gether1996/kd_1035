@@ -6,12 +6,13 @@ const sk = {
   seo: {
     title: 'Nástroje a kalkulačky pre Rise of Kingdoms',
     description:
-      'Porovnanie skinov mesta zo Zenith of Power, postup Crystal Tech, hľadanie párov commanderov a kalkulačka pasov na migráciu v Rise of Kingdoms.',
+      'Porovnanie skinov mesta zo Zenith of Power, hlavy na skilly commanderov, postup Crystal Tech, hľadanie párov commanderov a kalkulačka pasov na migráciu v Rise of Kingdoms.',
   },
   isNew: 'Nové',
   open: 'Otvoriť',
   items: {
     skins: { title: 'Porovnanie skinov mesta', text: 'Ktorý skin zo Zenithu ti pomôže najviac, podľa tvojich marchov.' },
+    heads: { title: 'Hlavy na skilly', text: 'Koľko hláv treba na 5511 či 5555, v najlepšom aj najhoršom prípade.' },
     crystal: { title: 'Crystal Tech krok za krokom', text: 'Klikací strom výskumu na KvK s cenami v kryštáloch.' },
     finder: { title: 'Nájdi pár pre commandera', text: 'S kým spárovať commandera, ktorého máš.' },
     builder: { title: 'Čo môžem postaviť', text: 'Označ svojich commanderov a uvidíš páry, ktoré z nich vieš postaviť.' },
@@ -29,12 +30,13 @@ const cs: ToolTexts = {
   seo: {
     title: 'Nástroje a kalkulačky pro Rise of Kingdoms',
     description:
-      'Porovnání skinů města ze Zenith of Power, postup Crystal Tech, hledání párů commanderů a kalkulačka pasů na migraci v Rise of Kingdoms.',
+      'Porovnání skinů města ze Zenith of Power, hlavy na skilly commanderů, postup Crystal Tech, hledání párů commanderů a kalkulačka pasů na migraci v Rise of Kingdoms.',
   },
   isNew: 'Nové',
   open: 'Otevřít',
   items: {
     skins: { title: 'Porovnání skinů města', text: 'Který skin ze Zenithu ti pomůže nejvíc, podle tvých marchů.' },
+    heads: { title: 'Hlavy na skilly', text: 'Kolik hlav je potřeba na 5511 či 5555, v nejlepším i nejhorším případě.' },
     crystal: { title: 'Crystal Tech krok za krokem', text: 'Klikací strom výzkumu na KvK s cenami v krystalech.' },
     finder: { title: 'Najdi pár pro commandera', text: 'S kým spárovat commandera, kterého máš.' },
     builder: { title: 'Co můžu postavit', text: 'Označ své commandery a uvidíš páry, které z nich umíš postavit.' },
@@ -49,12 +51,13 @@ const en: ToolTexts = {
   seo: {
     title: 'Rise of Kingdoms tools and calculators',
     description:
-      'City skin comparison for Zenith of Power, a Crystal Tech path, a commander pair finder and a migration passport calculator for Rise of Kingdoms.',
+      'City skin comparison for Zenith of Power, heads for commander skills, a Crystal Tech path, a commander pair finder and a migration passport calculator for Rise of Kingdoms.',
   },
   isNew: 'New',
   open: 'Open',
   items: {
     skins: { title: 'City skin comparison', text: 'Which Zenith skin helps you the most, based on your marches.' },
+    heads: { title: 'Heads for skills', text: 'How many heads 5511 or 5555 takes, at best and at worst.' },
     crystal: { title: 'Crystal Tech step by step', text: 'A clickable KvK research tree with crystal costs.' },
     finder: { title: 'Find a pair for a commander', text: 'Who to pair with a commander you have.' },
     builder: { title: 'What can I build', text: 'Mark your commanders and see the pairs you can build from them.' },

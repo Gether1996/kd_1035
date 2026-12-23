@@ -1,0 +1,157 @@
+@let t = x();
+
+<app-page-header [compact]="true" [crumbs]="crumbs()" [title]="t.title" [intro]="t.intro" />
+
+<div class="container content">
+  <div class="columns">
+    <section class="panel form" aria-labelledby="heads-skills">
+      <header class="panel__head">
+        <h2 id="heads-skills">{{ t.form.title }}</h2>
+        <div class="segmented" role="group" [attr.aria-label]="t.form.rarity">
+          @for (value of rarities; track value) {
+            <button type="button" [attr.aria-pressed]="rarity() === value" (click)="setRarity(value)">
+              {{ t.form.rarities[value] }}
+            </button>
+          }
+        </div>
+      </header>
+
+      <div class="presets" role="group" [attr.aria-label]="t.form.preset">
+        <span class="field__label" aria-hidden="true">{{ t.form.preset }}</span>
+        @for (value of presets; track value) {
+          <button type="button" class="preset" [attr.aria-pressed]="isPreset(value)" (click)="preset(value)">{{ value }}</button>
+        }
+      </div>
+
+      <div class="skills">
+        <span></span>
+        <span class="field__label" aria-hidden="true">{{ t.form.now }}</span>
+        <span></span>
+        <span class="field__label" aria-hidden="true">{{ t.form.target }}</span>
+        @for (skill of skills(); track $index; let i = $index) {
+          <span class="skills__name" [class.is-locked]="!skill.now">{{ fill(t.form.skill, i + 1) }}</span>
+          <select #now class="select" [id]="'now-' + i" [attr.aria-label]="fill(t.form.nowOf, i + 1)" (change)="setNow(i, +now.value)">
+            @for (level of nowLevels(i); track level) {
+              <option [value]="level" [selected]="level === skill.now">{{ level || t.form.locked }}</option>
+            }
+          </select>
+          <svg appIcon="arrow-right"></svg>
+          <select
+            #target
+            class="select"
+            [id]="'target-' + i"
+            [attr.aria-label]="fill(t.form.targetOf, i + 1)"
+            [disabled]="!skill.now || skill.now === 5"
+            (change)="setTarget(i, +target.value)"
+          >
+            @if (skill.now) {
+              @for (level of levels(skill.now); track level) {
+                <option [value]="level" [selected]="level === skill.target">{{ level }}</option>
+              }
+            } @else {
+              <option value="0" selected>–</option>
+            }
+          </select>
+        }
+      </div>
+
+      <div class="field own">
+        <label class="field__label" for="heads-own">{{ t.form.heads }}</label>
+        <input
+          #own
+          id="heads-own"
+          class="input"
+          type="text"
+          inputmode="numeric"
+          maxlength="7"
+          autocomplete="off"
+          placeholder="0"
+          aria-describedby="heads-own-hint"
+          [value]="heads() ?? ''"
+          (input)="own.value = setHeads(own.value)"
+        />
+        <span id="heads-own-hint" class="field__hint">{{ rarity() === 'epic' ? t.form.headsHintEpic : t.form.headsHint }}</span>
+      </div>
+    </section>
+
+    <section class="panel result" aria-labelledby="heads-result">
+      @let p = plan();
+      <div role="status">
+        <h2 id="heads-result" class="result__title">{{ t.result.title }}</h2>
+        <p class="result__number">
+          {{ span(p.best.heads, p.worst.heads) }} <small>{{ plural(t.result.heads, p.worst.heads) }}</small>
+        </p>
+        <p class="result__text">{{ !p.worst.heads ? t.result.done : exact() ? t.result.exact : t.result.range }}</p>
+      </div>
+
+      @if (heads() !== null || p.full !== p.worst.heads) {
+        <dl class="facts">
+          @if (missing(); as m) {
+            @if (p.worst.heads) {
+              <div>
+                @if (m.best) {
+                  <dt>{{ t.result.missing }}</dt>
+                  <dd>{{ span(m.best, m.worst) }}</dd>
+                } @else if (m.worst) {
+                  <dt>{{ t.result.missingMaybe }}</dt>
+                  <dd>{{ number(m.worst) }}</dd>
+                } @else {
+                  <dt class="is-plus">{{ t.result.enough }}</dt>
+                  <dd class="is-plus"><svg appIcon="check"></svg></dd>
+                }
+              </div>
+            }
+          }
+          @if (reach(); as r) {
+            <div>
+              <dt>{{ t.result.reach }}</dt>
+              <dd>{{ plural(t.result.upgrades, r.upgrades) }}, {{ fill(t.result.left, r.left) }}</dd>
+            </div>
+          }
+          @if (p.full !== p.worst.heads) {
+            <div>
+              <dt>{{ t.result.full }}</dt>
+              <dd>{{ number(p.full) }}</dd>
+            </div>
+          }
+        </dl>
+      }
+
+      <h3 id="heads-steps" class="steps__title">{{ t.steps.title }}</h3>
+      <!-- data-state and not a class: hydration of the prerendered page keeps the class of a [class] binding -->
+      <ol class="steps" aria-labelledby="heads-steps">
+        @for (step of p.steps; track $index) {
+          <li [attr.data-state]="step.state">
+            {{ step.cost }} <span class="sr-only">({{ t.steps.legend[step.state] }})</span>
+          </li>
+        }
+      </ol>
+      <ul class="legend" aria-hidden="true">
+        @for (state of shownLegend(); track state) {
+          <li><i [attr.data-state]="state"></i>{{ t.steps.legend[state] }}</li>
+        }
+      </ul>
+    </section>
+  </div>
+
+  <app-tool-share page="heads" [params]="params()" [title]="t.title" />
+
+  <div class="notes">
+    <section>
+      <h2>{{ t.tips.title }}</h2>
+      <p>{{ t.tips.text }}</p>
+      <a class="notes__link" [routerLink]="i18n.guidePath('commanderi')">
+        {{ t.tips.guide }} <svg appIcon="arrow-right"></svg>
+      </a>
+    </section>
+    <section>
+      <h2>{{ t.method.title }}</h2>
+      <p>{{ t.method.text }}</p>
+      <p class="notes__sources">
+        {{ t.method.sources }}:
+        <a href="https://heaven-guardian.com/rise-of-kingdoms-commander-sculptures-guide/" target="_blank" rel="noopener noreferrer">Heaven Guardian (12/2026)</a>,
+        <a href="https://www.packsify.com/blogs/rise-of-kingdoms-commander-sculptures-guide" target="_blank" rel="noopener noreferrer">Packsify (12/2026)</a>
+      </p>
+    </section>
+  </div>
+</div>

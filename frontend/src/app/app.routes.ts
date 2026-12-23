@@ -75,6 +75,7 @@ const pages = (): Routes => [
   // the tools (Gether 23. 12. 2026): the list, each tool has its own page under it
   { path: 'nastroje', loadComponent: () => import('./pages/tools/tools-page').then((m) => m.ToolsPage) },
   { path: 'nastroje/skiny', loadComponent: () => import('./pages/skins/skins-page').then((m) => m.SkinsPage) },
+  { path: 'nastroje/hlavy', loadComponent: () => import('./pages/heads/heads-page').then((m) => m.HeadsPage) },
   // what is new on the website, linked from the version in the footer (Slim 30. 10. 2026)
   { path: 'novinky', loadComponent: () => import('./pages/changelog/changelog').then((m) => m.Changelog) },
   // guides too

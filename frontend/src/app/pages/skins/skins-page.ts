@@ -1,29 +1,24 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DOCUMENT,
-  DestroyRef,
   ElementRef,
   Injector,
   afterNextRender,
   computed,
-  effect,
   inject,
   input,
   linkedSignal,
   signal,
-  viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../core/auth';
 import { I18n } from '../../core/i18n/i18n';
-import { INSTANCE } from '../../core/instance';
 import { MarchesApi } from '../../core/marches-api';
-import { Seo } from '../../core/seo';
-import { CopyLinkStatus } from '../../shared/copy-link';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
+import { toolPage } from '../tools/tool-page';
+import { ToolShare } from '../tools/tool-share';
 import {
   DEFAULT_LINEUP,
   MAX_MARCHES,
@@ -60,7 +55,7 @@ const known = (id: string | undefined, fallback: string) => (id === NONE || skin
  */
 @Component({
   selector: 'app-skins-page',
-  imports: [NgTemplateOutlet, RouterLink, Icon, PageHeader],
+  imports: [NgTemplateOutlet, RouterLink, Icon, PageHeader, ToolShare],
   templateUrl: './skins-page.html',
   styleUrl: './skins-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -73,7 +68,6 @@ export class SkinsPage {
   protected readonly i18n = inject(I18n);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
-  private readonly doc = inject(DOCUMENT);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly auth = inject(Auth);
   private readonly own = inject(MarchesApi).list(() => !!this.auth.user());
@@ -141,23 +135,8 @@ export class SkinsPage {
       .map((march) => pairFor(march.kind as Troop, march.primary, march.secondary).id);
   });
 
-  protected readonly crumbs = computed(() => [
-    { label: this.i18n.t().nav.home, link: this.i18n.path('home') },
-    { label: this.i18n.t().nav.tools, link: this.i18n.path('tools') },
-    { label: this.x().title, link: this.i18n.path('skins') },
-  ]);
-
-  private readonly manual = viewChild<ElementRef<HTMLInputElement>>('manualField');
-  protected readonly copyStatus = new CopyLinkStatus(() => this.manual()?.nativeElement);
-
-  constructor() {
-    const seo = inject(Seo);
-    effect(() => {
-      const { title, description } = this.x().seo;
-      seo.set({ title: `${title} · ${INSTANCE.shortName}`, description, breadcrumbs: this.crumbs() });
-    });
-    inject(DestroyRef).onDestroy(() => seo.set(null));
-  }
+  protected readonly crumbs = toolPage('skins', this.x);
+  protected readonly params = computed(() => ({ a: this.idA(), b: this.idB(), m: this.lineup().join('.') }));
 
   protected pick(side: 'a' | 'b', id: string): void {
     (side === 'a' ? this.idA : this.idB).set(id);
@@ -193,12 +172,6 @@ export class SkinsPage {
 
   protected useOwn(): void {
     this.setLineup(this.ownLineup());
-  }
-
-  /** No `await` before this call: the clipboard needs the click's user activation. */
-  protected copy(): void {
-    const query = new URLSearchParams(this.params());
-    this.copyStatus.copy(`${this.doc.location.origin}${this.i18n.path('skins')}?${query}`, this.x().title);
   }
 
   /** "+5,2 %", "−0,6 %" */
@@ -264,10 +237,6 @@ export class SkinsPage {
   private setLineup(ids: readonly string[]): void {
     this.lineup.set(ids);
     this.save();
-  }
-
-  private params(): { a: string; b: string; m: string } {
-    return { a: this.idA(), b: this.idB(), m: this.lineup().join('.') };
   }
 
   private save(): void {

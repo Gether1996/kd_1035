@@ -324,3 +324,19 @@ test.describe('production server', () => {
     expect((await request.get('/cz/xyz')).status()).toBe(404);
   });
 });
+
+test.describe('tools', () => {
+  test('a shared address of a tool shows its own choice, colours too @journey', async ({ page }) => {
+    // the prerendered page has the default choice; hydration once left its classes on the new one
+    await open(page, '/nastroje/hlavy?n=5111&t=5511');
+    await expect(page.locator('.result__number')).toContainText('140 – 640');
+    await expect(page.locator('.steps li').first()).toHaveAttribute('data-state', 'done');
+    await expect(page.locator('.steps li').first()).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)'); // done: no border
+
+    await open(page, '/nastroje/skiny?a=d8&b=ch20&m=alp-hermann.arthur-ivan');
+    const colour = (n: number) => page.locator('.march__gain strong').nth(n).evaluate((el) => getComputedStyle(el).color);
+    await expect(page.locator('.march__gain strong').first()).toContainText('−');
+    expect(await colour(0)).not.toBe(await colour(1));
+    expect(await colour(0)).toBe(await page.locator('.march__gain .bar').first().evaluate((el) => getComputedStyle(el).color));
+  });
+});

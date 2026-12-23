@@ -23,6 +23,7 @@ export type Page =
   | 'changelog'
   | 'tools'
   | 'skins'
+  | 'heads'
   | 'kvk'
   | 'playersMarches'
   | 'evaluation'
@@ -66,6 +67,7 @@ const FIXED_PATHS = {
   changelog: '/novinky',
   tools: '/nastroje',
   skins: '/nastroje/skiny',
+  heads: '/nastroje/hlavy',
   kvk: '/kvk',
   playersMarches: '/marche',
   evaluation: '/vyhodnocovanie',

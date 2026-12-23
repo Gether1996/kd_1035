@@ -2,9 +2,10 @@
 
 <app-page-header [compact]="true" [crumbs]="crumbs()" [title]="t.title" [intro]="t.intro" />
 
-<!-- better to the right, worse to the left -->
+<!-- better to the right, worse to the left; data-tone and not a class: hydration of the prerendered page keeps the old
+     class of a [class] binding, so a shared address showed the colours of the default choice -->
 <ng-template #gainBar let-gain>
-  <span class="bar" [class]="'is-' + tone(gain)" aria-hidden="true"><i [style.--size]="bar(gain)"></i></span>
+  <span class="bar" [attr.data-tone]="tone(gain)" aria-hidden="true"><i [style.--size]="bar(gain)"></i></span>
 </ng-template>
 
 <ng-template #skinOptions let-chosen>
@@ -40,7 +41,7 @@
 
     <div class="result" role="status">
       <h2 class="result__title">{{ t.result.title }}</h2>
-      <strong class="result__number" [class]="'is-' + tone(total())">{{ percent(total()) }}</strong>
+      <strong class="result__number" [attr.data-tone]="tone(total())">{{ percent(total()) }}</strong>
       <ng-container *ngTemplateOutlet="gainBar; context: { $implicit: total() }" />
       <p class="result__text">{{ verdict() }} {{ partial() }}</p>
     </div>
@@ -96,7 +97,7 @@
             </button>
             <span class="march__gain">
               <ng-container *ngTemplateOutlet="gainBar; context: { $implicit: march.gain }" />
-              <strong [class]="'is-' + tone(march.gain)">{{ percent(march.gain) }}</strong>
+              <strong [attr.data-tone]="tone(march.gain)">{{ percent(march.gain) }}</strong>
             </span>
           </li>
         }
@@ -125,7 +126,7 @@
                 }
               </span>
               <ng-container *ngTemplateOutlet="gainBar; context: { $implicit: row.gain }" />
-              <strong [class]="'is-' + tone(row.gain)">{{ percent(row.gain) }}</strong>
+              <strong [attr.data-tone]="tone(row.gain)">{{ percent(row.gain) }}</strong>
             </button>
           </li>
         }
@@ -136,20 +137,7 @@
     </section>
   </div>
 
-  <div class="share">
-    <button type="button" class="pill-btn" (click)="copy()"><svg appIcon="link"></svg> {{ t.share.copy }}</button>
-    <p class="share__status" role="status">
-      @if (copyStatus.copied()) {
-        <svg appIcon="check"></svg> {{ t.share.copied }}
-      }
-    </p>
-    @if (copyStatus.manualUrl(); as url) {
-      <label class="field share__manual">
-        <span class="field__label">{{ t.share.failed }}</span>
-        <input #manualField class="input" type="url" readonly [value]="url" (focus)="manualField.select()" />
-      </label>
-    }
-  </div>
+  <app-tool-share page="skins" [params]="params()" [title]="t.title" />
 
   <div class="notes">
     <section>
