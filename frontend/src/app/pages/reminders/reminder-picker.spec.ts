@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { ReminderEvent } from '../../core/reminders-api';
 import { cs } from '../../core/i18n/cs';
+import { en } from '../../core/i18n/en';
 import { sk } from '../../core/i18n/sk';
 import { EVENING_BEFORE, reminderLabel, repeatLabel } from './format';
 import { ReminderPicker, ownMinutes } from './reminder-picker';
@@ -56,6 +57,8 @@ describe('reminder labels', () => {
     expect(reminderLabel(1800, cs.reminders)).toBe('1 den 6 h předem');
     expect(reminderLabel(EVENING_BEFORE, sk.reminders)).toBe('deň vopred o 18:00');
     expect(reminderLabel(EVENING_BEFORE, cs.reminders)).toBe('den předem v 18:00');
+    // English: whose 18:00 it is
+    expect(reminderLabel(EVENING_BEFORE, en.reminders)).toBe('the day before at 18:00 CET/CEST');
     expect([0, 1, 7, 3, 10, 14, 56].map((d) => repeatLabel(d, sk.reminders))).toEqual([
       'jednorazovo',
       'denne',

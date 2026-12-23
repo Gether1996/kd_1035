@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Auth } from '../../core/auth';
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
-import { KINGDOM_ZONE } from '../../core/kingdom-zone';
+import { KINGDOM_ZONE, zoneName } from '../../core/kingdom-zone';
 import { Icon } from '../../shared/icon';
 import { fold } from '../../shared/search';
 import { Overview, OverviewPlayer, doneColour, donePercent, overOwn } from './overview';
@@ -257,6 +257,7 @@ export class EvalOverviewTab {
       hour: 'numeric',
       minute: '2-digit',
       timeZone: KINGDOM_ZONE,
+      ...zoneName(this.i18n.locale()),
     }).format(new Date(iso));
   }
 }

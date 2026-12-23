@@ -3,6 +3,7 @@ guides, calendar, an empty database – and the packs in instances/ are complete
 
 import re
 import tempfile
+from datetime import timedelta
 from io import StringIO
 from pathlib import Path
 from unittest import mock
@@ -10,6 +11,7 @@ from unittest import mock
 from django.conf import settings
 from django.core.management import call_command
 from django.test import TestCase, TransactionTestCase, override_settings
+from django.utils import timezone
 
 from accounts.forum_views import cookie_name
 from config import site
@@ -17,7 +19,7 @@ from guides.meta.sync import rendered_guides
 
 from . import backups
 from .instance_seed import apply_seed
-from .models import Alliance, KingdomEvent, Officer, SocialLink
+from .models import Alliance, EventDate, KingdomEvent, Officer, SocialLink
 
 # a pack made by tools/new-kd.sh in its shortest form: no seed, no joke
 PLAIN = {
@@ -86,6 +88,15 @@ class PlainKingdomTests(TestCase):
         self.assertGreater(KingdomEvent.objects.count(), 15)
         for event in KingdomEvent.objects.values():
             self.assertIsNone(ONLY_1035.search(str(event)), event['name_sk'])
+        # when its irregular events ran is another kingdom's history
+        self.assertTrue(EventDate.objects.exists())
+        apply_seed()
+        self.assertFalse(EventDate.objects.filter(start__lte=timezone.now()).exists())
+        # run again on a live website: its own history stays
+        event = KingdomEvent.objects.filter(irregular=True).first()
+        EventDate.objects.create(event=event, start=timezone.now() - timedelta(days=3))
+        apply_seed()
+        self.assertEqual(EventDate.objects.filter(start__lte=timezone.now()).count(), 1)
 
     def test_its_own_names(self):
         self.assertEqual(site.user_agent().split(' ')[0], 'KD3000Bot')

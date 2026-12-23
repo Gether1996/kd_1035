@@ -22,7 +22,7 @@ import { Router, RouterLink } from '@angular/router';
 import { ArmoryApi } from '../../core/armory';
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
-import { KINGDOM_ZONE } from '../../core/kingdom-zone';
+import { KINGDOM_ZONE, zoneName } from '../../core/kingdom-zone';
 import {
   KVK_KINDS,
   KVK_ONLINE,
@@ -352,6 +352,7 @@ export class KvkSignups {
       hour: '2-digit',
       minute: '2-digit',
       timeZone: KINGDOM_ZONE,
+      ...zoneName(this.i18n.locale()),
     }).format(new Date(iso));
   }
 }

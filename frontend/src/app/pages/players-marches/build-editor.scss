@@ -38,6 +38,13 @@
     color 0.2s,
     background-color 0.2s;
 
+  // "Armaments 1/8" on the narrowest phones
+  @media (max-width: 359px) {
+    gap: 5px;
+    padding: 0 6px;
+    font-size: 0.9375rem;
+  }
+
   .icon {
     width: 18px;
     height: 18px;

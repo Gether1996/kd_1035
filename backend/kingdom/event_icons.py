@@ -92,7 +92,22 @@ def icon_url(slug: str) -> str | None:
     return f'{settings.STATIC_URL}kingdom/events/{slug}.webp'
 
 
-def choices() -> list[tuple[str, str]]:
-    return [('', '— bez ikony (monogram) —')] + [
+# the Slovak notes in the labels, for the editor of an English website (the admin is Slovak everywhere)
+ENGLISH = {
+    '— bez ikony (monogram) —': '— no icon (monogram) —',
+    '(vajce)': '(egg)',
+    '(kladivo)': '(hammer)',
+    '(zlatá hlava)': '(gold head)',
+    '(typ 20 GH)': '(a type of 20 GH)',
+}
+
+
+def choices(lang: str = 'sk') -> list[tuple[str, str]]:
+    found = [('', '— bez ikony (monogram) —')] + [
         (slug, label) for slug, (_, label) in ICONS.items() if icon_path(slug).exists()
     ]
+    if lang != 'en':
+        return found
+    for slovak, english in ENGLISH.items():
+        found = [(slug, label.replace(slovak, english)) for slug, label in found]
+    return found

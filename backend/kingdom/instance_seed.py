@@ -7,12 +7,13 @@ afterwards everything lives in the admin.
 """
 
 from django.db import transaction
+from django.utils import timezone
 
 from config import site
 
 from .discord_time import STANDARD_MESSAGES
 from .event_templates import MESSAGE
-from .models import Alliance, KingdomEvent, Officer, SocialLink
+from .models import Alliance, EventDate, KingdomEvent, Officer, SocialLink
 
 # what migration 0002 created for KD 1035
 KD1035_ALLIANCE = ('CS35', 'CZ/SK Legends')
@@ -43,6 +44,12 @@ def apply_seed() -> list[str]:
         if not SocialLink.objects.filter(platform=link['platform']).exists():
             SocialLink.objects.create(**link)
             done.append(f'+ link {link["platform"]}')
+
+    # when the irregular events last ran there: this kingdom's own dates give the guess of the next one (history.py).
+    # Only together with KD 1035's seed, i.e. on the first start: run by hand later, it leaves the real history alone
+    dates = removed and EventDate.objects.filter(start__lte=timezone.now()).delete()[0]
+    if dates:
+        done.append(f'- {dates} past dates of irregular events')
 
     message = STANDARD_MESSAGES[site.default_lang()]
     if message != MESSAGE:

@@ -422,7 +422,7 @@ export const sk = {
     title: 'Fórum',
     intro: 'Spoločná miestnosť kráľovstva. Založ vlákno alebo sa pridaj do diskusie.',
     anonymousTitle: 'Príspevky sú anonymné',
-    anonymousText: 'Nikto, ani vedenie, nevidí, kto čo napísal. Pri správe sa neukladá tvoj účet – vo vlákne si len Anonym 1, 2… Prihlásený hráč môže prepínačom „Pod menom“ napísať správu so svojím menom.',
+    anonymousText: 'Nikto, ani vedenie, nevidí, kto čo napísal. Pri správe sa neukladá tvoj účet – vo vlákne si len Anonym 1, 2… Schválený hráč môže prepínačom „Pod menom“ napísať správu so svojím menom.',
     anonymousShort: 'Predvolene anonymné · správa raz za 5 minút',
     pauseText: 'Medzi správami je 5 minút pauza. Stráži ju iba cookie v tvojom prehliadači, nie tvoj účet – identitu neprezradí.',
     error: 'Fórum sa nepodarilo načítať. Skús to znova o chvíľu.',

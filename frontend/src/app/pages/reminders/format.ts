@@ -1,4 +1,5 @@
 import { Dict } from '../../core/i18n/sk';
+import { KINGDOM_ZONE } from '../../core/kingdom-zone';
 
 type Texts = Dict['reminders'];
 
@@ -26,10 +27,22 @@ export function duration(minutes: number, t: Texts): string {
   return parts.filter(Boolean).join(' ') || '0 min';
 }
 
+/** "CET/CEST": whose 18:00 it is, in winter and in summer (the event may be after the change) – only the English label
+ * says it */
+const zone = () => {
+  const names = [0, 6].map(
+    (month) =>
+      new Intl.DateTimeFormat('en-GB', { timeZone: KINGDOM_ZONE, timeZoneName: 'short' })
+        .formatToParts(new Date(Date.UTC(2026, month, 15)))
+        .find((part) => part.type === 'timeZoneName')!.value,
+  );
+  return [...new Set(names)].join('/');
+};
+
 /** 0 → "pri začiatku", 10 → "10 min vopred", 1500 → "1 deň 1 h vopred", 2880 → "2 dni vopred",
  * EVENING_BEFORE → "deň vopred o 18:00". */
 export function reminderLabel(minutes: number, t: Texts): string {
-  if (minutes === EVENING_BEFORE) return t.evening;
+  if (minutes === EVENING_BEFORE) return t.evening.replace('{zone}', zone());
   return minutes ? t.before.replace('{time}', duration(minutes, t)) : t.atStart;
 }
 

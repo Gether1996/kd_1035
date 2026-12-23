@@ -62,6 +62,12 @@ class EnglishKingdomTests(TestCase):
             # a list like every other reason: the calendar shows its first sentence
             self.assertRegex(refused.json()['start'][0], '^(The date|Enter)')
 
+    def test_the_editor_offers_the_icons_in_english(self):
+        self.client.force_login(User.objects.create_superuser('gether', password='x'))
+        labels = [icon['label'] for icon in self.client.get('/api/events/manage/').json()['icons']]
+        self.assertIn('20 GH (gold head)', labels)
+        self.assertNotRegex(' '.join(labels), SLOVAK_OR_CZECH.pattern + r'|\(typ |vajce|kladivo')
+
     def test_the_standard_text_is_english_whatever_language_it_was_saved_in(self):
         before = START - timedelta(minutes=15)
         for stored in (event_templates.MESSAGE, '**{name}** začíná {start} ({relative}).'):

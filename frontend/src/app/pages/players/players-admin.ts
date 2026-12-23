@@ -3,7 +3,7 @@ import { gone } from '../../core/gone';
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
 import { PLAYERS_TEXTS } from './texts';
-import { KINGDOM_ZONE } from '../../core/kingdom-zone';
+import { KINGDOM_ZONE, zoneName } from '../../core/kingdom-zone';
 import { KvkApi, PlayerFlag, ReviewerRow } from '../../core/kvk-api';
 import { fold } from '../../shared/search';
 import { MarchNotices } from '../../shared/march-notices';
@@ -374,6 +374,7 @@ export class PlayersAdmin {
       hour: 'numeric',
       minute: '2-digit',
       timeZone: KINGDOM_ZONE,
+      ...zoneName(this.i18n.locale()),
     });
     const [one, few, many] = k.marchCount;
     const n = p.marches;
@@ -428,6 +429,7 @@ export class PlayersAdmin {
         hour: 'numeric',
         minute: '2-digit',
         timeZone: KINGDOM_ZONE,
+        ...zoneName(this.i18n.locale()),
       }).format(new Date(until));
       this.codes.update((codes) => ({ ...codes, [player.id]: { code, until: date } }));
     });

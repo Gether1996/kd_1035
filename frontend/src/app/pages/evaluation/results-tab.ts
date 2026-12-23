@@ -18,7 +18,7 @@ import { ArmoryIndex } from '../../core/armory';
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
 import { INSTANCE } from '../../core/instance';
-import { KINGDOM_ZONE } from '../../core/kingdom-zone';
+import { KINGDOM_ZONE, zoneName } from '../../core/kingdom-zone';
 import { marchIcon } from '../../core/kvk-api';
 import { Icon } from '../../shared/icon';
 import { decimalText } from '../../shared/decimal';
@@ -240,6 +240,7 @@ export class EvalResultsTab {
       hour: 'numeric',
       minute: '2-digit',
       timeZone: KINGDOM_ZONE,
+      ...zoneName(this.i18n.locale()),
     }).format(new Date(at));
     const n = this.changes();
     return `${p.at.replace('{date}', date)} ${n ? p.changed.replace('{n}', String(n)) : p.same}`;

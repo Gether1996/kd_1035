@@ -180,6 +180,7 @@ Spolu **~9–10 dní práce**. Etapy 1–3 idú na 1035 bez viditeľnej zmeny (v
 - **Rozpočet bundlu 619 / 620 kB:** bez etapy 1 sa nedá pridať jazyk ani konfigurácia. Lenivé slovníky musia ísť prvé; balík inštancie nesmie niesť veľké texty do úvodného bundlu (O nás a SEO len v slovníku jazyka).
 - **Hydratácia:** slovník sa načíta asynchrónne – bez `modulepreload` a čakania v initializeri by text preblikol alebo sa rozišiel s prerendrom.
 - **Zdieľané volumes:** dva clony bez vlastného `COMPOSE_PROJECT_NAME` = jedna databáza pre dve KD. Poistka v `entrypoint.sh`: DB si pamätá `KD_INSTANCE`, iný = odmietne štart. **Hotové 22. 12. 2026:** `backend/check_instance.sh`, vyskúšané v Dockeri.
+- **Dotazník KvK „Kedy som online“:** v EN sú možnosti hodiny v UTC, v SK/CZ časti dňa (miestny čas) – uložené kľúče sú rovnaké. Web so SK aj EN naraz by ich musel zjednotiť.
 - **Seed 1035 v novej inštancii** – bez `init_instance` by sa ukázalo vedenie 1035.
 - **Trvalé náklady:** každý nový text, Novinka a mesačná meta aktualizácia v troch jazykoch → viac času a tokenov na každú úlohu.
 - **Jeden kód, dve produkcie:** chyba v `main` zasiahne obe → nové KD nasadzovať s oneskorením.

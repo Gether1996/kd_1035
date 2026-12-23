@@ -152,7 +152,7 @@ class EventSerializer(serializers.ModelSerializer):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['icon'].choices = event_icons.choices()
+        self.fields['icon'].choices = event_icons.choices('sk' if 'sk' in site.langs() else 'en')
 
     def validate(self, attrs):
         # the model's own checks (twins, a cycle on an irregular event, {end}…) on a copy with the new values
@@ -231,7 +231,7 @@ def event_list(request):
             'events': rows,
             'icons': [
                 {'slug': slug, 'label': label, 'url': event_icons.icon_url(slug)}
-                for slug, label in event_icons.choices()
+                for slug, label in event_icons.choices('sk' if 'sk' in site.langs() else 'en')
                 if slug
             ],
             'guides': [

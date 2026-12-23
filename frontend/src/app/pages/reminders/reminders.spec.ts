@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 import { KingdomApi } from '../../core/api';
 import { ReminderEvent, ReminderSettings } from '../../core/reminders-api';
 import { monogram } from '../../shared/event-icon';
+import { en } from '../../core/i18n/en';
 import { EVENING_BEFORE } from './format';
 import { Reminders } from './reminders';
 
@@ -115,6 +116,13 @@ describe('Reminders on /pripomienky', () => {
     );
     expect(text(rows[1].querySelector('app-event-icon'))).toBe('SR');
     expect(text(el.querySelector('#mine-title .group__count'))).toBe('2');
+  });
+
+  it('no text with a placeholder left in it reaches the list', async () => {
+    const { fixture } = await render();
+    const page = fixture.componentInstance as unknown as { times(e: unknown): string; t: () => unknown };
+    page.t = () => en.reminders;
+    expect(page.times(event(1, { offsets: [EVENING_BEFORE, 180] }))).toBe('the day before at 18:00 CET/CEST · 3 h before');
   });
 
   it('an irregular event running now says so instead of "termín oznámime", like the calendar', async () => {

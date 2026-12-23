@@ -26,7 +26,7 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-23',
-    version: '1.77.3',
+    version: '1.77.4',
     sk: [
       'Prehľad účtu: tlačidlo „Obrázok na pochválenie“ spraví z celého účtu obrázok, ktorý rovno vložíš do chatu na Discorde alebo stiahneš.',
       'Prehľad účtu a Prehľad marchov: menej prázdneho miesta hore, marche v rovnomerných radoch, zlaté rámy commanderov a na širšej obrazovke bonusy armamentov hneď vidno.',
@@ -36,6 +36,7 @@ export const CHANGES: Change[] = [
       'Po výpadku signálu sa fórum načíta samo a návody pri ďalšej stránke. Rozpísané nové vlákno na fóre ostane a odpovede už neukazujú text zmazanej správy.',
       'Kalkulačka pasov berie jednotky aj ako „300K“ a pri prepnutí jazyka ostanú vyplnené čísla, filter Slovníka aj krok v Crystal Tech.',
       'Pripomienky: dva časy, ktoré vyjdú na tú istú minútu, pošle bot ako jednu správu a budík „o 1 minútu“ už funguje.',
+      'Mobil: na najužších displejoch sa dlhé názvy eventov nelámu uprostred slova.',
     ],
     cs: [
       'Přehled účtu: tlačítko „Obrázek na pochlubení“ udělá z celého účtu obrázek, který rovnou vložíš do chatu na Discordu nebo stáhneš.',
@@ -46,6 +47,7 @@ export const CHANGES: Change[] = [
       'Po výpadku signálu se fórum načte samo a návody při další stránce. Rozepsané nové vlákno na fóru zůstane a odpovědi už neukazují text smazané zprávy.',
       'Kalkulačka pasů bere jednotky i jako „300K“ a při přepnutí jazyka zůstanou vyplněná čísla, filtr Slovníku i krok v Crystal Tech.',
       'Připomínky: dva časy, které vyjdou na stejnou minutu, pošle bot jako jednu zprávu a budík „za 1 minutu“ už funguje.',
+      'Mobil: na nejužších displejích se dlouhé názvy eventů nelámou uprostřed slova.',
     ],
     en: [
       'Account overview: the button “Picture to show off” turns your whole account into a picture to paste into a Discord chat or download.',
@@ -56,6 +58,7 @@ export const CHANGES: Change[] = [
       'After a loss of signal the forum loads again on its own and the guides on the next page you open. A new forum thread you were writing stays, and replies no longer show the text of a deleted message.',
       'The passport calculator also takes troops as “300K”, and the glossary filter keeps its place in the address.',
       'Reminders: two times that fall on the same minute now come as one message, and an alarm “in 1 minute” works.',
+      'Times on the website now show their time zone, and the KvK sign-up asks when you are online in UTC.',
     ],
   },
   {

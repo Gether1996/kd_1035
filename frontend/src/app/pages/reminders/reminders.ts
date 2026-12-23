@@ -29,7 +29,7 @@ import { focusWhenLost } from '../../shared/keep-focus';
 import { fold } from '../../shared/search';
 import { EventDialog, RemindState } from '../calendar/event-dialog';
 import { Alarms } from './alarms';
-import { EVENING_BEFORE, duration, plural, repeatLabel } from './format';
+import { EVENING_BEFORE, duration, plural, reminderLabel, repeatLabel } from './format';
 import { pick } from '../../core/i18n/pick';
 
 type Filter = 'all' | 'regular' | 'irregular';
@@ -241,7 +241,7 @@ export class Reminders {
     const offsets = event.offsets ?? [];
     const before = offsets.filter((m) => m > 0).map((m) => duration(m, t));
     const parts = before.length ? [t.before.replace('{time}', before.join(' · '))] : [];
-    if (offsets.includes(EVENING_BEFORE)) parts.unshift(t.evening);
+    if (offsets.includes(EVENING_BEFORE)) parts.unshift(reminderLabel(EVENING_BEFORE, t));
     if (offsets.includes(0)) parts.push(t.atStart);
     return parts.join(' · ');
   }

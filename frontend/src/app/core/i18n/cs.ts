@@ -407,7 +407,7 @@ export const cs: Dict = {
     title: 'Fórum',
     intro: 'Společná místnost království. Založ vlákno nebo se přidej do diskuze.',
     anonymousTitle: 'Příspěvky jsou anonymní',
-    anonymousText: 'Nikdo, ani vedení, nevidí, kdo co napsal. U zprávy se neukládá tvůj účet – ve vlákně jsi jen Anonym 1, 2… Přihlášený hráč může přepínačem „Pod jménem“ napsat zprávu se svým jménem.',
+    anonymousText: 'Nikdo, ani vedení, nevidí, kdo co napsal. U zprávy se neukládá tvůj účet – ve vlákně jsi jen Anonym 1, 2… Schválený hráč může přepínačem „Pod jménem“ napsat zprávu se svým jménem.',
     anonymousShort: 'Standardně anonymně · zpráva jednou za 5 minut',
     pauseText: 'Mezi zprávami je 5 minut pauza. Hlídá ji jen cookie v tvém prohlížeči, ne tvůj účet – identitu neprozradí.',
     error: 'Fórum se nepodařilo načíst. Zkus to znovu za chvíli.',

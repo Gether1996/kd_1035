@@ -798,7 +798,7 @@ const cs: EvalTexts = {
 const en: EvalTexts = {
   eyebrow: 'Leadership',
   title: 'Evaluation',
-  intro: 'KvK acclaim estimate from the marches players set up. The variables come from the KVK Requirements spreadsheet and you can adjust them.',
+  intro: 'KvK acclaim estimate from the marches players set up. The variables start from another kingdom’s KvK results – adjust them to yours.',
   onlySuperuser: 'The evaluation is visible only to the superadmin, R4 and players the superadmin allows.',
   loadError: 'Could not load the data. Try again in a moment.',
   armoryError: 'The equipment catalog did not load – equipment is not counted right now.',
@@ -972,7 +972,7 @@ const en: EvalTexts = {
   sections: {
     acclaim: {
       title: 'Acclaim',
-      hint: 'Reference acclaim × power share × march count share × march quality (± a few percent). The shares follow a curve like the results of the last KvK – a small account earns much less than a straight line would suggest.',
+      hint: 'Reference acclaim × power share × march count share × march quality (± a few percent). The shares follow a curve like real KvK results – a small account earns much less than a straight line would suggest.',
       power: 'Reference power (M)',
       powerCurve: 'Power curve',
       marchCurve: 'March count curve',
@@ -1099,8 +1099,8 @@ const en: EvalTexts = {
     'acclaim.t4': 'A player with T4 ticked has a required acclaim lower by this many percent.',
     'power.expected': 'On: whoever has power for more marches than they set up is counted with as many marches as their power expects (table below) – only a player with reasonably low power gets less for missing marches. Missing ones show as “+N”.',
     'acclaim.power': 'The reference player’s power (when none is selected or they have no power entered). A player with the same power has a power share of 100%.',
-    'acclaim.powerCurve': 'Power share = (player’s power / reference power) to the power of this number. 1 = straight line, higher = a smaller account owes less and a bigger one more. 1.35 fits the results of the last KvK (Troy, August – September 2026).',
-    'acclaim.marchCurve': 'March count share = (marches / full count) to the power of this number. 1 = every march the same, lower = the first marches weigh more. 0.8 fits the results of the last KvK.',
+    'acclaim.powerCurve': 'Power share = (player’s power / reference power) to the power of this number. 1 = straight line, higher = a smaller account owes less and a bigger one more. 1.35 fits the results of one kingdom’s KvK (Troy, August – September 2026).',
+    'acclaim.marchCurve': 'March count share = (marches / full count) to the power of this number. 1 = every march the same, lower = the first marches weigh more. 0.8 fits the results of the same KvK.',
     'acclaim.qualityBand': 'Quality = the average march (equipment, armaments, pair, skills) compared to the reference one. Moves the acclaim up or down by at most this many %.',
     'power.table': 'The highest power the given number of marches can carry – the same for everyone with the same number of marches. Higher power expects more marches. Next to it is the acclaim of a T5 player with exactly this power and reference quality.',
     'power.excess': 'For every million power above the recommended power of the player’s marches (Rec. power column), this much extra acclaim – also above 105M with 5 marches, the same for every million their marches cannot carry. 100,000 = 1M acclaim per 10M extra. A player with no counted march has none. 0 = off.',
