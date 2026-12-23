@@ -78,7 +78,7 @@ export class DateDialog {
       : event.usual_time;
   });
   private readonly start = computed(() => toInstant(this.date(), this.time(), this.zone()));
-  /** "our time (CET)": which one it is on the picked day, for players of many countries */
+  /** "our time, CET": which one it is on the picked day, for players of many countries */
   private readonly ours = computed(() => this.t().zones.local + ourZone(this.i18n.locale(), this.start() ?? undefined));
   protected readonly zoneLabel = computed(() => (this.chosen()?.time_basis === 'utc' ? this.t().zones.utc : this.ours()));
   /** the same moment in the other time */

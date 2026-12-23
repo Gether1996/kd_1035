@@ -13,8 +13,8 @@ describe('the kingdom\'s time zone', () => {
   });
 
   it('names "our time" of the day it is about, in English only', () => {
-    expect(ourZone('en-GB', '2026-12-22T13:02:00Z')).toBe(' (CET)');
-    expect(ourZone('en-GB', '2027-07-01T13:02:00Z')).toBe(' (CEST)');
+    expect(ourZone('en-GB', '2026-12-22T13:02:00Z')).toBe(', CET');
+    expect(ourZone('en-GB', '2027-07-01T13:02:00Z')).toBe(', CEST');
     expect(ourZone('sk-SK', '2026-12-22T13:02:00Z')).toBe('');
   });
 

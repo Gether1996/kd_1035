@@ -159,7 +159,7 @@ export class EventEditor {
   );
   private readonly zone = computed(() => zoneOf(this.basis()));
   private readonly start = computed(() => toInstant(this.date(), this.time(), this.zone()));
-  /** " (CET)" – which "our time" it is on the picked day, for players of many countries */
+  /** ", CET" – which "our time" it is on the picked day, for players of many countries */
   protected readonly ourZone = computed(() => ourZone(this.i18n.locale(), this.start() ?? undefined));
   /** the same moment in the other time: "= UTC 18:00" or "= 02:00 náš čas" (with the day when it differs) */
   protected readonly other = computed(() => {

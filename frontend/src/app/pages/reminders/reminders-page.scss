@@ -125,6 +125,13 @@
   text-align: center;
   color: var(--text-dim);
 
+  // a visitor: "Prihlásiť"
+  a:not(.btn) {
+    color: var(--gold-300);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
   // without Discord: "Prepojiť s Discordom"
   .btn {
     margin-top: 20px;
