@@ -1311,6 +1311,15 @@ export const en: Dict = {
     validFrom: 'Effective from',
   },
   account: {
+    // the superadmin of a website that is just starting (23. 12. 2026)
+    setup: {
+      title: 'Still to set up',
+      hint: 'Only you can see this. Whatever is done disappears from here.',
+      webhook: 'Event messages do not reach the Discord channel. Fill in DISCORD_WEBHOOK_URL in .env on the server and run docker compose up -d.',
+      bot: 'Players get no private reminders. Fill in DISCORD_BOT_TOKEN in .env on the server, run docker compose up -d, then send yourself a test message in Reminders.',
+      links: 'The website has no link to Discord or Facebook, so new players have nowhere to write.',
+      addLinks: 'Add links',
+    },
     eyebrow: 'Player account',
     title: 'My account',
     loginTitle: 'Sign in',

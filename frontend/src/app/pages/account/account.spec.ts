@@ -54,6 +54,21 @@ describe('Account', () => {
     expect(privacyLink(el)?.textContent).toContain('Čo o tebe ukladáme');
   });
 
+  it('tells the superadmin what the website still misses', async () => {
+    const user = { discord_id: '1', name: 'Gether', avatar_url: '', ingame_name: 'Gether', power: 90, approved: true, terms_accepted: true, is_staff: true, is_superuser: true };
+    const el = await render({ login_enabled: true, user: { ...user, setup: ['bot', 'links'] } });
+    const items = Array.from(el.querySelectorAll('.setup li'), (li) => li.textContent ?? '');
+    expect(items).toHaveLength(2);
+    expect(items[0]).toContain('DISCORD_BOT_TOKEN');
+    expect(el.querySelector('.setup a')?.getAttribute('href')).toBe('/admin/kingdom/sociallink/');
+  });
+
+  it('has no setup list when everything is set', async () => {
+    const user = { discord_id: '1', name: 'Gether', avatar_url: '', ingame_name: 'Gether', power: 90, approved: true, terms_accepted: true, is_staff: true, is_superuser: true };
+    const el = await render({ login_enabled: true, user: { ...user, setup: [] } });
+    expect(el.querySelector('.setup')).toBeNull();
+  });
+
   it('signing in goes on in the player\'s language and clears the older notice', async () => {
     const go = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     const stay = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);

@@ -20,7 +20,7 @@ from django.utils import timezone
 from accounts.models import SentReminder
 
 from .backups import databases
-from .models import EventNotification
+from .models import EventNotification, KingdomEvent, SocialLink
 
 log = logging.getLogger(__name__)
 
@@ -162,6 +162,19 @@ def ops(now: datetime | None = None) -> dict:
         'backup_stale': backup_state(status, now)['state'] == 'old' or bool((status or {}).get('backup_error')),
         'failed': failed_notifications(now).count(),
     }
+
+
+def setup() -> list[str]:
+    """What a website that is just starting still misses, for the superadmin on /ucet – names only, never a value:
+    `webhook` (an event should post to the channel), `bot` (private reminders), `links` (no Discord nor Facebook)."""
+    missing = []
+    if not settings.DISCORD_WEBHOOK_URL and KingdomEvent.objects.filter(is_active=True, notify_discord=True).exists():
+        missing.append('webhook')
+    if not settings.DISCORD_BOT_TOKEN:
+        missing.append('bot')
+    if not SocialLink.objects.filter(is_active=True).exists():
+        missing.append('links')
+    return missing
 
 
 def overview(now: datetime | None = None) -> dict:

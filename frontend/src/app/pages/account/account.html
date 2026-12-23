@@ -21,6 +21,23 @@
     <p class="state">{{ a.disabled }}</p>
   } @else if (auth.user(); as user) {
     <div class="layout">
+      @if (user.setup?.length) {
+        <section class="card setup" aria-labelledby="account-setup">
+          <h2 class="card__title" id="account-setup">{{ a.setup.title }}</h2>
+          <p class="hint">{{ a.setup.hint }}</p>
+          <ul>
+            @for (item of user.setup; track item) {
+              <li>
+                {{ a.setup[item] }}
+                @if (item === 'links') {
+                  <!-- full navigation: the Django admin is not part of the Angular app -->
+                  <a href="/admin/kingdom/sociallink/">{{ a.setup.addLinks }}</a>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
       <section class="card profile" aria-labelledby="account-name">
         <img class="card__avatar" [src]="user.avatar_url" alt="" width="64" height="64" />
         <h2 class="card__title" id="account-name">{{ user.name }}</h2>

@@ -1306,6 +1306,15 @@ export const sk = {
     validFrom: 'Platné od',
   },
   account: {
+    // the superadmin of a website that is just starting (23. 12. 2026)
+    setup: {
+      title: 'Chýba nastaviť',
+      hint: 'Vidíš to len ty. Čo je hotové, odtiaľto zmizne.',
+      webhook: 'Správy o eventoch nechodia do kanála na Discorde. V .env na serveri vyplň DISCORD_WEBHOOK_URL a spusti docker compose up -d.',
+      bot: 'Hráčom nechodia súkromné pripomienky. V .env na serveri vyplň DISCORD_BOT_TOKEN, spusti docker compose up -d a potom si v Pripomienkach pošli skúšobnú správu.',
+      links: 'Na webe nie je odkaz na Discord ani Facebook, noví hráči nemajú kam napísať.',
+      addLinks: 'Pridať odkazy',
+    },
     eyebrow: 'Hráčsky účet',
     title: 'Môj účet',
     loginTitle: 'Prihlás sa',

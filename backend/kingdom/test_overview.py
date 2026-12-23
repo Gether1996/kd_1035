@@ -15,7 +15,7 @@ from django.utils import timezone
 from accounts.models import Player, SentReminder
 
 from . import overview
-from .models import EventNotification, KingdomEvent
+from .models import EventNotification, KingdomEvent, SocialLink
 
 Status = EventNotification.Status
 WORKER = 'kingdom.management.commands.run_worker'
@@ -334,12 +334,33 @@ class OpsInMeTests(TempStatusMixin, TestCase):
         Player.objects.filter(pk=waiting[3].pk).update(created_at=timezone.now() - timedelta(days=31))
         self.assertEqual(self.me()['pending_players'], 1)
 
+    def test_setup_names_what_is_missing(self):
+        self.client.force_login(self.player(is_superuser=True, is_staff=True).user)
+        session = self.client.session
+        session['kd_admin'] = f'discord:{ADMIN_ID}'
+        session.save()
+        KingdomEvent.objects.update(notify_discord=False)
+        SocialLink.objects.all().delete()
+        with override_settings(DISCORD_WEBHOOK_URL='', DISCORD_BOT_TOKEN=''):
+            # no event posts to the channel: no webhook is needed
+            self.assertEqual(self.me()['setup'], ['bot', 'links'])
+            KingdomEvent.objects.create(name_sk='Ruins', starts_at=timezone.now(), notify_discord=True)
+            SocialLink.objects.create(platform='facebook', url='https://example.com', is_active=False)
+            self.assertEqual(self.me()['setup'], ['webhook', 'bot', 'links'])
+        SocialLink.objects.update(is_active=True)
+        with override_settings(DISCORD_WEBHOOK_URL='https://discord.test/hook-secret', DISCORD_BOT_TOKEN='token-secret'):
+            answer = self.client.get('/api/auth/me/')
+        self.assertEqual(answer.json()['user']['setup'], [])
+        self.assertNotContains(answer, 'secret')
+
     def test_nobody_else_gets_ops(self):
         self.assertIsNone(self.me())  # anonymous
         self.assertNotIn('ops', self.client.get('/api/auth/me/').json())
         player = self.player(is_superuser=True)  # the flag in the database, but not a proven session
         self.client.force_login(player.user)
         self.assertNotIn('ops', self.me())
+        self.assertNotIn('setup', self.me())
         player.user.is_superuser = False
         player.user.save()
         self.assertNotIn('ops', self.me())
+        self.assertNotIn('setup', self.me())

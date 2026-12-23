@@ -1268,6 +1268,15 @@ export const cs: Dict = {
     validFrom: 'Platí od',
   },
   account: {
+    // the superadmin of a website that is just starting (23. 12. 2026)
+    setup: {
+      title: 'Chybí nastavit',
+      hint: 'Vidíš to jen ty. Co je hotové, odsud zmizí.',
+      webhook: 'Zprávy o eventech nechodí do kanálu na Discordu. V .env na serveru vyplň DISCORD_WEBHOOK_URL a spusť docker compose up -d.',
+      bot: 'Hráčům nechodí soukromé připomínky. V .env na serveru vyplň DISCORD_BOT_TOKEN, spusť docker compose up -d a potom si v Připomínkách pošli zkušební zprávu.',
+      links: 'Na webu není odkaz na Discord ani Facebook, noví hráči nemají kam napsat.',
+      addLinks: 'Přidat odkazy',
+    },
     eyebrow: 'Hráčský účet',
     title: 'Můj účet',
     loginTitle: 'Přihlas se',

@@ -349,6 +349,7 @@ def signed_in(request) -> dict | None:
         # the superadmin's red "!" (worker stopped, old backup, failed channel posts) – after the guard
         # (accounts/guard.py) is_superuser is the proven flag; nobody else gets the key
         data['ops'] = overview.ops()
+        data['setup'] = overview.setup()
         # players waiting for the approval, counted in the account menu – not the ones marked "Neaktívny" or registered
         # over a month ago (an old player whose approval was taken back is not a task)
         data['pending_players'] = Player.objects.filter(
