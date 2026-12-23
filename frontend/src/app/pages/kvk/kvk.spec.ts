@@ -669,18 +669,21 @@ describe('KvkForm', () => {
       form['setArmy']({ ...form['army'](), kind: 'cavalry', primary: 'Attila', secondary: 'Takeda Shingen' });
       form['budgets'].update((all) => ({ ...all, 'rally-1': 'to100' as const }));
       form['onlines'].update((all) => ({ ...all, 'rally-1': ['evenings' as const] }));
-      const send = async (there: KvkSignup) => {
+      const send = async (there: KvkSignup, ingame_name = 'Nelly') => {
         void form['save'](new Event('submit'));
         const put = http.expectOne((r) => r.method === 'PUT');
         expect(put.request.body.id).toBeNull();
         put.flush({ detail: 'moved' }, { status: 409, statusText: 'Conflict' });
         await flushAll(fixture);
-        http.expectOne('/api/kvk/').flush({ ...STATE, signups: [there] });
+        http.expectOne('/api/kvk/').flush({ ...STATE, ingame_name, signups: [there] });
         await flushAll(fixture);
       };
       await send({ ...SIGNUP, primary: 'Leonidas I' });
       expect(form['formError']()).toBe('moved');
       expect(form['signup']()).toBeFalsy();
+      // the name corrected before sending again: the server has the old one
+      await send(SIGNUP, 'Nely');
+      expect(form['formError']()).toBe('moved');
       await send(SIGNUP);
       expect(form['formError']()).toBeNull();
       expect(form['signup']()?.id).toBe(9);

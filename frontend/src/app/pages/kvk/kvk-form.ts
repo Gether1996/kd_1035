@@ -465,8 +465,9 @@ export class KvkForm {
       if (form.id !== null || !(error instanceof HttpErrorResponse) || error.status !== 409) throw error;
       const state = await this.api.loadState().catch(() => null);
       const there = state?.signups.find((s) => s.role === form.role && s.slot === form.slot);
-      const { id: _id, ingame_name: _name, ...sent } = form;
-      const same = there && (Object.keys(sent) as (keyof typeof sent)[]).every((k) => JSON.stringify(there[k]) === JSON.stringify(sent[k]));
+      const { id: _id, ingame_name: name, ...sent } = form;
+      // the name corrected before sending again was not saved (without Discord it is not changed here at all)
+      const same = there && (this.nameLocked() || state?.ingame_name === name) && (Object.keys(sent) as (keyof typeof sent)[]).every((k) => JSON.stringify(there[k]) === JSON.stringify(sent[k]));
       if (!same) throw error;
       return there;
     }
