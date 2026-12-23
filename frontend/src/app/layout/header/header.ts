@@ -16,6 +16,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { SiteUpdate } from '../../core/site-update';
 import { Auth } from '../../core/auth';
 import { ForumUnreadCount } from '../../core/forum-unread';
 import { I18n } from '../../core/i18n/i18n';
@@ -168,6 +169,8 @@ export class Header {
     }
   }
 
+  private readonly update = inject(SiteUpdate);
+
   protected toggle(): void {
     this.menuOpen.update((open) => !open);
   }
@@ -196,6 +199,7 @@ export class Header {
     } catch {
       // offline or a new build without the chunk: nothing opens, the button works again
       this.searchOpen.set(false);
+      this.update.partMissing();
     }
   }
 

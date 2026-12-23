@@ -1,7 +1,9 @@
 import { DOCUMENT, Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { NavigationError, NavigationStart, Router } from '@angular/router';
+import { GuardsCheckEnd, NavigationError, NavigationStart, Router } from '@angular/router';
+import { I18n } from './i18n/i18n';
 import { storageKey } from './storage';
+import { agreedToLeave } from './unsaved';
 
 /** the app shell of the deployed build (served with no-cache) – it names the current main-<hash>.js */
 const SHELL = '/index.csr.html';
@@ -28,8 +30,11 @@ export class SiteUpdate {
 
   private readonly doc = inject(DOCUMENT);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18n);
   private running: string | null = null;
   private last = 0;
+  /** the page being opened that the new build should show – once the page left let the visitor go (unsaved work) */
+  private fresh: string | null = null;
 
   constructor() {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
@@ -39,13 +44,15 @@ export class SiteUpdate {
     this.last = Date.now();
 
     this.router.events.subscribe((e) => {
-      if (e instanceof NavigationStart && e.navigationTrigger === 'imperative' && this.available()) {
+      if (e instanceof NavigationStart) {
         // a newer build: another page loads from the server instead of the old bundle; a query change on the same
         // page (guide search typed letter by letter, the commander finder) stays, nothing typed is lost
-        if (pathOf(e.url) !== pathOf(this.router.url)) this.go(e.url);
-      } else if (e instanceof NavigationStart) {
-        this.check();
-      } else if (e instanceof NavigationError && chunkMissing(e.error)) {
+        const other = pathOf(e.url) !== pathOf(this.router.url);
+        this.fresh = e.navigationTrigger === 'imperative' && this.available() && other ? e.url : null;
+        if (!this.available()) this.check();
+      } else if (e instanceof GuardsCheckEnd) {
+        if (this.fresh && e.shouldActivate) this.leave(() => this.go(e.url));
+      } else if (e instanceof NavigationError && chunkMissing(e.error) && !this.fresh) {
         this.afterMissingChunk(e.url);
       }
     });
@@ -73,7 +80,26 @@ export class SiteUpdate {
     }
   }
 
+  /** the bar's button – asks first when something is not saved */
   reload(): void {
+    // the forms answer the same question as when the tab closes; asked here, because Safari on iPhone never does
+    const unsaved = !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+    if (!unsaved || confirm(this.i18n.t().leaveUnsaved)) this.leave(() => this.restart());
+  }
+
+  /** a lazy part of the page (search, a dialog) did not load: after a deploy the bar says why at once */
+  partMissing(): void {
+    this.dismissed.set(false);
+    void this.check(true);
+  }
+
+  /** a full load the visitor agreed to: the browser does not ask about unsaved work once more */
+  private leave(load: () => void): void {
+    agreedToLeave();
+    load();
+  }
+
+  protected restart(): void {
     location.reload();
   }
 

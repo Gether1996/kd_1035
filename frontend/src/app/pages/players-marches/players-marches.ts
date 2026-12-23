@@ -16,6 +16,7 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { SiteUpdate } from '../../core/site-update';
 import { MarchNotices } from '../../shared/march-notices';
 import { Auth } from '../../core/auth';
 import { I18n } from '../../core/i18n/i18n';
@@ -64,6 +65,7 @@ export class PlayersMarches {
   readonly hrac = input<string>();
 
   protected readonly i18n = inject(I18n);
+  private readonly update = inject(SiteUpdate);
   private readonly router = inject(Router);
   /** the player's marches with their equipment and armaments – "Moje marche" merged into it (Gether 12. 10. 2026) */
   protected readonly account = computed(() => this.tab() === 'ucet' && !this.hrac());
@@ -224,6 +226,7 @@ export class PlayersMarches {
     } catch {
       // offline, a new build without the chunk or the tab left meanwhile: the button works again
       this.comparing = false;
+      this.update.partMissing();
     }
   }
 

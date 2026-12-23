@@ -4,6 +4,24 @@ import { I18n } from './i18n/i18n';
 
 const path = (url: string) => url.split(/[?#]/)[0];
 
+/** until when the visitor's "yes, drop it" counts: the full load right after it does not ask once more */
+let agreed = 0;
+export const agreedToLeave = (now = Date.now()) => void (agreed = now + 5000);
+
+function ask(e: BeforeUnloadEvent): void {
+  if (Date.now() < agreed) return;
+  e.preventDefault();
+  // older Safari asks only with this set
+  e.returnValue = true;
+}
+
+/** closing or reloading the tab asks in the browser's own words; the returned function ends it */
+export function askBeforeUnload(): () => void {
+  const listener = (e: BeforeUnloadEvent) => ask(e);
+  addEventListener('beforeunload', listener);
+  return () => removeEventListener('beforeunload', listener);
+}
+
 /**
  * What is typed on the page and not saved yet: a form registers its `dirty`, then leaving the page (the route's guard
  * below), switching a tab of the page and closing the browser tab ask first.
@@ -21,13 +39,7 @@ export class UnsavedWork {
     // cache). The browser asks in its own words.
     effect((onCleanup) => {
       if (!dirty()) return;
-      const ask = (e: BeforeUnloadEvent) => {
-        e.preventDefault();
-        // older Safari asks only with this set
-        e.returnValue = true;
-      };
-      addEventListener('beforeunload', ask);
-      onCleanup(() => removeEventListener('beforeunload', ask));
+      onCleanup(askBeforeUnload());
     });
   }
 

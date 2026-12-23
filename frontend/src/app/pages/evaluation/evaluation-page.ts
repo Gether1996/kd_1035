@@ -21,6 +21,7 @@ import { monthStyle } from '../../core/i18n/dates';
 import { KINGDOM_ZONE, zoneName } from '../../core/kingdom-zone';
 import { MarchCommander, marchCommandersUrl } from '../../core/marches-api';
 import { Seo } from '../../core/seo';
+import { askBeforeUnload } from '../../core/unsaved';
 import { PageHeader } from '../../shared/page-header';
 import { PendingApproval } from '../../shared/pending-approval';
 import { reloadOnReturn } from '../../shared/reload-on-return';
@@ -330,13 +331,7 @@ export class EvaluationPage {
       effect(
         (onCleanup) => {
           if (!this.dirty()) return;
-          const ask = (e: BeforeUnloadEvent) => {
-            e.preventDefault();
-            // older Safari asks only with this set
-            e.returnValue = true;
-          };
-          addEventListener('beforeunload', ask);
-          onCleanup(() => removeEventListener('beforeunload', ask));
+          onCleanup(askBeforeUnload());
         },
         { injector },
       );

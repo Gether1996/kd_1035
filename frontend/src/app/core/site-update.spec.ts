@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SiteUpdate } from './site-update';
+import { agreedToLeave, askBeforeUnload } from './unsaved';
 
 function setup(running: string | null, deployed: string) {
   document.querySelectorAll('script[data-test]').forEach((s) => s.remove());
@@ -20,7 +22,10 @@ function setup(running: string | null, deployed: string) {
 }
 
 describe('SiteUpdate', () => {
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    agreedToLeave(0); // the page would be gone
+  });
 
   it('notices a newer deployed build', async () => {
     const { update, fetch } = setup('main-OLD123.js', 'main-NEW456.js');
@@ -55,6 +60,49 @@ describe('SiteUpdate', () => {
     expect(go).not.toHaveBeenCalled();
     await router.navigateByUrl('/kalendar');
     expect(go).toHaveBeenCalledWith('/kalendar');
+  });
+
+  it('a page the visitor stays on (unsaved work) is not left for the new build', async () => {
+    const { update } = setup('main-OLD123.js', 'main-NEW456.js');
+    const router = TestBed.inject(Router);
+    let leave = false;
+    router.resetConfig([{ path: 'marche', children: [], canDeactivate: [() => leave] }, { path: '**', children: [] }]);
+    await RouterTestingHarness.create('/marche');
+    await update.check(true);
+    const go = vi.spyOn(update as unknown as { go(url: string): void }, 'go').mockImplementation(() => {});
+    await router.navigateByUrl('/kalendar');
+    expect(go).not.toHaveBeenCalled();
+    leave = true;
+    await router.navigateByUrl('/kalendar');
+    expect(go).toHaveBeenCalledWith('/kalendar');
+  });
+
+  it('the button of the bar asks once when something is not saved', async () => {
+    const { update } = setup('main-OLD123.js', 'main-NEW456.js');
+    const restart = vi.spyOn(update as unknown as { restart(): void }, 'restart').mockImplementation(() => {});
+    const sure = vi.spyOn(globalThis, 'confirm').mockReturnValue(false);
+    const saved = askBeforeUnload();
+    const asks = () => !dispatchEvent(new Event('beforeunload', { cancelable: true }));
+    expect(asks()).toBe(true);
+    update.reload();
+    expect(restart).not.toHaveBeenCalled();
+    sure.mockReturnValue(true);
+    update.reload();
+    expect(restart).toHaveBeenCalledTimes(1);
+    // the page goes: the browser's own question does not come
+    expect(asks()).toBe(false);
+    saved();
+    sure.mockClear();
+    update.reload();
+    expect([sure.mock.calls.length, restart.mock.calls.length]).toEqual([0, 2]);
+  });
+
+  it('a part of the page a deploy removed brings the bar back', async () => {
+    const { update } = setup('main-OLD123.js', 'main-NEW456.js');
+    update.dismissed.set(true);
+    update.partMissing();
+    await vi.waitFor(() => expect(update.available()).toBe(true));
+    expect(update.dismissed()).toBe(false);
   });
 });
 

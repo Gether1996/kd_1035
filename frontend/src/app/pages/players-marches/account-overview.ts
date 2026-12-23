@@ -14,6 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SiteUpdate } from '../../core/site-update';
 import {
   ArmoryApi,
   ArmoryIndex,
@@ -77,6 +78,7 @@ export class AccountOverview {
   protected readonly i18n = inject(I18n);
   protected readonly t = computed(() => this.i18n.t().playersMarches.account);
   protected readonly m = computed(() => this.i18n.t().marches);
+  private readonly update = inject(SiteUpdate);
   private readonly armory = inject(ArmoryApi);
   protected readonly index = this.armory.index;
   protected readonly short = shortGameNumber;
@@ -185,6 +187,7 @@ export class AccountOverview {
     } catch {
       // offline or a new build without the chunk: the button works again
       this.pictureOpen.set(false);
+      this.update.partMissing();
     }
   }
 

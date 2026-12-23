@@ -26,7 +26,7 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-23',
-    version: '1.78.2',
+    version: '1.78.3',
     sk: [
       'Marche hráčov: „Porovnať s mojím“ ukáže march iného hráča vedľa tvojho – commanderov, výbavu, inscriptions aj bonusy, zhodné riadky sú stlmené.',
       'Prehľad účtu: tlačidlo „Obrázok na pochválenie“ spraví z celého účtu obrázok, ktorý rovno vložíš do chatu na Discorde alebo stiahneš.',
@@ -45,6 +45,9 @@ export const CHANGES: Change[] = [
       'Môj účet hovorí presne, kto vidí tvoju power: vedenie a po zverejnení požadovaného acclaimu všetci schválení hráči.',
       'Priestupky, Vyhodnocovanie a Sieň slávy ponúknu neprihlásenému hráčovi prihlásenie a vrátia ho späť na stránku.',
       'Kalendár a eventy v návodoch sa v otvorenej karte samy posunú na nový deň aj mesiac a pri starších marchoch, prihláškach a správach na fóre vidíš aj rok.',
+      'Hľadanie na webe nájde aj migráciu, vedenie a Discord – stačí napísať „pasy“ alebo „vedenie“.',
+      'Keď ti bot nemôže napísať, lebo nie si na našom Discorde, web to povie – a pri výpadku Discordu sa správy nestratia.',
+      'Keď web práve dostáva novú verziu, otvorená stránka chvíľu počká a načíta sa sama. Rozpísaný formulár na iPhone ostane, keď odchod zrušíš.',
     ],
     cs: [
       'Marche hráčů: „Porovnat s mým“ ukáže march jiného hráče vedle tvého – commandery, výbavu, inscriptions i bonusy, shodné řádky jsou ztlumené.',
@@ -64,6 +67,9 @@ export const CHANGES: Change[] = [
       'Můj účet říká přesně, kdo vidí tvou power: vedení a po zveřejnění požadovaného acclaimu všichni schválení hráči.',
       'Přestupky, Vyhodnocování a Síň slávy nabídnou nepřihlášenému hráči přihlášení a vrátí ho zpět na stránku.',
       'Kalendář a eventy v návodech se v otevřené kartě samy posunou na nový den i měsíc a u starších marchů, přihlášek a zpráv na fóru vidíš i rok.',
+      'Hledání na webu najde i migraci, vedení a Discord – stačí napsat „pasy“ nebo „vedení“.',
+      'Když ti bot nemůže napsat, protože nejsi na našem Discordu, web to řekne – a při výpadku Discordu se zprávy neztratí.',
+      'Když web právě dostává novou verzi, otevřená stránka chvíli počká a načte se sama. Rozepsaný formulář na iPhonu zůstane, když odchod zrušíš.',
     ],
     en: [
       'Players’ marches: “Compare with mine” shows another player’s march next to yours – commanders, equipment, inscriptions and bonuses, with equal rows dimmed.',
@@ -83,6 +89,9 @@ export const CHANGES: Change[] = [
       'My account says exactly who sees your power: the leadership and, once the required acclaim is published, all approved players.',
       'Violations, Evaluation and the Hall of Fame let a signed-out player sign in and bring them back to the page.',
       'The calendar and the events in guides move on to the new day and month by themselves in an open tab, and older marches, sign-ups and forum messages show their year.',
+      'The site search also finds migration, the leadership and Discord – just type “passport” or “leader”.',
+      'When the bot cannot write to you because you are not on our Discord, the website says so – and messages are not lost when Discord is down.',
+      'While the website is getting a new version, an open page waits a moment and loads by itself. A half-filled form on an iPhone stays when you cancel leaving.',
     ],
   },
   {

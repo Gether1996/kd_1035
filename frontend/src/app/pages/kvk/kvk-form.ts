@@ -38,6 +38,7 @@ import {
   surveyMissing,
 } from '../../core/kvk-api';
 import { MarchChange, MarchCommander, MarchesApi, marchCommandersUrl } from '../../core/marches-api';
+import { askBeforeUnload } from '../../core/unsaved';
 import { Icon } from '../../shared/icon';
 import { KeepFocus, focusWhenLost } from '../../shared/keep-focus';
 import { MarchBuild } from '../../shared/march-build';
@@ -234,13 +235,7 @@ export class KvkForm {
       effect(
         (onCleanup) => {
           if (!this.dirty()) return;
-          const ask = (e: BeforeUnloadEvent) => {
-            e.preventDefault();
-            // older Safari asks only with this set
-            e.returnValue = true;
-          };
-          addEventListener('beforeunload', ask);
-          onCleanup(() => removeEventListener('beforeunload', ask));
+          onCleanup(askBeforeUnload());
         },
         { injector: this.injector },
       );

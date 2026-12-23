@@ -10,6 +10,7 @@ import {
   withViewTransitions,
 } from '@angular/router';
 import { routes } from './app.routes';
+import { apiRetry } from './core/api-retry';
 import { I18n } from './core/i18n/i18n';
 import { sessionWatch } from './core/session-watch';
 
@@ -24,7 +25,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(
       withFetch(),
       withXsrfConfiguration({ cookieName: 'csrftoken', headerName: 'X-CSRFToken' }),
-      withInterceptors([sessionWatch]),
+      withInterceptors([sessionWatch, apiRetry]),
     ),
     provideClientHydration(withEventReplay()),
     provideRouter(
