@@ -46,7 +46,7 @@
           (submit)="saveProfile($event, nameInput, powerInput, vipInput, kpInput, acclaimInput)"
         >
           <div class="panels">
-            <div id="meno" class="panel ingame" [class.is-required]="auth.needsName()">
+            <div id="meno" class="panel ingame" [class.panel--wide]="langs.length === 1" [class.is-required]="auth.needsName()">
               @if (auth.needsName()) {
                 <p class="ingame__ask" role="status"><span class="ingame__mark" aria-hidden="true">!</span>{{ a.ingame.required }}</p>
               }
@@ -247,7 +247,7 @@
               }
             </div>
             @if (confirming()) {
-              <p class="hint" id="delete-hint">{{ a.confirmText }}</p>
+              <p class="hint" id="delete-hint">{{ user.local ? a.confirmTextLocal : a.confirmText }}</p>
             }
           }
         </div>

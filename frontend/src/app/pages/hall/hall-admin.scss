@@ -103,7 +103,18 @@
   gap: 8px;
 
   &.has-count {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 6.5em;
+    grid-template-columns: minmax(0, 1fr) 6.5em;
+
+    // a phone: the player on a row of their own, or the select shows three letters of a name
+    @media (max-width: 559px) {
+      > :first-child {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (min-width: 560px) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 6.5em;
+    }
   }
 
   .field {

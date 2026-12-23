@@ -89,6 +89,8 @@ export class HallPage {
 
   protected readonly i18n = inject(I18n);
   protected readonly auth = inject(Auth);
+  /** a visitor signs in and comes back here */
+  protected readonly login = computed(() => this.auth.accountLink());
   protected readonly t = this.i18n.t;
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);

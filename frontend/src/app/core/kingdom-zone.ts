@@ -8,6 +8,13 @@ export const KINGDOM_ZONE = INSTANCE.timeZone;
 export const zoneName = (locale: string): { timeZoneName?: 'short' } =>
   locale.startsWith('en') ? { timeZoneName: 'short' } : {};
 
+/** " (CET)" after "our time" on English websites – '' in Slovak and Czech */
+export const ourZone = (locale: string, at: Date | string = new Date()): string => {
+  if (!locale.startsWith('en')) return '';
+  const parts = new Intl.DateTimeFormat(locale, { timeZone: KINGDOM_ZONE, timeZoneName: 'short' }).formatToParts(new Date(at));
+  return ` (${parts.find((p) => p.type === 'timeZoneName')?.value})`;
+};
+
 const DAY = new Intl.DateTimeFormat('en-CA', { timeZone: KINGDOM_ZONE });
 
 /** the day of a moment on the kingdom's calendar, YYYY-MM-DD */

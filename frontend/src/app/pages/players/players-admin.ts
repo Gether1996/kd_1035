@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, output, signal, untracked } from '@angular/core';
 import { gone } from '../../core/gone';
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
@@ -235,6 +235,9 @@ type KvkFilter = 'all' | 'any' | 'rally' | 'garrison' | 'none';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PlayersAdmin {
+  /** somebody was approved, put aside or deleted – the account menu counts the waiting ones again */
+  readonly waitingChanged = output<void>();
+
   private readonly api = inject(KvkApi);
   protected readonly i18n = inject(I18n);
   protected readonly t = computed(() => PLAYERS_TEXTS[this.i18n.lang()]);
@@ -414,6 +417,8 @@ export class PlayersAdmin {
     try {
       await this.api.setPlayer(player.id, { [flag]: value });
       this.players.update((list) => list.map((p) => (p.id === player.id ? { ...p, [flag]: value } : p)));
+      // the number of the waiting ones in the account menu
+      if (flag === 'approved' || flag === 'inactive') this.waitingChanged.emit();
     } catch {
       this.failed.set(true);
       box.checked = !value; // the switch goes back
@@ -444,6 +449,7 @@ export class PlayersAdmin {
     await this.act(async () => {
       await gone(this.api.deleteLocal(player.id));
       this.players.update((list) => list.filter((p) => p.id !== player.id));
+      this.waitingChanged.emit();
       this.deleting.set(null);
     });
   }

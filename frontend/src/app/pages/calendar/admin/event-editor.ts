@@ -30,6 +30,7 @@ import { UnsavedWork } from '../../../core/unsaved';
 import { Icon } from '../../../shared/icon';
 import { gone } from '../../../core/gone';
 import { EVENING_BEFORE, leadOrder, plural, reminderLabel } from '../../reminders/format';
+import { ourZone } from '../../../core/kingdom-zone';
 import { KINGDOM_ZONE, toInstant, wallClock, zoneOf } from './zone';
 import { pick } from '../../../core/i18n/pick';
 
@@ -158,6 +159,8 @@ export class EventEditor {
   );
   private readonly zone = computed(() => zoneOf(this.basis()));
   private readonly start = computed(() => toInstant(this.date(), this.time(), this.zone()));
+  /** " (CET)" – which "our time" it is on the picked day, for players of many countries */
+  protected readonly ourZone = computed(() => ourZone(this.i18n.locale(), this.start() ?? undefined));
   /** the same moment in the other time: "= UTC 18:00" or "= 02:00 náš čas" (with the day when it differs) */
   protected readonly other = computed(() => {
     const start = this.start();
@@ -169,7 +172,7 @@ export class EventEditor {
       shown.date === this.date()
         ? ''
         : `${dayMonthOfIso(shown.date, this.i18n.locale())} `;
-    const time = local ? `UTC ${day}${shown.time}` : `${day}${shown.time} ${t.zones.local}`;
+    const time = local ? `UTC ${day}${shown.time}` : `${day}${shown.time} ${t.zones.local}${this.ourZone()}`;
     return t.other.replace('{time}', time);
   });
   protected readonly duration = computed(() =>

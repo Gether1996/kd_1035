@@ -124,6 +124,7 @@ export const en: Dict = {
     forum: 'Forum',
     hall: 'Hall of Fame',
     unread: 'new messages',
+    waiting: 'waiting for approval',
     accountMenu: 'Player pages',
     // the in-game name is missing: the red "!" in the header (screen readers) and the menu item to set it
     nameMissing: 'Your in-game name is missing',
@@ -531,7 +532,7 @@ export const en: Dict = {
       // Hall of Legends: the hall as it is now into an archive
       archive: {
         title: 'Archive – Hall of Legends',
-        hint: 'Saves the current names, counts and reasons of the chosen categories. Later changes to the hall do not change the archive.',
+        hint: 'Saves the current names and counts of the chosen categories. Later changes to the hall do not change the archive.',
         label: 'Title',
         labelPlaceholder: 'e.g. KvK 3 or Week 44',
         categories: 'Categories',
@@ -641,7 +642,7 @@ export const en: Dict = {
       empty: 'You have no marches yet – add one in March overview.',
       error: 'Could not load the marches. Try again in a moment.',
     },
-    empty: 'Nobody shares them with everyone yet.',
+    empty: 'Nobody shares their marches with everyone yet. Be the first: March overview → “Who sees my marches”.',
     noMatch: 'No such player here.',
     you: 'You',
     compare: 'Compare with mine',
@@ -1328,6 +1329,7 @@ export const en: Dict = {
     delete: 'Delete account',
     confirmDelete: 'Really delete?',
     confirmText: 'We delete your account on the website along with your in-game name and reminders. Your Discord account stays.',
+    confirmTextLocal: 'We delete your account on the website along with your in-game name and password.',
     cancel: 'Cancel',
     deleted: 'The account was deleted.',
     actionError: 'That did not work. Try again.',
@@ -1373,7 +1375,7 @@ export const en: Dict = {
     // the game's numbers for the account overview on /marche
     stats: {
       title: 'Game data',
-      hint: 'The leadership also sees your power for KvK, the other numbers are visible only to you.',
+      hint: 'The leadership sees your power, and so do all approved players once the required acclaim is published. The other numbers are visible only to you.',
       powerHint: 'In millions or as in the game',
       powerLocked: 'Power is locked right now – only the leadership can change it.',
       kpHint: 'In billions (8.8) or 8.8B',
@@ -1535,7 +1537,7 @@ export const en: Dict = {
       hint: 'Goes to the Discord channel for all players, not privately.',
       webhookOff: 'The channel webhook is not set up (DISCORD_WEBHOOK_URL) – nothing will be sent.',
       mine: 'Channel announcements',
-      mineEmpty: 'No event posts to the channel yet. Pick an event on the right and choose times.',
+      mineEmpty: 'No event posts to the channel yet. Pick an event from the list of all events and choose times.',
       everyone: 'Mention @everyone',
       everyoneHint: 'The message notifies everyone on the server.',
       // "send me a preview": the next channel message as a private DM (the reasons = PreviewResult)

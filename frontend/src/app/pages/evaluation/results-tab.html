@@ -92,7 +92,7 @@
     }
   </p>
   <span class="ev-publish__actions">
-    <button type="button" class="pill-btn ev-small" [disabled]="dirty() || !armory()" [attr.aria-disabled]="publishing() || null" (click)="publish.emit()">
+    <button type="button" class="pill-btn ev-small" [disabled]="dirty() || !armory() || (nobody() && !publishedAt())" [attr.aria-disabled]="publishing() || null" (click)="publish.emit()">
       <svg appIcon="send"></svg> {{ publishing() ? x.publish.busy : x.publish.button }}
     </button>
     <app-eval-tip [text]="tip('results.publish')" [label]="tipLabel(x.publish.button)" />
@@ -101,7 +101,7 @@
 
 @if (!usePower()) {
   <p class="ev-note ev-note--gold">{{ x.powerOff }}</p>
-} @else if (noPower()) {
+} @else if (noPower() && !nobody()) {
   <p class="ev-note">{{ x.noPower }}</p>
 }
 @if (dirty()) {
@@ -350,7 +350,14 @@
         }
       } @empty {
         <tr>
-          <td colspan="11" class="ev-empty">{{ x.empty }}</td>
+          <td colspan="11" class="ev-empty">
+            @if (nobody() && show() === 'marches' && !search()) {
+              {{ x.nobody }}
+              <button type="button" class="pill-btn pill-btn--quiet ev-small" (click)="show.set('approved')">{{ x.showApproved }}</button>
+            } @else {
+              {{ x.empty }}
+            }
+          </td>
         </tr>
       }
     </tbody>

@@ -205,7 +205,7 @@ export const VIOLATION_TEXTS = {
       day: 'Date',
       reason: 'Reason',
       reasonPlaceholder: 'E.g. overshot MGE by 500,000 points',
-      preview: 'This will be {level}',
+      preview: 'Next: {level}',
       submit: 'Add violation',
       added: 'Violation added.',
       invalid: 'Choose a player, a date (at most {n} days ago, not in the future) and write a reason.',

@@ -13,7 +13,7 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ArmoryApi } from '../../core/armory';
 import { Auth } from '../../core/auth';
 import { I18n } from '../../core/i18n/i18n';
@@ -22,6 +22,7 @@ import { KINGDOM_ZONE, zoneName } from '../../core/kingdom-zone';
 import { MarchCommander, marchCommandersUrl } from '../../core/marches-api';
 import { Seo } from '../../core/seo';
 import { PageHeader } from '../../shared/page-header';
+import { PendingApproval } from '../../shared/pending-approval';
 import { reloadOnReturn } from '../../shared/reload-on-return';
 import { EvalEquipmentTab } from './equipment-tab';
 import { EvaluationApi, EvaluationData, RecordChange } from './evaluation-api';
@@ -58,7 +59,7 @@ const TABS: Tab[] = ['settings', 'results', 'overview', 'equipment'];
  */
 @Component({
   selector: 'app-evaluation-page',
-  imports: [PageHeader, EvalSettingsTab, EvalResultsTab, EvalOverviewTab, EvalEquipmentTab],
+  imports: [RouterLink, PageHeader, PendingApproval, EvalSettingsTab, EvalResultsTab, EvalOverviewTab, EvalEquipmentTab],
   template: `
     @let x = texts();
     <app-page-header [crumbs]="crumbs()" [eyebrow]="x.eyebrow" [title]="x.title" [intro]="intro()" />
@@ -66,8 +67,10 @@ const TABS: Tab[] = ['settings', 'results', 'overview', 'equipment'];
     <div class="container content is-evaluation">
       @if (!auth.ready()) {
         <div class="placeholder" aria-hidden="true"></div>
+      } @else if (!auth.user()) {
+        <p class="state">{{ x.onlySuperuser }} <a [routerLink]="login().path" [queryParams]="login().query">{{ t().nav.login }}</a></p>
       } @else if (!allowed()) {
-        <p class="state">{{ x.onlySuperuser }}</p>
+        <app-pending-approval />
       } @else {
         @if (tabs().length > 1) {
           <div class="segmented ev-tabs" role="group" [attr.aria-label]="x.title">
@@ -169,6 +172,9 @@ const TABS: Tab[] = ['settings', 'results', 'overview', 'equipment'];
 export class EvaluationPage {
   protected readonly i18n = inject(I18n);
   protected readonly auth = inject(Auth);
+  protected readonly t = this.i18n.t;
+  /** a visitor signs in and comes back here */
+  protected readonly login = computed(() => this.auth.accountLink());
   protected readonly armory = inject(ArmoryApi);
   private readonly api = inject(EvaluationApi);
   private readonly router = inject(Router);
@@ -245,7 +251,7 @@ export class EvaluationPage {
   protected readonly equipment = this.api.equipment(() => this.canEquipment() && this.tab() === 'equipment');
   protected readonly intro = computed(() => {
     const x = this.texts();
-    if (this.canEdit() || !this.allowed()) return x.intro;
+    if (this.canEdit()) return x.intro;
     return this.tab() === 'equipment' ? x.introEquipment : x.introOverview;
   });
 

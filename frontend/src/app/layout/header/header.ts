@@ -88,7 +88,7 @@ export class Header {
   });
 
   /** the signed-in player's pages: the account menu (desktop) and the mobile menu */
-  protected readonly accountItems = computed<{ label: string; link: string; icon: IconName; badge?: number }[]>(() => {
+  protected readonly accountItems = computed<{ label: string; link: string; icon: IconName; badge?: number; badgeLabel?: string }[]>(() => {
     const t = this.i18n.t().nav;
     return [
       { label: t.account, link: this.i18n.path('account'), icon: 'users' },
@@ -98,7 +98,7 @@ export class Header {
       ...(this.auth.user()?.local ? [] : [{ label: t.reminders, link: this.i18n.path('reminders'), icon: 'bell' as const }]),
       { label: t.kvk, link: this.i18n.path('kvk'), icon: 'swords' },
       // the anonymous forum – every signed-in player (Gether 25. 10. 2026); the address works without signing in too
-      { label: t.forum, link: this.i18n.path('forum'), icon: 'messages-square', badge: this.forumUnread.count() },
+      { label: t.forum, link: this.i18n.path('forum'), icon: 'messages-square', badge: this.forumUnread.count(), badgeLabel: t.unread },
       // the KvK evaluation – the superadmin and the players let in (Gether 13. 10. 2026)
       ...(this.auth.canEvaluate()
         ? [{ label: t.evaluation, link: this.i18n.path('evaluation'), icon: 'scale' as const }]
@@ -109,7 +109,17 @@ export class Header {
         ? [{ label: t.violations, link: this.i18n.path('violations'), icon: 'flag' as const }]
         : []),
       // the superadmin's list of players (Gether 20. 10. 2026)
-      ...(this.auth.user()?.is_superuser ? [{ label: t.players, link: this.i18n.path('players'), icon: 'crown' as const }] : []),
+      ...(this.auth.user()?.is_superuser
+        ? [
+            {
+              label: t.players,
+              link: this.i18n.path('players'),
+              icon: 'crown' as const,
+              badge: this.auth.user()?.pending_players,
+              badgeLabel: t.waiting,
+            },
+          ]
+        : []),
       // the look of the website (Gether 21. 12. 2026)
       ...(this.auth.user()?.is_superuser ? [{ label: t.design, link: this.i18n.path('design'), icon: 'palette' as const }] : []),
     ];

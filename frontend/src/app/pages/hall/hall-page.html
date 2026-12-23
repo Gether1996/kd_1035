@@ -19,7 +19,7 @@
   } @else if (!auth.user()) {
     <p class="state">
       {{ h.loginText }}
-      <a [routerLink]="i18n.path('account')">{{ t().account.login }}</a>
+      <a [routerLink]="login().path" [queryParams]="login().query">{{ t().nav.login }}</a>
     </p>
   } @else if (!allowed()) {
     <app-pending-approval />

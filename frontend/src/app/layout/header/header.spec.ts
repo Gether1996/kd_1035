@@ -229,6 +229,17 @@ describe('Header account slot', () => {
     expect(alerts('.drawer__page.is-alert').map(([href]) => href)).toEqual(['/kvk']);
   });
 
+  it('counts the players waiting for the approval next to "Hráči", for the superadmin', async () => {
+    await answer({
+      login_enabled: true,
+      user: { discord_id: '1', name: 'Gether', avatar_url: '', ingame_name: 'Gether', power: 90, approved: true, terms_accepted: true, is_staff: true, is_superuser: true, pending_players: 2 },
+    });
+    for (const item of ['.account__dropdown a[href="/hraci"]', '.drawer__page[href="/hraci"]'].map((s) => el().querySelector(s))) {
+      expect(item?.querySelector('.count-badge')?.textContent).toBe('2');
+      expect(item?.querySelector('.sr-only')?.textContent).toBe('(čakajú na schválenie: 2)');
+    }
+  });
+
   it('sends the superadmin to the admin when the operations need a look (3. 11. 2026)', async () => {
     const ops = { worker_stale: true, backup_stale: false, failed: 0 };
     await answer({

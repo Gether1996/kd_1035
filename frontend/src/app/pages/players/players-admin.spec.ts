@@ -41,6 +41,21 @@ describe('PlayersAdmin – the power lock and players without Discord', () => {
     expect(el.querySelector('.is-error')).not.toBeNull();
   });
 
+  it('says when the number of the waiting players changed, not for the other switches', async () => {
+    const { http, fixture, el } = await open();
+    let changed = 0;
+    fixture.componentInstance.waitingChanged.subscribe(() => changed++);
+    const flip = async (n: number) => {
+      el.querySelectorAll<HTMLInputElement>('.reviewer .switch')[n].click();
+      http.expectOne((r) => r.method !== 'GET').flush({});
+      await settle(fixture);
+    };
+    await flip(1); // R4
+    expect(changed).toBe(0);
+    await flip(0); // approved
+    expect(changed).toBe(1);
+  });
+
   it('gives a code for a new password and deletes a waiting player on the second click', async () => {
     const { http, fixture, el } = await open();
     el.querySelector<HTMLButtonElement>('.reviewer__local .pill-btn')!.click();

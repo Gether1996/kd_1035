@@ -121,6 +121,7 @@ export const cs: Dict = {
     forum: 'Fórum',
     hall: 'Síň slávy',
     unread: 'nové zprávy',
+    waiting: 'čekají na schválení',
     accountMenu: 'Stránky hráče',
     nameMissing: 'Chybí ti jméno ve hře',
     setName: 'Doplň jméno ve hře',
@@ -506,7 +507,7 @@ export const cs: Dict = {
       },
       archive: {
         title: 'Archiv – Síň legend',
-        hint: 'Uloží současná jména, počty a důvody vybraných kategorií. Pozdější změny síně archiv nezmění.',
+        hint: 'Uloží současná jména a počty vybraných kategorií. Pozdější změny síně archiv nezmění.',
         label: 'Název',
         labelPlaceholder: 'např. KvK 3 nebo Týden 44',
         categories: 'Kategorie',
@@ -616,7 +617,7 @@ export const cs: Dict = {
       empty: 'Zatím nemáš žádný march – přidej ho v Přehledu marchů.',
       error: 'Marche se nepodařilo načíst. Zkus to znovu za chvíli.',
     },
-    empty: 'Zatím je nikdo neukazuje všem.',
+    empty: 'Zatím nikdo neukazuje své marche všem. Můžeš být první: záložka Přehled marchů → „Kdo uvidí moje marche“.',
     noMatch: 'Takového hráče tu nemáme.',
     you: 'Ty',
     compare: 'Porovnat s mým',
@@ -1285,6 +1286,7 @@ export const cs: Dict = {
     delete: 'Smazat účet',
     confirmDelete: 'Opravdu smazat?',
     confirmText: 'Smažeme tvůj účet na webu i jméno ve hře a připomínky. Discord účet zůstane.',
+    confirmTextLocal: 'Smažeme tvůj účet na webu, jméno ve hře i heslo.',
     cancel: 'Zrušit',
     deleted: 'Účet byl smazán.',
     actionError: 'Nepodařilo se to. Zkus to znovu.',
@@ -1330,7 +1332,7 @@ export const cs: Dict = {
     // the game's numbers for the account overview on /marche (Gether 10. 11. 2026)
     stats: {
       title: 'Údaje ze hry',
-      hint: 'Power vidí i vedení při KvK, ostatní čísla jen ty.',
+      hint: 'Power vidí vedení a po zveřejnění požadovaného acclaimu všichni schválení hráči. Ostatní čísla jen ty.',
       powerHint: 'V milionech nebo ze hry',
       powerLocked: 'Power je teď zamčená – mění ji vedení.',
       kpHint: 'V miliardách (8,8) nebo 8.8B',
@@ -1489,7 +1491,7 @@ export const cs: Dict = {
       hint: 'Přijde do kanálu na Discordu pro všechny hráče, ne soukromě.',
       webhookOff: 'Webhook kanálu není nastavený (DISCORD_WEBHOOK_URL) – nic se neodešle.',
       mine: 'Oznámení v kanálu',
-      mineEmpty: 'Žádný event zatím nepíše do kanálu. Vyber event vpravo a zvol časy.',
+      mineEmpty: 'Žádný event zatím nepíše do kanálu. Vyber event v seznamu všech eventů a zvol časy.',
       everyone: 'Označit @everyone',
       everyoneHint: 'Zpráva upozorní všechny na serveru.',
       // "Poslať ukážku mne": the next channel message as a private DM (the reasons = PreviewResult)

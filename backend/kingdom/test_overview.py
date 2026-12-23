@@ -325,6 +325,14 @@ class OpsInMeTests(TempStatusMixin, TestCase):
         self.write(last_tick=(timezone.now() - timedelta(minutes=5)).isoformat(), backup_error='disk full')
         EventNotification.objects.create(title='Ruins', send_at=timezone.now(), status=Status.FAILED)
         self.assertEqual(self.me()['ops'], {'worker_stale': True, 'backup_stale': True, 'failed': 1})
+        # the players waiting for the approval, for the number in the account menu
+        self.assertEqual(self.me()['pending_players'], 0)
+        users = [User.objects.create_user(f'new{n}') for n in range(4)]
+        waiting = [Player.objects.create(user=u, login=u.username, username=u.username) for u in users]
+        Player.objects.filter(pk=waiting[1].pk).update(approved=True)
+        Player.objects.filter(pk=waiting[2].pk).update(inactive=True)
+        Player.objects.filter(pk=waiting[3].pk).update(created_at=timezone.now() - timedelta(days=31))
+        self.assertEqual(self.me()['pending_players'], 1)
 
     def test_nobody_else_gets_ops(self):
         self.assertIsNone(self.me())  # anonymous

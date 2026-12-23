@@ -19,6 +19,7 @@ import { I18n } from '../../../core/i18n/i18n';
 import { dayMonthOf, dayMonthOfIso } from '../../../core/i18n/dates';
 import { EventIcon } from '../../../shared/event-icon';
 import { Icon } from '../../../shared/icon';
+import { ourZone } from '../../../core/kingdom-zone';
 import { KINGDOM_ZONE, toInstant, wallClock, zoneOf } from './zone';
 import { pick } from '../../../core/i18n/pick';
 
@@ -76,10 +77,10 @@ export class DateDialog {
       ? wallClock(event.next_start, zoneOf(event.time_basis)).time
       : event.usual_time;
   });
-  protected readonly zoneLabel = computed(
-    () => this.t().zones[this.chosen()?.time_basis ?? 'local'],
-  );
   private readonly start = computed(() => toInstant(this.date(), this.time(), this.zone()));
+  /** "our time (CET)": which one it is on the picked day, for players of many countries */
+  private readonly ours = computed(() => this.t().zones.local + ourZone(this.i18n.locale(), this.start() ?? undefined));
+  protected readonly zoneLabel = computed(() => (this.chosen()?.time_basis === 'utc' ? this.t().zones.utc : this.ours()));
   /** the same moment in the other time */
   protected readonly other = computed(() => {
     const start = this.start();
@@ -91,7 +92,7 @@ export class DateDialog {
         ? ''
         : `${dayMonthOfIso(shown.date, this.i18n.locale())} `;
     const time = utcBasis
-      ? `${day}${shown.time} ${this.t().zones.local}`
+      ? `${day}${shown.time} ${this.ours()}`
       : `UTC ${day}${shown.time}`;
     return this.t().other.replace('{time}', time);
   });

@@ -121,6 +121,7 @@ export const sk = {
     forum: 'Fórum',
     hall: 'Sieň slávy',
     unread: 'nové správy',
+    waiting: 'čakajú na schválenie',
     accountMenu: 'Stránky hráča',
     // the in-game name is missing: the red "!" in the header (screen readers) and the menu item to set it
     nameMissing: 'Chýba ti meno v hre',
@@ -526,7 +527,7 @@ export const sk = {
       // Sieň legiend: the hall as it is now into an archive (3. 11. 2026)
       archive: {
         title: 'Archív – Sieň legiend',
-        hint: 'Uloží terajšie mená, počty a dôvody vybraných kategórií. Neskoršie zmeny siene archív nezmenia.',
+        hint: 'Uloží terajšie mená a počty vybraných kategórií. Neskoršie zmeny siene archív nezmenia.',
         label: 'Názov',
         labelPlaceholder: 'napr. KvK 3 alebo Týždeň 44',
         categories: 'Kategórie',
@@ -636,7 +637,7 @@ export const sk = {
       empty: 'Zatiaľ nemáš žiadny march – pridaj ho v Prehľade marchov.',
       error: 'Marche sa nepodarilo načítať. Skús to znova o chvíľu.',
     },
-    empty: 'Zatiaľ ich nikto neukazuje všetkým.',
+    empty: 'Zatiaľ nikto neukazuje svoje marche všetkým. Môžeš byť prvý: záložka Prehľad marchov → „Kto uvidí moje marche“.',
     noMatch: 'Takého hráča tu nemáme.',
     you: 'Ty',
     compare: 'Porovnať s mojím',
@@ -1323,6 +1324,7 @@ export const sk = {
     delete: 'Zmazať účet',
     confirmDelete: 'Naozaj zmazať?',
     confirmText: 'Zmažeme tvoj účet na webe aj meno v hre a pripomienky. Discord účet ostane.',
+    confirmTextLocal: 'Zmažeme tvoj účet na webe, meno v hre aj heslo.',
     cancel: 'Zrušiť',
     deleted: 'Účet bol zmazaný.',
     actionError: 'Nepodarilo sa to. Skús to znova.',
@@ -1368,7 +1370,7 @@ export const sk = {
     // the game's numbers for the account overview on /marche (Gether 10. 11. 2026)
     stats: {
       title: 'Údaje z hry',
-      hint: 'Power vidí aj vedenie pri KvK, ostatné čísla len ty.',
+      hint: 'Power vidí vedenie a po zverejnení požadovaného acclaimu všetci schválení hráči. Ostatné čísla len ty.',
       powerHint: 'V miliónoch alebo z hry',
       powerLocked: 'Power je teraz zamknutá – mení ju vedenie.',
       kpHint: 'V miliardách (8,8) alebo 8.8B',
@@ -1530,7 +1532,7 @@ export const sk = {
       hint: 'Príde do kanála na Discorde pre všetkých hráčov, nie súkromne.',
       webhookOff: 'Webhook kanála nie je nastavený (DISCORD_WEBHOOK_URL) – nič sa neodošle.',
       mine: 'Oznámenia v kanáli',
-      mineEmpty: 'Žiadny event zatiaľ nepíše do kanála. Vyber event vpravo a zvoľ časy.',
+      mineEmpty: 'Žiadny event zatiaľ nepíše do kanála. Vyber event v zozname všetkých eventov a zvoľ časy.',
       everyone: 'Označiť @everyone',
       everyoneHint: 'Správa upozorní všetkých na serveri.',
       // "Poslať ukážku mne": the next channel message as a private DM (the reasons = PreviewResult)

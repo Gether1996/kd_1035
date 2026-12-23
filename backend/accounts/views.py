@@ -7,6 +7,7 @@ Django session (SameSite=Lax cookie). The Angular app reads the result from /api
 import logging
 import re
 import secrets
+from datetime import timedelta
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from django.conf import settings
@@ -348,6 +349,12 @@ def signed_in(request) -> dict | None:
         # the superadmin's red "!" (worker stopped, old backup, failed channel posts) – after the guard
         # (accounts/guard.py) is_superuser is the proven flag; nobody else gets the key
         data['ops'] = overview.ops()
+        # new players waiting for the approval, counted in the account menu – somebody forgotten for a month, whose
+        # approval was taken back or marked "Neaktívny" is not a task any more
+        data['pending_players'] = Player.objects.filter(
+            approved=False, inactive=False, user__is_active=True, user__is_superuser=False,
+            created_at__gte=timezone.now() - timedelta(days=30),
+        ).count()
     return data
 
 

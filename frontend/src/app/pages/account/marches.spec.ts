@@ -1095,7 +1095,7 @@ describe('PlayersAdmin', () => {
     const auto = () => el.querySelector<HTMLInputElement>('.auto-approve .switch')!;
     const hint = () => el.querySelector('#auto-approve-hint')?.textContent;
     expect(auto().checked).toBe(false);
-    expect(hint()).toContain('príde správa');
+    expect(hint()).toContain('vidíš v menu účtu');
     auto().click();
     const on = http.expectOne('/api/kvk/reviewers/auto-approve/');
     expect([on.request.method, on.request.body]).toEqual(['PUT', { auto_approve: true }]);

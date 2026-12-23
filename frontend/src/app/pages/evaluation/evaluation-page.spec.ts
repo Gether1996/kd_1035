@@ -34,6 +34,7 @@ function setup(user: object, platform = 'browser') {
           failed: signal(false),
           enabled: signal(true),
           user: signal(user),
+          accountLink: () => ({ path: '/ucet', query: { next: '/vyhodnocovanie' } }),
           loginUrl: () => '/api/auth/discord/login/',
           reload: () => {},
         },
@@ -313,6 +314,31 @@ describe('EvaluationPage', () => {
     http.expectNone('/api/evaluation/');
   });
 
+  it('a new website: says that nobody has a march yet, offers all approved players and does not publish nothing', async () => {
+    const player = { id: 7, name: 'nelly', ingame_name: 'Nelly', avatar_url: '', approved: true, marches: [], power: null, t4: false };
+    const fixture = await open(SUPERUSER, undefined, [player]);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(button(fixture, 'Zverejniť').disabled).toBe(true);
+    expect(el.textContent).toContain('Zatiaľ žiadny schválený hráč nemá march');
+    expect(el.textContent).not.toContain('Power zatiaľ nikto nemá zapísanú');
+    button(fixture, 'Ukázať všetkých schválených').click();
+    await tick(fixture);
+    expect(el.querySelector('.ev-results')?.textContent).toContain('Nelly');
+  });
+
+  it('a visitor gets a link to sign in and back, a player waiting for the approval is told so', async () => {
+    setup(null as unknown as object);
+    const visitor = TestBed.createComponent(EvaluationPage);
+    visitor.detectChanges();
+    const link = (visitor.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('.state a');
+    expect(link?.getAttribute('href')).toBe('/ucet?next=%2Fvyhodnocovanie');
+    TestBed.resetTestingModule();
+    setup({ name: 'Nova', approved: false });
+    const waiting = TestBed.createComponent(EvaluationPage);
+    waiting.detectChanges();
+    expect((waiting.nativeElement as HTMLElement).querySelector('app-pending-approval')).not.toBeNull();
+  });
+
   it('waits with publishing for the equipment catalog – without it every march counts as without equipment', async () => {
     const http = setup(SUPERUSER);
     const fixture = TestBed.createComponent(EvaluationPage);
@@ -320,7 +346,7 @@ describe('EvaluationPage', () => {
     http.expectOne('/api/evaluation/').flush({
       ...{ settings: null, settings_version: 'v1', updated_at: null, pairs: [], pairs_version: '1', formations: {}, formations_version: '1' },
       players: [],
-      overview: { published_at: null, rows: [] },
+      overview: { published_at: '2026-11-04T12:00:00Z', rows: [] },
     });
     await tick(fixture);
     await tick(fixture);

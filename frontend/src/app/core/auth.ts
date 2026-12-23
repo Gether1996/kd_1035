@@ -45,6 +45,8 @@ export interface Player {
   kvk_survey_missing?: boolean;
   /** the superadmin only: the worker stopped, an old or failed backup, failed channel posts – the header's red "!" */
   ops?: { worker_stale: boolean; backup_stale: boolean; failed: number };
+  /** the superadmin only: new players waiting for the approval – the number in the account menu */
+  pending_players?: number;
 }
 
 export interface Me {

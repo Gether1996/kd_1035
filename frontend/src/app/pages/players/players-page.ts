@@ -24,7 +24,7 @@ import { PLAYERS_TEXTS } from './texts';
       } @else if (!auth.user()?.is_superuser) {
         <p class="state">{{ k.onlySuperuser }}</p>
       } @else {
-        <app-players-admin />
+        <app-players-admin (waitingChanged)="auth.reload()" />
       }
     </div>
   `,

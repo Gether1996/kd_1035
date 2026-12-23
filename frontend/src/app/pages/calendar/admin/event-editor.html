@@ -157,7 +157,7 @@
               [attr.aria-pressed]="basis() === option"
               (click)="basis.set(option)"
             >
-              {{ a.bases[option] }}
+              {{ a.bases[option] }}{{ option === 'local' ? ourZone() : '' }}
             </button>
           }
         </div>
