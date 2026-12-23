@@ -46,6 +46,11 @@ export class KingdomApi {
   private readonly linksRes = httpResource<SocialLink[]>(() => (this.isBrowser ? '/api/links/' : undefined));
   private readonly statusRes = httpResource<SiteStatus>(() => (this.isBrowser ? '/api/status/' : undefined));
 
+  /** another page was opened: what did not load (a dropped signal, a deploy) is asked for again */
+  retry(): void {
+    for (const res of [this.alliancesRes, this.linksRes, this.statusRes]) if (res.error()) res.reload();
+  }
+
   readonly alliances = computed(() => (this.alliancesRes.hasValue() ? this.alliancesRes.value() : []));
   /** True when the API failed or returned nothing – the alliance section is then hidden. */
   readonly alliancesFailed = computed(

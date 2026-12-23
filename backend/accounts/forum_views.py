@@ -61,9 +61,10 @@ BUSY_THREADS = 15
 LINK = re.compile(r'https?://|www\.|discord\.gg|\b[\w-]+\.(?:com|net|org|ru|xyz|io|me|link|top|sk|cz|eu)\b', re.I)
 
 
-def cookie_name() -> str:
-    """kd1035_forum – every kingdom has its own (the privacy page names it)"""
-    return f"{site.instance()['id']}_forum"
+def cookie_name(visitor: bool = False) -> str:
+    """kd1035_forum of a signed-in player, kd1035_forum_guest of a visitor who is not – every kingdom has its own (the
+    privacy page names them)"""
+    return f"{site.instance()['id']}_forum{'_guest' if visitor else ''}"
 
 
 class ForumIpThrottle(SimpleRateThrottle):
@@ -129,22 +130,28 @@ def signature(player, mine: 'Mine') -> dict | None:
 class Mine:
     """The browser's own forum cookie: {u: the signed-in user it belongs to (another account in the same browser starts
     empty), p: my message ids, t: my thread ids, a: {thread id: my number in it}, l: when I last wrote (unix), k: the
-    messages I like}"""
+    messages I like}. A visitor who is not signed in has a cookie of their own: one heart given while signed out must not
+    take the player's messages away from them, nor the other way round."""
 
     def __init__(self, request):
         self.user = request.user.pk
-        try:
-            data = signing.loads(request.COOKIES.get(cookie_name(), ''), salt=SALT)
-        except signing.BadSignature:
-            data = {}
-        if not isinstance(data, dict) or data.get('u') != self.user:
-            data = {}
+        data = self.read(request, cookie_name(self.user is None))
+        if not data and self.user is None:
+            # a visitor's messages from before v1.77.2, when both shared one cookie
+            data = self.read(request, cookie_name())
         self.posts: list[int] = data.get('p', [])
         self.threads: list[int] = data.get('t', [])
         self.aliases: dict[str, int] = data.get('a', {})
         self.last: float = data.get('l', 0)
         self.likes: list[int] = data.get('k', [])
         self.superuser = request.user.is_superuser
+
+    def read(self, request, name: str) -> dict:
+        try:
+            data = signing.loads(request.COOKIES.get(name, ''), salt=SALT)
+        except signing.BadSignature:
+            return {}
+        return data if isinstance(data, dict) and data.get('u') == self.user else {}
 
     def wait(self) -> int:
         """seconds until this browser may write again – the web counts them down at the message box"""
@@ -177,7 +184,7 @@ class Mine:
             compress=True,
         )
         response.set_cookie(
-            cookie_name(),
+            cookie_name(self.user is None),
             value,
             max_age=COOKIE_AGE,
             httponly=True,

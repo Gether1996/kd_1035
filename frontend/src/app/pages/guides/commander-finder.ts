@@ -132,6 +132,18 @@ export class CommanderFinder {
     this.open.set(true);
   }
 
+  /** the pairs below always belong to the name in the field: a whole name typed counts as chosen, an emptied field drops
+   * the choice, anything else goes back to the chosen name */
+  protected leave(): void {
+    this.open.set(false);
+    const text = fold(this.query());
+    const selected = this.selected();
+    const typed = text && this.all().find((c) => fold(c.name) === text);
+    if (typed && typed !== selected) this.choose(typed);
+    else if (selected && text) this.query.set(selected.name);
+    else if (selected) this.remember(null);
+  }
+
   protected key(event: KeyboardEvent): void {
     const count = this.options().length;
     switch (event.key) {

@@ -57,4 +57,8 @@ export class Guides {
     eventy: 'calendar-days',
     tipy: 'lightbulb',
   };
+
+  constructor() {
+    this.guides.retry();
+  }
 }

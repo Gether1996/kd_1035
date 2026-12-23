@@ -2,7 +2,8 @@ import { signal } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { Location } from '@angular/common';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { Me } from '../../core/auth';
@@ -61,6 +62,23 @@ describe('Header account slot', () => {
       main.remove();
       el().remove();
     }
+  });
+
+  it('back under the open mobile menu closes it', async () => {
+    const router = TestBed.inject(Router);
+    router.resetConfig([{ path: '**', children: [] }]);
+    router.initialNavigation();
+    await router.navigateByUrl('/a');
+    await router.navigateByUrl('/b');
+    const burger = el().querySelector<HTMLButtonElement>('.burger')!;
+    burger.click();
+    fixture.detectChanges();
+    expect(burger.getAttribute('aria-expanded')).toBe('true');
+    TestBed.inject(Location).back();
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+    expect(router.url).toBe('/a');
+    expect(burger.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('Escape closes the account menu and leaves the focus on the name', async () => {

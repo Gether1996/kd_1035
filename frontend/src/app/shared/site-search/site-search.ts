@@ -86,6 +86,8 @@ export class SiteSearch {
   protected readonly query = signal('');
   private readonly sources = signal<Record<Group, Source[]>>({ pages: [], guides: [], glossary: [], commanders: [], events: [] });
   protected readonly loading = signal(true);
+  /** some source did not load: "nothing found" would not be true */
+  protected readonly partial = signal(false);
 
   protected readonly count = computed(() => this.groups().reduce((n, g) => n + g.hits.length, 0));
   protected readonly groups = computed(() => {
@@ -196,7 +198,8 @@ export class SiteSearch {
       }),
     ];
     // a source that fails is left out; the others still answer
-    await Promise.allSettled(tasks);
+    const done = await Promise.allSettled(tasks);
+    this.partial.set(done.some((task) => task.status === 'rejected'));
     this.loading.set(false);
   }
 
@@ -242,7 +245,7 @@ export class SiteSearch {
     void this.router.navigateByUrl(link);
   }
 
-  protected close(): void {
+  close(): void {
     this.dialog().nativeElement.close();
   }
 }

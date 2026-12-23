@@ -182,6 +182,34 @@ class Forum(TestCase):
         self.as_bob.cookies[cookie_name()] = '{"u": %d, "p": [1, 2, 3], "t": [1]}' % self.nelly.user.pk
         self.assertFalse(any(t['mine'] for t in self.as_bob.get('/api/forum/').json()['threads']))
 
+    def test_signed_out_and_signed_in_each_keep_their_own_messages(self):
+        tid = self.thread().json()['id']
+        pid = ForumPost.objects.get().pk
+        theirs = ForumPost.objects.create(thread_id=tid, alias=2, body='Bob').pk
+        del self.as_nelly.cookies['sessionid']
+        self.assertFalse(self.as_nelly.get(f'/api/forum/{tid}/').json()['thread']['mine'])
+        # one heart as a visitor
+        liked = self.send(self.as_nelly, 'post', f'/api/forum/posts/{theirs}/like/', {'liked': True})
+        self.assertEqual(liked.status_code, 200)
+        self.assertNotIn(cookie_name(), liked.cookies)
+        self.assertIn(cookie_name(visitor=True), liked.cookies)
+        self.as_nelly.force_login(self.nelly.user)
+        self.as_nelly.token = self.as_nelly.get('/api/auth/me/').cookies['csrftoken'].value
+        thread = self.as_nelly.get(f'/api/forum/{tid}/').json()
+        self.assertTrue(thread['thread']['mine'])
+        self.assertGreater(thread['wait'], 0)
+        self.assertEqual(self.send(self.as_nelly, 'patch', f'/api/forum/posts/{pid}/', {'body': 'Nové'}).status_code, 200)
+        del self.as_nelly.cookies['sessionid']
+        posts = {p['id']: p['liked'] for p in self.as_nelly.get(f'/api/forum/{tid}/').json()['posts']}
+        self.assertTrue(posts[theirs])
+
+    def test_a_visitors_cookie_from_before_the_split_still_counts(self):
+        visitor = Client(enforce_csrf_checks=True)
+        visitor.token = visitor.get('/api/auth/me/').cookies['csrftoken'].value
+        self.thread(visitor)
+        visitor.cookies[cookie_name()] = visitor.cookies.pop(cookie_name(visitor=True)).value
+        self.assertTrue(visitor.get('/api/forum/').json()['threads'][0]['mine'])
+
     def test_the_superadmin_writes_without_a_pause(self):
         tid = self.thread(self.as_admin).json()['id']
         self.assertEqual(self.send(self.as_admin, 'post', f'/api/forum/{tid}/', {'body': 'A'}).status_code, 201)

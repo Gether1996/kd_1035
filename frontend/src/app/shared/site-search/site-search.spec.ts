@@ -218,11 +218,13 @@ describe('SiteSearch (the header search)', () => {
   });
 
   it('commanders lead to the pair finder, hidden ones are left out', async () => {
-    const { type, groups } = await open();
+    const { el, type, groups } = await open();
     await type('attila');
     expect(groups()).toContainEqual({ title: 'Commanderi', hits: [['Attila', '/navody?commander=attila#najdi-par']] });
     await type('sun tzu');
     expect(groups().find((g) => g.title === 'Commanderi')).toBeUndefined();
+    await type('xyzxyz');
+    expect(text(el.querySelector('#site-search-status'))).toBe('Nič sme nenašli.');
     await type('cu chul');
     expect(groups()).toContainEqual({ title: 'Commanderi', hits: [['Cú Chulainn', '/navody?commander=cu-chulainn#najdi-par']] });
   });
@@ -231,7 +233,7 @@ describe('SiteSearch (the header search)', () => {
     const { el, type, groups } = await open('/', ['/api/guides/', '/api/events/']);
     await type('karuak');
     expect(groups()).toEqual([]);
-    expect(text(el.querySelector('#site-search-status'))).toBe('Nič sme nenašli.');
+    expect(text(el.querySelector('#site-search-status'))).toContain('Všetko sa nepodarilo načítať');
     await type('attila');
     expect(groups().map((g) => g.title)).toEqual(['Commanderi']);
     // read out: something was found

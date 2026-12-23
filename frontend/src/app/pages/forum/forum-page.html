@@ -325,7 +325,7 @@
             maxlength="120"
             autocomplete="off"
             [value]="newTitle()"
-            (input)="newTitle.set(titleInput.value)"
+            (input)="setNew(titleInput.value, newBody())"
           />
         </div>
         <div class="field">
@@ -338,7 +338,7 @@
             maxlength="1000"
             [placeholder]="f.placeholder"
             [value]="newBody()"
-            (input)="newBody.set(bodyInput.value)"
+            (input)="setNew(newTitle(), bodyInput.value)"
           ></textarea>
         </div>
         <!-- anonymous unless an approved player switches it on (Gether 12. 11. 2026) -->

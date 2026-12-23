@@ -61,6 +61,26 @@ describe('CommanderFinder', () => {
   const press = (input: HTMLInputElement, key: string) =>
     input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 
+  it('leaving the field: the pairs shown always belong to the name in it', async () => {
+    const { fixture, input, navigate } = await render('attila');
+    const leave = async (value: string) => {
+      input!.value = value;
+      input!.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      input!.dispatchEvent(new Event('blur'));
+      await fixture.whenStable();
+      return input!.value;
+    };
+    // hidden from the picker: back to the chosen one, never Attila's pairs under another name
+    expect(await leave('Sun Tzu')).toBe('Attila');
+    expect(navigate).not.toHaveBeenCalled();
+    // a whole name typed is a choice
+    expect(await leave('sun quan')).toBe('Sun Quan');
+    expect(navigate.mock.lastCall?.[1]?.queryParams).toEqual({ commander: 'sun-quan' });
+    await leave('');
+    expect(navigate.mock.lastCall?.[1]?.queryParams).toEqual({ commander: null });
+  });
+
   it('offers matching commanders as a keyboard-operable listbox and keeps the choice in ?commander=', async () => {
     const { fixture, el, input, navigate } = await render();
     expect(input!.getAttribute('aria-expanded')).toBe('false');
@@ -124,7 +144,7 @@ describe('CommanderFinder', () => {
     input!.value = 'xyz';
     input!.dispatchEvent(new Event('input'));
     await fixture.whenStable();
-    expect(el.querySelector('.finder__empty')?.textContent).toContain('v návodoch nemáme');
+    expect(el.querySelector('.finder__empty')?.textContent).toContain('Takého commandera tu nemáme');
 
     press(input!, 'Escape');
     await fixture.whenStable();

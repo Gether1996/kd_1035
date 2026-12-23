@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injectable,
   PLATFORM_ID,
   computed,
   inject,
@@ -26,6 +27,13 @@ const ICON = 52;
 
 /** the specialty tag of the troops (the coloured ones of the site) */
 const troopIcon = (troop: Troop) => `/static/guides/specialties/${troop === 'siege' ? 'engineering' : troop}.webp`;
+
+/** where the visitor is in the plan – the page in the other language is a new component */
+@Injectable({ providedIn: 'root' })
+export class CrystalTechChoice {
+  readonly troop = signal<Troop>('infantry');
+  readonly step = signal(0);
+}
 
 /**
  * "Crystal Tech" guide (Gether 2. 12. 2026: "klikací so správnymi obrázkami a postupom"): the whole tree of the KvK with
@@ -52,8 +60,9 @@ export class CrystalTechTree {
   protected readonly width = PAD * 2 + 19 * COL;
   protected readonly height = PAD * 2 + 4 * ROW;
 
-  protected readonly troop = signal<Troop>('infantry');
-  protected readonly step = signal(0);
+  private readonly choice = inject(CrystalTechChoice);
+  protected readonly troop = this.choice.troop;
+  protected readonly step = this.choice.step;
   protected readonly selected = signal<string | null>(null);
 
   protected readonly steps = computed(() => walk(TECHS, this.troop()));

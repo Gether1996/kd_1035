@@ -154,7 +154,7 @@
       </button>
       <button type="button" class="pill-btn pill-btn--quiet" (click)="cancel()">{{ m.cancel }}</button>
       @if (d.id !== null) {
-        <button type="button" class="danger march__remove" [class.is-armed]="armed() === d.id" (click)="removeDraft()">
+        <button type="button" class="danger march__remove" [class.is-armed]="armed() === d.id" (click)="$event.detail > 1 || removeDraft()">
           <svg appIcon="trash-2"></svg>{{ armed() === d.id ? m.removeConfirm : m.remove }}
         </button>
       }

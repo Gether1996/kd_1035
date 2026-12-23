@@ -2,6 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  ComponentRef,
   DOCUMENT,
   DestroyRef,
   ElementRef,
@@ -13,13 +14,16 @@ import {
   viewChild,
   ViewContainerRef,
 } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationStart, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Auth } from '../../core/auth';
 import { ForumUnreadCount } from '../../core/forum-unread';
 import { I18n } from '../../core/i18n/i18n';
 import { Scroll } from '../../core/scroll';
 import { Icon, IconName } from '../../shared/icon';
 import { Logo } from '../../shared/logo';
+// a type only: the code of the search stays out of the initial bundle
+import type { SiteSearch } from '../../shared/site-search/site-search';
 import { LangSwitch } from '../lang-switch/lang-switch';
 import { INSTANCE } from '../../core/instance';
 
@@ -54,6 +58,7 @@ export class Header {
    *  @defer block would bring Angular's defer runtime into the initial bundle) */
   protected readonly searchOpen = signal(false);
   private searchOpener: HTMLElement | null = null;
+  private search: ComponentRef<SiteSearch> | null = null;
   private readonly searchHost = inject(ViewContainerRef);
   private readonly burger = viewChild<ElementRef<HTMLButtonElement>>('burger');
   /** Escape in the account menu hides it until the pointer or the focus leaves */
@@ -135,6 +140,14 @@ export class Header {
       // the page under the open mobile menu is out of reach for Tab and screen readers
       if (browser) for (const el of doc.querySelectorAll('main, app-footer')) el.toggleAttribute('inert', open);
     });
+    // back or forward under the open menu or search: the page behind them changes, so they give way to it
+    inject(Router)
+      .events.pipe(takeUntilDestroyed())
+      .subscribe((e) => {
+        if (!(e instanceof NavigationStart) || e.navigationTrigger !== 'popstate') return;
+        this.close();
+        this.search?.instance.close();
+      });
     // the mobile menu is hidden from 900 px (header.scss): a tablet turned to landscape or a widened window closes
     // it, or the page under it would stay inert and unscrollable
     if (browser && typeof matchMedia === 'function') {
@@ -161,8 +174,10 @@ export class Header {
     try {
       const { SiteSearch } = await import('../../shared/site-search/site-search');
       const ref = this.searchHost.createComponent(SiteSearch);
+      this.search = ref;
       ref.instance.closed.subscribe(() => {
         ref.destroy();
+        this.search = null;
         this.searchOpen.set(false);
         // the burger when it came from the phone menu (now closed), else the button or field it came from
         (this.searchOpener?.isConnected && this.searchOpener.offsetParent ? this.searchOpener : this.burger()?.nativeElement)?.focus();

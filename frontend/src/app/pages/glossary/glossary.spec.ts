@@ -43,6 +43,23 @@ describe('Glossary', () => {
     }
   });
 
+  it('the filter is in the address: it comes with the language switch and goes with a link to a term', async () => {
+    const { fixture, el } = await render('/slovnik');
+    const router = TestBed.inject(Router);
+    const input = el.querySelector<HTMLInputElement>('#glossary-search')!;
+    input.value = 'teleport';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(router.url).toBe('/slovnik?q=teleport');
+    expect(el.querySelector('#kvk')).toBeNull();
+    fixture.componentRef.setInput('q', 'deads');
+    await fixture.whenStable();
+    expect(el.querySelector('#deads')).not.toBeNull();
+    fixture.componentRef.setInput('q', undefined);
+    await fixture.whenStable();
+    expect(el.querySelector('#kvk')).not.toBeNull();
+  });
+
   it('lists the terms by group and filters them without diacritics', async () => {
     const { fixture, el } = await render('/slovnik');
     expect(el.querySelectorAll('.term').length).toBe(TERMS.length);

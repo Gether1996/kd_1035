@@ -93,6 +93,80 @@ describe('ForumPage', () => {
     el.remove();
   });
 
+  it('a failed list or thread is asked for again on its own', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+    try {
+      const { fixture, http, el } = await setup('/?vlakno=3');
+      const get = () => http.expectOne((r) => r.method === 'GET' && r.url === '/api/forum/3/');
+      get().flush(null, { status: 503, statusText: 'Down' });
+      await tick(fixture);
+      expect(el.querySelector('#forum-post-1')).toBeNull();
+      vi.advanceTimersByTime(11_000);
+      get().flush({ thread: thread(1, at(1)), posts: [post(1)], now: at(1), wait: 0 });
+      await tick(fixture);
+      expect(el.querySelector('#forum-post-1')).not.toBeNull();
+
+      await TestBed.inject(Router).navigateByUrl('/');
+      await tick(fixture);
+      const list = () => http.expectOne((r) => r.method === 'GET' && r.url === '/api/forum/' && !r.params.has('brief'));
+      list().flush(null, { status: 503, statusText: 'Down' });
+      await tick(fixture);
+      vi.advanceTimersByTime(31_000);
+      list().flush({ threads: [thread(1, at(1))], wait: 0 });
+      await tick(fixture);
+      expect(el.textContent).not.toContain('nepodarilo načítať');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a deleted message goes from the quote above its answer too', async () => {
+    const { fixture, http, el } = await setup('/?vlakno=3');
+    const quoted = post(1, { mine: true });
+    const posts = [quoted, post(2, { reply: { id: 1, alias: 1, signed: null, mine: true, body: 'TAJNÉ' } })];
+    http.expectOne((r) => r.method === 'GET' && r.url === '/api/forum/3/').flush({ thread: thread(2, at(2)), posts, now: at(2), wait: 0 });
+    await tick(fixture);
+    expect(el.textContent).toContain('TAJNÉ');
+    const page = fixture.componentInstance as unknown as { poll(): Promise<void> };
+    void page.poll();
+    http
+      .expectOne((r) => r.method === 'GET' && r.url === '/api/forum/3/')
+      .flush({ thread: thread(1, at(2)), posts: [], edited: [], likes: { 2: 0 }, window: 0, now: at(3), wait: 0 });
+    await tick(fixture);
+    expect(el.querySelector('#forum-post-1')).toBeNull();
+    expect(el.textContent).not.toContain('TAJNÉ');
+  });
+
+  it('a new thread typed and not sent is there again after a look at another page', async () => {
+    sessionStorage.clear();
+    const { fixture, http, el } = await setup('/');
+    http.match((r) => r.url === '/api/forum/').forEach((r) => r.flush({ threads: [], wait: 0 }));
+    await tick(fixture);
+    el.querySelector<HTMLButtonElement>('.bar .pill-btn')!.click();
+    await tick(fixture);
+    fill(el.querySelector<HTMLInputElement>('#forum-title')!, 'Nápad');
+    fill(el.querySelector<HTMLTextAreaElement>('#forum-body')!, 'Text');
+    fixture.destroy();
+    const again = TestBed.createComponent(ForumPage);
+    again.detectChanges();
+    await tick(again);
+    const page = again.nativeElement as HTMLElement;
+    expect(page.querySelector<HTMLInputElement>('#forum-title')!.value).toBe('Nápad');
+    expect(page.querySelector<HTMLTextAreaElement>('#forum-body')!.value).toBe('Text');
+    // cancelled: the text waits behind the button
+    (again.componentInstance as unknown as { compose(open: boolean): void }).compose(false);
+    again.destroy();
+    const third = TestBed.createComponent(ForumPage);
+    third.detectChanges();
+    await tick(third);
+    const closed = third.nativeElement as HTMLElement;
+    expect(closed.querySelector('#forum-title')).toBeNull();
+    closed.querySelector<HTMLButtonElement>('.bar .pill-btn')!.click();
+    await tick(third);
+    expect(closed.querySelector<HTMLInputElement>('#forum-title')!.value).toBe('Nápad');
+    sessionStorage.clear();
+  });
+
   it('a message someone wrote just before mine shows above it, not only after opening the thread again', async () => {
     const { fixture, http, el } = await setup('/?vlakno=3');
     const get = () => http.expectOne((r) => r.method === 'GET' && r.url === '/api/forum/3/');

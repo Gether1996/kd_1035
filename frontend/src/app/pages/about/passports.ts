@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
 import { I18n } from '../../core/i18n/i18n';
+import { parseGameNumber } from '../../shared/game-number';
 import { parsePower } from '../../shared/power';
 import { typedEarly } from '../../shared/typed-early';
 
@@ -52,6 +53,20 @@ export function passportsFor(power: number, hospital = { t4: 0, t5: 0 }): Passpo
   return { power: counted, pages, credits: pages * PAGE_PRICE, row };
 }
 
+/** "300 000", "300,000", "300K" – empty = 0, null = not a number of troops */
+function troops(text: string): number | null {
+  const n = parseGameNumber(text);
+  return n === undefined ? null : (n ?? 0);
+}
+
+/** what is typed into the calculator – the page in the other language is a new component */
+@Injectable({ providedIn: 'root' })
+export class PassportInput {
+  power = '';
+  t4 = '';
+  t5 = '';
+}
+
 /**
  * "Koľko pasov potrebuješ" in the migration block of /o-nas: power → Passport Pages and alliance credits, the whole
  * table (prerendered for search engines) and the game's migration conditions, with dated sources.
@@ -71,13 +86,20 @@ export class Passports {
     pages,
   }));
 
-  protected readonly text = linkedSignal(typedEarly('passports-power'));
-  protected readonly t4 = signal(0);
-  protected readonly t5 = signal(0);
+  private readonly typed = inject(PassportInput);
+  private readonly early = typedEarly('passports-power');
+  protected readonly text = linkedSignal(() => this.early() || this.typed.power);
+  protected readonly t4Text = signal(this.typed.t4);
+  protected readonly t5Text = signal(this.typed.t5);
+  /** the troops part starts open when something is written there */
+  protected readonly hospital = !!(this.typed.t4 || this.typed.t5);
+  /** null = not a number of troops */
+  protected readonly t4 = computed(() => troops(this.t4Text()));
+  protected readonly t5 = computed(() => troops(this.t5Text()));
   protected readonly power = computed(() => parsePower(this.text()));
   protected readonly result = computed(() => {
-    const power = this.power();
-    return power ? passportsFor(power, { t4: this.t4(), t5: this.t5() }) : null;
+    const [power, t4, t5] = [this.power(), this.t4(), this.t5()];
+    return power && t4 !== null && t5 !== null ? passportsFor(power, { t4, t5 }) : null;
   });
   /** the row below: how many pages a little less power would cost */
   protected readonly lower = computed(() => {
@@ -87,10 +109,9 @@ export class Passports {
     return this.t().lower.replace('{power}', this.millions(limit)).replace('{pages}', this.pages(pages));
   });
 
-  protected count(value: string): number {
-    // whole troops: "1 000 000", "1,000,000" and "1.000.000" are the same
-    const n = Number(value.replace(/[\s .,]/g, ''));
-    return Number.isFinite(n) && n > 0 ? n : 0;
+  protected type(field: 'power' | 't4' | 't5', value: string): void {
+    this.typed[field] = value;
+    ({ power: this.text, t4: this.t4Text, t5: this.t5Text })[field].set(value);
   }
 
   protected number(n: number): string {

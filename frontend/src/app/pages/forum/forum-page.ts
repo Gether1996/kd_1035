@@ -90,6 +90,8 @@ interface ForumQuote {
 type ErrorKey = 'empty' | 'invalid' | 'cooldown' | 'links' | 'busy' | 'named' | 'failed';
 
 const API = '/api/forum/';
+/** the keys of the new thread's draft */
+type NewDraft = 'new-title' | 'new-body' | 'new-closed';
 /** the open room asks for new messages this often (only while the tab is visible) */
 const POLL_MS = 10_000;
 /** what is typed in a thread and not sent yet – kept while the tab lives (the 5-minute pause, a look elsewhere) */
@@ -197,11 +199,14 @@ export class ForumPage {
 
     afterNextRender(() => {
       this.seen.set(this.readSeen());
+      this.newTitle.set(this.readDraft('new-title'));
+      this.newBody.set(this.readDraft('new-body'));
+      if ((this.newTitle() || this.newBody()) && !this.readDraft('new-closed')) this.composing.set(true);
       const tick = setInterval(() => {
         this.now.set(Date.now());
         if (document.visibilityState !== 'visible') return;
         if (this.threadId() && Date.now() - this.polled >= POLL_MS) void this.poll();
-        if (!this.threadId() && this.threads() && Date.now() - this.listPolled >= LIST_POLL_MS) void this.loadList(true);
+        if (!this.threadId() && (this.threads() || this.listFailed()) && Date.now() - this.listPolled >= LIST_POLL_MS) void this.loadList(true);
       }, 1000);
       destroyRef.onDestroy(() => clearInterval(tick));
     });
@@ -231,6 +236,7 @@ export class ForumPage {
     try {
       const res = await firstValueFrom(this.http.get<{ threads: ForumThread[]; wait: number }>(API));
       this.threads.set(res.threads);
+      this.listFailed.set(false);
       this.seen.set(this.readSeen());
       this.setWait(res.wait);
     } catch {
@@ -238,8 +244,18 @@ export class ForumPage {
     }
   }
 
+  /** the new thread typed and not sent yet – kept like the message in a thread */
+  protected setNew(title: string, body: string): void {
+    this.newTitle.set(title);
+    this.newBody.set(body);
+    this.keepDraft('new-title', title);
+    this.keepDraft('new-body', body);
+  }
+
   protected compose(open: boolean): void {
     this.composing.set(open);
+    // cancelled: the text waits behind the button, the form does not open on its own next time
+    this.keepDraft('new-closed', open ? '' : '1');
     this.error.set(null);
     if (open) this.opened = Date.now();
   }
@@ -256,8 +272,7 @@ export class ForumPage {
     }
     const created = await this.write<ForumThread>(API, { title, body, website: trap.value, named: this.signs() });
     if (!created) return;
-    this.newTitle.set('');
-    this.newBody.set('');
+    this.setNew('', '');
     this.composing.set(false);
     void this.router.navigate([], { queryParams: { vlakno: created.id } });
   }
@@ -282,8 +297,9 @@ export class ForumPage {
 
   private polled = 0;
 
-  private async loadThread(id: number): Promise<void> {
-    this.threadState.set('loading');
+  /** the whole thread; `quiet` = it failed before and the room asks again on its own – the error stays until it is here */
+  private async loadThread(id: number, quiet = false): Promise<void> {
+    if (!quiet) this.threadState.set('loading');
     this.thread.set(null);
     this.posts.set([]);
     this.message.set(this.readDraft(id));
@@ -336,6 +352,7 @@ export class ForumPage {
   /** the newer messages of the open thread (every POLL_MS while the tab is visible) */
   private async poll(): Promise<void> {
     const id = this.threadId();
+    if (id && this.threadState() === 'failed') return this.loadThread(id, true);
     if (!id || this.threadState() !== 'ready') return;
     const last = this.posts().at(-1)?.id;
     try {
@@ -360,6 +377,7 @@ export class ForumPage {
         .filter((p) => p.id < window || p.id in likes || p.id > (last ?? 0))
         .map((p) => (p.id in likes && likes[p.id] !== p.likes ? { ...p, likes: likes[p.id] } : p)),
     );
+    this.dropQuotes((quoted) => quoted >= window && quoted <= (last ?? 0) && !(quoted in likes));
     if (!res.posts.length) return;
     const known = new Set(this.posts().map((p) => p.id));
     const fresh = res.posts.filter((p) => !known.has(p.id));
@@ -368,6 +386,12 @@ export class ForumPage {
     this.posts.update((posts) => [...posts, ...fresh].sort((a, b) => a.id - b.id));
     this.markSeen(res.thread);
     this.scrollDown(false);
+  }
+
+  /** a deleted message goes from the quotes above its answers too – someone may have deleted what gave them away */
+  private dropQuotes(gone: (id: number) => boolean): void {
+    if (!this.posts().some((p) => p.reply && gone(p.reply.id))) return;
+    this.posts.update((posts) => posts.map((p) => (p.reply && gone(p.reply.id) ? { ...p, reply: null } : p)));
   }
 
   protected async send(event: Event, trap: HTMLInputElement): Promise<void> {
@@ -420,6 +444,7 @@ export class ForumPage {
       }
       const index = this.posts().findIndex((p) => p.id === post.id);
       this.posts.update((posts) => posts.filter((p) => p.id !== post.id));
+      this.dropQuotes((id) => id === post.id);
       // on to the message now in its place – the title is far up in a long thread
       focusWhenLost(this.injector, () => {
         const next = this.posts()[Math.min(index, this.posts().length - 1)];
@@ -463,7 +488,7 @@ export class ForumPage {
     if (id) this.keepDraft(id, text);
   }
 
-  private keepDraft(id: number, text: string): void {
+  private keepDraft(id: number | NewDraft, text: string): void {
     try {
       if (text.trim()) sessionStorage.setItem(DRAFT_KEY + id, text);
       else sessionStorage.removeItem(DRAFT_KEY + id);
@@ -472,7 +497,7 @@ export class ForumPage {
     }
   }
 
-  private readDraft(id: number): string {
+  private readDraft(id: number | NewDraft): string {
     try {
       return sessionStorage.getItem(DRAFT_KEY + id) ?? '';
     } catch {

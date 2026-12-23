@@ -30,8 +30,13 @@ describe('UnsavedWork', () => {
     form.componentInstance.dirty.set(true);
     TestBed.tick();
     expect(leave('/marche', '/marche?cmd=Attila')).toBe(true); // the page stays
+    expect(leave('/marche?tab=ucet', '/marche?tab=ucet&cmd=a#x')).toBe(true);
     expect(confirm).not.toHaveBeenCalled();
     expect(leave('/marche', '/kvk')).toBe(false);
+    // the form lives in one tab: its button and a link of the menu to the plain page
+    expect(leave('/marche', '/marche?tab=ucet')).toBe(false);
+    expect(leave('/sien-slavy?tab=upravit', '/sien-slavy')).toBe(false);
+    expect(leave('/marche', '/marche?hrac=5')).toBe(false);
     expect(confirm).toHaveBeenCalledWith('Máš tu neuložené zmeny. Zahodiť ich?');
     expect(closing()).toBe(true);
     confirm.mockReturnValue(true);

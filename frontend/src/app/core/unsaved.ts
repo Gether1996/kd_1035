@@ -6,7 +6,7 @@ const path = (url: string) => url.split(/[?#]/)[0];
 
 /**
  * What is typed on the page and not saved yet: a form registers its `dirty`, then leaving the page (the route's guard
- * below), switching a tab of the page (`canLeave()`) and closing the browser tab ask first.
+ * below), switching a tab of the page and closing the browser tab ask first.
  */
 @Injectable({ providedIn: 'root' })
 export class UnsavedWork {
@@ -37,6 +37,15 @@ export class UnsavedWork {
   }
 }
 
-/** a change of the query only stays on the page and does not ask */
+/** what picks the tab: ?tab=, and ?hrac= of /marche, which opens the players' tab without it */
+const tab = (url: string) => {
+  const query = new URLSearchParams(url.split('#')[0].split('?')[1]);
+  return `${query.get('tab')} ${query.has('hrac')}`;
+};
+
+/**
+ * Another page or another tab of the page (its button, a link to the page in the menu, back) asks first; any other change
+ * of the query does not. A page with tabs needs `runGuardsAndResolvers: 'paramsOrQueryParamsChange'` in its route.
+ */
 export const leaveUnsaved: CanDeactivateFn<unknown> = (_page, _route, current, next) =>
-  path(next.url) === path(current.url) || inject(UnsavedWork).canLeave();
+  (path(next.url) === path(current.url) && tab(next.url) === tab(current.url)) || inject(UnsavedWork).canLeave();

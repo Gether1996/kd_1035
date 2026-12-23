@@ -160,6 +160,14 @@ class ViolationTests(TestCase):
         rules['levels'] = []
         self.assertEqual(put().status_code, 400)
 
+    def test_a_mistyped_year_is_refused(self, _today):
+        body = {'player': self.nelly.pk, 'reason': 'MGE'}
+        # the cleanup would delete it the same night
+        for day in ('0026-11-17', '2025-11-17'):
+            self.assertEqual(self.post({**body, 'day': day}).status_code, 400, day)
+        self.assertEqual(self.post({**body, 'day': '2025-11-18'}).status_code, 201)
+        self.assertEqual(violations.prune(TODAY), 0)
+
     def test_old_violations_are_deleted_after_keep_days(self, _today):
         self.card(date(2025, 11, 17))
         kept = self.card(date(2025, 11, 18))

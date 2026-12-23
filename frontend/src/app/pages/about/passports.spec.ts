@@ -26,6 +26,35 @@ describe('passports', () => {
     }
   });
 
+  it('takes the troops as the game writes them, says when it cannot, and keeps all of it for the other language', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(Passports);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const type = async (id: string, value: string) => {
+      const input = el.querySelector<HTMLInputElement>(id)!;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      return el.querySelector('.calc__result')!.textContent!.trim();
+    };
+    await type('#passports-power', '42,5');
+    // 42.5 M − 300 000 T5 × 10 = 39.5 M
+    for (const t5 of ['300k', '0,3 mil', '300 000', '300.000']) expect(await type('#passports-t5', t5), t5).toContain('12 pasov');
+    for (const t5 of ['1.5', 'veľa', '-5']) expect(await type('#passports-t5', t5), t5).toContain('Zadaj počet jednotiek');
+    expect(el.querySelector('#passports-t5')!.getAttribute('aria-invalid')).toBe('true');
+    expect(await type('#passports-t5', '')).toContain('15 pasov');
+    await type('#passports-t5', '300k');
+
+    const other = TestBed.createComponent(Passports);
+    other.detectChanges();
+    const page = other.nativeElement as HTMLElement;
+    expect(page.querySelector<HTMLInputElement>('#passports-power')!.value).toBe('42,5');
+    expect(page.querySelector<HTMLInputElement>('#passports-t5')!.value).toBe('300k');
+    expect(page.querySelector('.calc__hospital')!.hasAttribute('open')).toBe(true);
+    expect(page.querySelector('.calc__pages')!.textContent).toContain('12 pasov');
+  });
+
   it('shows the pages, the credits and what a little less power would cost', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(Passports);

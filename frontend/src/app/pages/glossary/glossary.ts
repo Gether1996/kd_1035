@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
@@ -22,7 +22,14 @@ const GROUPS: TermGroup[] = ['kingdom', 'battle', 'account', 'alliance'];
 export class Glossary {
   protected readonly i18n = inject(I18n);
   protected readonly t = computed(() => this.i18n.t().glossary);
-  protected readonly query = linkedSignal(typedEarly('glossary-search'));
+  /** ?q= – the filter: it stays when the language is switched and after back from a guide */
+  readonly q = input<string>();
+  private readonly router = inject(Router);
+  private readonly typed = typedEarly('glossary-search');
+  protected readonly query = linkedSignal(() => {
+    const q = this.q() ?? '';
+    return this.typed() || q;
+  });
 
   protected readonly crumbs = computed(() => [
     { label: this.i18n.t().nav.home, link: this.i18n.path('home') },
@@ -51,6 +58,11 @@ export class Glossary {
         const hidden = TERMS.some((term) => term.id === id) && !this.groups().some((g) => g.terms.some((term) => term.id === id));
         if (hidden) this.query.set('');
       });
+  }
+
+  protected filter(value: string): void {
+    this.query.set(value);
+    void this.router.navigate([], { queryParams: { q: value || null }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
   protected name(term: Term): string {

@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ViolationBoard, ViolationData, ViolationPlayer, levelOf, nextLevel } from './violations-api';
+import { UnsavedWork } from '../../core/unsaved';
 import { Violations } from './violations';
 import { ViolationsBoard } from './violations-board';
 
@@ -125,6 +126,46 @@ describe('Violations – the Správa tab (Gether 18. 11. 2026)', () => {
     el.querySelectorAll<HTMLButtonElement>('.segmented button')[2].click();
     fixture.detectChanges();
     expect(rows()).toEqual(['Bob', 'Nelly']);
+  });
+
+  it('no day the nightly cleanup would delete, and typed work is asked about', async () => {
+    const { el, fixture } = await render();
+    const work = TestBed.inject(UnsavedWork);
+    const ask = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    expect(work.canLeave()).toBe(true);
+    const type = (selector: string, value: string, event = 'input') => {
+      const field = el.querySelector<HTMLInputElement>(selector)!;
+      field.value = value;
+      field.dispatchEvent(new Event(event));
+    };
+    type('.add select', '1', 'change');
+    type('.add__reason input', 'MGE');
+    expect(work.canLeave()).toBe(false);
+    type('.add__day input', '0026-11-18');
+    await tick(fixture);
+    expect(text(el.querySelector('.add__preview'))).toBe('');
+    el.querySelector('.add__form')!.dispatchEvent(new Event('submit'));
+    await tick(fixture);
+    expect(text(el.querySelector('.add .is-error'))).toContain('najviac 365 dní dozadu');
+    ask.mockRestore();
+  });
+
+  it('a double click does not delete, and the question does not wait in a closed row', async () => {
+    const { el, fixture, http } = await render();
+    const toggle = () => el.querySelector<HTMLButtonElement>('.row__toggle')!;
+    const bin = () => el.querySelector<HTMLButtonElement>('.card__delete')!;
+    toggle().click();
+    await tick(fixture);
+    bin().dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
+    bin().dispatchEvent(new MouseEvent('click', { detail: 2, bubbles: true }));
+    await tick(fixture);
+    http.expectNone((r) => r.method === 'DELETE');
+    expect(text(bin())).toBe('Naozaj zmazať?');
+    toggle().click();
+    await tick(fixture);
+    toggle().click();
+    await tick(fixture);
+    expect(text(bin())).toBe('Zmazať');
   });
 
   it('offers approved players only for a new violation, the others stay in the list', async () => {

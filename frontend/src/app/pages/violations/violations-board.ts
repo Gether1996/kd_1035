@@ -11,7 +11,7 @@ import {
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
 import { Icon } from '../../shared/icon';
-import { KINGDOM_ZONE } from '../../core/kingdom-zone';
+import { KINGDOM_ZONE, kingdomDay } from '../../core/kingdom-zone';
 import { toInstant } from '../calendar/admin/zone';
 import { StrikeMarks } from './strike-marks';
 import { VIOLATION_TEXTS } from './texts';
@@ -98,7 +98,14 @@ export class ViolationsBoard {
 
   constructor() {
     if (isPlatformBrowser(inject(PLATFORM_ID))) {
-      const timer = setInterval(() => this.now.set(Date.now()), 60_000);
+      let day = kingdomDay();
+      const timer = setInterval(() => {
+        this.now.set(Date.now());
+        // the penalties and the strikes end at the kingdom's midnight; no signal then: asked again every minute
+        if (kingdomDay() === day && !this.data.error()) return;
+        day = kingdomDay();
+        this.data.reload();
+      }, 60_000);
       inject(DestroyRef).onDestroy(() => clearInterval(timer));
     }
   }

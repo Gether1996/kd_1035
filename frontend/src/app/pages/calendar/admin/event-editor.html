@@ -391,7 +391,7 @@
             class="danger"
             [class.is-armed]="confirming()"
             [disabled]="busy()"
-            (click)="remove()"
+            (click)="$event.detail > 1 || remove()"
           >
             <svg appIcon="trash-2"></svg> {{ confirming() ? a.confirmDelete : a.delete }}
           </button>

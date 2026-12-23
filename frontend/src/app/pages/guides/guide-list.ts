@@ -46,6 +46,7 @@ export class GuideList {
   });
 
   constructor() {
+    this.guides.retry();
     const seo = inject(Seo);
     effect(() => {
       const info = this.info();

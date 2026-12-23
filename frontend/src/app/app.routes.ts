@@ -36,6 +36,7 @@ const pages = (): Routes => [
     path: 'marche',
     loadComponent: () => import('./pages/players-marches/players-marches').then((m) => m.PlayersMarches),
     canDeactivate: [leaveUnsaved],
+    runGuardsAndResolvers: 'paramsOrQueryParamsChange',
   },
   {
     path: 'kvk',
@@ -51,12 +52,18 @@ const pages = (): Routes => [
     path: 'sien-slavy',
     loadComponent: () => import('./pages/hall/hall-page').then((m) => m.HallPage),
     canDeactivate: [leaveUnsaved],
+    runGuardsAndResolvers: 'paramsOrQueryParamsChange',
   },
   { path: 'hraci', loadComponent: () => import('./pages/players/players-page').then((m) => m.PlayersPage) },
   // the superadmin picks the look of the website (Gether 21. 12. 2026)
   { path: 'dizajn', loadComponent: () => import('./pages/design/design-page').then((m) => m.DesignPage) },
   // yellow cards for rule violations – the superadmin and the players let in (Gether 18. 11. 2026)
-  { path: 'priestupky', loadComponent: () => import('./pages/violations/violations-page').then((m) => m.ViolationsPage) },
+  {
+    path: 'priestupky',
+    loadComponent: () => import('./pages/violations/violations-page').then((m) => m.ViolationsPage),
+    canDeactivate: [leaveUnsaved],
+    runGuardsAndResolvers: 'paramsOrQueryParamsChange',
+  },
   // the superadmin's KvK evaluation (Gether 13. 10. 2026)
   {
     path: 'vyhodnocovanie',

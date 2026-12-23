@@ -135,6 +135,11 @@ export class Auth {
   readonly signedOut = computed(() => this.lost() && !!this.user());
   private asking = false;
 
+  /** another page was opened: the player that could not be asked for (a dropped signal, a deploy) is asked for again */
+  retry(): void {
+    if (this.failed()) this.me.reload();
+  }
+
   /** after a refused request: still signed in? */
   checkSession(): void {
     if (this.asking || !this.user()) return;

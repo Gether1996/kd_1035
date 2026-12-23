@@ -68,7 +68,7 @@
                   class="pill-btn pill-btn--quiet"
                   [class.note__delete--armed]="confirming() === n.id"
                   [disabled]="saving()"
-                  (click)="remove(n)"
+                  (click)="$event.detail > 1 || remove(n)"
                 >
                   <svg appIcon="x"></svg>{{ confirming() === n.id ? x.confirm : x.delete }}
                 </button>

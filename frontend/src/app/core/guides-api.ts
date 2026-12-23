@@ -85,6 +85,11 @@ export class GuidesApi {
   readonly failed = computed(() => !!this.listRes.error());
   readonly all = computed(() => (this.listRes.hasValue() ? this.listRes.value() : []));
 
+  /** a page of the guides was opened: a list that did not load (a dropped signal, a deploy) is asked for again */
+  retry(): void {
+    if (this.failed()) this.listRes.reload();
+  }
+
   byCategory(category: GuideCategory): GuideSummary[] {
     return this.all().filter((g) => g.category === category);
   }

@@ -49,6 +49,26 @@ class FortsWeekTests(HallBase):
         none = {'week_from': None, 'week_to': None}
         self.assertEqual(self.put(self.as_nelly, '/api/hall/forts/week/', none).status_code, 403)
 
+    def test_a_ranking_the_editor_has_not_seen_is_neither_posted_nor_archived(self):
+        self.fill()
+        self.put(self.as_admin, '/api/hall/forts/week/', {'week_from': '2026-10-26', 'week_to': '2026-11-01'})
+        rows = [[1, 'Nelly', '200'], [2, 'Bobo_*x*', '3'], [5, 'Piaty', '1']]
+        week = {'week_from': '2026-10-26', 'week_to': '2026-11-01'}
+        good = {**week, 'seen': {'week': '2026-10-26', 'entries': rows}}
+        # rewritten meanwhile on another device: the names, only a number, the week
+        for seen in ({'week': '2026-10-26', 'entries': rows[:2]}, {'week': '2026-10-26', 'entries': [[1, 'Nelly', '20'], *rows[1:]]},
+                     {'week': None, 'entries': rows}):
+            for action in ('publish', 'archive'):
+                with mock.patch('accounts.hall.send') as send:
+                    refused = self.post(self.as_admin, f'/api/hall/forts/{action}/', {**week, 'seen': seen})
+                self.assertEqual((refused.status_code, refused.json()), (409, {'detail': 'changed'}))
+                send.assert_not_called()
+        self.assertEqual(HallEntry.objects.filter(category='forts').count(), 3)
+        with mock.patch('accounts.hall.send') as send:
+            self.assertEqual(self.post(self.as_admin, '/api/hall/forts/publish/', good).status_code, 200)
+            send.assert_called_once()
+        self.assertEqual(self.post(self.as_admin, '/api/hall/forts/archive/', good).status_code, 201)
+
     def test_the_week_in_the_picker_is_the_one_posted(self):
         self.fill()
         self.put(self.as_admin, '/api/hall/forts/week/', {'week_from': '2026-10-26', 'week_to': '2026-11-01'})

@@ -117,6 +117,25 @@ describe('Ničiteľ pevností – the week (Gether 7. 11. 2026)', () => {
     expect(rally.disabled).toBe(false);
   });
 
+  it('a ranking rewritten elsewhere is not archived unseen: it is shown as it is now first', async () => {
+    const { fixture, http, el, button } = await editor({ from: '2026-10-26', to: '2026-11-01', published_at: null, webhook: true });
+    button('Uložiť do archívu').click();
+    fixture.detectChanges();
+    button('Uložiť a vymazať').click();
+    http.expectOne('/api/hall/forts/archive/').flush({ detail: 'changed' }, { status: 409, statusText: 'Conflict' });
+    await tick(fixture);
+    http.expectOne('/api/hall/').flush({
+      entries: [entry('forts', 1, 'Maroš', '90'), entry('rally', 1, 'Maroš')],
+      archive: [],
+      places: PLACES,
+      forts_week: { from: '2026-11-02', to: '2026-11-08', published_at: null, webhook: true },
+    });
+    await tick(fixture);
+    expect(el.querySelector('.week .is-error')?.textContent).toContain('sa medzitým zmenili inde');
+    expect(el.querySelector<HTMLInputElement>('[aria-labelledby="hall-edit-forts"] input[type="text"]')?.value).toBe('Maroš');
+    expect(el.querySelector('.week__range')?.textContent?.trim()).toBe('2. 11. – 8. 11. 2026');
+  });
+
   it('archives after a warning: the category is emptied and the next week offered', async () => {
     const week = { from: '2026-10-26', to: '2026-11-01', published_at: '2026-11-07T17:30:00Z', webhook: true };
     const { fixture, http, el, button } = await editor(week);
@@ -126,7 +145,11 @@ describe('Ničiteľ pevností – the week (Gether 7. 11. 2026)', () => {
     button('Uložiť a vymazať').click();
     const post = http.expectOne('/api/hall/forts/archive/');
     // the week in the picker goes along (8. 11. 2026)
-    expect(post.request.body).toEqual({ week_from: '2026-10-26', week_to: '2026-11-01' });
+    expect(post.request.body).toEqual({
+      week_from: '2026-10-26',
+      week_to: '2026-11-01',
+      seen: { week: '2026-10-26', entries: [[1, 'Nelly', '200']] },
+    });
     post.flush({
       archive: [{ id: 3, label: 'Ničitelia pevností', week_from: '2026-10-26', week_to: '2026-11-01', created_at: '2026-11-07T18:00:00Z', entries: [] }],
       forts_week: { from: '2026-11-02', to: '2026-11-08', published_at: null, webhook: true },
@@ -165,7 +188,7 @@ describe('Ničiteľ pevností – the week (Gether 7. 11. 2026)', () => {
     fixture.detectChanges();
     publish();
     const post = http.expectOne('/api/hall/forts/publish/');
-    expect(post.request.body).toEqual({ week_from: '2026-11-02', week_to: '2026-11-08' });
+    expect(post.request.body).toMatchObject({ week_from: '2026-11-02', week_to: '2026-11-08' });
     post.flush({ from: '2026-11-02', to: '2026-11-08', published_at: '2026-11-09T17:30:00Z', webhook: true });
     await tick(fixture);
     expect(el.querySelector('.week__range')?.textContent?.trim()).toBe('2. 11. – 8. 11. 2026');

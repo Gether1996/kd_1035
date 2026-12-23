@@ -1,6 +1,7 @@
 import { ViewportScroller } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DOCUMENT, afterNextRender, effect, inject } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router, RouterLink, RouterOutlet, Scroll } from '@angular/router';
+import { KingdomApi } from './core/api';
 import { Auth } from './core/auth';
 import { Design } from './core/design';
 import { I18n, parseUrl } from './core/i18n/i18n';
@@ -60,6 +61,7 @@ export class App {
   protected readonly update = inject(SiteUpdate);
   protected readonly auth = inject(Auth);
   protected readonly design = inject(Design);
+  private readonly kingdom = inject(KingdomApi);
 
   constructor() {
     inject(Seo);
@@ -100,6 +102,10 @@ export class App {
         const rest = parseUrl(e.urlAfterRedirects).rest;
         changed = rest !== previous;
         previous = rest;
+        if (changed) {
+          this.auth.retry();
+          this.kingdom.retry();
+        }
         const anchor = e.urlAfterRedirects.includes('#');
         // the first navigation is the prerendered page itself – a visitor may have scrolled before the app started
         if (changed && !popstate && !anchor && e.id > 1) scroller.scrollToPosition([0, 0], { behavior: 'instant' });

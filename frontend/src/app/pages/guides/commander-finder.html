@@ -25,7 +25,7 @@
         (input)="type(field.value)"
         (click)="open.set(true)"
         (keydown)="key($event)"
-        (blur)="open.set(false)"
+        (blur)="leave()"
       />
       @if (query()) {
         <button type="button" class="finder__clear" [attr.aria-label]="f.clear" (click)="clear()">

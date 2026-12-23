@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal, untracked } from '@angular/core';
+import { gone } from '../../core/gone';
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
 import { PLAYERS_TEXTS } from './texts';
@@ -208,7 +209,7 @@ type KvkFilter = 'all' | 'any' | 'rally' | 'garrison' | 'none';
                     [class.is-armed]="deleting() === p.id"
                     [disabled]="busy()"
                     [attr.aria-label]="(deleting() === p.id ? k.local.confirm : k.local.delete) + ': ' + p.ingame_name"
-                    (click)="remove(p)"
+                    (click)="$event.detail > 1 || remove(p)"
                   >
                     <svg appIcon="trash-2"></svg>{{ deleting() === p.id ? k.local.confirm : k.local.delete }}
                   </button>
@@ -438,7 +439,7 @@ export class PlayersAdmin {
       return;
     }
     await this.act(async () => {
-      await this.api.deleteLocal(player.id);
+      await gone(this.api.deleteLocal(player.id));
       this.players.update((list) => list.filter((p) => p.id !== player.id));
       this.deleting.set(null);
     });

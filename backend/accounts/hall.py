@@ -538,6 +538,20 @@ def forts_entries() -> list[HallEntry]:
     return [e for e in rows if shown_name(e)]
 
 
+def seen_other(request, week: HallFortsWeek, entries: list[HallEntry]) -> bool:
+    """The editor sends what it shows, {seen: {week: its Monday or null, entries: [[place, name, count], …]}}: a page left
+    open while the ranking was archived and rewritten elsewhere must not post or file the new names it never showed. A
+    request without `seen` is taken as it is (the skill prepis-top-forty reads the ranking right before)."""
+    seen = request.data.get('seen') if isinstance(request.data, dict) else None
+    if not isinstance(seen, dict):
+        return False
+    now = {
+        'week': week.week_from.isoformat() if week.week_from else None,
+        'entries': [[e.place, shown_name(e), e.count] for e in entries],
+    }
+    return seen != now
+
+
 def the_week() -> HallFortsWeek:
     """the one row, locked for the rest of the transaction"""
     return HallFortsWeek.objects.select_for_update().get(pk=HallFortsWeek.load().pk)
@@ -567,7 +581,8 @@ def forts_week(request):
 def forts_publish(request):
     """POST {week_from?, week_to?}: the fort ranking to the channel "sieň slávy" with @everyone (Gether 7. 11. 2026) –
     once; afterwards the category is locked until it is archived. The week is the one in the editor's picker, as in
-    forts_archive – what the superadmin sees is what is posted. 409 posted already, 400 {detail: empty | week}, 503 no webhook, 502 Discord
+    forts_archive – what the superadmin sees is what is posted. 409 posted already or `changed`
+    since the editor loaded it (seen_other), 400 {detail: empty | week}, 503 no webhook, 502 Discord
     failed (`uncertain`: it may have arrived – look in the channel before trying again)."""
     picked = WeekSerializer(data=request.data if isinstance(request.data, dict) else {})
     with transaction.atomic():
@@ -575,6 +590,8 @@ def forts_publish(request):
         if week.published_at:
             return Response({'detail': 'published'}, status=409)
         entries = forts_entries()
+        if seen_other(request, week, entries):
+            return Response({'detail': 'changed'}, status=409)
         if not entries:
             return Response({'detail': 'empty'}, status=400)
         valid = picked.is_valid()
@@ -615,6 +632,8 @@ def forts_archive(request):
     with transaction.atomic():
         week = the_week()
         entries = forts_entries()
+        if seen_other(request, week, entries):
+            return Response({'detail': 'changed'}, status=409)
         if not entries and not week.published_at:
             return Response({'detail': 'empty'}, status=400)
         if not week.published_at and picked.is_valid() and picked.validated_data['week_from']:

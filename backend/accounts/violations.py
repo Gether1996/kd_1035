@@ -191,6 +191,9 @@ def violations(request):
         form = CardSerializer(data=request.data)
         form.is_valid(raise_exception=True)
         data = form.validated_data
+        if data['day'] < today - timedelta(days=rules.keep_days):
+            # a mistyped year: prune() would delete it the same night, and no strike comes of it
+            return Response({'day': 'old'}, status=400)
         # only for a player of the kingdom (approved) – a fresh account waiting for approval has none
         player = Player.objects.filter(pk=data['player'], approved=True, user__is_active=True).first()
         if player is None:

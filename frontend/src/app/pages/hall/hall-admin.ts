@@ -67,6 +67,7 @@ type FortsState =
   | 'uncertain'
   | 'published'
   | 'unsaved'
+  | 'changed'
   | 'failed';
 
 const FORTS_ERRORS: Record<string, FortsState> = {
@@ -74,6 +75,7 @@ const FORTS_ERRORS: Record<string, FortsState> = {
   week: 'noWeek',
   no_webhook: 'noWebhook',
   published: 'published',
+  changed: 'changed',
 };
 
 const iso = (d: Date) => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
@@ -268,7 +270,8 @@ export class HallAdmin {
       }),
     );
     this.store(entry);
-    this.drafts.update((all) => ({ ...all, [this.key(category, place)]: this.draftOf(entry) }));
+    // what was typed while the answer was on its way stays, unsaved
+    if (this.draft(category, place) === d) this.drafts.update((all) => ({ ...all, [this.key(category, place)]: this.draftOf(entry) }));
   }
 
   /** the form says something else than what is saved */
@@ -522,7 +525,11 @@ export class HallAdmin {
       this.setWeek(
         // the week in the picker, saved or not, like the archive below
         await firstValueFrom(
-          this.http.post<FortsWeek>('/api/hall/forts/publish/', { week_from: this.weekFrom(), week_to: this.weekTo() }),
+          this.http.post<FortsWeek>('/api/hall/forts/publish/', {
+            week_from: this.weekFrom(),
+            week_to: this.weekTo(),
+            seen: this.seen(),
+          }),
         ),
       );
     });
@@ -538,6 +545,7 @@ export class HallAdmin {
         this.http.post<{ archive: HallArchive[]; forts_week: FortsWeek }>('/api/hall/forts/archive/', {
           week_from: this.weekFrom(),
           week_to: this.weekTo(),
+          seen: this.seen(),
         }),
       );
       this.archives.set(saved.archive);
@@ -560,17 +568,33 @@ export class HallAdmin {
       if (body?.week) this.fortsState.set('week');
       else if (detail === 'discord') this.fortsState.set(body.uncertain ? 'uncertain' : 'discord');
       else this.fortsState.set(FORTS_ERRORS[detail] ?? 'failed');
-      // posted meanwhile (another tab): show the lock
-      if (detail === 'published') void this.reloadWeek();
+      // posted, archived or rewritten meanwhile (another tab, another device): show it as it is now
+      if (detail === 'published' || detail === 'changed') void this.reloadForts();
     } finally {
       this.busy.set(null);
     }
   }
 
-  private async reloadWeek(): Promise<void> {
+  /** the ranking shown, for the server to compare with its own */
+  private seen(): { week: string | null; entries: [number, string, string][] } {
+    const entries = this.entries()
+      .filter((e) => e.category === 'forts')
+      .sort((a, b) => a.place - b.place)
+      .map((e): [number, string, string] => [e.place, e.name, e.count ?? '']);
+    return { week: this.week()?.from ?? null, entries };
+  }
+
+  private async reloadForts(): Promise<void> {
     try {
       const hall = await firstValueFrom(this.http.get<HallData>('/api/hall/'));
       if (hall.forts_week) this.setWeek(hall.forts_week);
+      this.archives.set(hall.archive ?? []);
+      const forts = hall.entries.filter((e) => e.category === 'forts');
+      this.entries.update((list) => [...list.filter((e) => e.category !== 'forts'), ...forts]);
+      this.drafts.update((d) => ({
+        ...Object.fromEntries(Object.entries(d).filter(([key]) => !key.startsWith('forts-'))),
+        ...Object.fromEntries(forts.map((e) => [this.key(e.category, e.place), this.draftOf(e)])),
+      }));
     } catch {
       // the message says enough
     }

@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, sig
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
 import { kingdomDay } from '../../core/kingdom-zone';
+import { UnsavedWork } from '../../core/unsaved';
 import { Icon } from '../../shared/icon';
 import { StrikeMarks } from './strike-marks';
 import { fold } from '../../shared/search';
@@ -72,7 +73,16 @@ export class Violations {
     return kingdomDay();
   }
   protected readonly player = signal<number | null>(null);
-  protected readonly day = signal(this.today());
+  /** null = not picked: today, also on a page left open past midnight */
+  protected readonly picked = signal<string | null>(null);
+  protected day(): string {
+    return this.picked() ?? this.today();
+  }
+  /** the oldest day the server takes: an older violation is deleted the same night */
+  protected oldest(): string {
+    return addDays(this.today(), -(this.rules()?.keep_days ?? 3650));
+  }
+  private readonly validDay = () => !!this.day() && this.day() <= this.today() && this.day() >= this.oldest();
   protected readonly reason = signal('');
   protected readonly adding = signal(false);
   protected readonly addState = signal<'added' | 'invalid' | 'failed' | null>(null);
@@ -82,7 +92,7 @@ export class Violations {
   protected readonly preview = computed(() => {
     const rules = this.rules();
     const row = this.players().find((p) => p.id === this.player());
-    if (!rules || !row || !this.day()) return '';
+    if (!rules || !row || !this.validDay()) return '';
     const level = levelOf(rules.levels, nextLevel(row.cards, this.day(), rules));
     return level ? this.x().add.preview.replace('{level}', this.describe(level)) : '';
   });
@@ -92,6 +102,18 @@ export class Violations {
   protected readonly draft = signal<ViolationRules | null>(null);
   protected readonly rulesState = signal<'saved' | 'invalid' | 'keepShort' | 'failed' | null>(null);
   protected readonly savingRules = signal(false);
+
+  constructor() {
+    inject(UnsavedWork).watch(
+      () => !!this.reason().trim() || (this.editing() && JSON.stringify(this.draft()) !== JSON.stringify(this.rules())),
+    );
+  }
+
+  /** opens or closes the history of a player; "Naozaj zmazať?" does not wait in a closed one */
+  protected toggle(id: number): void {
+    this.confirming.set(null);
+    this.open.set(this.open() === id ? null : id);
+  }
 
   protected describe(level: ViolationLevel): string {
     const days = level.days ? ` (${this.x().days.replace('{n}', String(level.days))})` : '';
@@ -139,7 +161,7 @@ export class Violations {
     const player = this.player();
     const reason = this.reason().trim();
     this.addState.set(null);
-    if (!player || !reason || !this.day() || this.day() > this.today()) {
+    if (!player || !reason || !this.validDay()) {
       this.addState.set('invalid');
       return;
     }

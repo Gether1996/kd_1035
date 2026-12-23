@@ -17,21 +17,21 @@
         [value]="text()"
         [attr.aria-invalid]="(text() && !power()) || null"
         aria-describedby="passports-power-hint"
-        (input)="text.set(powerInput.value)"
+        (input)="type('power', powerInput.value)"
       />
       <p class="field__hint" id="passports-power-hint">{{ p.powerHint }}</p>
     </div>
-    <details class="calc__hospital">
+    <details class="calc__hospital" [open]="hospital">
       <summary>{{ p.hospital }}</summary>
       <p class="field__hint">{{ p.hospitalHint }}</p>
       <div class="calc__troops">
         <div class="field">
           <label class="field__label" for="passports-t4">{{ p.t4 }}</label>
-          <input #t4Input id="passports-t4" class="input" type="text" inputmode="numeric" placeholder="0" (input)="t4.set(count(t4Input.value))" />
+          <input #t4Input id="passports-t4" class="input" type="text" autocomplete="off" placeholder="0" [value]="t4Text()" [attr.aria-invalid]="t4() === null || null" (input)="type('t4', t4Input.value)" />
         </div>
         <div class="field">
           <label class="field__label" for="passports-t5">{{ p.t5 }}</label>
-          <input #t5Input id="passports-t5" class="input" type="text" inputmode="numeric" placeholder="0" (input)="t5.set(count(t5Input.value))" />
+          <input #t5Input id="passports-t5" class="input" type="text" autocomplete="off" placeholder="0" [value]="t5Text()" [attr.aria-invalid]="t5() === null || null" (input)="type('t5', t5Input.value)" />
         </div>
       </div>
     </details>
@@ -47,6 +47,8 @@
       @if (lower(); as lower) {
         <p class="calc__note">{{ lower }}</p>
       }
+    } @else if (power()) {
+      <p class="calc__note is-error">{{ p.troopsInvalid }}</p>
     } @else if (text()) {
       <p class="calc__note is-error">{{ p.invalid }}</p>
     } @else {

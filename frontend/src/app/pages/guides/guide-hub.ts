@@ -111,6 +111,7 @@ export class GuideHub {
   }
 
   constructor() {
+    this.guides.retry();
     const seo = inject(Seo);
     effect(() => seo.set({ ...this.i18n.t().seo.guideHub, breadcrumbs: this.crumbs() }));
     inject(DestroyRef).onDestroy(() => seo.set(null));

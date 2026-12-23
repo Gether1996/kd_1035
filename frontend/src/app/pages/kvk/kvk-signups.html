@@ -207,7 +207,7 @@
                         <span class="tag"><svg appIcon="shield"></svg>Garrison{{ one.slot > 1 ? ' ' + one.slot : '' }}</span>
                       }
                       @if (superuser()) {
-                        <button type="button" class="danger signup__remove" [class.is-armed]="armed() === one.id" (click)="remove(one)">
+                        <button type="button" class="danger signup__remove" [class.is-armed]="armed() === one.id" (click)="$event.detail > 1 || remove(one)">
                           <svg appIcon="trash-2"></svg>{{ armed() === one.id ? k.deleteConfirm : k.withdraw }}
                         </button>
                       }

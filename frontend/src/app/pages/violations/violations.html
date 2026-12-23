@@ -118,7 +118,7 @@
         </label>
         <label class="field add__day">
           <span class="field__label">{{ x.add.day }}</span>
-          <input class="input" type="date" [max]="today()" [value]="day()" (input)="day.set($any($event.target).value); addState.set(null)" />
+          <input class="input" type="date" [min]="oldest()" [max]="today()" [value]="day()" (input)="picked.set($any($event.target).value); addState.set(null)" />
         </label>
         <label class="field add__reason">
           <span class="field__label">{{ x.add.reason }}</span>
@@ -138,7 +138,7 @@
       </form>
       <p class="state-line" role="status" [class.is-error]="addState() === 'invalid' || addState() === 'failed'">
         @if (addState(); as s) {
-          {{ x.add[s] }}
+          {{ x.add[s].replace('{n}', '' + rules()?.keep_days) }}
         }
       </p>
     </section>
@@ -189,7 +189,7 @@
                   class="pill-btn pill-btn--quiet row__toggle"
                   [attr.aria-expanded]="open() === p.id"
                   [attr.aria-controls]="'vio-cards-' + p.id"
-                  (click)="open.set(open() === p.id ? null : p.id)"
+                  (click)="toggle(p.id)"
                 >
                   {{ cardCount(p.cards.length) }}
                   <svg [appIcon]="open() === p.id ? 'chevron-up' : 'chevron-down'"></svg>
@@ -212,7 +212,7 @@
                       type="button"
                       class="pill-btn pill-btn--quiet card__delete"
                       [class.is-armed]="confirming() === c.id"
-                      (click)="remove(c.id)"
+                      (click)="$event.detail > 1 || remove(c.id)"
                     >
                       <svg appIcon="x"></svg>{{ confirming() === c.id ? x.list.confirm : x.list.delete }}
                     </button>

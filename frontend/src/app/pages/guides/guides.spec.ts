@@ -237,6 +237,21 @@ describe('Guide pages', () => {
       expect(el.querySelector('.list--loading')).toBeNull();
     });
 
+    it('asks for the list again when another page of the guides opens after a failure', async () => {
+      const http = TestBed.inject(HttpTestingController);
+      const first = TestBed.createComponent(GuideHub);
+      first.detectChanges();
+      http.expectOne('/api/guides/').flush('down', { status: 502, statusText: 'Bad Gateway' });
+      await settle(first);
+      const list = TestBed.createComponent(GuideList);
+      list.componentRef.setInput('category', 'tipy');
+      list.detectChanges();
+      TestBed.tick();
+      http.expectOne('/api/guides/').flush([{ slug: 'x', category: 'tipy', specialty: '', specialty_icon: null, title_sk: 'Tip', title_cs: '', excerpt_sk: '', excerpt_cs: '', updated_at: '2026-12-01T00:00:00Z' }]);
+      await settle(list);
+      expect((list.nativeElement as HTMLElement).textContent).toContain('Tip');
+    });
+
     it('hides the search when the API fails', async () => {
       const el = await open((req) => req.flush('x', { status: 500, statusText: 'Server Error' }));
       expect(el.querySelector('.search')).toBeNull();
