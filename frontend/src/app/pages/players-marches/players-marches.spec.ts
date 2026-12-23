@@ -351,18 +351,35 @@ describe('PlayersMarches', () => {
     pick.dispatchEvent(new Event('change'));
     await tick(fixture);
     expect(row('Primárny').cells).toEqual(['Ashurbanipal', 'Attila']);
+    document.body.append(el);
     dialog.querySelector<HTMLButtonElement>('.modal__close')!.click();
     await tick(fixture);
     expect(el.querySelector('app-compare-dialog')).toBeNull();
+    expect(document.activeElement).toBe(button);
+
+    // the tab changes under the open dialog (the browser's Forward): the button works again afterwards
+    button.click();
+    await vi.waitFor(() => expect(el.querySelector('.cmp')).not.toBeNull());
+    fixture.componentRef.setInput('tab', '');
+    await tick(fixture);
+    expect(el.querySelector('app-compare-dialog')).toBeNull();
+    fixture.componentRef.setInput('tab', 'hraci');
+    await tick(fixture);
+    el.querySelector<HTMLButtonElement>('.player__compare')!.click();
+    await vi.waitFor(() => expect(el.querySelector('.cmp')).not.toBeNull());
+    el.querySelector<HTMLButtonElement>('app-compare-dialog .modal__close')!.click();
+    await tick(fixture);
 
     // nothing to compare on my own card
-    search.value = 'nelly';
-    search.dispatchEvent(new Event('input'));
+    const again = el.querySelector<HTMLInputElement>('#marches-search')!;
+    again.value = 'nelly';
+    again.dispatchEvent(new Event('input'));
     await tick(fixture);
     el.querySelector<HTMLButtonElement>('.player__head')!.click();
     await tick(fixture);
     expect(el.querySelector('.player__marches')).not.toBeNull();
     expect(el.querySelector('.player__compare')).toBeNull();
+    el.remove();
   });
 
   it('a visitor without a march has nothing to compare with', async () => {

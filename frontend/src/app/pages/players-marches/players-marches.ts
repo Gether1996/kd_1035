@@ -208,9 +208,10 @@ export class PlayersMarches {
       const { CompareDialog } = await import('./compare-dialog');
       const ref = this.compareHost()!.createComponent(CompareDialog);
       ref.setInput('data', data);
+      // also when the tab changes under the open dialog (the browser's Forward), without its close
+      ref.onDestroy(() => (this.comparing = false));
       ref.instance.closed.subscribe(() => {
         ref.destroy();
-        this.comparing = false;
         opener.focus();
       });
     } catch {

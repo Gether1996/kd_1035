@@ -37,13 +37,14 @@ describe('two marches compared', () => {
     ]);
   });
 
-  it('crit and iconic make an item different, an item the catalog dropped is an empty slot', () => {
+  it('crit and iconic make an item different; an item the catalog dropped shows as empty, but is not called the same', () => {
     const weapon = (crit: boolean, iconic: number) => ({ weapon: { item: 'sacred-dominion', crit, iconic } });
     const row = (a: Partial<March>, b: Partial<March>) => buildRows(index, march(a), march(b)).gear[0].cells;
     expect(row({ gear: weapon(true, 2) }, { gear: weapon(true, 2) }).same).toBe(true);
     expect(row({ gear: weapon(true, 2) }, { gear: weapon(false, 2) }).same).toBe(false);
     expect(row({ gear: weapon(true, 2) }, { gear: weapon(true, 3) }).same).toBe(false);
-    expect(row({ gear: { weapon: { item: 'gone', crit: true, iconic: 0 } } }, {})).toEqual({ mine: null, other: null, same: true });
+    expect(row({ gear: { weapon: { item: 'gone', crit: true, iconic: 0 } } }, {})).toEqual({ mine: null, other: null, same: false });
+    expect(row({}, {}).same).toBe(true);
   });
 
   it('the accessories have no order', () => {

@@ -44,7 +44,7 @@ export function closest(marches: March[], other: March): March | undefined {
   );
 }
 
-const pieceKey = (piece: GearPiece | undefined) => (piece ? `${piece.item} ${piece.crit} ${piece.iconic}` : '');
+const pieceKey = (piece: GearPiece | undefined) => (piece ? `${piece.item} ${!!piece.crit} ${piece.iconic || 0}` : '');
 
 /** the two accessories have no order: the own ones swapped when they then meet more of the other's */
 export function alignAccessories(mine: Gear, other: Gear): Gear {
@@ -102,7 +102,12 @@ export function buildRows(index: ArmoryIndex, mine: March, other: March): BuildR
     })),
     gear: GEAR_SLOTS.map((slot) => ({
       slot,
-      cells: pair(worn(gear[slot]), worn(theirs.gear[slot]), (w) => w && [w.item.id, w.crit, w.iconic]),
+      cells: {
+        mine: worn(gear[slot]),
+        other: worn(theirs.gear[slot]),
+        // by what the marches hold: an item the catalog does not know is not the same as an empty slot
+        same: pieceKey(gear[slot]) === pieceKey(theirs.gear[slot]),
+      },
     })),
     formation: pair(index.formations.get(own.formation) ?? null, index.formations.get(theirs.formation) ?? null, (f) => f?.id),
     inscriptions: ARMAMENT_WHEEL.map((piece) => ({

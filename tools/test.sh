@@ -45,8 +45,8 @@ backend() {
   local code=${PIPESTATUS[1]}
   # a failure in a parallel run cannot always be handed over (no tblib): once more in one process, to name the test
   if [ $code -ne 0 ] && [ "$1" = --parallel ] && [ "$2" != 1 ] && ! grep -qE '^={70}$' "$log"; then
-    backend --parallel 1
-    return
+    backend --parallel 1 && echo "   the parallel run failed, one process passes: a test depends on the others or on the order"
+    return 1
   fi
   if [ $code -eq 0 ]; then
     grep -E '^(Ran [0-9]+ tests|OK)' "$log"
