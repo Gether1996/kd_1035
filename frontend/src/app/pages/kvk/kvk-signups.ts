@@ -26,8 +26,10 @@ import { KINGDOM_ZONE, zoneName } from '../../core/kingdom-zone';
 import {
   KVK_KINDS,
   KVK_ONLINE,
+  KVK_ROLES,
   KvkApi,
   KvkOnline,
+  KvkRole,
   KvkSignup,
   KvkSignupList,
   MarchKind,
@@ -45,7 +47,7 @@ import { rosterText } from './roster-text';
 import { topSignups } from './top';
 import { surveyText } from './survey';
 
-type Role = 'all' | 'rally' | 'garrison';
+type Role = 'all' | KvkRole;
 
 /** the card a sign-up belongs to: its player (a sign-up without one – never sent today – is a card of its own) */
 const keyOf = (signup: KvkSignup) => signup.player?.id ?? -signup.id;
@@ -178,6 +180,45 @@ export class KvkSignups {
     for (const key of KVK_ONLINE) counts[key] = players(base.filter((s) => this.isOnline(s, key)));
     return counts;
   });
+  /**
+   * "Kto je kedy online": the players of each time and role, so a time nobody covers is seen at once. By the commander
+   * and troops filters only – a tap on a number sets the other two and the table stays as it is.
+   */
+  protected readonly coverage = computed(() => {
+    const troops = this.troops();
+    const base = this.ofCommander().filter((s) => troops === 'all' || s.kind === troops);
+    return {
+      rows: KVK_ONLINE.map((key) => {
+        const online = base.filter((s) => this.isOnline(s, key));
+        return { key, cells: KVK_ROLES.map((role) => ({ role, n: players(online.filter((s) => s.role === role)) })) };
+      }),
+      // without the survey a player is in no row
+      noSurvey: players(base.filter((s) => !this.onlineByPlayer().has(keyOf(s)))),
+    };
+  });
+  protected readonly roles = KVK_ROLES;
+  protected readonly roleNames = { rally: 'Rally', garrison: 'Garrison' };
+
+  /** the time without its note in brackets – a phone has ~90 px for it; the numbers say it in full */
+  protected timeName(key: KvkOnline): string {
+    return this.t().survey.onlines[key].split(' (')[0];
+  }
+
+  protected isCell(key: KvkOnline, role: KvkRole): boolean {
+    return this.onlineFilter() === key && this.role() === role;
+  }
+
+  /** a number of the table: the list shows these players; once more: everyone again */
+  protected pickCell(key: KvkOnline, role: KvkRole): void {
+    const on = this.isCell(key, role);
+    this.role.set(on ? 'all' : role);
+    this.setOnline(on ? 'all' : key);
+  }
+
+  protected cellLabel(key: KvkOnline, role: KvkRole, n: number): string {
+    return `${this.t().survey.onlines[key]}, ${this.roleNames[role]}: ${n}`;
+  }
+
   protected readonly troopCounts = computed(() => {
     const counts: Record<string, number> = { all: players(this.ofRole()) };
     for (const kind of KVK_KINDS) counts[kind] = players(this.ofRole().filter((s) => s.kind === kind));

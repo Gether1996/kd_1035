@@ -351,6 +351,7 @@ export const en: Dict = {
     playerEquipment: 'Top 5 equip',
     // approved players without a sign-up, for the leadership
     unsigned: { title: 'Not signed up ({n})' },
+    coverage: { title: 'Who is online when', none: 'nobody', noSurvey: 'Without the survey: {n} – not in the table.' },
     close: 'Close',
     deleteConfirm: 'Really delete?',
     // up to two sign-ups per role
@@ -643,6 +644,7 @@ export const en: Dict = {
     empty: 'Nobody shares them with everyone yet.',
     noMatch: 'No such player here.',
     you: 'You',
+    compare: 'Compare with mine',
     r4Only: 'R4 only',
     // marches with a wrong pair, formation or bonus over its cap (the superadmin, the player at their own)
     problems: 'To fix: {n}',

@@ -12,6 +12,8 @@ import {
   linkedSignal,
   signal,
   untracked,
+  viewChild,
+  ViewContainerRef,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { MarchNotices } from '../../shared/march-notices';
@@ -19,7 +21,7 @@ import { Auth } from '../../core/auth';
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
 import { KINGDOM_ZONE, zoneName } from '../../core/kingdom-zone';
-import { MARCH_KINDS, MarchKind, marchHasProblem } from '../../core/kvk-api';
+import { MARCH_KINDS, March, MarchKind, marchHasProblem } from '../../core/kvk-api';
 import { MarchCommander, MarchesApi, PlayerMarches, marchCommandersUrl } from '../../core/marches-api';
 import { Seo } from '../../core/seo';
 import { CommanderFilter, marchCommanders } from '../../shared/commander-filter';
@@ -185,6 +187,36 @@ export class PlayersMarches {
   protected clearPlayer(): void {
     // everyone of the players' tab – without ?hrac= the plain address would be the own marches
     void this.router.navigate([], { queryParams: { hrac: null, tab: 'hraci' }, queryParamsHandling: 'merge', replaceUrl: true });
+  }
+
+  /** the visitor's marches, in the whole list – a search or a filter must not take the comparison away */
+  private readonly own = computed(() => this.players().find((p) => p.me)?.marches ?? []);
+  protected canCompare(player: PlayerMarches): boolean {
+    return !player.me && this.own().length > 0;
+  }
+
+  private comparing = false;
+  private readonly compareHost = viewChild('compareHost', { read: ViewContainerRef });
+
+  /** "Porovnať s mojím" – the dialog's code loads with the first click */
+  protected async compare(player: PlayerMarches, march: March, event: Event): Promise<void> {
+    if (this.comparing) return;
+    const opener = event.currentTarget as HTMLElement;
+    this.comparing = true;
+    const data = { own: this.own(), other: march, name: this.name(player), portraits: this.portraits() };
+    try {
+      const { CompareDialog } = await import('./compare-dialog');
+      const ref = this.compareHost()!.createComponent(CompareDialog);
+      ref.setInput('data', data);
+      ref.instance.closed.subscribe(() => {
+        ref.destroy();
+        this.comparing = false;
+        opener.focus();
+      });
+    } catch {
+      // offline, a new build without the chunk or the tab left meanwhile: the button works again
+      this.comparing = false;
+    }
   }
 
   protected isOpen(id: number): boolean {

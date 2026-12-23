@@ -761,7 +761,7 @@ describe('KvkSignups', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelectorAll('.signup').length).toBe(2);
     expect(el.querySelector('.signup__contact')?.getAttribute('href')).toBe('https://discord.com/users/42');
-    const unsigned = el.querySelector('details.unsigned')!;
+    const unsigned = el.querySelector('details.unsigned:not(.is-coverage)')!;
     expect(unsigned.hasAttribute('open')).toBe(false);
     expect(unsigned.querySelector('summary')?.textContent?.trim()).toBe('Bez prihlášky (2)');
     const rows = Array.from(unsigned.querySelectorAll('.unsigned__row'));
@@ -976,6 +976,52 @@ describe('KvkSignups', () => {
     await flushAll(fixture);
     expect(names()).toEqual(['Nelly', 'Cara']);
     expect(TestBed.inject(Router).url).toBe('/');
+    http.match('/api/armory/').forEach((r) => r.flush(ARMORY));
+    http.verify();
+  });
+
+  it('"Kto je kedy online": players per time and role, a gap in words; a number sets both filters and clears them', async () => {
+    const http = setup();
+    const data = TestBed.runInInjectionContext(() => TestBed.inject(KvkApi).signups(() => true));
+    const fixture = TestBed.createComponent(KvkSignups);
+    fixture.componentRef.setInput('data', data);
+    fixture.detectChanges();
+    const player = (id: number, ingame_name: string) => ({ id, name: ingame_name.toLowerCase(), ingame_name, avatar_url: '', discord_id: String(id) });
+    http.expectOne((r) => r.url === '/api/kvk/signups/').flush({
+      signups: [
+        // two rallies of one player are one player; the survey is on the second sign-up only
+        { ...SIGNUP, kind: 'cavalry', player: player(1, 'Nelly'), budget: '', online: [] },
+        { ...SIGNUP, id: 10, slot: 2, kind: 'cavalry', player: player(1, 'Nelly'), online: ['evenings', 'on_call'] },
+        { ...SIGNUP, id: 11, role: 'garrison', kind: 'archer', player: player(2, 'Bob'), online: ['evenings'] },
+        { ...SIGNUP, id: 12, role: 'garrison', kind: 'archer', player: player(3, 'Cara'), budget: '', online: [] },
+      ],
+    });
+    http.expectOne('/api/commanders/marches/').flush(COMMANDERS);
+    await flushAll(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    const rows = () => [...el.querySelectorAll('.coverage tbody tr')].map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent?.trim()));
+    const names = () => Array.from(el.querySelectorAll('.signup__name'), (n) => n.textContent);
+    const none = ['nikto', 'nikto'];
+    const table = [none, none, none, ['1', '1'], none, none, ['1', '0']];
+    expect(rows()).toEqual(table);
+    expect(el.querySelector('.coverage__note')?.textContent).toBe('Bez dotazníka: 1 – v tabuľke nie sú.');
+    const cell = () => el.querySelectorAll<HTMLButtonElement>('.coverage__cell')[1];
+    expect(cell().getAttribute('aria-label')).toBe('Večery, Garrison: 1');
+    cell().click();
+    await flushAll(fixture);
+    expect(names()).toEqual(['Bob']);
+    expect(rows()).toEqual(table);
+    expect(cell().getAttribute('aria-pressed')).toBe('true');
+    expect(el.querySelector<HTMLSelectElement>('#kvk-online')!.value).toBe('evenings');
+    expect(TestBed.inject(Router).url).toBe('/?online=evenings');
+    cell().click();
+    await flushAll(fixture);
+    expect(names()).toEqual(['Nelly', 'Bob', 'Cara']);
+    // the troops filter counts here too
+    [...el.querySelectorAll<HTMLButtonElement>('.list__filter--troops button')].find((b) => b.textContent?.includes('Jazda'))!.click();
+    await flushAll(fixture);
+    expect(rows()[3]).toEqual(['1', 'nikto']);
+    expect(el.querySelector('.coverage__note')).toBeNull();
     http.match('/api/armory/').forEach((r) => r.flush(ARMORY));
     http.verify();
   });

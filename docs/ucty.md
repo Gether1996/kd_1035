@@ -81,7 +81,7 @@ _Detail k `CLAUDE.md` (sekcia Hráčske účty). Prečítaj pred prácou na prih
 - **Predvolene kompaktná** (Gether 13. 10. 2026: „skryť všetky %, … malé tlačidlo detail ukáže všetko“). Vlastný march má na širšej karte bonusy armamentov ako pruhy aj bez Detailu (`shared/stat-bars.ts`).
 - Prázdna výbava alebo armamenty (Gether 12. 10. 2026: „daj červeným“; `emptyParts()`) majú na vlastnej karte a v editore červené odkazy. Ostatní hráči nič červené nevidia.
 - Karty sú v stĺpcoch podľa šírky (Gether: „na ultrawide aj 3–5 stĺpcov“, „nemusí byť roztiahnuté na celú obrazovku“).
-- **Marche hráčov:** karty sú zatvorené (Gether 11. 10. 2026: „spraviť otváracie, rolovacie“), zoradenie Najnovšie / Počet marchov / Meno, superadmin aj Najviac chýb. Typ a commander (`?cmd=`) musí spĺňať ten istý march. `?hrac=<id>` ukáže jedného hráča; koho návštevník nevidí, o tom dostane len vetu bez mena.
+- **Marche hráčov:** karty sú zatvorené (Gether 11. 10. 2026: „spraviť otváracie, rolovacie“), zoradenie Najnovšie / Počet marchov / Meno, superadmin aj Najviac chýb. Typ a commander (`?cmd=`) musí spĺňať ten istý march. `?hrac=<id>` ukáže jedného hráča; koho návštevník nevidí, o tom dostane len vetu bez mena. **Porovnať s mojím** (`compare-dialog.ts`, pravidlá `compare.ts`, texty mimo slovníkov): dva marche v stĺpcoch, bez bodov, víťaza a chýb pre vyhodnocovanie; výbava oboch sa ráta pre jednotky marchu druhého hráča, doplnky nemajú poradie, dialóg drží stav z otvorenia.
 
 ### Prehľad účtu
 - `account-overview.ts`, Gether 22. 12. 2026: „taký riadny showcase všetkého, čo mám“, „ten, čím sa má človek pýšiť“. VIP, power, KP, najvyšší acclaim a všetky marche v rovnomerných radoch (`columns.ts`: 7 = 4 + 3, nie 6 + 1).
@@ -108,6 +108,7 @@ _Detail k `CLAUDE.md` (sekcia Hráčske účty). Prečítaj pred prácou na prih
 - **Rozpísaný formulár** (`KvkForm.dirty`): prepnutie roly, prihlášky ani záložky nič nezahodí a nepýta sa – formulár pod zoznamom ostáva na stránke skrytý. Pýta sa až odchod zo stránky.
 - **Zoznam Prihlášky** (`?tab=prihlasky`, R4 a superadmin; `pages/kvk/kvk-signups.ts`): **jedna karta na hráča** (Gether 11. 10. 2026: „zlúčme to do jedného kontajnera“), zatvorené karty (Gether 20. 10. 2026). Filtre rola, jednotky, commander, online (`?online=`), počty rátajú hráčov, nie prihlášky. `?hrac=` otvorí kartu a raz k nej odroluje, nie pri späť/dopredu.
 - Nad zoznamom **Top 5 podľa výbavy** pre každý typ jednotiek (Gether 23. a 29. 10. 2026; `pages/kvk/top.ts`), bez páru a skillov. Pod ním „Bez prihlášky“ (`unsigned`) – týmto hráčom sa nič neposiela.
+- **Kto je kedy online:** zbalená tabuľka hráčov podľa času z dotazníka a roly; sleduje filter commandera a jednotiek, klik na číslo nastaví rolu a čas. „Nikto“ = medzera, „Na zavolanie“ nikdy; koľko hráčov dotazník nemá, je pod ňou.
 - **Kopírovať pre Discord** (`pages/kvk/roster-text.ts`): presne to, čo ukazujú filtre – meno v hre, commanderi, formácia. Nikdy poznámky, Discord meno, bonusy ani dotazník (časy online v texte čakajú na Gethera). Markdown a `@` hráčov sú ošetrené, aby nikoho neoznačili; časti po 1900 znakov.
 
 ## Vyhodnocovanie KvK (`/vyhodnocovanie`)

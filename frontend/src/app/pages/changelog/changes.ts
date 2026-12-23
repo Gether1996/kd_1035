@@ -26,8 +26,9 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-23',
-    version: '1.77.7',
+    version: '1.78.0',
     sk: [
+      'Marche hráčov: „Porovnať s mojím“ ukáže march iného hráča vedľa tvojho – commanderov, výbavu, inscriptions aj bonusy, zhodné riadky sú stlmené.',
       'Prehľad účtu: tlačidlo „Obrázok na pochválenie“ spraví z celého účtu obrázok, ktorý rovno vložíš do chatu na Discorde alebo stiahneš.',
       'Prehľad účtu a Prehľad marchov: menej prázdneho miesta hore, marche v rovnomerných radoch, zlaté rámy commanderov a na širšej obrazovke bonusy armamentov hneď vidno.',
       'Môj účet: keď odchádzaš s neuloženým profilom, web sa najprv opýta, a zamknutá power už nezastaví uloženie ostatných údajov.',
@@ -41,6 +42,7 @@ export const CHANGES: Change[] = [
       'Marche: „späť“ sa pred zahodením rozklikanej výbavy opýta, otvorená výbava si načíta zmeny z iného zariadenia a rovnaký commander nemôže byť v marchi dvakrát – vybratím sa vymenia.',
     ],
     cs: [
+      'Marche hráčů: „Porovnat s mým“ ukáže march jiného hráče vedle tvého – commandery, výbavu, inscriptions i bonusy, shodné řádky jsou ztlumené.',
       'Přehled účtu: tlačítko „Obrázek na pochlubení“ udělá z celého účtu obrázek, který rovnou vložíš do chatu na Discordu nebo stáhneš.',
       'Přehled účtu a Přehled marchů: méně prázdného místa nahoře, marche v rovnoměrných řadách, zlaté rámy commanderů a na širší obrazovce jsou bonusy armamentů hned vidět.',
       'Můj účet: když odcházíš s neuloženým profilem, web se nejdřív zeptá, a zamčená power už nezastaví uložení ostatních údajů.',
@@ -54,6 +56,7 @@ export const CHANGES: Change[] = [
       'Marche: „zpět“ se před zahozením rozklikané výbavy zeptá, otevřená výbava si načte změny z jiného zařízení a stejný commander nemůže být v marchi dvakrát – výběrem se prohodí.',
     ],
     en: [
+      'Players’ marches: “Compare with mine” shows another player’s march next to yours – commanders, equipment, inscriptions and bonuses, with equal rows dimmed.',
       'Account overview: the button “Picture to show off” turns your whole account into a picture to paste into a Discord chat or download.',
       'Account overview and March overview: less empty space on top, marches in even rows, gold frames for the commanders, and on a wider screen the armament bonuses are visible right away.',
       'My account: the site asks before you leave with an unsaved profile, and a locked power no longer blocks saving the rest.',

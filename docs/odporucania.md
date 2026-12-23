@@ -26,7 +26,7 @@ Nová verzia sa nasadzuje v **oboch** priečinkoch na serveri: `git pull && dock
 - **Predvolené tresty priestupkov na novom webe:** `/priestupky` na KD 2492 hneď od začiatku ukazuje hráčom tresty podľa 1035 (1. strike týždeň kick z aliancie, 2. dva týždne, 3. zero), aj keď ich tam vedenie nenastavilo. Odporúčame na nových weboch začať bez trestov (hráč uvidí „pravidlá ešte nie sú nastavené“) a tieto len ponúknuť pri úprave – áno/nie. Dovtedy ich uprav v Správe na `/priestupky`.
 - **CI pre KD 2492:** workflow ho len zostaví. Autopilot do `.github/` nesiaha – navrhuje pridať po builde krátku kontrolu HTML (`lang="en"`, žiadne `/cz`, žiadne „1035“) – áno/nie.
 - **Staré záznamy v histórii adminu** o poznámkach k eventom a archívoch Siene slávy (spred v1.76.7) môžu obsahovať mená hráčov, vidíš ich len ty. Nové už nevznikajú; staré môže zmazať migrácia – áno/nie.
-- **Týždenný prehľad eventov na Discorde** (napr. pondelok 9:00) – áno/nie.
+- **Týždenný prehľad eventov:** automaticky na Discord (napr. pondelok 9:00), ako tlačidlo „Skopírovať týždeň“ do aliančnej pošty (len pre superadmina), alebo vôbec?
 - **Discord Scheduled Events** (eventy priamo v Discord serveri) – áno/nie; treba `DISCORD_GUILD_ID` a právo Manage Events.
 - **Stav migrácie na webe** (otvorená / po dohode / zatvorená) – iba ak ho vedenie bude udržiavať aktuálny.
 - **Text prevádzkovateľa** na stránke Ochrana údajov („Gether, R4 kráľovstva 1035, kontakt cez Discord“) – potvrdiť alebo upraviť.

@@ -1,0 +1,186 @@
+// two marches side by side, also at 320 px: a narrow column of names and two equal ones
+.cmp {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+
+  th,
+  td {
+    padding: 8px 6px;
+    border-top: 1px solid var(--line);
+    text-align: left;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+  }
+
+  tr > :first-child {
+    width: 24%;
+    padding-left: 0;
+  }
+
+  // whose column it is stays in sight in a long list
+  thead {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    background: var(--bg-raised);
+    box-shadow: 0 1px 0 var(--line);
+  }
+
+  thead th,
+  thead td {
+    border: 0;
+  }
+
+  tbody th {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-dim);
+  }
+
+  @media (max-width: 480px) {
+    font-size: 0.8125rem;
+
+    tr > :first-child {
+      width: 27%;
+    }
+
+    tbody th {
+      font-size: 0.75rem;
+    }
+  }
+}
+
+.cmp__who {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font: 700 1.0625rem/1.25 var(--font-display);
+  color: var(--gold-100);
+
+  @media (max-width: 480px) {
+    font-size: 0.9375rem;
+  }
+}
+
+.cmp__kind {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-dim);
+
+  img {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.cmp .cmp__group > * {
+  width: auto;
+  padding: 18px 0 8px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--gold-300);
+}
+
+.cmp__thing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  > :last-child {
+    min-width: 0;
+  }
+
+  // a phone: the picture above its name, the columns are ~100 px
+  @media (max-width: 480px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+}
+
+.cmp__face,
+.cmp__item,
+.cmp__formation {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.cmp__face {
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.cmp__item {
+  object-fit: contain;
+}
+
+.cmp__thing--legendary .cmp__name {
+  color: var(--rarity-legendary);
+}
+
+.cmp__thing--epic .cmp__name {
+  color: var(--rarity-epic);
+}
+
+.cmp__thing--elite .cmp__name {
+  color: var(--rarity-elite);
+}
+
+.cmp__thing--advanced .cmp__name {
+  color: var(--rarity-advanced);
+}
+
+.cmp__note {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8125rem;
+  color: var(--text-dim);
+}
+
+.cmp__crit {
+  width: 16px;
+  height: 16px;
+}
+
+.cmp__piece {
+  width: 14px;
+  height: 14px;
+  margin-right: 5px;
+  vertical-align: -2px;
+}
+
+.cmp__insc {
+  display: block;
+  color: var(--tone);
+}
+
+.cmp__number {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+// the same in both: quiet, so the differences stand out
+.is-same {
+  td,
+  .cmp__name,
+  .cmp__note,
+  .cmp__insc {
+    color: var(--text-mute);
+    font-weight: 500;
+  }
+
+  img {
+    opacity: 0.45;
+  }
+}

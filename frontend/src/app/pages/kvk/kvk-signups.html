@@ -72,6 +72,56 @@
     </label>
   }
 
+  <!-- how many can be there at each time: a gap in the rallies or garrisons is seen before the KvK; collapsed -->
+  @if (all().length) {
+    @let cover = coverage();
+    <details class="unsigned is-coverage">
+      <summary class="unsigned__summary"><svg appIcon="chevron-down" class="unsigned__chevron"></svg>{{ k.coverage.title }}</summary>
+      <div class="coverage">
+        <table class="coverage__table">
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr-only">{{ k.survey.online }}</span></th>
+              @for (r of roles; track r) {
+                <th scope="col"><svg [appIcon]="r === 'rally' ? 'swords' : 'shield'"></svg>{{ roleNames[r] }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of cover.rows; track row.key) {
+              <!-- "on call" is a ping, not a time: apart, and never a gap -->
+              <tr [class.is-apart]="row.key === 'on_call'">
+                <th scope="row">{{ timeName(row.key) }}</th>
+                @for (cell of row.cells; track cell.role) {
+                  <td>
+                    @if (cell.n) {
+                      <button
+                        type="button"
+                        class="coverage__cell"
+                        [attr.aria-pressed]="isCell(row.key, cell.role)"
+                        [attr.aria-label]="cellLabel(row.key, cell.role, cell.n)"
+                        (click)="pickCell(row.key, cell.role)"
+                      >
+                        {{ cell.n }}
+                      </button>
+                    } @else if (row.key === 'on_call') {
+                      <span class="coverage__none">0</span>
+                    } @else {
+                      <span class="coverage__none is-gap">{{ k.coverage.none }}</span>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+        @if (cover.noSurvey) {
+          <p class="coverage__note">{{ k.coverage.noSurvey.replace('{n}', '' + cover.noSurvey) }}</p>
+        }
+      </div>
+    </details>
+  }
+
   <!-- who has not signed up yet (round of 2. 11. 2026): people, so the filters do not apply; collapsed -->
   @if (unsigned().length) {
     <details class="unsigned">

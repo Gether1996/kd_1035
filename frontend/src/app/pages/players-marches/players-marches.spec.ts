@@ -298,6 +298,87 @@ describe('PlayersMarches', () => {
     expect(bob.querySelector('.mb__fix')).toBeNull();
   });
 
+  it('"Porovnať s mojím": both marches place by place, my march to choose, without the notes of the evaluation', async () => {
+    HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+      this.dispatchEvent(new Event('close'));
+    };
+    const http = setup({ name: 'Nelly', approved: true, is_superuser: true });
+    const fixture = TestBed.createComponent(PlayersMarches);
+    fixture.componentRef.setInput('tab', 'hraci');
+    fixture.detectChanges();
+    const player = { avatar_url: '', public: true, updated_at: '2026-10-10T12:00:00Z' };
+    const mine = [{ ...MARCH, id: 5, kind: 'archer', primary: 'Ashurbanipal' }, { ...MARCH, id: 6, position: 2, attack: 12 }];
+    const theirs = { ...MARCH, id: 7, attack: 10, formation: '', pair_problem: 'unknown', gear: { weapon: { item: 'sacred-dominion', crit: true, iconic: 3 } } };
+    http.expectOne('/api/marches/').flush({
+      reviewer: true,
+      players: [
+        { ...player, id: 1, name: 'nelly', ingame_name: 'Nelly', me: true, marches: mine },
+        { ...player, id: 2, name: 'bob', ingame_name: 'Bob', me: false, marches: [theirs] },
+      ],
+    });
+    http.match((r) => r.url !== '/api/armory/').forEach((r) => r.flush([]));
+    await tick(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    // my own row out of the shown ones: the comparison still knows my marches
+    const search = el.querySelector<HTMLInputElement>('#marches-search')!;
+    search.value = 'bob';
+    search.dispatchEvent(new Event('input'));
+    await tick(fixture);
+    el.querySelector<HTMLButtonElement>('.player__head')!.click();
+    await tick(fixture);
+    http.expectOne('/api/armory/').flush(ARMORY);
+    await tick(fixture);
+    const button = el.querySelector<HTMLButtonElement>('.player__compare')!;
+    button.click();
+    await vi.waitFor(() => expect(el.querySelector('.cmp')).not.toBeNull());
+    await tick(fixture);
+    const dialog = el.querySelector('app-compare-dialog')!;
+    const row = (name: string) => {
+      const tr = [...dialog.querySelectorAll('tr')].find((r) => r.querySelector('th[scope=row]')?.textContent?.trim().startsWith(name))!;
+      return { same: tr.classList.contains('is-same'), cells: [...tr.querySelectorAll('td')].map((c) => c.textContent?.replace(/\s+/g, ' ').trim()) };
+    };
+    expect([...dialog.querySelectorAll('.cmp__who')].map((w) => w.textContent)).toEqual(['Ty', 'Bob']);
+    expect(dialog.querySelector<HTMLSelectElement>('#compare-mine')!.value).toBe('6');
+    expect(row('Primárny')).toEqual({ same: true, cells: ['Attila', 'Attila'] });
+    expect(row('Zbraň')).toEqual({ same: false, cells: ['Sacred Dominion Iconic II', 'Sacred Dominion Iconic III'] });
+    expect(row('Formácia')).toEqual({ same: false, cells: ['Delta', '–'] });
+    expect(row('Cav ATK')).toEqual({ same: false, cells: ['12%', '10%'] });
+    expect(row('Cav HP')).toEqual({ same: true, cells: ['–', '–'] });
+    expect(dialog.textContent).not.toContain('KvK');
+    const pick = dialog.querySelector<HTMLSelectElement>('#compare-mine')!;
+    pick.value = '5';
+    pick.dispatchEvent(new Event('change'));
+    await tick(fixture);
+    expect(row('Primárny').cells).toEqual(['Ashurbanipal', 'Attila']);
+    dialog.querySelector<HTMLButtonElement>('.modal__close')!.click();
+    await tick(fixture);
+    expect(el.querySelector('app-compare-dialog')).toBeNull();
+
+    // nothing to compare on my own card
+    search.value = 'nelly';
+    search.dispatchEvent(new Event('input'));
+    await tick(fixture);
+    el.querySelector<HTMLButtonElement>('.player__head')!.click();
+    await tick(fixture);
+    expect(el.querySelector('.player__marches')).not.toBeNull();
+    expect(el.querySelector('.player__compare')).toBeNull();
+  });
+
+  it('a visitor without a march has nothing to compare with', async () => {
+    const http = setup({ name: 'Nelly', approved: true });
+    const fixture = TestBed.createComponent(PlayersMarches);
+    fixture.componentRef.setInput('tab', 'hraci');
+    fixture.componentRef.setInput('hrac', '2');
+    fixture.detectChanges();
+    const bob = { id: 2, name: 'bob', ingame_name: 'Bob', avatar_url: '', public: true, me: false, marches: [MARCH], updated_at: '2026-10-10T12:00:00Z' };
+    http.expectOne('/api/marches/').flush({ reviewer: false, players: [bob] });
+    await tick(fixture);
+    await tick(fixture);
+    expect(fixture.nativeElement.querySelector('.player__marches')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.player__compare')).toBeNull();
+  });
+
   it('a reload that fails keeps the players shown', async () => {
     const http = setup({ name: 'Nelly', approved: true });
     const fixture = TestBed.createComponent(PlayersMarches);

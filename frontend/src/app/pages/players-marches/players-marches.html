@@ -114,6 +114,7 @@
       }
     }
 
+    <ng-container #compareHost />
     <ul class="players">
       @for (player of shown(); track player.id) {
         @let open = isOpen(player.id);
@@ -166,7 +167,13 @@
             <ol class="player__marches" [id]="'player-marches-' + player.id">
               @for (march of player.marches; track march.id) {
                 <li>
-                  <app-march-build class="is-flat" [march]="march" [portraits]="portraits()" [statsRequired]="true" />
+                  <app-march-build class="is-flat" [march]="march" [portraits]="portraits()" [statsRequired]="true">
+                    @if (canCompare(player)) {
+                      <button type="button" class="pill-btn pill-btn--quiet player__compare" (click)="compare(player, march, $event)">
+                        <svg appIcon="scale"></svg>{{ p.compare }}<span class="sr-only">: {{ name(player) }}, {{ march.primary }}</span>
+                      </button>
+                    }
+                  </app-march-build>
                 </li>
               }
             </ol>

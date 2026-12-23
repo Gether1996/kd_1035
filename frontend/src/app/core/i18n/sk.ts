@@ -347,6 +347,7 @@ export const sk = {
     playerEquipment: 'Top 5 equip',
     // approved players without a sign-up, for the leadership (round of 2. 11. 2026)
     unsigned: { title: 'Bez prihlášky ({n})' },
+    coverage: { title: 'Kto je kedy online', none: 'nikto', noSurvey: 'Bez dotazníka: {n} – v tabuľke nie sú.' },
     close: 'Zavrieť',
     deleteConfirm: 'Naozaj zmazať?',
     // up to two sign-ups per role (Gether 22. 10. 2026)
@@ -638,6 +639,7 @@ export const sk = {
     empty: 'Zatiaľ ich nikto neukazuje všetkým.',
     noMatch: 'Takého hráča tu nemáme.',
     you: 'Ty',
+    compare: 'Porovnať s mojím',
     r4Only: 'len R4',
     // marches with a wrong pair, formation or bonus over its cap (the superadmin, the player at their own)
     problems: 'Na opravu: {n}',

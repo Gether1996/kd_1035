@@ -1,0 +1,171 @@
+@let k = t();
+@let b = k.build;
+<dialog
+  #dialog
+  class="modal modal--wide"
+  aria-labelledby="compare-title"
+  (close)="closed.emit()"
+  (mousedown)="pressed = $event.target"
+  (click)="backdrop($event)"
+>
+  <div class="modal__body">
+    <header class="modal__head">
+      <h2 class="modal__title" id="compare-title">{{ x().title }}</h2>
+      <button type="button" class="modal__close" [attr.aria-label]="i18n.t().update.close" (click)="close()"><svg appIcon="x"></svg></button>
+    </header>
+
+    @if (own().length > 1) {
+      <label class="field">
+        <span class="field__label">{{ x().mine }}</span>
+        <select #pick class="select" id="compare-mine" (change)="choose(pick.value)">
+          @for (m of own(); track m.id) {
+            <option [value]="m.id" [selected]="m.id === mine().id">{{ label(m) }}</option>
+          }
+        </select>
+      </label>
+    }
+
+    <table class="cmp">
+      <thead>
+        <tr>
+          <td></td>
+          @for (side of [{ name: i18n.t().playersMarches.you, march: mine() }, { name: data().name, march: other() }]; track $index) {
+            <th scope="col">
+              <span class="cmp__who">{{ side.name }}</span>
+              @if (side.march.kind; as kind) {
+                <span class="cmp__kind"><img [src]="kindIcon(kind)" alt="" width="96" height="96" />{{ k.kinds[kind] }}</span>
+              }
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of commanders(); track row.slot) {
+          <tr [class.is-same]="row.cells.same">
+            <th scope="row">{{ k.slotsShort[row.slot] }}<ng-container *ngTemplateOutlet="same; context: { $implicit: row.cells }" /></th>
+            @for (c of [row.cells.mine, row.cells.other]; track $index) {
+              <td>
+                <span class="cmp__thing">
+                  @if (data().portraits.get(c.name); as src) {
+                    <img class="cmp__face" [src]="src" alt="" width="96" height="96" />
+                  }
+                  <span>
+                    {{ c.name || '–' }}
+                    @if (c.skills) {
+                      <span class="cmp__note">{{ c.skills === '5555' ? x().expertise : c.skills }}</span>
+                    }
+                  </span>
+                </span>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+
+      @if (build(); as rows) {
+        <tbody>
+          <tr class="cmp__group">
+            <th colspan="3" scope="colgroup">{{ b.gearStats.replace('{troop}', b.troops[rows.troop]) }}</th>
+          </tr>
+          @for (row of rows.totals; track row.stat) {
+            <tr [class.is-same]="row.cells.same">
+              <th scope="row">{{ b.stats[row.stat] }}<ng-container *ngTemplateOutlet="same; context: { $implicit: row.cells }" /></th>
+              <td class="cmp__number">{{ percent(row.cells.mine) }}</td>
+              <td class="cmp__number">{{ percent(row.cells.other) }}</td>
+            </tr>
+          }
+        </tbody>
+        <tbody>
+          <tr class="cmp__group">
+            <th colspan="3" scope="colgroup">{{ b.gear }}</th>
+          </tr>
+          @for (row of rows.gear; track row.slot) {
+            <tr [class.is-same]="row.cells.same">
+              <th scope="row">{{ b.slots[row.slot] }}<ng-container *ngTemplateOutlet="same; context: { $implicit: row.cells }" /></th>
+              @for (w of [row.cells.mine, row.cells.other]; track $index) {
+                <td>
+                  @if (w) {
+                    <span class="cmp__thing cmp__thing--{{ w.item.rarity }}">
+                      <img class="cmp__item" [src]="w.item.icon" alt="" width="96" height="96" />
+                      <span>
+                        <span class="cmp__name">{{ w.item.name }}</span>
+                        @if (w.crit || w.iconic) {
+                          <span class="cmp__note">
+                            @if (w.crit) {
+                              <img class="cmp__crit" [src]="$index ? crits().other : crits().mine" [alt]="b.crit" [title]="b.crit" width="96" height="96" />
+                            }
+                            @if (w.iconic) {
+                              {{ b.iconic }} {{ roman(w.iconic) }}
+                            }
+                          </span>
+                        }
+                      </span>
+                    </span>
+                  } @else {
+                    <span aria-hidden="true">–</span><span class="sr-only">{{ b.emptySlot }}</span>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      } @else if (failed()) {
+        <tbody>
+          <tr class="cmp__group">
+            <td colspan="3">{{ b.loadError }}</td>
+          </tr>
+        </tbody>
+      }
+
+      <tbody>
+        <tr class="cmp__group">
+          <th colspan="3" scope="colgroup">{{ b.armaments }}</th>
+        </tr>
+        @if (build(); as rows) {
+          <tr [class.is-same]="rows.formation.same">
+            <th scope="row">{{ b.formation }}<ng-container *ngTemplateOutlet="same; context: { $implicit: rows.formation }" /></th>
+            @for (f of [rows.formation.mine, rows.formation.other]; track $index) {
+              <td>
+                @if (f) {
+                  <span class="cmp__thing"><app-formation-icon class="cmp__formation" [formation]="f" aria-hidden="true" /><span>{{ f.name }}</span></span>
+                } @else {
+                  –
+                }
+              </td>
+            }
+          </tr>
+          @for (row of rows.inscriptions; track row.piece) {
+            <tr [class.is-same]="row.cells.same">
+              <th scope="row">
+                <svg class="cmp__piece" [appIcon]="pieceIcons[row.piece]"></svg>{{ b.pieces[row.piece] }}<ng-container *ngTemplateOutlet="same; context: { $implicit: row.cells }" />
+              </th>
+              @for (list of [row.cells.mine, row.cells.other]; track $index) {
+                <td>
+                  @for (i of list; track i.id) {
+                    <span class="cmp__insc insc--{{ i.rarity }}" [title]="b.rarity[i.rarity]">{{ i.name }}<span class="sr-only"> ({{ b.rarity[i.rarity] }})</span></span>
+                  } @empty {
+                    –
+                  }
+                </td>
+              }
+            </tr>
+          }
+        }
+        @for (row of stats(); track row.stat) {
+          <tr [class.is-same]="row.cells.same">
+            <th scope="row">{{ statName(row.stat) }}<ng-container *ngTemplateOutlet="same; context: { $implicit: row.cells }" /></th>
+            <td class="cmp__number">{{ percent(row.cells.mine) }}</td>
+            <td class="cmp__number">{{ percent(row.cells.other) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</dialog>
+
+<!-- equal rows are dimmed; screen readers hear it -->
+<ng-template #same let-cells>
+  @if (cells.same) {
+    <span class="sr-only"> – {{ x().same }}</span>
+  }
+</ng-template>

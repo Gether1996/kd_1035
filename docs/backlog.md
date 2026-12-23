@@ -4,6 +4,7 @@ Udržiava ho workflow `kd-improve` (fáza Backlog). Stav k 19. 10. 2026 – v1.3
 
 ## Hotové
 
+- **23. 12. 2026 – v1.78.0 (autopilot, kolo 9: novinky na Getherovu žiadosť, 5 návrhov, kritik vybral 2):** `march-compare` „Porovnať s mojím“ pri marchi iného hráča (`pages/players-marches/compare*.ts`, dialóg sa načíta až klikom, nič nové zo servera); `kvk-coverage` tabuľka „Kto je kedy online“ v Prihláškach (hráči podľa času a roly, klik = filter). Testy na 44 miest, ktoré pokazený kód neprezradili.
 - **23. 12. 2026 – v1.77.7 (autopilot, kolo 9: marche, testy):** editor výbavy je v `UnsavedWork` (späť na `/marche` aj `/kvk` sa opýta) a odmietnuté „späť“ ostane na svojom mieste v histórii (`canceledNavigationResolution`); zoznam vlastných marchov vyžiadaný pred zmenou ju neprepíše a nedotknutý editor dostane novšiu výbavu (`MarchesApi.writes`); march odstránený inde a plný zoznam majú vlastnú správu; Marche hráčov ostanú pri výpadku; commander v marchi len raz (výber druhého ich vymení); počítadlá editora bez vecí, ktoré katalóg nepozná; prepínač eventu drží fokus; backend testy v 4 procesoch.
 - **23. 12. 2026 – v1.77.6 (autopilot, kolo 8: prístupnosť, rozloženie, rýchlosť):** `<main>` má aspoň výšku obrazovky, pätička pri načítaní z API neskáče (CLS); prvok s fokusom sa pri Shift+Tab neschová pod hlavičku ani lištu editora výbavy; nová stránka sa ohlási čítačke a stratený fokus ide na obsah; tlačidlá, ktoré po kliknutí zmiznú alebo čakajú, fokus nestratia; bez JS je obsah viditeľný; hľadanie commandera povie, že nič nenašlo; portréty a ikony ostanú deň v prehliadači (`WHITENOISE_MAX_AGE`), aj súbory s `-`/`_` v hashi sú nemenné; hrad sa prednačíta len na úvode; neprihlásený nevolá API fóra; pri 900–1279 px mesiac v `dusk` nezakrýva menu (`sky-page.svg`).
 - **23. 12. 2026 – v1.77.5 (autopilot, kolo 11: bezpečnosť, databáza, zálohy):** „opakovať do“ s rokom 9999 zhodilo kalendár aj všetky pripomienky → roky eventu len 2000 – 2100; worker čaká na migrácie a prvé naplnenie databázy (`database_ready`), prvá záloha nového webu bola prázdna a rátala sa na 7 dní → prázdna sa zopakuje; zabitá záloha nenechá rozbalenú kópiu dát hráčov (`sweep_unfinished`, aj raz denne), poškodený archív pri obnove tiež nie; worker po `docker stop` dokončí rozrobené a skončí hneď; JSON s polovicou emoji, nekonečnom, obrovským číslom alebo tisíckami zátvoriek = 400 (`config/parsers.py`), predtým sa uložil a zhodil vyhodnocovanie; dvaja s rovnakým menom naraz, limit pripomienok a parametre fóra bez chyby 500.
@@ -311,6 +312,8 @@ Udržiava ho workflow `kd-improve` (fáza Backlog). Stav k 19. 10. 2026 – v1.3
 
 ## Zamietnuté
 
+- `march-picture` Obrázok jedného marchu – obrázok celého účtu je z v1.77.0, druhé rozloženie v deviatich dizajnoch by si nikto nevyžiadal; znova, keď si to hráči vypýtajú (23. 12. 2026).
+- `commander-reuse` Upozornenie na commandera vo dvoch marchoch – pravidlo nemá datovaný zdroj a prezrádzalo by, čo vyhodnocovanie ráta (23. 12. 2026).
 - Bezpečnostné hlavičky v nginx – už existujú (`security-headers.conf`); plná CSP by mala malý prínos a riziko.
 - Registrácia Governor ID so schválením R4, prístup R4 do adminu s exportom governorov, upozornenia vedenia na nové registrácie – Gether registráciu governorov zrušil (8. 10. 2026).
 - `discord-slash-events` Príkaz /eventy na Discorde – **nie** (Gether 4. 11. 2026). Nenavrhovať znova.
