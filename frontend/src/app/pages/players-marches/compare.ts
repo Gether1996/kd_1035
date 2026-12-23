@@ -94,6 +94,8 @@ export function buildRows(index: ArmoryIndex, mine: March, other: March): BuildR
       .map((id) => index.inscriptions.get(id))
       .filter((i): i is Inscription => i?.piece === piece)
       .sort((a, b) => byArmament(a, b) || a.id.localeCompare(b.id));
+  // an inscription the catalog does not know belongs to no armament, so no row may be called the same
+  const known = [...own.inscriptions, ...theirs.inscriptions].every((id) => index.inscriptions.has(id));
   return {
     troop,
     totals: (['attack', 'defense', 'health'] as const).map((stat) => ({
@@ -114,9 +116,9 @@ export function buildRows(index: ArmoryIndex, mine: March, other: March): BuildR
       other: index.formations.get(theirs.formation) ?? null,
       same: own.formation === theirs.formation,
     },
-    inscriptions: ARMAMENT_WHEEL.map((piece) => ({
-      piece,
-      cells: pair(inscribed(own.inscriptions, piece), inscribed(theirs.inscriptions, piece), (list) => list.map((i) => i.id)),
-    })),
+    inscriptions: ARMAMENT_WHEEL.map((piece) => {
+      const cells = pair(inscribed(own.inscriptions, piece), inscribed(theirs.inscriptions, piece), (list) => list.map((i) => i.id));
+      return { piece, cells: { ...cells, same: cells.same && known } };
+    }),
   };
 }
