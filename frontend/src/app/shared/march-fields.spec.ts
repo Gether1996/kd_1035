@@ -1,5 +1,9 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { MarchCommander } from '../core/marches-api';
-import { pickerGroups } from './march-fields';
+import { MarchFields, armyDraft, pickerGroups } from './march-fields';
 
 const c = (name: string, troop: string, meta: MarchCommander['meta'] = {}): MarchCommander => ({
   name,
@@ -44,5 +48,34 @@ describe('pickerGroups', () => {
     for (const kind of ['', 'garrison', 'conquering', 'leadership'] as const) {
       expect(names(kind)).toEqual([['all', COMMANDERS.map((x) => x.name)]]);
     }
+  });
+});
+
+describe('MarchFields', () => {
+  it('the commander of the other place changes places with this one, with the skills', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    };
+    const fixture = TestBed.createComponent(MarchFields);
+    const commanders = ['Attila', 'Takeda'].map((name) => ({ name, icon: '', pick: true }));
+    fixture.componentRef.setInput('commanders', commanders);
+    fixture.componentRef.setInput(
+      'value',
+      armyDraft({ kind: 'garrison', primary: 'Attila', secondary: 'Takeda', primary_skills: '5111', secondary_skills: '5555' }),
+    );
+    const changes: unknown[] = [];
+    fixture.componentInstance.valueChange.subscribe((v) => changes.push(v));
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelector<HTMLButtonElement>('.tile')!.click(); // the primary
+    fixture.detectChanges();
+    [...el.querySelectorAll<HTMLButtonElement>('.picker-tile')].find((t) => t.textContent?.includes('Takeda'))!.click();
+    expect(changes).toEqual([
+      { kind: 'garrison', primary: 'Takeda', secondary: 'Attila', skills: { primary: '5555', secondary: '5111' } },
+    ]);
   });
 });

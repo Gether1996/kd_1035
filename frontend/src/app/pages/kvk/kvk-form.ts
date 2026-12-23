@@ -275,7 +275,7 @@ export class KvkForm {
 
   /** for the route's leave guard (through the page): nothing unsaved, or the player agrees to drop it */
   canLeave(): boolean {
-    return !this.dirty() || confirm(this.i18n.t().kvk.leaveUnsaved);
+    return (!this.dirty() && !this.buildEditor().unsaved()) || confirm(this.i18n.t().kvk.leaveUnsaved);
   }
 
   /** the build editor saves into the sign-up it was opened for */

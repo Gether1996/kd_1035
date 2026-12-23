@@ -750,6 +750,8 @@ export const sk = {
     kindFirst: 'Najprv vyber typ marchu.',
     remove: 'Odstrániť',
     removeConfirm: 'Naozaj odstrániť?',
+    gone: 'Tento march už neexistuje, medzitým bol odstránený.',
+    full: 'Viac marchov sa už nezmestí, medzitým pribudol ďalší.',
     failed: 'Nepodarilo sa uložiť. Skús to znova.',
     // the KvK evaluation counts the best X by score (Premenné)
     order: {

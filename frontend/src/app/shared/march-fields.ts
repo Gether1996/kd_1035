@@ -191,7 +191,15 @@ export class MarchFields {
 
   protected pick(name: string): void {
     const slot = this.picking();
-    if (slot) this.patch({ [slot]: name });
+    if (slot) {
+      const other: Slot = slot === 'primary' ? 'secondary' : 'primary';
+      const now = this.current();
+      // the commander of the other place: the two change places, a march cannot have one twice
+      if (name && name === now[other]) {
+        const skills = { [slot]: now.skills[other], [other]: now.skills[slot] } as ArmyDraft['skills'];
+        this.patch({ [slot]: name, [other]: now[slot], skills });
+      } else this.patch({ [slot]: name });
+    }
     this.closePicker();
   }
 

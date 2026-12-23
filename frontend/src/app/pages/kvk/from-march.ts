@@ -9,9 +9,13 @@ import { ArmyDraft, armyDraft } from '../../shared/march-fields';
  * build and the armaments go with saveBuild after the form is saved, so the server checks everything as usual.
  */
 
-/** the form of the march; a type a sign-up does not offer (leadership, siege…) stays empty for the player to pick */
+/**
+ * The form of the march; a type a sign-up does not offer (leadership, siege…) stays empty for the player to pick, so does
+ * the secondary of an old march with one commander twice (the server takes such a pair no more).
+ */
 export function draftOf(march: March): ArmyDraft {
-  const draft = armyDraft(march);
+  const army = armyDraft(march);
+  const draft = army.secondary === army.primary ? { ...army, secondary: '' } : army;
   return KVK_KINDS.includes(draft.kind as MarchKind) ? draft : { ...draft, kind: '' };
 }
 

@@ -96,3 +96,29 @@ for (const path of ['/marche', '/kvk']) {
     await expect(opener).toBeFocused();
   });
 }
+
+// Back refused because of unsaved equipment: the page, its address and its place in the history stay.
+test('back with unsaved equipment asks and does not skip a page afterwards @player @journey', async ({ page }) => {
+  await open(page, '/navody');
+  const go = async (path: string) => {
+    // the link itself: on a phone it is in the closed menu
+    await page.locator(`app-header a[href="${path}"]`).first().evaluate((a: HTMLElement) => a.click());
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+  };
+  await go('/o-nas');
+  await go('/marche');
+  await page.locator('.march__build').first().click();
+  const dialog = page.locator('dialog.be[open]');
+  await dialog.locator('.be__item[aria-pressed="false"]').first().click();
+
+  page.once('dialog', (d) => void d.dismiss());
+  await page.evaluate(() => history.back());
+  await expect(page).toHaveURL(/\/marche$/);
+  await expect(dialog).toBeVisible();
+
+  // wait for the router to be back on its place before the second try
+  await page.waitForTimeout(500);
+  page.once('dialog', (d) => void d.accept());
+  await page.evaluate(() => history.back());
+  await expect(page).toHaveURL(/\/o-nas$/);
+});

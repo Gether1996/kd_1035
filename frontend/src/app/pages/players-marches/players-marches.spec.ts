@@ -298,6 +298,24 @@ describe('PlayersMarches', () => {
     expect(bob.querySelector('.mb__fix')).toBeNull();
   });
 
+  it('a reload that fails keeps the players shown', async () => {
+    const http = setup({ name: 'Nelly', approved: true });
+    const fixture = TestBed.createComponent(PlayersMarches);
+    fixture.componentRef.setInput('tab', 'hraci');
+    fixture.detectChanges();
+    const player = { id: 1, name: 'nelly', ingame_name: 'Nelly', avatar_url: '', public: true, me: true, marches: [MARCH], updated_at: '2026-10-10T12:00:00Z' };
+    http.expectOne('/api/marches/').flush({ reviewer: false, players: [player] });
+    await tick(fixture);
+    const later = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 60_000);
+    window.dispatchEvent(new Event('focus'));
+    later.mockRestore();
+    await tick(fixture);
+    http.expectOne('/api/marches/').error(new ProgressEvent('error'));
+    await tick(fixture);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Nelly');
+    expect(fixture.nativeElement.querySelector('#marches-search')).not.toBeNull();
+  });
+
   it('a new player waits for the superadmin instead of the list', async () => {
     const http = setup({ name: 'Nova', approved: false });
     const fixture = TestBed.createComponent(PlayersMarches);

@@ -87,7 +87,12 @@ export class PlayersMarches {
   protected readonly kind = signal<MarchKind | ''>('');
   /** only the players with a march of this commander, primary or secondary ('' = all; "who has Attila for rally?") */
   protected readonly commander = linkedSignal(() => this.cmd() ?? '');
-  protected readonly players = computed(() => (this.data.hasValue() ? this.data.value().players : []));
+  /** the last answer – a reload that fails (back on the phone, no signal yet) keeps the list shown */
+  protected readonly answer = linkedSignal<PlayerMarches[] | undefined, PlayerMarches[] | undefined>({
+    source: () => (this.data.hasValue() ? this.data.value().players : undefined),
+    computation: (now, before) => now ?? before?.value,
+  });
+  protected readonly players = computed(() => this.answer() ?? []);
   protected readonly commanders = computed(() => marchCommanders(this.players().flatMap((p) => p.marches)));
   /** the player of ?hrac= (null = everyone); only looked up in what /api/marches/ gave this visitor */
   protected readonly focus = computed(() => {

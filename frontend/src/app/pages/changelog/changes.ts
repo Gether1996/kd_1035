@@ -26,7 +26,7 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-23',
-    version: '1.77.6',
+    version: '1.77.7',
     sk: [
       'Prehľad účtu: tlačidlo „Obrázok na pochválenie“ spraví z celého účtu obrázok, ktorý rovno vložíš do chatu na Discorde alebo stiahneš.',
       'Prehľad účtu a Prehľad marchov: menej prázdneho miesta hore, marche v rovnomerných radoch, zlaté rámy commanderov a na širšej obrazovke bonusy armamentov hneď vidno.',
@@ -38,6 +38,7 @@ export const CHANGES: Change[] = [
       'Pripomienky: dva časy, ktoré vyjdú na tú istú minútu, pošle bot ako jednu správu a budík „o 1 minútu“ už funguje.',
       'Mobil: na najužších displejoch sa dlhé názvy eventov nelámu uprostred slova.',
       'Stránky pri načítavaní neposkakujú a pri ovládaní klávesnicou vždy vidíš, kde si.',
+      'Marche: „späť“ sa pred zahodením rozklikanej výbavy opýta, otvorená výbava si načíta zmeny z iného zariadenia a rovnaký commander nemôže byť v marchi dvakrát – vybratím sa vymenia.',
     ],
     cs: [
       'Přehled účtu: tlačítko „Obrázek na pochlubení“ udělá z celého účtu obrázek, který rovnou vložíš do chatu na Discordu nebo stáhneš.',
@@ -50,6 +51,7 @@ export const CHANGES: Change[] = [
       'Připomínky: dva časy, které vyjdou na stejnou minutu, pošle bot jako jednu zprávu a budík „za 1 minutu“ už funguje.',
       'Mobil: na nejužších displejích se dlouhé názvy eventů nelámou uprostřed slova.',
       'Stránky při načítání neposkakují a při ovládání klávesnicí vždy vidíš, kde jsi.',
+      'Marche: „zpět“ se před zahozením rozklikané výbavy zeptá, otevřená výbava si načte změny z jiného zařízení a stejný commander nemůže být v marchi dvakrát – výběrem se prohodí.',
     ],
     en: [
       'Account overview: the button “Picture to show off” turns your whole account into a picture to paste into a Discord chat or download.',
@@ -62,6 +64,7 @@ export const CHANGES: Change[] = [
       'Reminders: two times that fall on the same minute now come as one message, and an alarm “in 1 minute” works.',
       'Times on the website now show their time zone, and the KvK sign-up asks when you are online in UTC.',
       'Pages no longer jump while they load, and with a keyboard you always see where you are.',
+      'Marches: Back asks before dropping unsaved equipment, open equipment picks up changes from another device, and a commander cannot be in a march twice – picking them swaps the two.',
     ],
   },
   {

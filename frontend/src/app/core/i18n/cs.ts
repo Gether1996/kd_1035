@@ -717,6 +717,8 @@ export const cs: Dict = {
     kindFirst: 'Nejdřív vyber typ marche.',
     remove: 'Odstranit',
     removeConfirm: 'Opravdu odstranit?',
+    gone: 'Tento march už neexistuje, mezitím byl odstraněn.',
+    full: 'Víc marchů se už nevejde, mezitím přibyl další.',
     failed: 'Nepodařilo se uložit. Zkus to znovu.',
     // the KvK evaluation counts the first X in the player's order (Premenné: "Prvé v poradí hráča")
     order: {

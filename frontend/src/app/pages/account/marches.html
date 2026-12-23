@@ -132,7 +132,7 @@
   }
 </section>
 
-<app-build-editor #builds (saved)="store($event)" />
+<app-build-editor #builds (saved)="store($event)" (gone)="gone()" />
 
 <!-- the march being edited (new or saved); nothing is sent before "Uložiť" -->
 <ng-template #editor>

@@ -755,6 +755,8 @@ export const en: Dict = {
     kindFirst: 'Choose the march type first.',
     remove: 'Remove',
     removeConfirm: 'Really remove?',
+    gone: 'This march no longer exists, it has been removed meanwhile.',
+    full: 'There is no room for more marches, another one was added meanwhile.',
     failed: 'Could not save. Try again.',
     // the KvK evaluation counts the best X by score; {kinds} = lower-case march types joined with `and`
     order: {

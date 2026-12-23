@@ -39,9 +39,9 @@
       <app-account-overview />
     } @else if (mine()) {
       <app-marches class="mine" />
-    } @else if (data.error()) {
+    } @else if (data.error() && !answer()) {
       <p class="state">{{ p.error }}</p>
-    } @else if (data.hasValue()) {
+    } @else if (answer()) {
     <div class="bar">
       <div class="field bar__search">
         <label class="sr-only" for="marches-search">{{ p.search }}</label>

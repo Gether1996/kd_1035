@@ -391,6 +391,16 @@ class MarchTests(KvkTestCase):
         positions = [m['position'] for m in self.client.get('/api/me/marches/').json()['marches']]
         self.assertEqual(positions, list(range(1, MAX_MARCHES)))
 
+    def test_a_commander_is_in_a_march_once(self):
+        pair = {'kind': 'cavalry', 'primary': 'Attila', 'secondary': 'Attila', **STATS}
+        self.assertEqual(self.call('post', '/api/me/marches/', pair).json(), {'secondary': ['same']})
+        url = f"/api/me/marches/{self.call('post', '/api/me/marches/', {**pair, 'secondary': 'Takeda Shingen'}).json()['id']}/"
+        self.assertEqual(self.call('patch', url, {'secondary': 'Attila'}).status_code, 400)
+        self.assertEqual(self.call('patch', url, {'primary': 'Takeda Shingen', 'secondary': 'Attila'}).status_code, 200)
+        # saved before the rule: everything else of it can still be changed
+        March.objects.update(primary='Attila', secondary='Attila')
+        self.assertEqual(self.call('patch', url, {**pair, 'kind': 'archer'}).status_code, 200)
+
     def test_reorder_own_marches(self):
         """The KvK evaluation counts the first X in the player's order – the player moves them with two arrows."""
         ids = [March.objects.create(player=self.player, position=n, kind='cavalry', primary='Attila').pk for n in (1, 2, 3)]

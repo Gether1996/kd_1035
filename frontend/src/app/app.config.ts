@@ -32,8 +32,9 @@ export const appConfig: ApplicationConfig = {
       withComponentInputBinding(),
       // scroll-to-top for page changes is handled in App, so switching language keeps the position
       withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'disabled' }),
-      // clicking the same section link twice scrolls again
-      withRouterConfig({ onSameUrlNavigation: 'reload' }),
+      // clicking the same section link twice scrolls again; 'computed': back refused by a leave guard (unsaved work)
+      // stays on its place in the history – the next back would skip a page otherwise
+      withRouterConfig({ onSameUrlNavigation: 'reload', canceledNavigationResolution: 'computed' }),
       withViewTransitions({
         skipInitialTransition: true,
         onViewTransitionCreated: ({ transition, from, to }) => {

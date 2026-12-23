@@ -607,6 +607,127 @@ describe('Marches', () => {
     });
   });
 
+  describe('the list asked for again on coming back', () => {
+    const open = async () => {
+      const http = setup();
+      const fixture = TestBed.createComponent(Marches);
+      fixture.detectChanges();
+      const full = { kind: 'cavalry' as const, primary: 'Attila', attack: 1, defense: 2, health: 3, damage: 0 };
+      const marches: March[] = [1, 2].map((id) => ({ ...MARCH, id, position: id, ...full }));
+      http.expectOne('/api/me/marches/').flush({ marches, max: 3, public: true });
+      http.expectOne('/api/commanders/marches/').flush(COMMANDERS);
+      await tick(fixture);
+      http.expectOne('/api/armory/').flush(ARMORY);
+      await settle(fixture);
+      const later = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 60_000);
+      window.dispatchEvent(new Event('focus'));
+      later.mockRestore();
+      await tick(fixture);
+      const el = fixture.nativeElement as HTMLElement;
+      const click = async (selector: string) => {
+        el.querySelector<HTMLButtonElement>(selector)!.click();
+        await tick(fixture);
+      };
+      const list = () => http.expectOne((r) => r.method === 'GET' && r.url === '/api/me/marches/');
+      const attack = () => el.querySelector<HTMLInputElement>('dialog.be input[inputmode="decimal"]')!;
+      return { http, fixture, el, marches, click, list, attack };
+    };
+
+    it('does not put back what was changed meanwhile', async () => {
+      const { http, fixture, el, marches, click, list } = await open();
+      const old = list();
+      await click('.visibility button:first-child');
+      http.expectOne((r) => r.method === 'PATCH').flush({ public: false });
+      await tick(fixture);
+      await tick(fixture);
+      old.flush({ marches, max: 3, public: true });
+      await tick(fixture);
+      expect(el.querySelector('.visibility button:first-child')?.getAttribute('aria-pressed')).toBe('true');
+      // asked once more instead
+      list().flush({ marches: marches.slice(0, 1), max: 3, public: false });
+      await tick(fixture);
+      expect(el.querySelectorAll('[data-march]')).toHaveLength(1);
+      http.verify();
+    });
+
+    it('the switch ends at what was saved, also when an older list comes in between', async () => {
+      const { http, fixture, el, marches, click, list } = await open();
+      const old = list();
+      await click('.visibility button:first-child');
+      const patch = http.expectOne((r) => r.method === 'PATCH');
+      old.flush({ marches, max: 3, public: true });
+      await tick(fixture);
+      list().flush({ marches, max: 3, public: true }); // answered before the PATCH
+      await tick(fixture);
+      patch.flush({ public: false });
+      await tick(fixture);
+      await tick(fixture);
+      expect(el.querySelector('.visibility button:first-child')?.getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('closes the form of a march that is not there any more', async () => {
+      const { http, fixture, el, marches, click, list } = await open();
+      const answer = list();
+      await click('[data-march="1"] .march__edit');
+      answer.flush({ marches: [marches[1]], max: 3, public: true });
+      await tick(fixture);
+      expect(el.querySelector('.march--editing')).toBeNull();
+      expect(el.querySelector('.add-march')).not.toBeNull();
+      expect(el.textContent).toContain(sk.marches.gone);
+      http.verify();
+    });
+
+    it('gives the open, untouched equipment what another device saved', async () => {
+      const { http, fixture, marches, click, list, attack } = await open();
+      const answer = list();
+      await click('[data-march="1"] .march__build');
+      await click('.be__tabs button:last-child');
+      expect(attack().value).toBe('1');
+      answer.flush({ marches: [{ ...marches[0], attack: 9 }, marches[1]], max: 3, public: true });
+      await tick(fixture);
+      expect(attack().value).toBe('9');
+      http.verify();
+    });
+
+    it('keeps what is being changed, asks before leaving the page with it', async () => {
+      const { http, fixture, marches, click, list, attack } = await open();
+      const answer = list();
+      await click('[data-march="1"] .march__build');
+      await click('.be__tabs button:last-child');
+      attack().value = '5';
+      attack().dispatchEvent(new Event('input'));
+      answer.flush({ marches: [{ ...marches[0], attack: 9 }, marches[1]], max: 3, public: true });
+      await tick(fixture);
+      expect(attack().value).toBe('5');
+      const ask = vi.spyOn(window, 'confirm').mockReturnValue(false);
+      expect(TestBed.inject(UnsavedWork).canLeave()).toBe(false);
+      expect(ask).toHaveBeenCalledOnce();
+      ask.mockRestore();
+      http.verify();
+    });
+
+    it('closes the equipment of a march removed on another device', async () => {
+      const { http, fixture, el, marches, click, list, attack } = await open();
+      list().flush({ marches, max: 3, public: true });
+      await tick(fixture);
+      await click('[data-march="1"] .march__build');
+      await click('.be__tabs button:last-child');
+      attack().value = '5';
+      attack().dispatchEvent(new Event('input'));
+      await tick(fixture);
+      await click('.be__actions .pill-btn');
+      http.expectOne((r) => r.method === 'PATCH').flush({}, { status: 404, statusText: 'Not Found' });
+      await tick(fixture);
+      await tick(fixture);
+      expect(el.querySelector('dialog.be')!.hasAttribute('open')).toBe(false);
+      list().flush({ marches: [marches[1]], max: 3, public: true });
+      await tick(fixture);
+      expect(el.querySelectorAll('[data-march]')).toHaveLength(1);
+      expect(el.textContent).toContain(sk.marches.gone);
+      http.verify();
+    });
+  });
+
   it('"Odstrániť" clicked once is forgotten when the march is saved or the form changed', async () => {
     const http = setup();
     const fixture = TestBed.createComponent(Marches);

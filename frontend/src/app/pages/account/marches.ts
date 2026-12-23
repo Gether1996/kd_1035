@@ -8,9 +8,11 @@ import {
   PLATFORM_ID,
   afterNextRender,
   computed,
+  effect,
   inject,
   linkedSignal,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { emptyParts, hasBuild } from '../../core/armory';
@@ -53,10 +55,9 @@ export class Marches {
 
   private readonly data = this.api.list();
   /** the last answer – a reload that fails (back on the phone, no signal yet) keeps the list shown */
-  private readonly answer = linkedSignal<OwnMarches | undefined, OwnMarches | undefined>({
-    source: () => (this.data.hasValue() ? this.data.value() : undefined),
-    computation: (now, before) => now ?? before?.value,
-  });
+  private readonly answer = signal<OwnMarches | undefined>(undefined);
+  /** `api.writes` when the list was asked for */
+  private asked = this.api.writes;
   protected readonly loaded = computed(() => !!this.answer());
   protected readonly failed = computed(() => !!this.data.error() && !this.answer());
   protected readonly marches = linkedSignal<March[]>(() => this.answer()?.marches ?? []);
@@ -115,14 +116,58 @@ export class Marches {
   private untouched = '';
 
   constructor() {
-    inject(UnsavedWork).watch(() => {
-      const draft = this.draft();
-      return !!draft && JSON.stringify({ ...draft, id: null }) !== this.untouched;
-    });
+    inject(UnsavedWork).watch(() => this.changed());
     // the marches changed on another device: an old card opened here would save its old equipment over the new one
     reloadOnReturn(() => {
-      if (!this.draft() && !this.busy() && !this.buildEditor().isOpen()) this.data.reload();
+      if (!this.draft() && !this.busy() && !this.buildEditor().isOpen()) this.reload();
     });
+    effect(() => {
+      if (!this.data.hasValue()) return;
+      const now = this.data.value();
+      untracked(() => {
+        // asked before the last change made here: it would put the old state back
+        if (this.asked !== this.api.writes) return this.reload();
+        const first = !this.answer();
+        this.answer.set(now);
+        if (!first) this.showNewest(now.marches);
+      });
+    });
+  }
+
+  private reload(): void {
+    this.asked = this.api.writes;
+    this.data.reload();
+  }
+
+  /** a form or the equipment opened while the list was loading, still untouched: with what the server has now */
+  private showNewest(marches: March[]): void {
+    const draft = this.draft();
+    const march = marches.find((m) => m.id === draft?.id);
+    if (draft?.id && !march) {
+      this.cancel(); // removed on another device: its card with the form is not there any more
+      this.sayGone();
+    } else if (march && !this.changed()) {
+      const newest = { id: march.id, ...armyDraft(march) };
+      if (JSON.stringify(newest) !== JSON.stringify(draft)) this.start(newest);
+    }
+    for (const m of marches) this.buildEditor().refresh(m);
+  }
+
+  /** the opened form differs from what it started with */
+  private changed(): boolean {
+    const draft = this.draft();
+    return !!draft && JSON.stringify({ ...draft, id: null }) !== this.untouched;
+  }
+
+  /** the equipment of a march removed on another device was being saved */
+  protected gone(): void {
+    this.reload();
+    this.sayGone();
+  }
+
+  private sayGone(): void {
+    this.notMoved.set(null); // its message on a card would hide this one
+    this.error.set(this.t().gone);
   }
 
   protected async setPublic(value: boolean): Promise<void> {
@@ -131,7 +176,8 @@ export class Marches {
     this.isPublic.set(value);
     this.visibilityFailed.set(false);
     try {
-      await this.api.setPublic(value);
+      // set again: a list loaded meanwhile may still have had the old one
+      this.isPublic.set((await this.api.setPublic(value)).public);
     } catch {
       this.isPublic.set(before);
       this.visibilityFailed.set(true);
@@ -261,7 +307,7 @@ export class Marches {
         this.marches.set(before);
         this.refocus(march.id, step);
         this.notMoved.set(march.id);
-        if (error instanceof HttpErrorResponse && error.status === 400) this.data.reload();
+        if (error instanceof HttpErrorResponse && error.status === 400) this.reload();
         throw error;
       }
     });
@@ -323,9 +369,12 @@ export class Marches {
       // removed on another device: the list without it, the message under it
       if (error instanceof HttpErrorResponse && error.status === 404) {
         this.cancel();
-        this.data.reload();
+        return this.gone();
       }
-      this.error.set(this.t().failed);
+      // the last free place was taken on another device
+      const full = error instanceof HttpErrorResponse && error.error?.detail === 'limit';
+      if (full) this.reload();
+      this.error.set(full ? this.t().full : this.t().failed);
     } finally {
       this.busy.set(false);
     }

@@ -44,6 +44,10 @@ class ArmySerializer(serializers.Serializer):
             name = data.get(field)
             if name and name not in offered and name != current.get(field):
                 raise serializers.ValidationError({field: 'unknown'})
+        pair = {field: data.get(field, current.get(field)) for field in ('primary', 'secondary')}
+        saved = (current.get('primary'), current.get('secondary'))
+        if pair['primary'] and pair['primary'] == pair['secondary'] and (pair['primary'], pair['secondary']) != saved:
+            raise serializers.ValidationError({'secondary': 'same'})
         return data
 
 

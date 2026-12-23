@@ -33,6 +33,10 @@ describe('Vyplniť z marchu', () => {
     expect(draftOf({ ...MARCH, kind: 'garrison' }).kind).toBe('');
   });
 
+  it('leaves out the secondary of an old march with one commander twice', () => {
+    expect(draftOf({ ...MARCH, secondary: 'Attila' }).secondary).toBe('');
+  });
+
   it('copies the build and every armament bonus', () => {
     expect(buildChange(MARCH)).toEqual({
       gear: MARCH.gear,

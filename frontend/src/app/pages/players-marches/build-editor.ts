@@ -1,16 +1,12 @@
-import { isPlatformBrowser } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   ElementRef,
   EnvironmentInjector,
   Injector,
-  PLATFORM_ID,
   afterNextRender,
   computed,
-  effect,
   inject,
   input,
   output,
@@ -48,6 +44,7 @@ import {
 import { I18n } from '../../core/i18n/i18n';
 import { ARMAMENT_STATS, ArmamentStat, March, REQUIRED_STATS, overCaps } from '../../core/kvk-api';
 import { MarchChange, MarchesApi } from '../../core/marches-api';
+import { UnsavedWork } from '../../core/unsaved';
 import { FormationIcon } from '../../shared/formation-icon';
 import { GearGrid } from '../../shared/gear-grid';
 import { SetBonuses } from '../../shared/set-bonuses';
@@ -60,6 +57,11 @@ import { formatBonus, overCapText, readBonus, statLabel } from '../../shared/sta
 type Draft = Build & { stats: Record<ArmamentStat, number | null> };
 
 let nextId = 0;
+
+const draftOf = (march: March): Draft => ({
+  ...structuredClone(buildOf(march)),
+  stats: Object.fromEntries(ARMAMENT_STATS.map((stat) => [stat, march[stat] ?? null])) as Draft['stats'],
+});
 
 /**
  * The build of one march clicked together (Gether 12. 10. 2026): the eight equipment slots – pick a tile, then the
@@ -77,6 +79,8 @@ let nextId = 0;
 export class BuildEditor {
   /** the march with its new build */
   readonly saved = output<March>();
+  /** the march does not exist any more (removed on another device): the editor is closed, the list has to load again */
+  readonly gone = output<void>();
   /** how the build is saved: a march by default; a KvK sign-up passes its own (PATCH /api/kvk/signup/) */
   readonly saveWith = input<((march: March, change: MarchChange) => Promise<March>) | null>(null);
   /** a KvK rally / garrison: the player's own marches, whose build can be loaded here (Gether 3. 11. 2026) */
@@ -137,22 +141,20 @@ export class BuildEditor {
   private discarding = false;
   /** what asked to close (X, Zrušiť, the element focused before Esc) – "Pokračovať v úprave" returns there */
   private returnTo: HTMLElement | null = null;
-  /** closing or reloading the tab with the dirty editor open: the browser asks in its own words */
-  private readonly askBeforeUnload = (e: BeforeUnloadEvent) => {
-    e.preventDefault();
-    // older Safari asks only with this set
-    e.returnValue = true;
-  };
+  /** also for the leave guard of /kvk (kvk-form.ts); the one of /marche asks UnsavedWork */
+  readonly unsaved = computed(() => this.isOpen() && this.dirty());
 
   constructor() {
-    if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
-    effect((onCleanup) => {
-      if (!this.march() || !this.dirty()) return;
-      addEventListener('beforeunload', this.askBeforeUnload);
-      onCleanup(() => removeEventListener('beforeunload', this.askBeforeUnload));
-    });
-    // the page can go while the dialog is open (Back in the browser is not blocked by the modal)
-    inject(DestroyRef).onDestroy(() => removeEventListener('beforeunload', this.askBeforeUnload));
+    // Back in the browser is not blocked by the modal, closing the tab neither
+    inject(UnsavedWork).watch(this.unsaved);
+  }
+
+  /** a newer version of the march came from the server: an untouched editor shows it instead of the old one */
+  refresh(march: March): void {
+    if (this.march()?.id !== march.id || this.dirty() || this.busy()) return;
+    this.march.set(march);
+    this.draft.set(draftOf(march));
+    this.initial.set(this.draft());
   }
 
   /**
@@ -172,8 +174,7 @@ export class BuildEditor {
     const focused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.opener = opener instanceof Event ? (opener.currentTarget as HTMLElement | null) : (opener ?? focused);
     this.march.set(march);
-    const stats = Object.fromEntries(ARMAMENT_STATS.map((stat) => [stat, march[stat] ?? null])) as Draft['stats'];
-    this.draft.set({ ...structuredClone(buildOf(march)), stats });
+    this.draft.set(draftOf(march));
     this.tab.set(tab);
     this.slot.set(slot ?? GEAR_SLOTS.find((s) => !march.gear?.[s]) ?? 'weapon');
     this.armPicked.set(piece);
@@ -194,8 +195,7 @@ export class BuildEditor {
   protected loadFrom(value: string): void {
     const source = this.sources().find((m) => String(m.id) === value);
     if (!source) return;
-    const stats = Object.fromEntries(ARMAMENT_STATS.map((stat) => [stat, source[stat] ?? null])) as Draft['stats'];
-    this.draft.set({ ...structuredClone(buildOf(source)), stats });
+    this.draft.set(draftOf(source));
     this.error.set(null);
   }
 
@@ -253,7 +253,6 @@ export class BuildEditor {
       this.askDiscard(null);
       return;
     }
-    removeEventListener('beforeunload', this.askBeforeUnload);
     this.discarding = false;
     this.confirmDiscard.set(false);
     this.returnTo = null;
@@ -375,10 +374,11 @@ export class BuildEditor {
   protected readonly worn = computed(() => this.totals()?.sets ?? []);
 
   /** the slots filled, on the Výbava tab */
-  protected readonly gearCount = computed(() => Object.keys(this.draft().gear).length);
+  protected readonly gearCount = computed(() => Object.keys(this.known().gear).length);
+  protected readonly inscriptionCount = computed(() => this.known().inscriptions.length);
 
   /** no formation and no inscription – the Armamenty tab is red, like the empty Výbava */
-  protected readonly armamentsEmpty = computed(() => emptyParts(this.draft()).armaments);
+  protected readonly armamentsEmpty = computed(() => emptyParts(this.known()).armaments);
 
   // ---------------------------------------------------------------- armaments
 
@@ -569,6 +569,13 @@ export class BuildEditor {
       this.initial.set(sent);
       if (!this.dirty()) this.close();
     } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 404 && !this.saveWith()) {
+        if (this.opening === opening && this.isOpen()) {
+          this.initial.set(this.draft()); // nothing to ask about
+          this.close();
+        }
+        return this.gone.emit();
+      }
       // a KvK sign-up whose place another one took meanwhile: trying again cannot help, the page has to load again
       const moved = !!this.saveWith() && error instanceof HttpErrorResponse && error.status === 409;
       if (this.opening === opening) this.error.set(moved ? this.i18n.t().kvk.errors.moved : this.t().build.failed);

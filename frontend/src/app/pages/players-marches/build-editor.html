@@ -49,7 +49,7 @@
             (click)="tab.set('armaments')"
           >
             <svg appIcon="flag"></svg>{{ b.armaments }}
-            <span class="be__count">{{ draft().inscriptions.length }}/{{ maxPerPiece * 4 }}</span>
+            <span class="be__count">{{ inscriptionCount() }}/{{ maxPerPiece * 4 }}</span>
           </button>
         </div>
 

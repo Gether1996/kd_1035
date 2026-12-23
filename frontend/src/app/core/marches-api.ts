@@ -1,7 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { Observable, firstValueFrom } from 'rxjs';
 import { Build } from './armory';
 import { March, MarchKind, MarchStat } from './kvk-api';
 
@@ -60,6 +60,13 @@ export interface OwnMarches {
 export class MarchesApi {
   private readonly http = inject(HttpClient);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  /** one more when a change of the own marches starts and when it ends – a list asked for before may not know it yet */
+  writes = 0;
+
+  private write<T>(request: Observable<T>): Promise<T> {
+    this.writes++;
+    return firstValueFrom(request).finally(() => this.writes++);
+  }
 
   /** must run in an injection context; `when` false = nothing is asked (/ucet before the player is known) */
   list(when: () => boolean = () => true) {
@@ -68,7 +75,7 @@ export class MarchesApi {
 
   /** true = every signed-in player sees the marches, false = only R4 and the superuser */
   setPublic(value: boolean): Promise<{ public: boolean }> {
-    return firstValueFrom(this.http.patch<{ public: boolean }>('/api/me/marches/', { public: value }));
+    return this.write(this.http.patch<{ public: boolean }>('/api/me/marches/', { public: value }));
   }
 
   /** /marche: the public marches of every player (all of them for R4); must run in an injection context */
@@ -80,19 +87,19 @@ export class MarchesApi {
 
   /** a new march – its type and primary commander are required */
   add(march: MarchChange): Promise<March> {
-    return firstValueFrom(this.http.post<March>('/api/me/marches/', march));
+    return this.write(this.http.post<March>('/api/me/marches/', march));
   }
 
   update(id: number, change: MarchChange): Promise<March> {
-    return firstValueFrom(this.http.patch<March>(`/api/me/marches/${id}/`, change));
+    return this.write(this.http.patch<March>(`/api/me/marches/${id}/`, change));
   }
 
   /** every own march id once, in the new order; answers like GET */
   reorder(ids: number[]): Promise<OwnMarches> {
-    return firstValueFrom(this.http.put<OwnMarches>('/api/me/marches/order/', { ids }));
+    return this.write(this.http.put<OwnMarches>('/api/me/marches/order/', { ids }));
   }
 
   remove(id: number): Promise<unknown> {
-    return firstValueFrom(this.http.delete(`/api/me/marches/${id}/`));
+    return this.write(this.http.delete(`/api/me/marches/${id}/`));
   }
 }
