@@ -268,14 +268,19 @@ class KingdomEvent(models.Model):
 
             self.icon = guess(self.name_sk)
         before = None
-        if self.pk and self.irregular:
-            before = KingdomEvent.objects.filter(pk=self.pk).values_list('starts_at', flat=True).first()
+        if self.pk:
+            before = KingdomEvent.objects.filter(pk=self.pk).first()
         super().save(*args, **kwargs)
+        plan = ('starts_at', 'time_basis', 'repeat_days')
+        if before and any(getattr(before, name) != getattr(self, name) for name in plan):
+            from .events import move_types  # events.py imports this module
+
+            move_types(self, before)
         if self.irregular:
             # every date an irregular event gets is remembered (Gether 7. 11. 2026) – kingdom/history.py
             from .history import record
 
-            record(self, before)
+            record(self, before and before.starts_at)
 
     def active_twins(self):
         """Other active events with the same name and first start – each would send every reminder again."""

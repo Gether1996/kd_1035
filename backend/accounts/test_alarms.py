@@ -25,10 +25,12 @@ class AlarmApiTests(ApiTestCase):
         alarm_id = res.json()['id']
         self.assertEqual(self.send('delete', f'/api/me/alarms/{alarm_id}/').status_code, 204)
         self.assertFalse(Alarm.objects.exists())
+        # "in 1 min", sent over a slow network
+        self.assertEqual(self.send('post', '/api/me/alarms/', {'target': '2026-10-11T12:00:50Z'}).status_code, 201)
 
     def test_rejects_past_too_far_and_over_the_limit(self, _now):
         for body, error in [
-            ({'target': '2026-10-11T12:00:30Z'}, 'too_soon'),
+            ({'target': '2026-10-11T12:00:29Z'}, 'too_soon'),
             # the reminder itself would be in the past
             ({'target': '2026-10-11T12:30:00Z', 'lead': 60}, 'too_soon'),
             ({'target': '2026-10-25T12:01:00Z'}, 'too_far'),

@@ -6,7 +6,7 @@
   <app-game-clock />
   @if (month()) {
     <div class="toolbar">
-      <h2 class="toolbar__title" aria-live="polite">{{ title() }}</h2>
+      <h2 class="toolbar__title" tabindex="-1" aria-live="polite">{{ title() }}</h2>
       <div class="toolbar__controls">
         <button type="button" class="pill-btn" (click)="goToday()">{{ c.today }}</button>
         <button type="button" class="round-btn" [attr.aria-label]="c.prev" (click)="shift(-1)">
@@ -32,6 +32,7 @@
                   type="button"
                   class="pill-event"
                   [attr.data-accent]="accent(item)"
+                  [attr.data-event]="item.id"
                   (click)="open(item, $event)"
                 >
                   @if (item.icon) {
@@ -102,6 +103,7 @@
                 [class.is-cont]="!bar.starts"
                 [class.is-more]="!bar.ends"
                 [attr.data-accent]="accent(bar.item)"
+                [attr.data-event]="bar.item.id"
                 [style.grid-column]="bar.from + 1 + ' / ' + (bar.to + 2)"
                 [style.grid-row]="bar.lane + 2"
                 (click)="open(bar.item, $event)"
@@ -149,6 +151,7 @@
                       class="row"
                       [class.row--untimed]="!timed(item)"
                       [attr.data-accent]="accent(item)"
+                      [attr.data-event]="item.id"
                       (click)="open(item, $event)"
                     >
                       @if (timed(item)) {
@@ -187,6 +190,7 @@
                   type="button"
                   class="pill-event"
                   [attr.data-accent]="accent(item)"
+                  [attr.data-event]="item.id"
                   (click)="open(irregularItem(item), $event)"
                 >
                   <app-event-icon class="pill-event__icon" [src]="item.icon" [name]="name(item)" />

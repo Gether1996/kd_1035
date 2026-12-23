@@ -50,6 +50,93 @@ class RunVariantTests(TestCase):
     def put(self, data, method='put'):
         return getattr(self.client, method)(f'{LIST}{self.gh.pk}/run/', data, content_type='application/json')
 
+    def patch_event(self, event, data):
+        return self.client.patch(f'{LIST}{event.pk}/', data, content_type='application/json')
+
+    def sign_in(self):
+        self.client.force_login(User.objects.create_superuser('mover', password='x' * 12))
+
+    def starts(self, event=None):
+        return list(EventRun.objects.filter(event=event or self.gh).order_by('start').values_list('start', flat=True))
+
+    def test_the_types_move_with_the_event(self, _now):
+        self.sign_in()
+        for start in (utc(2026, 10, 16), utc(2026, 10, 30), utc(2026, 11, 13)):
+            EventRun.objects.create(event=self.gh, start=start, variant=self.training)
+        # an hour later: the runs ahead go along, the one that already started stays
+        self.assertEqual(self.patch_event(self.gh, {'starts_at': '2026-10-16T01:00:00Z'}).status_code, 200)
+        self.assertEqual(self.starts(), [utc(2026, 10, 16), utc(2026, 10, 30, 1), utc(2026, 11, 13, 1)])
+        # by a whole cycle: the same runs, nothing moves
+        self.assertEqual(self.patch_event(self.gh, {'starts_at': '2026-10-30T01:00:00Z'}).status_code, 200)
+        self.assertEqual(self.starts(), [utc(2026, 10, 16), utc(2026, 10, 30, 1), utc(2026, 11, 13, 1)])
+
+    def test_the_next_date_typed_as_the_first_start_takes_the_type_of_the_next_run(self, now):
+        # the event has been running since 16 October; its run of 25 December is put off by a week
+        now.return_value = utc(2026, 12, 23, 9)
+        self.sign_in()
+        for start in (utc(2026, 10, 16), utc(2026, 12, 25), utc(2027, 1, 8)):
+            EventRun.objects.create(event=self.gh, start=start, variant=self.training)
+        self.assertEqual(self.patch_event(self.gh, {'starts_at': '2027-01-01T00:00:00Z'}).status_code, 200)
+        self.assertEqual(self.starts(), [utc(2026, 10, 16), utc(2027, 1, 1), utc(2027, 1, 15)])
+        # one run skipped: the type of the next one is its own, nothing moves
+        self.assertEqual(self.patch_event(self.gh, {'starts_at': '2027-01-15T00:00:00Z'}).status_code, 200)
+        self.assertEqual(self.starts(), [utc(2026, 10, 16), utc(2027, 1, 1), utc(2027, 1, 15)])
+
+    def test_the_next_date_moved_during_a_run_leaves_the_running_one_its_type(self, now):
+        other = EventVariant.objects.create(event=self.gh, name_sk='B')
+        now.return_value = utc(2026, 12, 26, 9)
+        # a week later, a day earlier
+        for start in (utc(2027, 1, 15), utc(2027, 1, 7)):
+            with self.subTest(start):
+                KingdomEvent.objects.filter(pk=self.gh.pk).update(starts_at=utc(2026, 10, 16))
+                EventRun.objects.all().delete()
+                EventRun.objects.create(event=self.gh, start=utc(2026, 12, 25), variant=self.training)
+                EventRun.objects.create(event=self.gh, start=utc(2027, 1, 8), variant=other)
+                self.gh.starts_at = start
+                self.gh.save()
+                self.assertEqual(
+                    list(EventRun.objects.order_by('start').values_list('start', 'variant')),
+                    [(utc(2026, 12, 25), self.training.pk), (start, other.pk)],
+                )
+
+    def test_a_type_left_without_a_run_does_not_stop_the_save(self, now):
+        # a type of a date that is no longer in the plan, just over; the next run is weeks away
+        now.return_value = utc(2026, 12, 28, 9)
+        EventRun.objects.create(event=self.gh, start=utc(2026, 12, 27), variant=self.training)
+        self.gh.starts_at = utc(2026, 12, 30)
+        self.gh.save()
+        self.assertEqual(self.starts(), [utc(2026, 12, 27)])
+
+    def test_another_time_basis_keeps_the_types(self, now):
+        # 02:00 in Bratislava in summer = 01:00 in winter: the runs move by an hour
+        now.return_value = utc(2026, 12, 23, 9)
+        EventRun.objects.create(event=self.gh, start=utc(2026, 12, 25), variant=self.training)
+        self.gh.time_basis = KingdomEvent.TimeBasis.LOCAL
+        self.gh.save()
+        self.assertEqual(self.starts(), [utc(2026, 12, 25, 1)])
+
+    def test_the_types_of_a_local_event_keep_the_clock_over_the_winter_change(self, _now):
+        # 20:00 in Bratislava: 18:00 UTC until 25 October, 19:00 UTC after it
+        local = make_gh(name_sk='Ruiny', starts_at=utc(2026, 10, 10, 18), repeat_days=7, time_basis='local')
+        variant = EventVariant.objects.create(event=local, name_sk='A')
+        for start in (utc(2026, 10, 24, 18), utc(2026, 10, 31, 19)):
+            EventRun.objects.create(event=local, start=start, variant=variant)
+        local.starts_at = utc(2026, 10, 11, 17)  # a day later at 19:00
+        local.save()
+        self.assertEqual(self.starts(local), [utc(2026, 10, 25, 18), utc(2026, 11, 1, 18)])
+
+    def test_the_type_of_an_irregular_event_moves_with_its_date(self, _now):
+        self.sign_in()
+        silk = make_gh(name_sk='Silk Road', irregular=True, repeat_days=0, starts_at=utc(2026, 10, 20, 18), duration_minutes=60)
+        variant = EventVariant.objects.create(event=silk, name_sk='Karavána')
+        EventRun.objects.create(event=silk, start=utc(2026, 10, 20, 18), variant=variant)
+        date = lambda start: self.client.put(f'{LIST}{silk.pk}/date/', {'start': start}, content_type='application/json')  # noqa: E731
+        self.assertEqual(date('2026-12-22T19:00:00Z').status_code, 200)
+        self.assertEqual(self.starts(silk), [utc(2026, 12, 22, 19)])
+        # the block under the calendar knows it, months ahead of the days shown
+        response = self.client.get(CALENDAR, {'from': '2026-10-12', 'to': '2026-11-08'})
+        self.assertEqual(response.json()['irregular'][0]['variant']['name_sk'], 'Karavána')
+
     def test_a_new_type_guesses_its_icon(self, _now):
         self.assertEqual(self.training.icon, 'training-day')
 

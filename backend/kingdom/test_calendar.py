@@ -111,6 +111,7 @@ class EventCalendarTests(TestCase):
                     'icon': '/static/kingdom/events/shadow-legion.webp',
                     'offered': [EVENING_BEFORE, 180],
                     'guide': None,
+                    'variant': None,
                     'start': '2026-10-09T18:00:00Z',
                     'end': '2026-10-09T19:00:00Z',
                 },
@@ -122,6 +123,7 @@ class EventCalendarTests(TestCase):
                     'icon': '/static/kingdom/events/silk-road.webp',
                     'offered': [EVENING_BEFORE, 180],
                     'guide': None,
+                    'variant': None,
                     'start': None,
                     'end': None,
                 },
@@ -164,7 +166,7 @@ class EventCalendarTests(TestCase):
             },  # fmt: skip
         )
         self.assertEqual(
-            set(data['irregular'][0]), {'id', 'name_sk', 'name_cs', 'name_en', 'icon', 'offered', 'guide', 'start', 'end'}
+            set(data['irregular'][0]), {'id', 'name_sk', 'name_cs', 'name_en', 'icon', 'offered', 'guide', 'variant', 'start', 'end'}
         )
         self.assertNotIn('Tajný', str(data))
         self.assertNotIn('123456', str(data))

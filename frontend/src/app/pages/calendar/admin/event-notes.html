@@ -1,6 +1,6 @@
 @let x = this.x();
 <section class="notes" aria-labelledby="event-notes-title">
-  <h3 class="notes__title" id="event-notes-title"><svg appIcon="scroll-text"></svg>{{ x.title }}</h3>
+  <h3 class="notes__title" id="event-notes-title" tabindex="-1"><svg appIcon="scroll-text"></svg>{{ x.title }}</h3>
   <p class="notes__hint" id="event-notes-hint">{{ x.hint }}</p>
 
   <form class="notes__new" (submit)="$event.preventDefault(); add()">
@@ -60,13 +60,14 @@
                 <button type="button" class="pill-btn pill-btn--quiet" (click)="copy(n)">
                   <svg [appIcon]="copied() === n.id ? 'check' : 'copy'"></svg>{{ copied() === n.id ? x.copied : x.copy }}
                 </button>
-                <button type="button" class="pill-btn pill-btn--quiet" (click)="startEdit(n)">
+                <button type="button" class="pill-btn pill-btn--quiet" [id]="'event-note-edit-' + n.id" (click)="startEdit(n)">
                   <svg appIcon="pencil"></svg>{{ x.edit }}
                 </button>
                 <button
                   type="button"
                   class="pill-btn pill-btn--quiet"
                   [class.note__delete--armed]="confirming() === n.id"
+                  [id]="'event-note-delete-' + n.id"
                   [disabled]="saving()"
                   (click)="$event.detail > 1 || remove(n)"
                 >

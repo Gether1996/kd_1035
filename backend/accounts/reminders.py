@@ -173,6 +173,7 @@ def send_personal_reminders(now=None) -> int:
     attempted = 0
     for reminder in reminders:
         player, event = reminder.player, reminder.event
+        due = {}
         for offset in reminder.offsets:
             if (event.pk, offset) not in starts:
                 starts[event.pk, offset] = due_starts(event, offset, now, since=since)
@@ -185,12 +186,42 @@ def send_personal_reminders(now=None) -> int:
                     if send_time(start, offset) > max(reminder.updated_at, event.updated_at):
                         record_missed(player, event, start, offset)
                     continue
-                try:
-                    attempted += deliver(player, event, start, offset)
-                except DiscordPaused:
-                    # the rest waits for the next tick (still inside WINDOW)
-                    return attempted
+                due.setdefault(start, []).append(offset)
+        for start, offsets in due.items():
+            # two times due at once (18:00 the day before = 7 h before a 00:00 UTC event in winter, or the worker was
+            # down): one message, the one closest to the start – like the channel (discord.send_due)
+            *joined, last = sorted(offsets, key=lambda offset: send_time(start, offset))
+            try:
+                attempted += deliver(player, event, start, last)
+            except DiscordPaused:
+                # the rest waits for the next tick (still inside WINDOW)
+                return attempted
+            if joined:
+                record_joined(player, event, start, joined, last)
     return attempted
+
+
+def record_joined(player: Player, event: KingdomEvent, start, offsets: list, sent: int) -> None:
+    """The reminders that went out as one message with `sent`: handled, with its result."""
+    row = SentReminder.objects.filter(
+        player=player, event=event, occurrence=start, offset=sent, channel=SentReminder.Channel.DISCORD
+    ).first()
+    if row:
+        SentReminder.objects.bulk_create(
+            [
+                SentReminder(
+                    player=player,
+                    event=event,
+                    occurrence=start,
+                    offset=offset,
+                    channel=row.channel,
+                    ok=row.ok,
+                    error=row.error,
+                )
+                for offset in offsets
+            ],
+            ignore_conflicts=True,
+        )
 
 
 def record_missed(player: Player, event: KingdomEvent, start, offset: int) -> None:

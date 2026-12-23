@@ -112,6 +112,10 @@ class EventPreviewTests(TestCase):
         silk = make_event(name_sk='Silk Road', irregular=True, repeat_days=0, starts_at=utc(2026, 10, 14, 18))
         _, html = self.preview(event=silk.pk, on='2026-10-14')
         self.assertTitle(html, 'Silk Road · 14. 10. 2026 · 18:00 UTC')
+        # after midnight in Bratislava: the day belongs to the clock shown
+        KingdomEvent.objects.filter(pk=silk.pk).update(starts_at=utc(2026, 12, 31, 23, 30))
+        _, html = self.preview(event=silk.pk, on='2027-01-01')
+        self.assertTitle(html, 'Silk Road · 31. 12. 2026 · 23:30 UTC')
         # a long irregular event (Karuak Ceremony, 3 days) shows only its days
         karuak = make_event(
             name_sk='Karuak Ceremony', irregular=True, repeat_days=0, starts_at=utc(2026, 10, 14), duration_minutes=4320

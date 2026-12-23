@@ -60,6 +60,8 @@ export interface Occurrence extends PublicEvent {
 export interface IrregularEvent extends PublicEvent {
   start: string | null;
   end: string | null;
+  /** the type of that date, null = none given */
+  variant?: EventVariant | null;
 }
 
 export interface EventCalendar {

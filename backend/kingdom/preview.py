@@ -67,10 +67,11 @@ def shows_clock(event: KingdomEvent) -> bool:
 
 
 def run_title(event: KingdomEvent, name: str, begin: datetime, lang: str = 'sk') -> str:
-    title = f'{name} · {days_text(*run_days(begin, event.duration_minutes), lang)}'
     if shows_clock(event):
-        title += f' · {begin.astimezone(UTC):%H:%M} UTC'
-    return title
+        # the day in UTC too: a run at 00:30 of our time starts the day before in UTC
+        start = begin.astimezone(UTC)
+        return f'{name} · {day_text(start.date(), lang)} · {start:%H:%M} UTC'
+    return f'{name} · {days_text(*run_days(begin, event.duration_minutes), lang)}'
 
 
 @require_GET

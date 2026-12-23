@@ -31,8 +31,8 @@ class AlarmSerializer(serializers.Serializer):
         remind_at = data['target'] - timedelta(minutes=data['lead'])
         if data['target'] > now + timedelta(days=MAX_ALARM_DAYS):
             raise serializers.ValidationError({'target': 'too_far'})
-        # a minute ahead at least – the worker checks every 30 s
-        if remind_at < now + timedelta(minutes=1):
+        # "in 1 min" counts from the moment of the click, the request comes a while later; the worker checks every 30 s
+        if remind_at < now + timedelta(seconds=30):
             raise serializers.ValidationError({'target': 'too_soon'})
         data['remind_at'] = remind_at
         return data

@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EventNote } from '../../../core/events-admin-api';
 import { EventNotes } from './event-notes';
 
@@ -43,7 +43,10 @@ async function render(notes: EventNote[], runStart: string | null = '2026-11-13T
 }
 
 describe('EventNotes – the superadmin\'s notes to an event (Gether 12. 11. 2026)', () => {
-  afterEach(() => TestBed.inject(HttpTestingController).verify());
+  afterEach(() => {
+    TestBed.inject(HttpTestingController).verify();
+    sessionStorage.clear();
+  });
 
   it('lists every note, the run\'s day on top and the text line by line', async () => {
     const { el } = await render([
@@ -160,6 +163,59 @@ describe('EventNotes – a note that was not saved', () => {
     const again = await render([note(1, {})]);
     expect(again.el.querySelector<HTMLTextAreaElement>('.note textarea')!.value).toBe('1. Methiu');
     again.fixture.componentInstance['editing'].set(null);
+  });
+
+  it('waits after a reload of the page too, and what is typed while a note is saved stays', async () => {
+    const { fixture, http, el } = await render([]);
+    const field = el.querySelector('textarea')!;
+    const type = (value: string) => {
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+    type('Prvá časť');
+    expect(sessionStorage.length).toBe(1);
+    el.querySelector<HTMLButtonElement>('.notes__add')!.click();
+    const post = http.expectOne((r) => r.method === 'POST' && r.url === URL);
+    type('Prvá časť, druhá');
+    post.flush(note(1, { text: 'Prvá časť' }));
+    await tick(fixture);
+    http.expectOne(URL).flush({ notes: [note(1, { text: 'Prvá časť' })] });
+    await tick(fixture);
+    expect(field.value).toBe('Prvá časť, druhá');
+    type('');
+    expect(sessionStorage.length).toBe(0);
+  });
+
+  it('a note saved just before a reload is not offered again', async () => {
+    const first = await render([]);
+    const field = first.el.querySelector('textarea')!;
+    field.value = 'Poradie';
+    field.dispatchEvent(new Event('input'));
+    first.fixture.destroy();
+    TestBed.resetTestingModule();
+    const again = await render([note(1, { run_start: '2026-11-13T00:00:00Z', text: 'Poradie' })]);
+    expect(again.el.querySelector('textarea')!.value).toBe('');
+  });
+
+  it('asks before another note is opened over a changed one', async () => {
+    const { fixture, el } = await render([note(1, {}), note(2, { text: 'Druhá' })]);
+    const ask = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    el.querySelector<HTMLButtonElement>('#event-note-edit-1')!.click();
+    fixture.detectChanges();
+    const field = el.querySelector<HTMLTextAreaElement>('.note textarea')!;
+    field.value = '1. Methiu';
+    field.dispatchEvent(new Event('input'));
+    el.querySelector<HTMLButtonElement>('#event-note-edit-2')!.click();
+    fixture.detectChanges();
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(el.querySelector<HTMLTextAreaElement>('.note textarea')!.value).toBe('1. Methiu');
+    ask.mockReturnValue(true);
+    el.querySelector<HTMLButtonElement>('#event-note-edit-2')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector<HTMLTextAreaElement>('.note textarea')!.value).toBe('Druhá');
+    fixture.componentInstance['editing'].set(null);
+    ask.mockRestore();
   });
 
   it('a note on its way when the dialog closes comes back only when it was not saved', async () => {

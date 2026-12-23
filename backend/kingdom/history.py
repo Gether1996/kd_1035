@@ -37,7 +37,7 @@ def record(event: KingdomEvent, before: datetime | None, now: datetime | None = 
 
 
 def summary(event: KingdomEvent, now: datetime | None = None) -> dict:
-    """{dates: newest first (ISO), every_days: the usual gap in whole days or None, guess: the next date after the last
+    """{dates: the past ones, newest first (ISO), every_days: the usual gap in whole days or None, guess: the next date after the last
     one (ISO) or None} – the guess from GUESS_FROM dates on, moved forward past today by the same gap; a 'local' event
     keeps its wall-clock hour across daylight saving changes (like events.occurrences)"""
     now = now or timezone.now()
@@ -53,7 +53,8 @@ def summary(event: KingdomEvent, now: datetime | None = None) -> dict:
             guess = clock.replace(tzinfo=zone).astimezone(UTC)
     iso = lambda moment: moment.astimezone(UTC).isoformat().replace('+00:00', 'Z')  # noqa: E731
     return {
-        'dates': [iso(start) for start in reversed(starts[-SHOWN:])],
+        # "Minulé termíny": the planned one is not among them, the gap and the guess count with it
+        'dates': [iso(start) for start in reversed([s for s in starts if s <= now][-SHOWN:])],
         'every_days': every,
         'guess': iso(guess) if guess else None,
     }

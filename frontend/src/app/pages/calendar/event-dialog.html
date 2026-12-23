@@ -201,7 +201,10 @@
           }
         }
         <!-- the superadmin's notes to this event, with their history (Gether 12. 11. 2026) -->
-        <app-event-notes #notes [eventId]="item().id" [runStart]="occurrence()?.start ?? null" />
+        <!-- another event or run in the open dialog (the header search): its own notes, not what was typed here -->
+        @for (start of [occurrence()?.start ?? null]; track item().id + ' ' + start) {
+          <app-event-notes #notes [eventId]="item().id" [runStart]="start" />
+        }
       </div>
     }
   </div>

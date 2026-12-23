@@ -588,6 +588,21 @@ class SendRemindersTests(TestCase):
         # in summer time two weeks earlier it went out at 16:00 UTC
         self.assertEqual(self.run_at(2026, 10, 11, 16, 1), 1)
 
+    def test_two_times_on_the_same_minute_are_one_message(self):
+        # winter: 18:00 our time the day before = 7 h before a game event at 00:00 UTC
+        game = make_event(name_sk='MGE', starts_at=utc(2026, 10, 12), repeat_days=14)
+        EventReminder.objects.create(player=self.player, event=game, offsets=[EVENING_BEFORE, 420])
+        self.reminder.delete()
+        self.assertEqual(self.run_at(2026, 10, 25, 17, 0), 1)
+        self.assertEqual(self.run_at(2026, 10, 25, 17, 1), 0)
+        self.assertEqual(self.dm.call_count, 1)
+        self.assertEqual(self.sent(), [(EVENING_BEFORE, Channel.DISCORD, True), (420, Channel.DISCORD, True)])
+        # in summer they are an hour apart: two messages
+        self.dm.reset_mock()
+        self.assertEqual(self.run_at(2026, 10, 11, 16, 0), 1)
+        self.assertEqual(self.run_at(2026, 10, 11, 17, 0), 1)
+        self.assertEqual(self.dm.call_count, 2)
+
     def test_discord_failure_is_recorded_and_not_retried(self):
         self.dm.side_effect = discord_bot.BotError('Hráč nemá povolené súkromné správy.')
         with self.assertLogs('accounts.reminders', 'WARNING') as logs:

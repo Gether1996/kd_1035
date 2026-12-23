@@ -2,11 +2,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  EnvironmentInjector,
   afterNextRender,
   computed,
   effect,
   inject,
   input,
+  linkedSignal,
   signal,
   untracked,
 } from '@angular/core';
@@ -15,6 +18,7 @@ import { Router } from '@angular/router';
 import { Auth } from '../../core/auth';
 import { EventsAdminApi, ManagedEvent } from '../../core/events-admin-api';
 import {
+  EventCalendar,
   EventsApi,
   IrregularEvent,
   Occurrence,
@@ -26,6 +30,7 @@ import { RemindersApi } from '../../core/reminders-api';
 import { EventIcon } from '../../shared/event-icon';
 import { occurrenceShowsClock } from '../../shared/event-time';
 import { Icon } from '../../shared/icon';
+import { focusWhenLost } from '../../shared/keep-focus';
 import { PageHeader } from '../../shared/page-header';
 import { repeatLabel } from '../reminders/format';
 import { DateDialog } from './admin/date-dialog';
@@ -96,6 +101,8 @@ export class Calendar {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly environment = inject(EnvironmentInjector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   /** null until the page runs in the browser */
   protected readonly now = signal<Date | null>(null);
@@ -122,11 +129,20 @@ export class Calendar {
     },
     () => this.version(),
   );
-  protected readonly loaded = computed(() => this.data.hasValue() && !this.data.isLoading());
+  /** the days shown; the same month asked again after a change of the superadmin stays until the new one comes, so
+   * neither the page jumps nor the focus falls off the button that opened the dialog */
+  private readonly days = linkedSignal<{ month: Month | null; value: EventCalendar | null; loading: boolean }, EventCalendar | null>({
+    source: () => ({
+      month: this.month(),
+      value: this.data.hasValue() ? this.data.value() : null,
+      loading: this.data.isLoading(),
+    }),
+    computation: ({ month, value, loading }, before) =>
+      value ?? (loading && before?.source.month === month ? before.value : null),
+  });
+  protected readonly loaded = computed(() => this.days() !== null);
   protected readonly failed = computed(() => !!this.data.error());
-  private readonly all = computed(() =>
-    this.data.hasValue() ? this.data.value().occurrences : [],
-  );
+  private readonly all = computed(() => this.days()?.occurrences ?? []);
   /** the same daily event on every day says little – listed once above the grid */
   protected readonly daily = computed(() => {
     const now = this.now()?.getTime() ?? 0;
@@ -145,9 +161,7 @@ export class Calendar {
     return month ? agenda(this.dated(), month, this.today() ?? undefined) : [];
   });
   /** every irregular event with its next date (or none yet) – the block under the calendar */
-  protected readonly irregular = computed(() =>
-    this.data.hasValue() ? this.data.value().irregular : [],
-  );
+  protected readonly irregular = computed(() => this.days()?.irregular ?? []);
   protected readonly empty = computed(() => this.loaded() && !this.inMonth(this.all()).length);
 
   protected readonly title = computed(() => {
@@ -190,6 +204,8 @@ export class Calendar {
   });
   /** the event that opened the dialog gets the focus back */
   private trigger: HTMLElement | null = null;
+  /** the event the superadmin just changed (0 = a new one): once the calendar comes again, its bar may be elsewhere */
+  private changedEvent: number | null = null;
   /** the query the open dialog stands for ('' = none): written by the dialog, or the deep link it was opened from */
   private shown = '';
 
@@ -263,6 +279,19 @@ export class Calendar {
         // nothing to open (an old link, ?on= alone): the query goes; a different run gets its own query below
         else this.writeQuery(null);
       });
+    });
+
+    // the bar that opened the dialog is gone (the event moved, was deleted): the focus goes to its new one, else to
+    // the month
+    effect(() => {
+      if (!this.data.hasValue() || this.data.isLoading()) return;
+      const id = this.changedEvent;
+      if (id === null) return;
+      this.changedEvent = null;
+      focusWhenLost(this.environment, () => [
+        ...this.host.querySelectorAll<HTMLElement>(`[data-event="${id}"]`),
+        this.host.querySelector<HTMLElement>('.toolbar__title'),
+      ]);
     });
 
     // the open dialog in the address (replaced, no history entry; a query change neither scrolls nor reloads the
@@ -353,6 +382,8 @@ export class Calendar {
 
   /** after a change: the calendar, the list and the player's own reminders load again */
   protected refresh(): void {
+    // a switch in the events panel keeps the focus where it is
+    if (this.editing() || this.dating()) this.changedEvent = this.editing()?.event?.id ?? this.dating()?.id ?? 0;
     this.version.update((v) => v + 1);
     this.manage.reload();
     this.reminders.reload();

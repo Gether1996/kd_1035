@@ -76,6 +76,12 @@ class EventDateHistoryTests(TestCase):
                 'guess': '2026-10-09T18:00:00Z',
             },
         )
+        # a planned date is not a past one, the guess counts from it
+        planned = EventDate.objects.create(event=self.silk, start=utc(2026, 12, 4, 19))
+        summary = history.summary(self.silk)
+        self.assertEqual(summary['dates'], ['2026-09-11T18:00:00Z', '2026-08-14T18:00:00Z'])
+        self.assertGreater(summary['guess'], '2026-12-04')
+        planned.delete()
         # the usual gap is the median: one odd gap does not move it
         for start in (utc(2026, 7, 17, 18), utc(2026, 6, 5, 18)):
             EventDate.objects.create(event=self.silk, start=start)

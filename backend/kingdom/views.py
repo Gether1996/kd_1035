@@ -164,14 +164,21 @@ class EventCalendar(APIView):
         # irregular events have no cycle: the calendar lists them all, the next date first, then those still waiting
         # (no date yet, or the last one is over – players may pick them in advance)
         irregular = []
+        # its next date may be months ahead of the days asked for
+        types = run_variants([e for e in visible if e.irregular], now, now + timedelta(days=400))
         for event in visible:
             if not event.irregular:
                 continue
             begin = next(events.overlapping(event, now), None)
             length = timedelta(minutes=event.duration_minutes)
+            variant = begin and types.get((event.pk, begin))
+            data = event_data(event)
+            if variant:
+                data['icon'] = icon_url(variant.icon) or data['icon']
             irregular.append(
                 {
-                    **event_data(event),
+                    **data,
+                    'variant': variant_data(variant) if variant else None,
                     'start': iso(begin) if begin else None,
                     'end': iso(begin + length) if begin and length else None,
                 }

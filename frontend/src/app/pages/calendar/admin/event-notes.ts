@@ -4,22 +4,56 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  EnvironmentInjector,
+  Injector,
   OnInit,
   PLATFORM_ID,
   computed,
+  effect,
   inject,
   input,
   signal,
+  untracked,
 } from '@angular/core';
 import { EventNote, EventsAdminApi, eventNotesUrl } from '../../../core/events-admin-api';
 import { I18n } from '../../../core/i18n/i18n';
 import { monthStyle } from '../../../core/i18n/dates';
 import { copyText } from '../../../shared/copy-link';
 import { Icon } from '../../../shared/icon';
+import { focusWhenLost } from '../../../shared/keep-focus';
+import { storageKey } from '../../../core/storage';
 import { NOTES_TEXTS } from './notes-texts';
 
-/** What was typed but not saved when the dialog closed (Esc, the cross, Back) – offered again when the event opens. */
-const UNSAVED = new Map<string, { draft: string; editing: number | null; editText: string; editFrom: string }>();
+interface Unsaved {
+  draft: string;
+  editing: number | null;
+  editText: string;
+  editFrom: string;
+}
+
+/**
+ * What was typed but not saved – offered again when the event opens: after the dialog closed (Esc, the cross, Back) and
+ * after a reload of the page. In sessionStorage: this browser tab only, gone with it.
+ */
+const UNSAVED = {
+  key: (id: string) => storageKey(`event-note.${id}`),
+  read(id: string): Unsaved | null {
+    try {
+      return JSON.parse(sessionStorage.getItem(this.key(id)) ?? 'null') as Unsaved | null;
+    } catch {
+      return null;
+    }
+  },
+  write(id: string, text: Unsaved | null): void {
+    try {
+      if (text) sessionStorage.setItem(this.key(id), JSON.stringify(text));
+      else sessionStorage.removeItem(this.key(id));
+    } catch {
+      // storage blocked or full: the text stays in the open dialog only
+    }
+  },
+};
 
 /**
  * The superadmin's notes to an event in the calendar's dialog (Gether 12. 11. 2026: "ku eventu 20 GH … viaceré
@@ -42,6 +76,9 @@ export class EventNotes implements OnInit {
   private readonly i18n = inject(I18n);
   protected readonly x = computed(() => NOTES_TEXTS[this.i18n.lang()]);
   private readonly api = inject(EventsAdminApi);
+  private readonly injector = inject(Injector);
+  private readonly environment = inject(EnvironmentInjector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   protected readonly data = httpResource<{ notes: EventNote[] }>(() =>
     this.isBrowser ? eventNotesUrl(this.eventId()) : undefined,
@@ -57,11 +94,12 @@ export class EventNotes implements OnInit {
   /** the text before the edit */
   private readonly editFrom = signal('');
   /** a new note or an edited one is not saved yet – the dialog then ignores a click next to it */
-  readonly unsaved = computed(() => {
+  readonly unsaved = computed(() => !!this.draft().trim() || this.editDirty());
+  private readonly editDirty = computed(() => {
     const id = this.editing();
     // a note deleted meanwhile (another tab) has nowhere to be saved
     const gone = this.data.hasValue() && !this.notes().some((note) => note.id === id);
-    return !!this.draft().trim() || (id !== null && !gone && this.editText() !== this.editFrom());
+    return id !== null && !gone && this.editText() !== this.editFrom();
   });
   /** the note whose "Zmazať" was clicked once */
   protected readonly confirming = signal<number | null>(null);
@@ -79,7 +117,8 @@ export class EventNotes implements OnInit {
       clearTimeout(this.copiedTimer);
       this.destroyed = true;
       // a save on its way: whether the text is still unsaved is known when it answers
-      if (!this.saving()) this.keep();
+      if (this.saving()) UNSAVED.write(this.key(), null);
+      else this.keep();
     });
   }
 
@@ -91,18 +130,33 @@ export class EventNotes implements OnInit {
   }
 
   private keep(): void {
-    if (!this.unsaved()) return;
-    UNSAVED.set(this.key(), { draft: this.draft(), editing: this.editing(), editText: this.editText(), editFrom: this.editFrom() });
+    const text = { draft: this.draft(), editing: this.editing(), editText: this.editText(), editFrom: this.editFrom() };
+    if (this.isBrowser) UNSAVED.write(this.key(), this.unsaved() ? text : null);
   }
 
   ngOnInit(): void {
-    const kept = UNSAVED.get(this.key());
-    if (!kept) return;
-    UNSAVED.delete(this.key());
-    this.draft.set(kept.draft);
-    this.editing.set(kept.editing);
-    this.editText.set(kept.editText);
-    this.editFrom.set(kept.editFrom);
+    const kept = this.isBrowser ? UNSAVED.read(this.key()) : null;
+    if (kept) {
+      this.draft.set(kept.draft);
+      this.editing.set(kept.editing);
+      this.editText.set(kept.editText);
+      this.editFrom.set(kept.editFrom);
+    }
+    // the page was reloaded while the note was being saved: it is in the list, not a draft any more
+    let restored = kept?.draft.trim() ?? '';
+    effect(
+      () => {
+        if (!restored || !this.data.hasValue()) return;
+        const start = this.runStart() && Date.parse(this.runStart()!);
+        const same = untracked(this.draft).trim() === restored;
+        const saved = same && this.notes().some((n) => n.text === restored && (n.run_start && Date.parse(n.run_start)) === start);
+        restored = '';
+        if (saved) this.draft.set('');
+      },
+      { injector: this.injector },
+    );
+    // as it is typed: a reload of the page asks nothing and calls nothing
+    effect(() => this.keep(), { injector: this.injector });
   }
 
   /** the run's day in UTC – game events start at 00:00 UTC */
@@ -132,11 +186,15 @@ export class EventNotes implements OnInit {
     if (!text || this.saving()) return;
     await this.save(async () => {
       await this.api.addNote(this.eventId(), text, this.runStart());
-      this.draft.set('');
+      // more typed meanwhile stays
+      if (this.draft().trim() === text) this.draft.set('');
     });
+    this.focus('.notes__new textarea');
   }
 
   protected startEdit(note: EventNote): void {
+    // another note with a changed text is open: it would be dropped
+    if (this.editDirty() && !confirm(this.i18n.t().leaveUnsaved)) return;
     this.confirming.set(null);
     this.editing.set(note.id);
     this.editText.set(note.text);
@@ -148,8 +206,14 @@ export class EventNotes implements OnInit {
     if (!text || this.saving()) return;
     await this.save(async () => {
       await this.api.updateNote(note.id, text);
-      this.editing.set(null);
+      if (this.data.hasValue())
+        this.data.value.update(({ notes }) => ({ notes: notes.map((n) => (n.id === note.id ? { ...n, text } : n)) }));
+      // another note may be open by now
+      if (this.editing() !== note.id) return;
+      if (this.editText().trim() === text) this.editing.set(null);
+      else this.editFrom.set(text);
     });
+    this.focus(`#event-note-edit-${note.id}`);
   }
 
   protected async remove(note: EventNote): Promise<void> {
@@ -160,7 +224,16 @@ export class EventNotes implements OnInit {
     await this.save(async () => {
       await this.api.removeNote(note.id);
       this.confirming.set(null);
+      if (this.data.hasValue())
+        this.data.value.update(({ notes }) => ({ notes: notes.filter((n) => n.id !== note.id) }));
     });
+    this.focus(`#event-note-delete-${note.id}`);
+  }
+
+  /** the button just pressed is gone or disabled: the keyboard goes on here, not from the top of the page */
+  private focus(selector: string): void {
+    if (this.destroyed) return;
+    focusWhenLost(this.environment, () => [selector, '#event-notes-title'].map((s) => this.host.querySelector<HTMLElement>(s)));
   }
 
   /** straight from the click – the clipboard needs its user activation */
