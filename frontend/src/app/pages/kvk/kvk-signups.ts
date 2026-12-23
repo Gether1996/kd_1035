@@ -232,14 +232,11 @@ export class KvkSignups {
     const opened = this.opened();
     return this.players().length > 0 && this.players().every((g) => opened.has(g.key));
   });
-  /** the opened cards whose sign-ups are drawn already – many opened at once come a few at a time */
-  protected readonly drawn = drawInSteps(
-    () => {
-      const opened = this.opened();
-      return this.players().filter((g) => opened.has(g.key)).map((g) => g.key);
-    },
-    () => [this.role(), this.troops(), this.commander(), this.onlineFilter()],
-  );
+  /** the opened cards: `drawn` = those whose sign-ups are drawn already – many opened at once come a few at a time */
+  protected readonly cards = drawInSteps(() => {
+    const opened = this.opened();
+    return this.players().filter((g) => opened.has(g.key)).map((g) => g.key);
+  });
 
   private disarm?: ReturnType<typeof setTimeout>;
 
@@ -340,7 +337,6 @@ export class KvkSignups {
 
   /** "Rozbaliť všetky" / "Zbaliť všetky" – the players the filters show */
   protected toggleAll(): void {
-    this.drawn.restart();
     this.opened.set(this.allOpen() ? new Set() : new Set(this.players().map((g) => g.key)));
   }
 

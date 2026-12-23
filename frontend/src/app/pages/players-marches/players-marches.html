@@ -155,7 +155,7 @@
               </span>
             }
           </button>
-          @if (drawn.ids().has(player.id)) {
+          @if (cards.drawn().has(player.id)) {
             <!-- to the player's row of the KvK evaluation – whoever has it in the account menu (only approved players are listed) -->
             @if (auth.canEvaluate()) {
               <p class="player__links">
@@ -164,7 +164,7 @@
                 </a>
               </p>
             }
-            <ol class="player__marches" [id]="'player-marches-' + player.id">
+            <ol class="player__marches" [class.is-settled]="cards.settled().has(player.id)" [id]="'player-marches-' + player.id">
               @for (march of player.marches; track march.id) {
                 <li>
                   <app-march-build class="is-flat" [march]="march" [portraits]="portraits()" [statsRequired]="true">

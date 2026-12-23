@@ -133,14 +133,11 @@ export class PlayersMarches {
     return this.shown().length > 0 && this.shown().every((p) => opened.has(p.id));
   });
 
-  /** the opened cards whose marches are drawn already – many opened at once come a few at a time */
-  protected readonly drawn = drawInSteps(
-    () => {
-      const opened = this.opened();
-      return this.shown().filter((p) => opened.has(p.id)).map((p) => p.id);
-    },
-    () => [this.search(), this.kind(), this.commander(), this.sort()],
-  );
+  /** the opened cards: `drawn` = those whose marches are drawn already – many opened at once come a few at a time */
+  protected readonly cards = drawInSteps(() => {
+    const opened = this.opened();
+    return this.shown().filter((p) => opened.has(p.id)).map((p) => p.id);
+  });
 
   protected readonly crumbs = computed(() => [
     { label: this.t().nav.home, link: this.i18n.path('home') },
@@ -244,7 +241,6 @@ export class PlayersMarches {
 
   /** "Rozbaliť všetky" / "Zbaliť všetky" – the players the search shows */
   protected toggleAll(): void {
-    this.drawn.restart();
     this.opened.set(this.allOpen() ? new Set() : new Set(this.shown().map((p) => p.id)));
   }
 
@@ -273,16 +269,22 @@ export class PlayersMarches {
     this.kind.set(value as MarchKind | '');
   }
 
+  /** one for all the rows – making it for each of 120 players again and again was a tenth of the drawing */
+  private readonly dates = computed(
+    () =>
+      new Intl.DateTimeFormat(this.i18n.locale(), {
+        day: 'numeric',
+        month: monthStyle(this.i18n.locale()),
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: KINGDOM_ZONE,
+        ...zoneName(this.i18n.locale()),
+      }),
+  );
+
   /** "upravené 12. 10. 14:32" – when one of the player's marches changed last, in the kingdom's time (Gether 12. 10. 2026) */
   protected updated(iso: string): string {
-    const date = new Intl.DateTimeFormat(this.i18n.locale(), {
-      day: 'numeric',
-      month: monthStyle(this.i18n.locale()),
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZone: KINGDOM_ZONE,
-      ...zoneName(this.i18n.locale()),
-    }).format(new Date(iso));
+    const date = this.dates().format(new Date(iso));
     return this.t().playersMarches.updated.replace('{date}', date);
   }
 }

@@ -95,7 +95,11 @@ class RobustApiTests(TestCase):
                 form = {'reset_days': 14, 'keep_days': 180, 'description': '', 'levels': json.dumps(levels)}
                 self.assertEqual(client.post(url, form).status_code, 302 if saved else 200)
                 self.assertEqual(self.send(self.player.user, 'GET', '/api/violations/board/').status_code, 200)
+        # kept for a shorter time than the strike holds: it would end early (the API refuses it too)
+        form = {'reset_days': 60, 'keep_days': 30, 'description': '', 'levels': json.dumps(right)}
+        self.assertEqual(client.post(url, form).status_code, 200)
         self.assertEqual(ViolationSettings.load().levels, right)
+        self.assertEqual(ViolationSettings.load().keep_days, 180)
 
     def test_the_hall_refuses_a_damaged_photo_and_a_far_week(self):
         HallEntry.objects.create(category='kp', place=1, name='Nelly')

@@ -244,10 +244,10 @@
               </a>
             }
           </div>
-          @if (drawn.ids().has(g.key)) {
+          @if (cards.drawn().has(g.key)) {
             <div class="signup__body" [id]="'signup-' + g.key">
               <!-- each sign-up of the player: rally and / or garrison, each with its own army -->
-              <div class="signup__entries">
+              <div class="signup__entries" [class.is-settled]="cards.settled().has(g.key)">
                 @for (one of g.signups; track one.id) {
                   <div class="signup__entry">
                     <p class="signup__roles">

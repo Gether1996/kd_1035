@@ -68,6 +68,11 @@ describe('two marches compared', () => {
     ]);
   });
 
+  it('a formation the catalog dropped is not called the same as none', () => {
+    const same = (a: string, b: string) => buildRows(index, march({ formation: a }), march({ formation: b })).formation.same;
+    expect([same('delta', 'delta'), same('delta', ''), same('gone', '')]).toEqual([true, false, false]);
+  });
+
   it('the inscriptions of an armament are the same in any order', () => {
     const rows = (a: string[], b: string[]) =>
       buildRows(index, march({ inscriptions: a }), march({ inscriptions: b })).inscriptions.map((r) => r.cells.same);

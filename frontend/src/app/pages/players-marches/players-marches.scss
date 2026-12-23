@@ -246,10 +246,13 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
   align-items: start;
 
-  // hundreds of cards can be open: those off the screen are not laid out
-  > li {
-    content-visibility: auto;
+  // hundreds of cards can be open: once measured, those off the screen are not laid out (shared/draw-in-steps.ts)
+  > * {
     contain-intrinsic-size: auto 420px;
+  }
+
+  &.is-settled > * {
+    content-visibility: auto;
   }
 }
 

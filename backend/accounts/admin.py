@@ -26,7 +26,7 @@ from .models import (
     ViolationSettings,
 )
 from .reminders import duration
-from .violations import LevelSerializer
+from .violations import LevelSerializer, RulesSerializer
 
 # 'pri začiatku', 'deň vopred o 18:00'… – other times as '1 deň 6 h'
 REMINDER_LABELS = dict(REMINDER_CHOICES)
@@ -283,6 +283,14 @@ class ViolationSettingsForm(forms.ModelForm):
                 f'Zoznam 1 až {MAX_VIOLATION_LEVELS} strikov, každý má name (text), penalty (text) a days (počet dní).'
             )
         return [dict(level) for level in form.validated_data]
+
+    def clean(self):
+        data = super().clean()
+        # keeping violations for a shorter time than the penalties run would end a strike early
+        rules = RulesSerializer(data=data)
+        if data.get('levels') and not rules.is_valid() and 'keep_days' in rules.errors:
+            self.add_error('keep_days', 'Musí byť aspoň najdlhší trest + dni do vynulovania (a najmenej 30).')
+        return data
 
 
 @admin.register(ViolationSettings)

@@ -109,7 +109,11 @@ export function buildRows(index: ArmoryIndex, mine: March, other: March): BuildR
         same: pieceKey(gear[slot]) === pieceKey(theirs.gear[slot]),
       },
     })),
-    formation: pair(index.formations.get(own.formation) ?? null, index.formations.get(theirs.formation) ?? null, (f) => f?.id),
+    formation: {
+      mine: index.formations.get(own.formation) ?? null,
+      other: index.formations.get(theirs.formation) ?? null,
+      same: own.formation === theirs.formation,
+    },
     inscriptions: ARMAMENT_WHEEL.map((piece) => ({
       piece,
       cells: pair(inscribed(own.inscriptions, piece), inscribed(theirs.inscriptions, piece), (list) => list.map((i) => i.id)),
