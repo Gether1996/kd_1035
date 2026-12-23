@@ -70,6 +70,21 @@ TEXTS = {
 }
 
 
+class Round:
+    """A round of messages to several players: an error of Discord's server with one of them (it can last) lets the
+    others through, the second one in a row – or a rate limit, no answer – stops the round until the next tick."""
+
+    def __init__(self):
+        self.failed = False
+
+    def stops(self, exc: discord_bot.BotError) -> bool:
+        before, self.failed = self.failed, True
+        return before or not exc.server
+
+    def went(self) -> None:
+        self.failed = False
+
+
 class DiscordPaused(Exception):
     """Discord rate limits or is down: the reminder was released for the next tick, Discord waits until then."""
 
@@ -171,6 +186,7 @@ def send_personal_reminders(now=None) -> int:
     )
     starts = {}
     attempted = 0
+    in_round = Round()
     for reminder in reminders:
         player, event = reminder.player, reminder.event
         due = {}
@@ -193,9 +209,12 @@ def send_personal_reminders(now=None) -> int:
             *joined, last = sorted(offsets, key=lambda offset: send_time(start, offset))
             try:
                 attempted += deliver(player, event, start, last)
-            except DiscordPaused:
-                # the rest waits for the next tick (still inside WINDOW)
-                return attempted
+                in_round.went()
+            except DiscordPaused as paused:
+                if in_round.stops(paused.__cause__):
+                    # the rest waits for the next tick (still inside WINDOW)
+                    return attempted
+                continue
             if joined:
                 record_joined(player, event, start, joined, last)
     return attempted

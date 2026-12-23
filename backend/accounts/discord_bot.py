@@ -6,6 +6,7 @@ a player only when they share a server with it and allow direct messages from th
 
 import http.client
 import json
+import re
 import urllib.error
 import urllib.request
 
@@ -15,8 +16,8 @@ from config import site
 
 from .discord_oauth import API, DISCORD_ID
 
-# Discord error code: the user blocks DMs or shares no server with the bot
-CANNOT_MESSAGE_USER = 50007
+# Discord error codes: the user blocks DMs / shares no server with the bot
+CANNOT_MESSAGE_USER = {50007, 50278}
 # Discord did not answer the post of the message: it may or may not have arrived (never sent again)
 UNCERTAIN_MESSAGE = 'Discord neodpovedal – správa mohla, ale nemusela prísť.'
 # the exact error text for CANNOT_MESSAGE_USER – SentReminder.error equals it, so /pripomienky can tell the player why
@@ -29,13 +30,30 @@ class BotError(Exception):
     temporary: rate limit, server error or no answer – worth trying again in a moment (the worker does, next tick).
     blocked: the bot cannot write to this player (not on the server, or DMs from its members are off).
     answered: Discord sent an HTTP answer – without one (timeout, connection reset) a posted message may have arrived.
+    server: an error of Discord's server (5xx) – it may concern this one message only.
+    token: the bot token was refused (401) – no message can go out until it is changed.
     """
 
-    def __init__(self, message: str, temporary: bool = False, blocked: bool = False, answered: bool = True):
+    def __init__(
+        self,
+        message: str,
+        temporary: bool = False,
+        blocked: bool = False,
+        answered: bool = True,
+        server: bool = False,
+        token: bool = False,
+    ):
         super().__init__(message)
         self.temporary = temporary
         self.blocked = blocked
         self.answered = answered
+        self.server = server
+        self.token = token
+
+
+def plain(text: str) -> str:
+    """A player's own text shown as written, on one line – Discord markdown characters escaped."""
+    return re.sub(r'([\\*_~`|>#\[\]()<@:-])', r'\\\1', ' '.join(text.split()))
 
 
 def enabled() -> bool:
@@ -82,9 +100,14 @@ def _error(exc: urllib.error.HTTPError) -> BotError:
     if exc.code == 429:
         # the worker never waits here: it pauses Discord for the rest of the round and retries on the next tick
         return BotError(f'Discord limit (429), skúsiť o {body.get("retry_after", "?")} s', temporary=True)
-    if body.get('code') == CANNOT_MESSAGE_USER:
+    if body.get('code') in CANNOT_MESSAGE_USER:
         return BotError(BLOCKED_MESSAGE, blocked=True)
-    return BotError(f'Discord odpovedal {exc.code}: {raw.decode(errors="replace")}', temporary=exc.code >= 500)
+    return BotError(
+        f'Discord odpovedal {exc.code}: {raw.decode(errors="replace")}',
+        temporary=exc.code >= 500,
+        server=exc.code >= 500,
+        token=exc.code == 401,
+    )
 
 
 def send_dm(discord_id: str, message: dict) -> None:

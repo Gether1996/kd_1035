@@ -324,6 +324,8 @@ class TestDmApiTests(ApiTestCase):
     def test_blocked_and_unavailable(self):
         cases = [
             (discord_refusal(403, {'message': 'Cannot send messages to this user', 'code': 50007}), 'blocked'),
+            # not on a server with the bot
+            (discord_refusal(403, {'message': 'Cannot send messages to this user due to having no mutual guilds', 'code': 50278}), 'blocked'),
             (discord_refusal(500, {}), 'unavailable'),
             (discord_refusal(429, {'retry_after': 1}), 'unavailable'),
             (urllib.error.URLError('down'), 'unavailable'),

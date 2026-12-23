@@ -289,12 +289,31 @@ class MarchNoticeTests(RedMarches):
             self.assertEqual(self.post({'players': [self.nelly.pk]}).json(), {'queued': 0})
             on()
 
+    def test_a_message_too_long_for_discord_ends_with_a_whole_march_and_the_link(self):
+        for position in range(5, 11):
+            self.march(self.nelly, position, 'Takeda Shingen', 'Attila', formation='wedge')
+        problems = notices.problems_of(self.nelly, notices.march_checker())
+        whole = notices.message(self.nelly, problems)['embeds'][0]['description']
+        with mock.patch.object(notices, 'MAX_BODY', 700):
+            short = notices.message(self.nelly, problems)['embeds'][0]['description']
+        self.assertLessEqual(len(short), 700)
+        self.assertLess(len(short), len(whole))
+        link = short.split('\n')[-1]
+        self.assertIn('/marche)', link)
+        self.assertTrue(whole.startswith(short.removesuffix('\n\n' + link) + '\n\n'))
+
     def test_blocked_dms_fail_discord_down_waits(self):
         self.post({'players': [self.nelly.pk]})
         down = discord_bot.BotError('429', temporary=True)
         with mock.patch.object(discord_bot, 'send_dm', side_effect=down), self.assertRaises(DiscordPaused):
             notices.send_march_notices()
         notice = MarchNotice.objects.get()
+        self.assertEqual((notice.state, notice.claimed_at), ('pending', None))
+        # no connection at all: nothing was posted, it waits too
+        down = discord_bot.BotError('down', temporary=True, answered=False)
+        with mock.patch.object(discord_bot, 'send_dm', side_effect=down), self.assertRaises(DiscordPaused):
+            notices.send_march_notices()
+        notice.refresh_from_db()
         self.assertEqual((notice.state, notice.claimed_at), ('pending', None))
         blocked = discord_bot.BotError('closed', blocked=True)
         with mock.patch.object(discord_bot, 'send_dm', side_effect=blocked):

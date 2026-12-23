@@ -158,6 +158,10 @@ class SocialLink(models.Model):
         return self.get_platform_display()
 
 
+# characters of an event's own text after its times are filled in
+MAX_MESSAGE = 1800
+
+
 class KingdomEvent(models.Model):
     """A one-off or repeating kingdom event; the worker turns it into EventNotification reminders (events.py).
 
@@ -318,7 +322,8 @@ class KingdomEvent(models.Model):
             errors['message'] = 'Pri trvaní 0 nemá event koniec – odstráň {end} z textu.'
         elif self.starts_at:
             # the generated notification keeps the expanded text ({start} → <t:1760000000:F>)
-            limit = EventNotification._meta.get_field('message').max_length
+            # Discord takes 2000 characters; the mention and the run's type come to it (discord.build_payload)
+            limit = MAX_MESSAGE
             if len(render(self, self.starts_at)) > limit:
                 errors['message'] = f'Po doplnení časov je text dlhší ako {limit} znakov – skráť ho.'
         # here and not in the admin form: the list's "aktívny" checkbox saves through another form

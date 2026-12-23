@@ -9,6 +9,7 @@ from kingdom.models import is_reminder_minutes, lead_order
 
 from . import evaluation_history
 from .models import MAX_PLAYER_REMINDERS, Player, PlayerEvaluation, PlayerSettings
+from .names import tidy_name
 
 
 def only_site_lang(value: str) -> str:
@@ -74,6 +75,10 @@ class ProfileSerializer(OnlyChanged, serializers.ModelSerializer):
                 raise serializers.ValidationError('name', code='name')
             if name_taken(value, exclude=self.instance):
                 raise serializers.ValidationError('name_taken', code='name_taken')
+            return value
+        value = tidy_name(value)
+        if not value:
+            raise serializers.ValidationError('blank', code='blank')
         return value
 
     def update(self, instance, validated_data):

@@ -14,7 +14,6 @@ Once the superadmin approves the player, the bot tells the player too (send_welc
 """
 
 import logging
-import re
 from datetime import datetime, timedelta
 
 from django.conf import settings
@@ -24,9 +23,10 @@ from django.utils import timezone
 from config import site
 
 from . import discord_bot, discord_interactions
+from .discord_bot import plain
 from .models import Player
 from .notices import page_url
-from .reminders import GOLD, DiscordPaused
+from .reminders import GOLD, DiscordPaused, Round
 
 log = logging.getLogger(__name__)
 
@@ -41,12 +41,9 @@ SUCCESS = 3
 PER_TICK = 5
 # how long the message waits for the player's in-game name
 NAME_GRACE = timedelta(minutes=15)
+# the superadmin not reachable (no common server with the bot, a changed token): the news waits, not longer than this
+ANNOUNCE_WITHIN = timedelta(days=7)
 LANGS = {'sk': 'SK', 'cs': 'CZ', 'en': 'EN'}
-
-
-def plain(text: str) -> str:
-    """A player's own text shown as written – Discord markdown characters escaped."""
-    return re.sub(r'([\\*_~`|>#\[\]()<@:-])', r'\\\1', text)
 
 
 def message(player: Player) -> dict:
@@ -65,7 +62,7 @@ def message(player: Player) -> dict:
     if settings.SITE_URL:
         lines.append(f'[Zoznam Hráči]({settings.SITE_URL}{PLAYERS_PAGE})')
     embed = {
-        'title': f'Nový hráč na webe: {player.ingame_name or player.name}'[:256],
+        'title': f'Nový hráč na webe: {plain(player.ingame_name or player.name)}'[:256],
         'description': '\n'.join(lines),
         'color': GREEN if player.approved else GOLD,
         'footer': {
@@ -84,7 +81,8 @@ def announce_new_players(now: datetime | None = None) -> int:
 
     A player waits for their in-game name up to NAME_GRACE after the first sign-in. A player is claimed
     (announced=True in one UPDATE) before the message goes out, so a second worker never sends it twice. Discord rate
-    limiting or down: the player is released and DiscordPaused stops the round until the next tick. Without a bot or a
+    limiting or down, or no superadmin reachable (the bot's token, no common server): the player is released and
+    DiscordPaused stops the round until the next tick, for ANNOUNCE_WITHIN at most. Without a bot or a
     superadmin ID nobody can be told – all the players are marked announced at once, so no pile of old news arrives
     once the bot is set up.
     """
@@ -92,6 +90,7 @@ def announce_new_players(now: datetime | None = None) -> int:
     targets = [str(i) for i in settings.DISCORD_ADMIN_IDS if i]
     if not targets or not discord_bot.enabled():
         return Player.objects.filter(announced=False).update(announced=True)
+    Player.objects.filter(announced=False, created_at__lt=now - ANNOUNCE_WITHIN).update(announced=True)
     pending = (
         Player.objects.filter(announced=False)
         .filter(Q(ingame_name__gt='') | Q(created_at__lte=now - NAME_GRACE))
@@ -101,7 +100,8 @@ def announce_new_players(now: datetime | None = None) -> int:
     for player in pending[:PER_TICK]:
         if not Player.objects.filter(pk=player.pk, announced=False).update(announced=True):
             continue  # another worker took it
-        sent = False
+        sent = maybe = False
+        unreachable = None
         for target in targets:
             try:
                 discord_bot.send_dm(target, message(player))
@@ -113,6 +113,13 @@ def announce_new_players(now: datetime | None = None) -> int:
                     log.warning('Discord unavailable, the new player waits for the next tick: %s', exc)
                     raise DiscordPaused from exc
                 log.warning('New player %s not announced to %s: %s', player.pk, target, exc)
+                if exc.blocked or exc.token:
+                    unreachable = exc
+                else:
+                    maybe = True
+        if unreachable and not sent and not maybe:
+            Player.objects.filter(pk=player.pk).update(announced=False)
+            raise DiscordPaused from unreachable
         count += 1
     return count
 
@@ -167,6 +174,7 @@ def send_welcomes(now: datetime | None = None) -> int:
     ).update(welcome_due=False)
     due = Player.objects.filter(welcome_due=True).order_by('pk')
     count = 0
+    in_round = Round()
     for player in due[:PER_TICK]:
         if not Player.objects.filter(pk=player.pk, welcome_due=True).update(welcome_due=False):
             continue  # another worker took it
@@ -175,11 +183,14 @@ def send_welcomes(now: datetime | None = None) -> int:
         try:
             discord_bot.send_dm(player.discord_id, welcome_message(player))
         except discord_bot.BotError as exc:
-            if exc.temporary:
+            if exc.temporary or exc.token:
                 Player.objects.filter(pk=player.pk).update(welcome_due=True)
                 log.warning('Discord unavailable, the welcome waits for the next tick: %s', exc)
-                raise DiscordPaused from exc
+                if in_round.stops(exc):
+                    raise DiscordPaused from exc
+                continue
             log.info('Welcome of player %s not sent: %s', player.pk, 'DMs closed' if exc.blocked else exc)
             continue
+        in_round.went()
         count += 1
     return count

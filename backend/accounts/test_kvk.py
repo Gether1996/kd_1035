@@ -934,6 +934,7 @@ class NewcomerTests(TestCase):
     def test_the_players_own_texts_are_not_markdown(self):
         self.newbie(ingame_name='*[x](https://evil.example)*', username='the_nelly')
         announce_new_players()
+        self.assertNotIn('](https://evil', self.send.call_args.args[1]['embeds'][0]['title'])
         description = self.send.call_args.args[1]['embeds'][0]['description']
         self.assertIn(r'Meno v hre: **\*\[x\]\(https\://evil.example\)\***', description)
         self.assertIn(r'· the\_nelly', description)
@@ -945,7 +946,17 @@ class NewcomerTests(TestCase):
         with self.assertRaises(DiscordPaused):
             announce_new_players()
         self.assertFalse(Player.objects.get(pk=newbie.pk).announced)
-        self.send.side_effect = discord_bot.BotError('blocked', blocked=True)
+        # nobody can be told (the bot shares no server with the superadmin, its token was changed): it waits too …
+        for refused in (discord_bot.BotError('blocked', blocked=True), discord_bot.BotError('401', token=True)):
+            self.send.side_effect = refused
+            with self.assertRaises(DiscordPaused):
+                announce_new_players()
+            self.assertFalse(Player.objects.get(pk=newbie.pk).announced)
+        # … a week at most; maybe arrived = never again
+        self.assertEqual(announce_new_players(newbie.created_at + timedelta(days=8)), 0)
+        self.assertTrue(Player.objects.get(pk=newbie.pk).announced)
+        Player.objects.filter(pk=newbie.pk).update(announced=False)
+        self.send.side_effect = discord_bot.BotError(discord_bot.UNCERTAIN_MESSAGE)
         self.assertEqual(announce_new_players(), 1)
         self.assertTrue(Player.objects.get(pk=newbie.pk).announced)
 
@@ -1053,6 +1064,9 @@ class WelcomeTests(KvkTestCase):
         self.send.side_effect = discord_bot.BotError('429', temporary=True)
         with self.assertRaises(DiscordPaused):
             send_welcomes()
+        self.send.side_effect = discord_bot.BotError('401', token=True)
+        with self.assertRaises(DiscordPaused):
+            send_welcomes()
         self.assertTrue(self.due())
         self.send.side_effect = discord_bot.BotError('blocked', blocked=True)
         with self.assertLogs('accounts.newcomers', 'INFO') as logs:
@@ -1060,7 +1074,7 @@ class WelcomeTests(KvkTestCase):
         self.assertFalse(self.due())
         self.assertNotIn('Nelly', '\n'.join(logs.output))
         self.assertEqual(send_welcomes(), 0)
-        self.assertEqual(self.send.call_count, 2)
+        self.assertEqual(self.send.call_count, 3)
 
     @override_settings(DISCORD_BOT_TOKEN='')
     def test_without_a_bot_nothing_piles_up(self):

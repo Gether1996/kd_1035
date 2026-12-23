@@ -65,6 +65,14 @@ class DiscordTests(TestCase):
             title='MGE', send_at=timezone.now() - timedelta(minutes=minutes_ago), **kwargs
         )
 
+    def test_a_wrong_webhook_address_is_never_quoted(self):
+        event = EventNotification.objects.create(title='Ruins', send_at=timezone.now())
+        with override_settings(DISCORD_WEBHOOK_URL='discord.com/api/webhooks/1/SECRET'), self.assertLogs('kingdom', 'WARNING') as logs:
+            self.assertFalse(discord.deliver(event))
+        event.refresh_from_db()
+        self.assertIn('webhook', event.error)
+        self.assertNotIn('SECRET', event.error + '\n'.join(logs.output))
+
     def test_sends_only_due_notifications(self):
         due = self.make()
         later = self.make(minutes_ago=-60)
@@ -517,9 +525,9 @@ class EventValidationTests(TestCase):
 
     def test_message_must_fit_after_expanding_times(self):
         # '{start}' → 'štvrtok 8. októbra 2026 o 20:00' (31 chars)
-        self.event(message='{start} ' * 90).full_clean()
+        self.event(message='{start} ' * 50).full_clean()
         with self.assertRaises(ValidationError) as ctx:
-            self.event(message='{start}' * 200).full_clean()  # 1 400 chars → 6 200 on Discord
+            self.event(message='{start} ' * 60).full_clean()  # 480 chars → 1 920 on Discord
         self.assertIn('message', ctx.exception.error_dict)
 
     def test_end_placeholder_needs_a_duration(self):

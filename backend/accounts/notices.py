@@ -17,7 +17,6 @@ KEEP days (the privacy page says so).
 import hashlib
 import json
 import logging
-import re
 from datetime import datetime, timedelta
 from decimal import Decimal
 
@@ -30,10 +29,11 @@ from config import site
 from guides.armory import armory, piece_name
 
 from . import discord_bot
+from .discord_bot import plain
 from .models import APPROVED, MarchNotice, Player
 from .names import name_key
 from .pair_check import ARMAMENT_CAPS, PROBLEMS, march_checker
-from .reminders import GOLD, DiscordPaused
+from .reminders import GOLD, DiscordPaused, Round
 
 log = logging.getLogger(__name__)
 
@@ -143,11 +143,6 @@ def texts(lang: str) -> dict:
     return site.pick(TEXTS, lang)
 
 
-def plain(text: str) -> str:
-    """A name shown as written – Discord markdown characters escaped (like newcomers.plain)."""
-    return re.sub(r'([\\*_~`|>#\[\]()<@:-])', r'\\\1', text)
-
-
 def formation_name(formation_id: str) -> str:
     names = {f['id']: f['name'] for f in armory()['formations']}
     return names.get(formation_id, formation_id)
@@ -247,6 +242,10 @@ def lines(player: Player, problems: list[dict], markdown: bool = True) -> list[s
     return out
 
 
+# Discord takes 4096 characters
+MAX_BODY = 4000
+
+
 def page_url(lang: str) -> str:
     return f'{settings.SITE_URL}{site.prefix(lang)}{MARCHES_PAGE}'
 
@@ -254,11 +253,13 @@ def page_url(lang: str) -> str:
 def message(player: Player, problems: list[dict]) -> dict:
     t = texts(player.lang)
     body = lines(player, problems)
-    if settings.SITE_URL:
-        body += ['', f'[{t["link"]}]({page_url(player.lang)})']
+    link = ['', f'[{t["link"]}]({page_url(player.lang)})'] if settings.SITE_URL else []
+    while len('\n'.join(body + link)) > MAX_BODY:  # too long for Discord: whole marches from the end, never the link
+        body = body[: len(body) - 1 - body[::-1].index('')] if '' in body else [body[0][: MAX_BODY - 200]]
+    body += link
     embed = {
         'title': t['title'],
-        'description': '\n'.join(body)[:4000],
+        'description': '\n'.join(body),
         'color': GOLD,
         'footer': {'text': t['footer'].format(site=site.short_name())},
     }
@@ -349,11 +350,12 @@ def send_march_notices(now: datetime | None = None) -> int:
     now = now or timezone.now()
     MarchNotice.objects.filter(created_at__lt=now - KEEP).delete()
     for stuck in MarchNotice.objects.filter(state=MarchNotice.State.PENDING, claimed_at__lt=now - STUCK):
-        stuck.state, stuck.error = MarchNotice.State.FAILED, texts('sk')['stuck']
+        stuck.state, stuck.error = MarchNotice.State.FAILED, texts(site.default_lang())['stuck']
         stuck.save(update_fields=['state', 'error'])
     if not discord_bot.enabled():
         return 0
     sent = 0
+    in_round = Round()
     check = march_checker()
     waiting = MarchNotice.objects.filter(state=MarchNotice.State.PENDING, claimed_at__isnull=True).order_by('created_at')
     for notice in waiting.select_related('player__user')[:PER_TICK]:
@@ -372,15 +374,18 @@ def send_march_notices(now: datetime | None = None) -> int:
         try:
             discord_bot.send_dm(player.discord_id, message(player, problems))
         except discord_bot.BotError as exc:
-            if exc.temporary and exc.answered:
+            if exc.temporary:  # nothing was posted (send_dm)
                 MarchNotice.objects.filter(pk=notice.pk).update(claimed_at=None)
                 log.warning('Discord unavailable, the march notice waits for the next tick: %s', exc)
-                raise DiscordPaused from exc
+                if in_round.stops(exc):
+                    raise DiscordPaused from exc
+                continue
             notice.state = MarchNotice.State.FAILED
-            notice.error = (texts('sk')['blocked'] if exc.blocked else str(exc))[:200]
+            notice.error = (texts(site.default_lang())['blocked'] if exc.blocked else str(exc))[:200]
             notice.save(update_fields=['state', 'error', 'fingerprint', 'text'])
             log.warning('March notice %s not sent: %s', notice.pk, exc)
             continue
+        in_round.went()
         notice.state, notice.sent_at = MarchNotice.State.SENT, timezone.now()
         notice.save(update_fields=['state', 'sent_at', 'fingerprint', 'text'])
         sent += 1

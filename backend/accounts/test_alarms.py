@@ -73,7 +73,7 @@ class SendAlarmsTests(TestCase):
 
     def alarm(self, minutes, **kwargs):
         return Alarm.objects.create(
-            player=self.player,
+            player=kwargs.pop('player', self.player),
             note=kwargs.pop('note', 'Končí štít'),
             target_at=NOW + timedelta(minutes=minutes + 15),
             remind_at=NOW + timedelta(minutes=minutes),
@@ -133,6 +133,26 @@ class SendAlarmsTests(TestCase):
         self.alarm(-30)
         alarms.send_alarms(NOW)
         self.assertFalse(last_delivery(self.player)['ok'])
+
+    def test_one_player_discord_fails_for_does_not_hold_up_the_others(self):
+        bad = self.alarm(-3)
+        others = [self.alarm(-2, player=make_player(str(n))) for n in (51, 52)]
+        broken = discord_bot.BotError('500', temporary=True, server=True)
+        self.dm.side_effect = lambda target, message: (_ for _ in ()).throw(broken) if target == self.player.discord_id else None
+        self.assertEqual(alarms.send_alarms(NOW), 3)
+        for alarm in others:
+            alarm.refresh_from_db()
+            self.assertTrue(alarm.ok)
+        bad.refresh_from_db()
+        self.assertIsNone(bad.sent_at)  # waits for the next tick
+        # two in a row: Discord is down, the round stops
+        Alarm.objects.update(sent_at=None, ok=False)
+        self.dm.reset_mock()
+        self.dm.side_effect = broken
+        with self.assertRaises(alarms.DiscordPaused):
+            alarms.send_alarms(NOW)
+        self.assertEqual(self.dm.call_count, 2)
+        self.assertEqual(Alarm.objects.filter(sent_at=None).count(), 3)
 
     def test_temporary_error_waits_blocked_is_logged(self):
         alarm = self.alarm(-1)

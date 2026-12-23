@@ -23,7 +23,7 @@ from config.api import writes_in_turn
 from . import private_images
 from .army import BUILD_FIELDS, BuildSerializer, current_of
 from .models import APPROVED, KVK_ONLINE, MARCH_STATS, EvaluationSettings, KvkSignup, March, Player, PlayerSettings
-from .names import name_key
+from .names import name_key, tidy_name
 from .pair_check import PROBLEMS, march_checker, over_caps, rare_excess
 from .reminder_views import WriteThrottle, iso
 from .views import cannot_post, not_approved, player_of
@@ -142,6 +142,12 @@ class SignupSerializer(BuildSerializer):
     # the survey of the form (Gether 20. 10. 2026): how much into the KvK (one) and when online (one or more)
     budget = serializers.ChoiceField(choices=KvkSignup.Budget.choices)
     online = serializers.ListField(child=serializers.ChoiceField(choices=KVK_ONLINE), min_length=1)
+
+    def validate_ingame_name(self, value):
+        value = tidy_name(value)
+        if not value:
+            raise serializers.ValidationError('blank', code='blank')
+        return value
 
     def validate_online(self, value):
         # each once, in the order of the form

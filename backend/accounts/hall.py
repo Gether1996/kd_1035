@@ -29,6 +29,7 @@ from config.parsers import SafeJSONParser
 from kingdom.discord import GOLD, UNCERTAIN, DiscordError, send
 from kingdom.models import FIRST_YEAR, LAST_YEAR
 
+from .discord_bot import plain
 from .kvk_views import IsSuperuser
 from .march_views import IsApprovedPlayer
 from .models import HallArchive, HallArchiveEntry, HallEntry, HallFortsWeek, Player
@@ -433,14 +434,6 @@ def forts_amount(count: str) -> str:
     return count.strip()
 
 
-# the characters of Discord markdown – a name stays plain text
-MARKDOWN = set('\\*_~`|>[]()#')
-
-
-def escape(text: str) -> str:
-    return ''.join('\\' + ch if ch in MARKDOWN else ch for ch in text)
-
-
 MEDALS = {1: '🥇', 2: '🥈', 3: '🥉'}
 
 
@@ -495,8 +488,8 @@ def forts_payload(entries: list[HallEntry], week: HallFortsWeek) -> dict:
         rank = MEDALS.get(e.place, f'{e.place}.')
         amount = forts_amount(e.count)
         fields.append({
-            'name': f'{rank} {escape(shown_name(e))}'[:256],
-            'value': f'**{escape(amount)}**' if amount else BLANK,
+            'name': f'{rank} {plain(shown_name(e))}'[:256],
+            'value': f'**{plain(amount)}**' if amount else BLANK,
             'inline': True,
         })
     embed = {

@@ -552,6 +552,15 @@ class IngameNameTests(TestCase):
         player.refresh_from_db()
         self.assertEqual(player.ingame_name, 'GetheR')
 
+    def test_the_name_is_one_visible_line(self):
+        player = make_player()
+        self.client.force_login(player.user)
+        token = self.token()
+        for typed, saved in (('Nelly\n\nJazyk: SK', 'Nelly Jazyk: SK'), ('\u202eNel\u200bly ', 'Nelly'), ('ᴸᵀStrinkaa', 'ᴸᵀStrinkaa')):
+            self.assertEqual(self.patch({'ingame_name': typed}, token).json()['user']['ingame_name'], saved)
+        for typed in ('\u200b', '\u202e \u200d'):
+            self.assertEqual(self.patch({'ingame_name': typed}, token).status_code, 400)
+
     def test_the_superadmin_locks_the_players_power(self):
         """Gether 18. 11. 2026: "aby sme to vedeli zastaviť a ľudia si nevedia meniť power" """
         player = make_player()

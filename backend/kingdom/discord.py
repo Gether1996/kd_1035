@@ -127,16 +127,20 @@ def build_payload(notification: EventNotification) -> dict:
 
 
 def send(payload: dict, url: str) -> None:
-    request = urllib.request.Request(
-        f'{url}?wait=true',
-        data=json.dumps(payload).encode(),
-        headers={
-            'Content-Type': 'application/json',
-            # Discord rejects the default Python user agent
-            'User-Agent': site.user_agent(),
-        },
-        method='POST',
-    )
+    try:
+        request = urllib.request.Request(
+            f'{url}?wait=true',
+            data=json.dumps(payload).encode(),
+            headers={
+                'Content-Type': 'application/json',
+                # Discord rejects the default Python user agent
+                'User-Agent': site.user_agent(),
+            },
+            method='POST',
+        )
+    except ValueError:
+        # the error quotes the address, which is a secret – never stored nor logged
+        raise DiscordError('Adresa webhooku v .env nie je platná (má začínať https://)') from None
     try:
         # short: the admin's "Odoslať hneď" waits for it inside a gunicorn request
         with urllib.request.urlopen(request, timeout=8) as response:
@@ -197,7 +201,7 @@ def deliver(notification: EventNotification, retry: bool = False) -> bool:
         return False
     except Exception as exc:
         # never left as sent without being sent
-        rows.update(status=EventNotification.Status.FAILED, sent_at=None, error=f'Neočakávaná chyba: {exc!r}'[:500])
+        rows.update(status=EventNotification.Status.FAILED, sent_at=None, error=f'Neočakávaná chyba ({type(exc).__name__}), pozri log.')
         raise
     if text != notification.message.strip():
         rows.update(message=text)  # the admin shows what the channel got

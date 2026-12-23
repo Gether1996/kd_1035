@@ -17,7 +17,7 @@ from kingdom.discord_time import until, when
 
 from . import discord_bot
 from .models import Alarm
-from .reminders import GOLD, REMINDERS_PAGE, WINDOW, DiscordPaused
+from .reminders import GOLD, REMINDERS_PAGE, WINDOW, DiscordPaused, Round
 
 log = logging.getLogger(__name__)
 
@@ -86,6 +86,7 @@ def send_alarms(now=None) -> int:
         player__remind_discord=True,
     ).select_related('player')
     attempted = 0
+    in_round = Round()
     for alarm in due:
         # take it: another worker that got here first leaves 0 rows to update
         if not Alarm.objects.filter(pk=alarm.pk, sent_at__isnull=True).update(sent_at=now):
@@ -94,11 +95,14 @@ def send_alarms(now=None) -> int:
         try:
             discord_bot.send_dm(alarm.player.discord_id, message(alarm, alarm.player.lang))
             alarm.ok = True
+            in_round.went()
         except discord_bot.BotError as exc:
             if exc.temporary:
                 Alarm.objects.filter(pk=alarm.pk).update(sent_at=None)
                 log.warning('Discord unavailable, alarms wait for the next tick: %s', exc)
-                raise DiscordPaused from exc
+                if in_round.stops(exc):
+                    raise DiscordPaused from exc
+                continue
             alarm.error = str(exc)[:300]
         except Exception:  # one broken alarm must not stop the others
             log.exception('Alarm %s for player %s failed', alarm.pk, alarm.player_id)
