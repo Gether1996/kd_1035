@@ -26,8 +26,11 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-23',
-    version: '1.78.3',
+    version: '1.79.0',
     sk: [
+      'Nová sekcia Nástroje v menu: všetky kalkulačky a pomôcky na jednom mieste.',
+      'Nový nástroj Porovnanie skinov mesta: vyber skin, ktorý máš, a skin zo Zenithu a uvidíš, o koľko budú tvoje marche silnejšie.',
+      'Mobil: v menu vidíš stránky svojho účtu hneď, bez dlhého posúvania.',
       'Marche hráčov: „Porovnať s mojím“ ukáže march iného hráča vedľa tvojho – commanderov, výbavu, inscriptions aj bonusy, zhodné riadky sú stlmené.',
       'Prehľad účtu: tlačidlo „Obrázok na pochválenie“ spraví z celého účtu obrázok, ktorý rovno vložíš do chatu na Discorde alebo stiahneš.',
       'Prehľad účtu a Prehľad marchov: menej prázdneho miesta hore, marche v rovnomerných radoch, zlaté rámy commanderov a na širšej obrazovke bonusy armamentov hneď vidno.',
@@ -50,6 +53,9 @@ export const CHANGES: Change[] = [
       'Keď web práve dostáva novú verziu, otvorená stránka chvíľu počká a načíta sa sama. Rozpísaný formulár na iPhone ostane, keď odchod zrušíš.',
     ],
     cs: [
+      'Nová sekce Nástroje v menu: všechny kalkulačky a pomůcky na jednom místě.',
+      'Nový nástroj Porovnání skinů města: vyber skin, který máš, a skin ze Zenithu a uvidíš, o kolik budou tvé marche silnější.',
+      'Mobil: v menu vidíš stránky svého účtu hned, bez dlouhého posouvání.',
       'Marche hráčů: „Porovnat s mým“ ukáže march jiného hráče vedle tvého – commandery, výbavu, inscriptions i bonusy, shodné řádky jsou ztlumené.',
       'Přehled účtu: tlačítko „Obrázek na pochlubení“ udělá z celého účtu obrázek, který rovnou vložíš do chatu na Discordu nebo stáhneš.',
       'Přehled účtu a Přehled marchů: méně prázdného místa nahoře, marche v rovnoměrných řadách, zlaté rámy commanderů a na širší obrazovce jsou bonusy armamentů hned vidět.',
@@ -72,6 +78,9 @@ export const CHANGES: Change[] = [
       'Když web právě dostává novou verzi, otevřená stránka chvíli počká a načte se sama. Rozepsaný formulář na iPhonu zůstane, když odchod zrušíš.',
     ],
     en: [
+      'A new Tools section in the menu: every calculator and helper in one place.',
+      'A new tool, the city skin comparison: pick the skin you have and a Zenith skin to see how much stronger your marches get.',
+      'Mobile: the menu shows your account pages right away, without long scrolling.',
       'Players’ marches: “Compare with mine” shows another player’s march next to yours – commanders, equipment, inscriptions and bonuses, with equal rows dimmed.',
       'Account overview: the button “Picture to show off” turns your whole account into a picture to paste into a Discord chat or download.',
       'Account overview and March overview: less empty space on top, marches in even rows, gold frames for the commanders, and on a wider screen the armament bonuses are visible right away.',

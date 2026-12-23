@@ -183,6 +183,43 @@ describe('Header account slot', () => {
     ]);
   });
 
+  it('the mobile menu keeps the player pages in a navigation of their own, next to the main one (Gether 23. 12. 2026)', async () => {
+    expect(el().querySelector('.drawer')?.classList.contains('has-player')).toBe(false);
+    await answer({
+      login_enabled: true,
+      user: { discord_id: '1', name: 'Nelly', avatar_url: '', ingame_name: '', power: null, approved: true, terms_accepted: true, is_staff: false, is_superuser: false },
+    });
+    expect(el().querySelector('.drawer')?.classList.contains('has-player')).toBe(true);
+    const navs = Array.from(el().querySelectorAll('.drawer nav'), (nav) => nav.getAttribute('aria-label'));
+    expect(navs).toEqual(['Hlavná navigácia', 'Stránky hráča']);
+    const account = el().querySelector('.drawer nav.drawer__account')!;
+    expect(account.querySelector('.drawer__user')?.getAttribute('href')).toBe('/ucet');
+    // what is missing comes before the pages
+    const lists = Array.from(account.querySelectorAll('ul'), (ul) => Array.from(ul.querySelectorAll('a'), (a) => a.getAttribute('href')));
+    expect(lists).toEqual([
+      ['/ucet#meno', '/ucet#power'],
+      ['/marche', '/pripomienky', '/kvk', '/forum', '/priestupky'],
+    ]);
+  });
+
+  it('a page of the player in the mobile menu closes it', async () => {
+    TestBed.inject(Router).resetConfig([{ path: '**', children: [] }]);
+    await answer({
+      login_enabled: true,
+      user: { discord_id: '1', name: 'Nelly', avatar_url: '', ingame_name: 'Nelly', power: 90, approved: true, terms_accepted: true, is_staff: false, is_superuser: false },
+    });
+    const burger = el().querySelector<HTMLButtonElement>('.burger')!;
+    burger.click();
+    fixture.detectChanges();
+    expect(burger.getAttribute('aria-expanded')).toBe('true');
+    const link = el().querySelector<HTMLAnchorElement>('.drawer__page[href="/kvk"]')!;
+    link.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(burger.getAttribute('aria-expanded')).toBe('false');
+    expect(link.getAttribute('aria-current')).toBe('page');
+  });
+
   it('has no "!" once the player has an in-game name and the power', async () => {
     await answer({
       login_enabled: true,

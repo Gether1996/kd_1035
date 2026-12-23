@@ -78,30 +78,32 @@
 }
 
 .nav__link {
+  --pad: 10px;
+
   position: relative;
-  padding: 10px 14px;
+  padding: 10px var(--pad);
   font: 600 0.8125rem/1 var(--font-body);
-  letter-spacing: 0.16em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--text-dim);
   transition: color 0.25s;
 
   // a narrower desktop with "Sieň slávy" too (Gether 28. 10. 2026): tighter, so the bar keeps one line
-  @media (min-width: 900px) and (max-width: 1279px) {
-    padding-inline: 8px;
+  @media (max-width: 1279px) {
+    --pad: 8px;
     font-size: 0.75rem;
     letter-spacing: 0.08em;
+  }
 
-    &::after {
-      inset-inline: 8px;
-    }
+  @media (max-width: 1099px) {
+    --pad: 6px;
   }
 
   &::after {
     content: '';
     position: absolute;
-    inset: auto 14px 2px;
+    inset: auto var(--pad) 2px;
     height: 1px;
     background: var(--gold-400);
     transform: scaleX(0);
@@ -128,7 +130,7 @@
   flex: none;
   justify-content: flex-end;
   gap: 8px;
-  width: 88px;
+  width: 40px;
 }
 
 .account__link {
@@ -292,15 +294,19 @@
   }
 }
 
+// Search, the pages in two columns, then the player: avatar, what is missing ("!") and a tile for every page.
+// The rows follow the height of the screen, so a phone shows all of it at once (Gether 23. 12. 2026).
 .drawer {
+  --row: clamp(44px, 8.5svh, 64px);
+
   position: fixed;
   inset: var(--header-h) 0 0;
-  display: flex;
-  flex-direction: column;
-  // landscape phones: the menu scrolls instead of being cut off at the top
-  justify-content: safe center;
+  display: grid;
+  align-content: start;
+  gap: 16px 32px;
   overflow-y: auto;
-  padding: 32px var(--gutter) calc(48px + env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+  padding: 16px var(--gutter) calc(20px + env(safe-area-inset-bottom));
   background: rgba(var(--bg-rgb), 0.97);
   opacity: 0;
   visibility: hidden;
@@ -308,35 +314,76 @@
     opacity 0.35s,
     visibility 0s 0.35s;
 
+  &.has-player {
+    --row: clamp(44px, 6.4svh, 56px);
+  }
+
   &.is-open {
     opacity: 1;
     visibility: visible;
     transition: opacity 0.35s;
   }
+
+  // a phone on its side, a tablet: the player next to the pages; a visitor's sign-in next to the search
+  @media (min-width: 600px) {
+    grid-template: 'search account' auto 'nav nav' auto / 1fr 1fr;
+    padding-top: 20px;
+
+    &.has-player {
+      grid-template: 'search account' auto 'nav account' 1fr / 1fr 1fr;
+    }
+  }
 }
 
-.drawer__nav {
-  display: flex;
-  flex-direction: column;
-}
-
-.drawer__link {
-  padding: 18px 0;
-  border-bottom: 1px solid var(--line);
-  font: 700 clamp(1.625rem, 7vw, 2.25rem)/1.2 var(--font-display);
+.drawer__nav,
+.drawer__account {
+  min-width: 0;
   opacity: 0;
-  transform: translateY(16px);
+  transform: translateY(12px);
   transition:
-    opacity 0.5s var(--ease-out),
-    transform 0.5s var(--ease-out),
-    color 0.25s;
-  transition-delay: calc(var(--i) * 60ms + 80ms);
+    opacity 0.4s var(--ease-out) 0.06s,
+    transform 0.4s var(--ease-out) 0.06s;
 
   .is-open & {
     opacity: 1;
     transform: none;
   }
+}
 
+.drawer__account {
+  transition-delay: 0.12s;
+}
+
+.drawer__nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  column-gap: 16px;
+
+  @media (min-width: 600px) {
+    grid-area: nav;
+
+    .drawer:not(.has-player) & {
+      grid-template-columns: repeat(3, 1fr);
+      column-gap: 32px;
+    }
+  }
+}
+
+.drawer .drawer__link {
+  display: flex;
+  align-items: center;
+  min-height: var(--row);
+  border-bottom: 1px solid var(--line);
+  font: 700 clamp(1.0625rem, 5vw, 1.25rem)/1.15 var(--font-display);
+  transition: color 0.25s;
+
+  // an odd one out closes the list with a whole line
+  &:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  &:hover,
   &:active,
   &.is-active {
     color: var(--gold-300);
@@ -344,17 +391,12 @@
 }
 
 .drawer__account {
-  margin-top: 28px;
-  opacity: 0;
-  transform: translateY(16px);
-  transition:
-    opacity 0.5s var(--ease-out),
-    transform 0.5s var(--ease-out);
-  transition-delay: calc(var(--i) * 60ms + 80ms);
+  display: grid;
+  align-content: start;
+  gap: 8px;
 
-  .is-open & {
-    opacity: 1;
-    transform: none;
+  @media (min-width: 600px) {
+    grid-area: account;
   }
 }
 
@@ -364,71 +406,104 @@
 
 .drawer__pages {
   display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
-  margin: 12px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
+
+  li {
+    min-width: 0;
+  }
+
+  li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
+.drawer__user,
 .drawer__page {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
+  gap: 8px;
+  min-height: var(--row);
+  padding: 5px 10px;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   background: rgba(var(--panel-rgb), 0.5);
-  font-weight: 600;
   color: var(--text);
+  transition: border-color 0.25s;
 
-  span:not(.alert-badge) {
-    margin-right: auto;
+  &:hover,
+  &:active,
+  &.is-active {
+    border-color: var(--line-strong);
   }
 
   .icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
     color: var(--gold-400);
   }
 }
 
+.drawer__page {
+  height: 100%;
+  font: 600 0.9375rem/1.15 var(--font-body);
+
+  &.is-active {
+    color: var(--gold-300);
+  }
+
+  @media (max-width: 359px) {
+    gap: 6px;
+    padding-inline: 8px;
+    font-size: 0.875rem;
+
+    .icon {
+      width: 16px;
+      height: 16px;
+    }
+  }
+}
+
+.drawer__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  margin-right: auto;
+}
+
 .drawer__user {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: rgba(var(--panel-rgb), 0.5);
+  gap: 12px;
 
   img {
-    flex-shrink: 0;
-    width: 44px;
-    height: 44px;
+    flex: none;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     box-shadow: 0 0 0 1px var(--line-strong);
   }
 
   span {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+    display: grid;
+    gap: 3px;
     min-width: 0;
     margin-right: auto;
   }
 
   strong {
     overflow: hidden;
-    font: 700 1.125rem/1.2 var(--font-display);
+    font: 700 1.0625rem/1.2 var(--font-display);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   small {
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
+    line-height: 1.1;
     color: var(--text-dim);
-  }
-
-  .icon {
-    color: var(--gold-400);
   }
 }
 
@@ -462,8 +537,8 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  margin-bottom: 12px;
-  padding: 12px 14px;
+  min-height: 44px;
+  padding: 8px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: transparent;
@@ -476,9 +551,14 @@
     height: 18px;
     color: var(--gold-300);
   }
+
+  @media (min-width: 600px) {
+    grid-area: search;
+  }
 }
 
-@media (min-width: 900px) {
+// the bar with the whole menu in one line – header.ts closes the phone menu at the same width
+@media (min-width: 1024px) {
   .search-btn {
     display: grid;
   }
@@ -495,7 +575,7 @@
 }
 
 // wide desktops: the pill shows "Prihlásiť" or the player's name (cut with … to the slot, full name in the title)
-@media (min-width: 1100px) {
+@media (min-width: 1200px) {
   .account {
     width: 180px; // the slot keeps its width (the bell is gone) – the pill may use all of it
   }

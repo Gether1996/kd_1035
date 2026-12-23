@@ -48,7 +48,7 @@ tools/screenshots/shoot.sh --player --new --local PAGES=/ucet,/marche  # a new p
 tools/screenshots/shoot.sh SHOT=0 PAGES=/,/cz SIZES=900x800,960x800,1024x800,1100x800,1280x800 MEASURE=.brand,.nav,.account
 tools/screenshots/shoot.sh --player SHOT=0 PAGES=/,/cz SIZES=900x800,960x800,1024x800,1100x800,1280x800 MEASURE=.brand,.nav,.account
 ```
-Pass when: no `OVERFLOW` line, `.nav` right < `.account` x, and `.nav` x is the same signed in and out (the `.account` slot is fixed: 88 px from 900, 180 px from 1100). Below 900 px the burger menu takes over.
+Pass when: no `OVERFLOW` line, `.nav` right < `.account` x, and `.nav` x is the same signed in and out (the `.account` slot is fixed: 40 px from 1024, 180 px from 1200). Below 1024 px the burger menu takes over.
 
 ## 4. Accessibility audit (optional, for UI changes: new dialog, form, colours, interactive widget)
 

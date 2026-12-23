@@ -149,8 +149,4 @@ html[data-design='fjord'] {
   .pillars .pillar:hover .pillar__icon::before {
     transform: rotate(60deg);
   }
-
-  .drawer__link {
-    font-size: clamp(1.375rem, 6vw, 1.875rem);
-  }
 }

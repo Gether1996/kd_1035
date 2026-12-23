@@ -1,0 +1,92 @@
+import { DEFAULT_LINEUP, PAIRS, SKINS, improvement, overall, pairFor, pairOf, skinOf } from './model';
+
+/** what Davor's City Skin Comparator showed (B vs A, percent) in the videos of WarDaddyChadski (7/2026 and 12/2026) and
+ * ROK with Cao (12/2026) */
+const MARCHES: [pair: string, a: string, b: string, shown: number][] = [
+  ['arthur-ivan', 'd8', 'a16', 5.25],
+  ['arthur-ivan', 'a16', 'd16', 0.01],
+  ['arthur-ivan', 'a16', 'cd20', 2.5],
+  ['arthur-ivan', 'd8', 'id20', -5.27],
+  ['arthur-ivan', 'd8', 'cd10', 1.31],
+  ['arthur-ivan', 'd8', 'ch20', 8.42],
+  ['arthur-ivan', 'cd20', 'ch20', 0.5],
+  ['arthur-ivan', 'ch15', 'ch20', 3.26],
+  ['arthur-ivan', 'ca20', 'ch20', 0.51],
+  ['achilles-gang', 'd8', 'd16', 5.74],
+  ['achilles-gang', 'a12', 'ch20', 7.8],
+  ['achilles-gang', 'cd20', 'ch20', 1.7],
+  ['attila-david', 'd8', 'ch20', 11.89],
+  ['attila-david', 'cd20', 'ch20', 2.99],
+  ['attila-david', 'a16', 'd16', 0.61],
+  ['gang-ivan', 'd8', 'ch20', 8.99],
+  ['gang-ivan', 'cd20', 'ch20', 2.36],
+  ['attila-achilles', 'a16', 'd16', 3.44],
+  ['suntzu-ivar', 'd8', 'id20', 8.57],
+  ['suntzu-ivar', 'a16', 'cd20', -10.74],
+  ['baiqi-liuche', 'd8', 'd16', 6.51],
+  ['baiqi-liuche', 'a12', 'ch20', -9.39],
+  ['baiqi-vercingetorix', 'd8', 'id20', 9.42],
+  ['scipio-liuche', 'd8', 'id20', 9.11],
+  ['suntzu-liuche', 'a12', 'd16', 1.91],
+  ['qin-yiss', 'd8', 'a16', 7.14],
+  ['qin-yiss', 'a16', 'd16', -0.55],
+  ['qin-zhuge', 'a12', 'id20', -10.06],
+  ['alp-hermann', 'd8', 'd16', 7.52],
+  ['alp-hermann', 'a12', 'd16', 4.44],
+];
+
+const D = DEFAULT_LINEUP;
+const LINEUPS: [pairs: readonly string[], a: string, b: string, shown: number][] = [
+  [D, 'd8', 'ch20', 0.21],
+  [D, 'd8', 'a16', 5.88],
+  [D, 'a16', 'd16', 0.19],
+  [D, 'a12', 'ch20', -2.6],
+  [D.slice(0, 5), 'd8', 'ch20', 1.33],
+  [D.slice(0, 5), 'ch15', 'ch20', 1.81],
+  [[...D, 'attila-david'], 'd8', 'd16', 6.06],
+  [['arthur-ivan', 'qin-zhuge', 'suntzu-ivar', 'baiqi-vercingetorix', 'scipio-liuche'], 'd8', 'id20', 2.61],
+  [['arthur-ivan', 'achilles-gang', 'attila-david', 'suntzu-liuche', 'qin-yiss'], 'a16', 'cd20', -2.04],
+];
+
+describe('city skin comparator', () => {
+  it('gives the results Davor’s tool shows for a march', () => {
+    for (const [pair, a, b, shown] of MARCHES) {
+      const ours = improvement(pairOf(pair)!, skinOf(a), skinOf(b)) * 100;
+      expect(Math.abs(ours - shown), `${pair} ${a} → ${b}: ${ours.toFixed(2)} vs ${shown}`).toBeLessThan(0.25);
+    }
+  });
+
+  it('gives the results Davor’s tool shows for a whole lineup', () => {
+    for (const [pairs, a, b, shown] of LINEUPS) {
+      const ours = overall(pairs.map((id) => pairOf(id)!), skinOf(a), skinOf(b)) * 100;
+      expect(Math.abs(ours - shown), `${a} → ${b}: ${ours.toFixed(2)} vs ${shown}`).toBeLessThan(0.3);
+    }
+  });
+
+  it('no skin is the reference, an empty lineup and the same skin make no difference', () => {
+    const pair = pairOf('arthur-ivan')!;
+    expect(improvement(pair, undefined, skinOf('ca20'))).toBeCloseTo(0.1386, 4);
+    expect(improvement(pair, undefined, skinOf('ia20'))).toBe(0);
+    expect(improvement(pair, skinOf('d16'), skinOf('d16'))).toBe(0);
+    expect(overall([], skinOf('d8'), skinOf('d16'))).toBe(0);
+  });
+
+  it('has unique ids that fit in the address and a sensible worth for every pair', () => {
+    for (const list of [SKINS, PAIRS]) {
+      const ids = list.map((x) => x.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const id of ids) expect(id).toMatch(/^[a-z0-9-]+$/);
+    }
+    for (const pair of PAIRS) for (const worth of Object.values(pair.worth)) {
+      expect(worth, pair.id).toBeGreaterThan(0.5);
+      expect(worth, pair.id).toBeLessThan(1.5);
+    }
+  });
+
+  it('finds the pair of a player’s march in either order, else the average of its troops', () => {
+    expect(pairFor('cavalry', 'Ivan IV', 'Arthur Pendragon').id).toBe('arthur-ivan');
+    expect(pairFor('infantry', 'Sun Tzu Prime', 'Ivar the Boneless').id).toBe('suntzu-ivar');
+    expect(pairFor('infantry', 'Arthur Pendragon', 'Ivan IV').id).toBe('other-infantry');
+    expect(pairFor('archer', 'Qin Shi Huang', '').id).toBe('other-archer');
+  });
+});

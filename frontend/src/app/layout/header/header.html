@@ -112,12 +112,13 @@
   </div>
 </div>
 
-<div id="mobile-menu" class="drawer" [class.is-open]="menuOpen()" [attr.inert]="menuOpen() ? null : ''">
+<!-- everything in reach without a long scroll (Gether 23. 12. 2026): two columns of page links, then the player's pages -->
+<div id="mobile-menu" class="drawer" [class.is-open]="menuOpen()" [class.has-player]="!!auth.user()" [attr.inert]="menuOpen() ? null : ''">
   <button type="button" class="drawer__search" (click)="openSearch($event)">
     <svg appIcon="search"></svg>{{ i18n.t().search.open }}
   </button>
   <nav class="drawer__nav" [attr.aria-label]="t.label">
-    @for (item of items(); track item.label; let i = $index) {
+    @for (item of items(); track item.label) {
       <a
         class="drawer__link"
         [routerLink]="item.link"
@@ -125,7 +126,6 @@
         [routerLinkActive]="item.fragment ? [] : 'is-active'"
         [routerLinkActiveOptions]="{ exact: item.exact ?? true }"
         [ariaCurrentWhenActive]="item.fragment ? false : item.exact === false ? true : 'page'"
-        [style.--i]="i"
         (click)="close()"
       >
         {{ item.label }}
@@ -134,54 +134,58 @@
   </nav>
 
   @if (auth.enabled()) {
-    <div class="drawer__account" [style.--i]="items().length">
-      @if (auth.user(); as user) {
-        <a class="drawer__user" [routerLink]="i18n.path('account')" (click)="close()">
-          <img [src]="user.avatar_url" alt="" width="44" height="44" />
+    @if (auth.user(); as user) {
+      <nav class="drawer__account" [attr.aria-label]="t.accountMenu">
+        <a class="drawer__user" [routerLink]="i18n.path('account')" routerLinkActive="is-active" ariaCurrentWhenActive="page" (click)="close()">
+          <img [src]="user.avatar_url" alt="" width="36" height="36" />
           <span>
             <strong>{{ user.name }}</strong>
             <small>{{ t.account }}</small>
           </span>
           <svg appIcon="chevron-right"></svg>
         </a>
+        @if (alertItems().length) {
+          <ul class="drawer__pages drawer__alerts">
+            @for (item of alertItems(); track item.label) {
+              <li>
+                <!-- the Django admin is not an Angular page: a plain link -->
+                @if (item.admin) {
+                  <a class="drawer__page is-alert" [href]="item.link" (click)="close()">
+                    <span class="alert-badge alert-badge--inline" aria-hidden="true">!</span>
+                    <span class="drawer__label">{{ item.label }}</span>
+                  </a>
+                } @else {
+                  <a class="drawer__page is-alert" [routerLink]="item.link" [fragment]="item.fragment" (click)="close()">
+                    <span class="alert-badge alert-badge--inline" aria-hidden="true">!</span>
+                    <span class="drawer__label">{{ item.label }}</span>
+                  </a>
+                }
+              </li>
+            }
+          </ul>
+        }
         <ul class="drawer__pages">
-          @for (item of alertItems(); track item.label) {
-            <li>
-              @if (item.admin) {
-                <a class="drawer__page is-alert" [href]="item.link" (click)="close()">
-                  <span class="alert-badge alert-badge--inline" aria-hidden="true">!</span>
-                  <span>{{ item.label }}</span>
-                  <svg appIcon="chevron-right"></svg>
-                </a>
-              } @else {
-                <a class="drawer__page is-alert" [routerLink]="item.link" [fragment]="item.fragment" (click)="close()">
-                  <span class="alert-badge alert-badge--inline" aria-hidden="true">!</span>
-                  <span>{{ item.label }}</span>
-                  <svg appIcon="chevron-right"></svg>
-                </a>
-              }
-            </li>
-          }
           @for (item of accountItems().slice(1); track item.link) {
             <li>
-              <a class="drawer__page" [routerLink]="item.link" (click)="close()">
+              <a class="drawer__page" [routerLink]="item.link" routerLinkActive="is-active" ariaCurrentWhenActive="page" (click)="close()">
                 <svg [appIcon]="item.icon"></svg>
-                <span>{{ item.label }}</span>
+                <span class="drawer__label">{{ item.label }}</span>
                 @if (item.badge) {
                   <span class="count-badge" aria-hidden="true">{{ item.badge > 99 ? '99+' : item.badge }}</span>
                   <span class="sr-only">({{ item.badgeLabel }}: {{ item.badge }})</span>
                 }
-                <svg appIcon="chevron-right"></svg>
               </a>
             </li>
           }
         </ul>
-      } @else {
-        @let drawerSignIn = auth.accountLink();
+      </nav>
+    } @else {
+      @let drawerSignIn = auth.accountLink();
+      <div class="drawer__account">
         <a class="btn btn--gold drawer__login" [routerLink]="drawerSignIn.path" [queryParams]="drawerSignIn.query" (click)="close()">
           <svg appIcon="log-in"></svg> {{ t.login }}
         </a>
-      }
-    </div>
+      </div>
+    }
   }
 </div>

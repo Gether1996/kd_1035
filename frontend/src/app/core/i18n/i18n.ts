@@ -21,6 +21,8 @@ export type Page =
   | 'guideHub'
   | 'glossary'
   | 'changelog'
+  | 'tools'
+  | 'skins'
   | 'kvk'
   | 'playersMarches'
   | 'evaluation'
@@ -62,6 +64,8 @@ const FIXED_PATHS = {
   guideHub: '/navody',
   glossary: '/slovnik',
   changelog: '/novinky',
+  tools: '/nastroje',
+  skins: '/nastroje/skiny',
   kvk: '/kvk',
   playersMarches: '/marche',
   evaluation: '/vyhodnocovanie',

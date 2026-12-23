@@ -1,0 +1,65 @@
+/** The texts of /nastroje – with the page, not in sk.ts/cs.ts/en.ts (the initial bundle, like the glossary) */
+const sk = {
+  eyebrow: 'Rise of Kingdoms',
+  title: 'Nástroje',
+  intro: 'Kalkulačky a pomôcky, ktoré ti ušetria speedupy, kryštály aj hlavy.',
+  seo: {
+    title: 'Nástroje a kalkulačky pre Rise of Kingdoms',
+    description:
+      'Porovnanie skinov mesta zo Zenith of Power, postup Crystal Tech, hľadanie párov commanderov a kalkulačka pasov na migráciu v Rise of Kingdoms.',
+  },
+  isNew: 'Nové',
+  open: 'Otvoriť',
+  items: {
+    skins: { title: 'Porovnanie skinov mesta', text: 'Ktorý skin zo Zenithu ti pomôže najviac, podľa tvojich marchov.' },
+    crystal: { title: 'Crystal Tech krok za krokom', text: 'Klikací strom výskumu na KvK s cenami v kryštáloch.' },
+    finder: { title: 'Nájdi pár pre commandera', text: 'S kým spárovať commandera, ktorého máš.' },
+    builder: { title: 'Čo môžem postaviť', text: 'Označ svojich commanderov a uvidíš páry, ktoré z nich vieš postaviť.' },
+    passports: { title: 'Kalkulačka migrácie', text: 'Koľko pasov potrebuješ na prestup podľa svojej sily.' },
+  },
+};
+
+export type ToolTexts = typeof sk;
+export type ToolKey = keyof ToolTexts['items'];
+
+const cs: ToolTexts = {
+  eyebrow: 'Rise of Kingdoms',
+  title: 'Nástroje',
+  intro: 'Kalkulačky a pomůcky, které ti ušetří speedupy, krystaly i hlavy.',
+  seo: {
+    title: 'Nástroje a kalkulačky pro Rise of Kingdoms',
+    description:
+      'Porovnání skinů města ze Zenith of Power, postup Crystal Tech, hledání párů commanderů a kalkulačka pasů na migraci v Rise of Kingdoms.',
+  },
+  isNew: 'Nové',
+  open: 'Otevřít',
+  items: {
+    skins: { title: 'Porovnání skinů města', text: 'Který skin ze Zenithu ti pomůže nejvíc, podle tvých marchů.' },
+    crystal: { title: 'Crystal Tech krok za krokem', text: 'Klikací strom výzkumu na KvK s cenami v krystalech.' },
+    finder: { title: 'Najdi pár pro commandera', text: 'S kým spárovat commandera, kterého máš.' },
+    builder: { title: 'Co můžu postavit', text: 'Označ své commandery a uvidíš páry, které z nich umíš postavit.' },
+    passports: { title: 'Kalkulačka migrace', text: 'Kolik pasů potřebuješ na přestup podle své síly.' },
+  },
+};
+
+const en: ToolTexts = {
+  eyebrow: 'Rise of Kingdoms',
+  title: 'Tools',
+  intro: 'Calculators and helpers that save you speedups, crystals and heads.',
+  seo: {
+    title: 'Rise of Kingdoms tools and calculators',
+    description:
+      'City skin comparison for Zenith of Power, a Crystal Tech path, a commander pair finder and a migration passport calculator for Rise of Kingdoms.',
+  },
+  isNew: 'New',
+  open: 'Open',
+  items: {
+    skins: { title: 'City skin comparison', text: 'Which Zenith skin helps you the most, based on your marches.' },
+    crystal: { title: 'Crystal Tech step by step', text: 'A clickable KvK research tree with crystal costs.' },
+    finder: { title: 'Find a pair for a commander', text: 'Who to pair with a commander you have.' },
+    builder: { title: 'What can I build', text: 'Mark your commanders and see the pairs you can build from them.' },
+    passports: { title: 'Migration calculator', text: 'How many passports you need to migrate at your power.' },
+  },
+};
+
+export const TOOL_TEXTS = { sk, cs, en };

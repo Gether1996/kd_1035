@@ -10,6 +10,8 @@ export const PUBLIC = [
   // rendered in the browser from the API (RenderMode.Client); an auto-updated guide, so it exists on every database
   '/navody/commanderi/pary-pre-jazdu',
   '/kalendar',
+  '/nastroje',
+  '/nastroje/skiny',
   '/slovnik',
   '/podmienky',
   '/ochrana-udajov',

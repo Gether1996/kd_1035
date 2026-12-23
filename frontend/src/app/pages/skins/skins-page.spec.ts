@@ -1,0 +1,104 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from '../../app.routes';
+import { Auth } from '../../core/auth';
+import { MarchesApi } from '../../core/marches-api';
+import { Scroll } from '../../core/scroll';
+import { Seo } from '../../core/seo';
+import { SkinsPage } from './skins-page';
+
+describe('SkinsPage', () => {
+  /** `marches` = the own marches of a signed-in player */
+  async function render(url = '/nastroje/skiny', marches: object[] | null = null) {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(routes, withComponentInputBinding()),
+        { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } },
+        { provide: Seo, useValue: { set: () => undefined } },
+        { provide: Auth, useValue: { user: signal(marches && {}) } },
+        { provide: MarchesApi, useValue: { list: () => ({ hasValue: () => !!marches, value: () => ({ marches }) }) } },
+      ],
+    });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(url, SkinsPage);
+    const el = harness.routeNativeElement as HTMLElement;
+    const settle = async () => {
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+    };
+    const pick = async (select: HTMLSelectElement, value: string) => {
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+      await settle();
+    };
+    await settle();
+    return { el, settle, pick, router: TestBed.inject(Router) };
+  }
+  const total = (el: HTMLElement) => el.querySelector('.result__number')!.textContent!.replace(/\s/g, ' ');
+  const gains = (el: HTMLElement) => Array.from(el.querySelectorAll('.march__gain strong'), (e) => e.textContent!.replace(/\s/g, ' '));
+
+  it('opens with the usual lineup and the skin of the coming Zenith', async () => {
+    const { el } = await render();
+    expect(el.querySelector('.own')).toBeNull();
+    expect(gains(el)).toEqual(['+8,4 %', '+10,5 %', '−5,7 %', '−6,5 %', '−6,6 %', '−7,5 %']);
+    expect(total(el)).toMatch(/^\+0,[1-3] %$/);
+    expect(el.querySelector('.result__text')!.textContent).toContain('2 z 6 marchov');
+  });
+
+  it('takes the choice from the address, drops what it does not know, and writes changes back', async () => {
+    const { el, pick, router } = await render('/nastroje/skiny?a=a12&b=xx&m=qin-yiss.nobody.arthur-ivan');
+    expect(el.querySelector<HTMLSelectElement>('#skin-a')!.value).toBe('a12');
+    expect(el.querySelector<HTMLSelectElement>('#skin-b')!.value).toBe('ch20');
+    expect(gains(el)).toEqual(['−9,9 %', '+5,7 %']);
+    await pick(el.querySelector('#skin-b')!, 'd16');
+    expect(router.url).toBe('/nastroje/skiny?a=a12&b=d16&m=qin-yiss.arthur-ivan');
+    expect(gains(el)).toEqual(['+2,7 %', '+2,6 %']);
+  });
+
+  it('swaps the skins and compares with no skin at all', async () => {
+    const { el, settle } = await render('/nastroje/skiny?a=none&b=a16&m=arthur-ivan');
+    expect(gains(el)).toEqual(['+11,1 %']);
+    el.querySelector<HTMLButtonElement>('.versus__swap')!.click();
+    await settle();
+    expect(gains(el)).toEqual(['−10,0 %']);
+  });
+
+  it('adds marches up to seven and keeps the last one', async () => {
+    const { el, settle } = await render('/nastroje/skiny?m=arthur-ivan');
+    expect(el.querySelector<HTMLButtonElement>('.march__remove')!.disabled).toBe(true);
+    const add = () => Array.from(el.querySelectorAll('button')).find((b) => b.textContent!.includes('Pridať march'));
+    for (let i = 0; i < 6; i++) {
+      add()!.click();
+      await settle();
+    }
+    expect(el.querySelectorAll('.march').length).toBe(7);
+    expect(add()).toBeUndefined();
+    el.querySelectorAll<HTMLButtonElement>('.march__remove')[0].click();
+    await settle();
+    expect(el.querySelectorAll('.march').length).toBe(6);
+  });
+
+  it('ranks the skins for the lineup; a click compares that one', async () => {
+    const { el, settle } = await render('/nastroje/skiny?a=d8&b=d12&m=arthur-ivan.achilles-gang');
+    const first = el.querySelector<HTMLButtonElement>('.rank')!;
+    expect(first.textContent).toContain('zdravie jazdy');
+    first.click();
+    await settle();
+    expect(el.querySelector<HTMLSelectElement>('#skin-b')!.value).toBe('ch20');
+    expect(first.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('fills in the own marches of a signed-in player', async () => {
+    const { el, settle } = await render('/nastroje/skiny', [
+      { id: 1, position: 0, kind: 'cavalry', primary: 'Ivan IV', secondary: 'Arthur Pendragon' },
+      { id: 2, position: 1, kind: 'engineering', primary: 'Gajah Mada', secondary: '' },
+      { id: 3, position: 2, kind: 'archer', primary: 'Artemisia I', secondary: '' },
+    ]);
+    el.querySelector<HTMLButtonElement>('.own')!.click();
+    await settle();
+    expect(Array.from(el.querySelectorAll<HTMLSelectElement>('.march__pair'), (s) => s.value)).toEqual(['arthur-ivan', 'other-archer']);
+  });
+});

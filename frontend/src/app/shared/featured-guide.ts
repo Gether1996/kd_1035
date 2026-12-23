@@ -20,6 +20,16 @@ const CARDS = [
   imports: [RouterLink, Icon],
   template: `
     @let f = i18n.t().guides.featured;
+    <!-- a tool, not a guide: it stands first until the Zenith of Power is over (Gether 23. 12. 2026) -->
+    <a class="featured" [routerLink]="i18n.path('skins')">
+      <svg class="featured__img featured__icon" appIcon="castle"></svg>
+      <span class="featured__body">
+        <span class="featured__eyebrow">{{ f.skins.eyebrow }}</span>
+        <strong class="featured__title">{{ f.skins.title }}</strong>
+        <span class="featured__text">{{ f.skins.text }}</span>
+      </span>
+      <span class="featured__cta">{{ f.skins.cta }}<svg appIcon="arrow-right"></svg></span>
+    </a>
     @for (c of cards; track c.key) {
       <a class="featured" [routerLink]="i18n.guidePath('tipy', c.slug)">
         <img class="featured__img" [class.is-portrait]="c.portrait" [src]="c.img" alt="" [width]="c.width" [height]="c.height" />
@@ -86,6 +96,11 @@ const CARDS = [
         border: 1px solid var(--gold-400);
         border-radius: var(--radius-sm);
       }
+    }
+
+    .featured__icon {
+      aspect-ratio: 1;
+      color: var(--gold-300);
     }
 
     .featured__body {

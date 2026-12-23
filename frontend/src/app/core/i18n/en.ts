@@ -105,6 +105,7 @@ export const en: Dict = {
     privacy: 'Privacy',
     alliance: 'Alliance',
     guides: 'Guides',
+    tools: 'Tools',
     community: 'Community',
     menu: 'Open menu',
     close: 'Close menu',
@@ -215,6 +216,12 @@ export const en: Dict = {
     featured: {
       eyebrow: 'New guide',
       cta: 'Open guide',
+      skins: {
+        eyebrow: 'New tool',
+        cta: 'Compare skins',
+        title: 'City skin comparison',
+        text: 'Is the skin of the new Zenith worth it for you? Pick two skins and your marches to see how much stronger you get.',
+      },
       crystal: {
         title: 'Crystal Tech in KvK',
         text: 'A clickable research tree with a step-by-step path – how to get the most out of crystals without spending big.',

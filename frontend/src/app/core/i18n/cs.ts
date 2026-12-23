@@ -102,6 +102,7 @@ export const cs: Dict = {
     privacy: 'Ochrana údajů',
     alliance: 'Aliance',
     guides: 'Návody',
+    tools: 'Nástroje',
     community: 'Komunita',
     menu: 'Otevřít menu',
     close: 'Zavřít menu',
@@ -208,6 +209,12 @@ export const cs: Dict = {
     featured: {
       eyebrow: 'Nový návod',
       cta: 'Otevřít návod',
+      skins: {
+        eyebrow: 'Nový nástroj',
+        cta: 'Porovnat skiny',
+        title: 'Porovnání skinů města',
+        text: 'Vyplatí se ti skin z nového Zenithu? Vyber dva skiny a své marche a uvidíš, o kolik budeš silnější.',
+      },
       crystal: {
         title: 'Crystal Tech na KvK',
         text: 'Klikací strom výzkumu s postupem krok za krokem – jak z krystalů vytěžit maximum i bez velkého utrácení.',

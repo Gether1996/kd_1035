@@ -33,7 +33,7 @@ const GROUPS: Group[] = ['pages', 'guides', 'glossary', 'commanders', 'events'];
 /** results shown per group */
 const PER_GROUP = 6;
 /** public pages worth finding by name; account pages need a sign-in, the hall an approval – left out */
-const PAGES: Parameters<I18n['path']>[0][] = ['home', 'about', 'calendar', 'guideHub', 'glossary', 'changelog', 'reminders', 'kvk', 'terms', 'privacy'];
+const PAGES: Parameters<I18n['path']>[0][] = ['home', 'about', 'calendar', 'guideHub', 'tools', 'glossary', 'changelog', 'reminders', 'kvk', 'terms', 'privacy'];
 
 interface Source {
   title: string;
@@ -127,6 +127,7 @@ export class SiteSearch {
       { title: t.aboutPage.migration.title, extra: words.migration, detail: '', link: `${this.i18n.path('about')}#migracia` },
       { title: t.nav.alliance, extra: words.alliance, detail: '', link: `${this.i18n.path('home')}#alliance` },
       { title: t.nav.community, extra: words.community, detail: '', link: `${this.i18n.path('home')}#community` },
+      { title: t.guides.featured.skins.title, extra: words.skins, detail: '', link: this.i18n.path('skins') },
     );
     this.sources.update((s) => ({ ...s, pages }));
     const tasks: Promise<void>[] = [
@@ -222,6 +223,7 @@ export class SiteSearch {
       about: nav['about'],
       calendar: nav['calendar'],
       guideHub: nav['guides'],
+      tools: nav['tools'],
       glossary: t.glossary.title,
       changelog: t.changelog.title,
       reminders: nav['reminders'],

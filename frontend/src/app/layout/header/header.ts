@@ -134,6 +134,7 @@ export class Header {
       { label: t.calendar, link: this.i18n.path('calendar') },
       { label: t.alliance, link: home, fragment: 'alliance' },
       { label: t.guides, link: this.i18n.path('guideHub'), exact: false },
+      { label: t.tools, link: this.i18n.path('tools'), exact: false },
       { label: t.community, link: home, fragment: 'community' },
       // the Hall of Fame in the main menu – for approved players only (Gether 28. 10. 2026)
       ...(this.auth.user()?.approved || this.auth.user()?.is_superuser
@@ -159,10 +160,10 @@ export class Header {
         this.close();
         this.search?.instance.close();
       });
-    // the mobile menu is hidden from 900 px (header.scss): a tablet turned to landscape or a widened window closes
+    // the mobile menu is hidden from 1024 px (header.scss): a tablet turned to landscape or a widened window closes
     // it, or the page under it would stay inert and unscrollable
     if (browser && typeof matchMedia === 'function') {
-      const wide = matchMedia('(min-width: 900px)');
+      const wide = matchMedia('(min-width: 1024px)');
       const onChange = () => wide.matches && this.close();
       wide.addEventListener?.('change', onChange);
       inject(DestroyRef).onDestroy(() => wide.removeEventListener?.('change', onChange));

@@ -1,0 +1,174 @@
+@let t = x();
+
+<app-page-header [compact]="true" [crumbs]="crumbs()" [title]="t.title" [intro]="t.intro" />
+
+<!-- better to the right, worse to the left -->
+<ng-template #gainBar let-gain>
+  <span class="bar" [class]="'is-' + tone(gain)" aria-hidden="true"><i [style.--size]="bar(gain)"></i></span>
+</ng-template>
+
+<ng-template #skinOptions let-chosen>
+  <option [value]="none" [selected]="chosen === none">{{ t.skins.none }}</option>
+  @for (group of skinGroups(); track $index) {
+    <optgroup [label]="group.name">
+      @for (skin of group.skins; track skin.id) {
+        <option [value]="skin.id" [selected]="chosen === skin.id">
+          {{ skinName(skin) }}{{ skinNote(skin) ? ' (' + skinNote(skin) + ')' : '' }}
+        </option>
+      }
+    </optgroup>
+  }
+</ng-template>
+
+<div class="container content">
+  <section class="panel versus" [attr.aria-label]="t.skins.label">
+    <div class="field">
+      <label class="field__label" for="skin-a">{{ t.skins.have }}</label>
+      <select #a id="skin-a" class="select" (change)="pick('a', a.value)">
+        <ng-container *ngTemplateOutlet="skinOptions; context: { $implicit: idA() }" />
+      </select>
+    </div>
+    <button type="button" class="versus__swap" [attr.aria-label]="t.skins.swap" [title]="t.skins.swap" (click)="swap()">
+      <svg appIcon="repeat"></svg>
+    </button>
+    <div class="field">
+      <label class="field__label" for="skin-b">{{ t.skins.want }}</label>
+      <select #b id="skin-b" class="select" (change)="pick('b', b.value)">
+        <ng-container *ngTemplateOutlet="skinOptions; context: { $implicit: idB() }" />
+      </select>
+    </div>
+
+    <div class="result" role="status">
+      <h2 class="result__title">{{ t.result.title }}</h2>
+      <strong class="result__number" [class]="'is-' + tone(total())">{{ percent(total()) }}</strong>
+      <ng-container *ngTemplateOutlet="gainBar; context: { $implicit: total() }" />
+      <p class="result__text">{{ verdict() }} {{ partial() }}</p>
+    </div>
+  </section>
+
+  <div class="columns">
+    <section class="panel" aria-labelledby="skins-lineup">
+      <header class="panel__head">
+        <h2 id="skins-lineup">{{ t.lineup.title }}</h2>
+        <button type="button" class="pill-btn pill-btn--quiet" (click)="reset()">{{ t.lineup.reset }}</button>
+      </header>
+      <p class="panel__hint">{{ t.lineup.hint }}</p>
+      @if (ownLineup().length) {
+        <button type="button" class="pill-btn own" (click)="useOwn()">
+          <svg appIcon="swords"></svg> {{ t.lineup.own }}
+        </button>
+      }
+
+      <ol class="marches">
+        @for (march of marches(); track $index; let i = $index) {
+          <li class="march">
+            <span class="march__faces" aria-hidden="true">
+              @if (march.pair.commanders; as pair) {
+                @for (c of pair; track c.slug) {
+                  <img [src]="portrait(c.slug)" alt="" width="40" height="40" decoding="async" />
+                }
+              } @else {
+                <img class="march__troop" [src]="troopIcon(march.pair.troop)" alt="" width="40" height="40" decoding="async" />
+              }
+            </span>
+            <select
+              #pair
+              class="select march__pair"
+              [attr.aria-label]="fill(t.lineup.march, { n: i + 1 })"
+              (change)="setMarch(i, pair.value)"
+            >
+              @for (group of pairGroups; track group.troop) {
+                <optgroup [label]="t.skins.groups[group.troop]">
+                  @for (p of group.pairs; track p.id) {
+                    <option [value]="p.id" [selected]="p.id === march.pair.id">{{ pairName(p) }}</option>
+                  }
+                </optgroup>
+              }
+            </select>
+            <button
+              type="button"
+              class="march__remove"
+              [disabled]="marches().length === 1"
+              [attr.aria-label]="fill(t.lineup.remove, { n: i + 1 })"
+              (click)="removeMarch(i)"
+            >
+              <svg appIcon="x"></svg>
+            </button>
+            <span class="march__gain">
+              <ng-container *ngTemplateOutlet="gainBar; context: { $implicit: march.gain }" />
+              <strong [class]="'is-' + tone(march.gain)">{{ percent(march.gain) }}</strong>
+            </span>
+          </li>
+        }
+      </ol>
+
+      @if (marches().length < max) {
+        <button type="button" class="pill-btn pill-btn--quiet" (click)="addMarch()">
+          <svg appIcon="plus"></svg> {{ t.lineup.add }}
+        </button>
+      }
+    </section>
+
+    <section class="panel" aria-labelledby="skins-ranking">
+      <header class="panel__head">
+        <h2 id="skins-ranking">{{ t.ranking.title }}</h2>
+      </header>
+      <p class="panel__hint">{{ t.ranking.hint }}</p>
+      <ol class="ranking">
+        @for (row of ranking(); track row.skin.id) {
+          <li>
+            <button type="button" class="rank" [attr.aria-pressed]="idB() === row.skin.id" (click)="pick('b', row.skin.id)">
+              <span class="rank__name">
+                {{ skinName(row.skin) }}
+                @if (skinNote(row.skin); as note) {
+                  <small>{{ note }}</small>
+                }
+              </span>
+              <ng-container *ngTemplateOutlet="gainBar; context: { $implicit: row.gain }" />
+              <strong [class]="'is-' + tone(row.gain)">{{ percent(row.gain) }}</strong>
+            </button>
+          </li>
+        }
+      </ol>
+      <button type="button" class="pill-btn pill-btn--quiet" [attr.aria-expanded]="allSkins()" (click)="allSkins.set(!allSkins())">
+        {{ allSkins() ? t.ranking.less : t.ranking.all }}
+      </button>
+    </section>
+  </div>
+
+  <div class="share">
+    <button type="button" class="pill-btn" (click)="copy()"><svg appIcon="link"></svg> {{ t.share.copy }}</button>
+    <p class="share__status" role="status">
+      @if (copyStatus.copied()) {
+        <svg appIcon="check"></svg> {{ t.share.copied }}
+      }
+    </p>
+    @if (copyStatus.manualUrl(); as url) {
+      <label class="field share__manual">
+        <span class="field__label">{{ t.share.failed }}</span>
+        <input #manualField class="input" type="url" readonly [value]="url" (focus)="manualField.select()" />
+      </label>
+    }
+  </div>
+
+  <div class="notes">
+    <section>
+      <h2>{{ t.zenith.title }}</h2>
+      <p>{{ t.zenith.text }}</p>
+      <a class="notes__link" [routerLink]="i18n.guidePath('eventy', 'zenith-of-power')">
+        {{ t.zenith.guide }} <svg appIcon="arrow-right"></svg>
+      </a>
+    </section>
+    <section>
+      <h2>{{ t.method.title }}</h2>
+      <p>{{ t.method.text }}</p>
+      <p>{{ t.method.estimate }} {{ t.method.rally }}</p>
+      <p class="notes__sources">
+        {{ t.method.sources }}:
+        <a href="https://buymeacoffee.com/davorrok/davor-lab-city-skin-comparator" target="_blank" rel="noopener noreferrer">{{ t.method.comparator }}</a>,
+        <a href="https://codexhelper.com/tools/davor_toolkit/" target="_blank" rel="noopener noreferrer">{{ t.method.weighting }}</a>,
+        <a href="https://www.youtube.com/watch?v=DAKSCQxr7jQ" target="_blank" rel="noopener noreferrer">{{ t.method.video }}</a>
+      </p>
+    </section>
+  </div>
+</div>

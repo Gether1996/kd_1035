@@ -102,6 +102,7 @@ export const sk = {
     privacy: 'Ochrana údajov',
     alliance: 'Aliancia',
     guides: 'Návody',
+    tools: 'Nástroje',
     community: 'Komunita',
     menu: 'Otvoriť menu',
     close: 'Zavrieť menu',
@@ -212,6 +213,12 @@ export const sk = {
     featured: {
       eyebrow: 'Nový návod',
       cta: 'Otvoriť návod',
+      skins: {
+        eyebrow: 'Nový nástroj',
+        cta: 'Porovnať skiny',
+        title: 'Porovnanie skinov mesta',
+        text: 'Oplatí sa ti skin z nového Zenithu? Vyber dva skiny a svoje marche a uvidíš, o koľko budeš silnejší.',
+      },
       crystal: {
         title: 'Crystal Tech na KvK',
         text: 'Klikací strom výskumu s postupom krok za krokom – ako z kryštálov vyťažiť maximum aj bez veľkého míňania.',
