@@ -7,6 +7,7 @@
   <p class="panel__lead">{{ k.lead }}</p>
 
   <div class="form kvk-head">
+    @if (formOpen() || !savedName()) {
     <div class="field">
       <label class="field__label" for="kvk-name">{{ k.ingameName }}</label>
       <input
@@ -30,6 +31,7 @@
         </p>
       }
     </div>
+    }
 
     <!-- rally and garrison are two sign-ups, each with its own army (Gether 11. 10. 2026) -->
     <div class="field">
@@ -212,7 +214,7 @@
 
 @if (signup()) {
   <div class="withdraw">
-    @if (confirmWithdraw() === key()) {
+    @if (confirmWithdraw() === signup()?.id) {
       <div class="withdraw__ask" role="group" [attr.aria-label]="k.withdrawConfirm" appKeepFocus="button:last-of-type">
         <p>{{ k.withdrawConfirm }}</p>
         @if (withdrawFailed()) {
@@ -224,7 +226,7 @@
         <button type="button" class="pill-btn pill-btn--quiet" (click)="confirmWithdraw.set(null)">{{ k.withdrawNo }}</button>
       </div>
     } @else {
-      <button type="button" class="pill-btn pill-btn--quiet" (click)="withdrawFailed.set(false); confirmWithdraw.set(key())">
+      <button type="button" class="pill-btn pill-btn--quiet" (click)="withdrawFailed.set(false); confirmWithdraw.set(signup()!.id)">
         {{ k.withdraw }} · {{ label() }}
       </button>
     }

@@ -85,6 +85,8 @@
       <span class="is-error">{{ x.publish.failed }}</span>
     } @else if (dirty()) {
       {{ x.publish.saveFirst }}
+    } @else if (publishOutdated()) {
+      <span class="is-error">{{ x.publish.outdated }}</span>
     } @else {
       {{ publishState() }}
     }

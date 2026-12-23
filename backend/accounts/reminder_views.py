@@ -21,6 +21,7 @@ from kingdom.events import overlapping, upcoming
 from kingdom.models import KingdomEvent
 
 from . import discord_bot
+from .alarms import OFF
 from .models import Alarm, EventReminder, Player, SentReminder
 from .reminders import test_message
 from .serializers import OffsetsSerializer, ReminderSettingsSerializer
@@ -66,7 +67,7 @@ def last_delivery(player: Player) -> dict | None:
     still being sent (no result yet) does not count."""
     rows = [
         kind.objects.filter(player=player, sent_at__isnull=False)
-        .filter(Q(ok=True) | ~Q(error=''))
+        .filter(Q(ok=True) | ~Q(error__in=['', OFF]))
         .order_by('-sent_at', '-pk')
         .only('ok', 'error', 'sent_at')
         .first()

@@ -190,6 +190,14 @@ class SignupTests(KvkTestCase):
         KvkSignup.objects.all().delete()
         self.assertEqual(self.sign_up(primary='Attila', id=second).status_code, 200)
 
+    def test_a_new_form_does_not_write_over_a_sign_up_from_another_device(self):
+        self.assertEqual(self.sign_up(id=None).status_code, 200)
+        res = self.sign_up(id=None, primary='Takeda Shingen')
+        self.assertEqual((res.status_code, res.json()), (409, {'detail': 'moved'}))
+        self.assertNotEqual(KvkSignup.objects.get().primary, 'Takeda Shingen')
+        # a page opened before the id was sent
+        self.assertEqual(self.sign_up(primary='Takeda Shingen').status_code, 200)
+
     def test_the_migration_moves_up_a_second_left_alone(self):
         alone = KvkSignup.objects.create(player=self.player, role='rally', slot=2, primary='Attila')
         pair = [KvkSignup.objects.create(player=self.player, role='garrison', slot=slot) for slot in (1, 2)]

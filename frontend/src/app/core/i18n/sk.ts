@@ -325,7 +325,7 @@ export const sk = {
       name: 'Vyplň meno v hre.',
       failed: 'Nepodarilo sa uložiť. Skús to znova.',
       survey: 'Vyber, koľko dávaš do KvK, a aspoň jeden čas, kedy si online.',
-      moved: 'Táto prihláška bola medzitým zrušená a druhá sa posunula na jej miesto. Načítaj stránku znova.',
+      moved: 'Tvoje prihlášky sa medzitým zmenili (napríklad na inom zariadení). Načítaj stránku znova.',
     },
     privacy: 'Prihlášku vidíš ty, vedenie, ktorému superadmin povolil prezeranie, a superadmin.',
     signedUp: 'prihlásený',
@@ -335,6 +335,7 @@ export const sk = {
     withdrawNo: 'Nie',
     listTitle: 'Prihlášky',
     all: 'Všetci',
+    noMatch: 'Tomuto výberu nezodpovedá žiadna prihláška.',
     noSignups: 'Zatiaľ sa nikto neprihlásil.',
     updated: 'upravené',
     contact: 'Kontaktovať',
@@ -1470,7 +1471,7 @@ export const sk = {
     // the newest reminder the bot sent did not arrive ({date} = when); the reason is test.blocked or `other`
     lastFailed: {
       title: 'Posledná pripomienka ti neprišla ({date}).',
-      other: 'Discord ju neprijal. Pošli si skúšobnú správu a uvidíš, či to už funguje.',
+      other: 'Nepodarilo sa ju doručiť. Pošli si skúšobnú správu a uvidíš, či to už funguje.',
     },
     empty: 'Zatiaľ nie sú naplánované žiadne eventy.',
     error: 'Pripomienky sa nepodarilo načítať. Skús to znova o chvíľu.',

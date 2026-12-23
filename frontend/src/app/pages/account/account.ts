@@ -3,8 +3,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  Injector,
   ElementRef,
   PLATFORM_ID,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -17,11 +19,12 @@ import {
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Auth, ProfileFields, SVIP } from '../../core/auth';
-import { DEFAULT_LANG, ENABLED_LANGS, I18n, Lang } from '../../core/i18n/i18n';
+import { DEFAULT_LANG, ENABLED_LANGS, I18n, Lang, parseUrl } from '../../core/i18n/i18n';
 import { LANGS } from '../../core/i18n/langs';
 import { marchHasProblem } from '../../core/kvk-api';
 import { MarchesApi } from '../../core/marches-api';
 import { Seo } from '../../core/seo';
+import { UnsavedWork } from '../../core/unsaved';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { parseGameNumber, shortGameNumber } from '../../shared/game-number';
@@ -34,7 +37,7 @@ import { LocalLogin, PasswordForm } from './local-login';
  * Not indexed, not in the sitemap.
  */
 /** what the profile's save says: saved, or why not */
-type ProfileState = 'saved' | 'failed' | 'required' | 'taken' | 'powerInvalid' | 'powerLocked' | 'invalid';
+type ProfileState = 'saved' | 'failed' | 'name' | 'required' | 'taken' | 'powerInvalid' | 'powerLocked' | 'invalid';
 
 /** what was typed into the profile but not saved when the language was switched – the page in the other language is a new
  * component */
@@ -101,6 +104,8 @@ export class Account {
   });
 
   constructor() {
+    // closing the tab; the route's guard (leave-guard.ts) asks for the rest
+    this.unsaved.watch(() => this.dirty());
     // no in-game name yet: the field gets the focus once, so the player can type right away
     const isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
     effect(() => {
@@ -150,6 +155,25 @@ export class Account {
     const all = [this.nameInput(), this.powerInput(), this.vipInput(), this.kpInput(), this.acclaimInput()];
     return all.every((field) => !!field) ? all.map((field) => field!.nativeElement) : null;
   });
+
+  private readonly unsaved = inject(UnsavedWork);
+  private readonly injector = inject(Injector);
+  /** the profile is on screen and holds something else than the account */
+  private readonly dirty = computed(() => this.changed() && !!this.fields());
+
+  /** for the route's leave guard: nothing unsaved, the same page in the other language, or the player drops it */
+  canLeave(url: string): boolean {
+    if (!this.dirty()) return true;
+    if (parseUrl(url).page !== 'account') return this.unsaved.canLeave();
+    this.carry();
+    return true;
+  }
+
+  /** what is typed goes on to the page in the other language */
+  private carry(): void {
+    const fields = this.fields();
+    if (this.changed() && fields) carried = { values: fields.map((field) => field.value), svip: this.svip() };
+  }
 
   /** signed in without Discord: on to the page the player came for */
   protected signedIn(): void {
@@ -204,10 +228,14 @@ export class Account {
   }
 
   protected checkChanges(...inputs: HTMLInputElement[]): void {
-    const shown = this.shown();
-    this.changed.set(this.typed(...inputs).some((value, i) => value !== shown[i]));
+    this.compare(...inputs);
     // typing again clears the last message, like every field did before
     this.profileState.set(null);
+  }
+
+  private compare(...inputs: HTMLInputElement[]): void {
+    const shown = this.shown();
+    this.changed.set(this.typed(...inputs).some((value, i) => value !== shown[i]));
   }
 
   protected profileText(state: ProfileState): string {
@@ -215,6 +243,7 @@ export class Account {
     if (state === 'powerInvalid') return a.power.invalid;
     if (state === 'powerLocked') return a.stats.powerLocked;
     if (state === 'invalid') return a.stats.invalid;
+    if (state === 'name') return a.local.errors.name;
     return a.ingame[state];
   }
 
@@ -274,24 +303,37 @@ export class Account {
       this.changed.set(false);
       return;
     }
+    const inputs = [name, power, vip, kp, acclaim];
+    const sent = { values: inputs.map((input) => input.value), svip: this.svip() };
     this.saving.set(true);
     try {
       await this.auth.saveProfile(fields);
-      // as the game shows them
-      power.value = this.powerText(millions);
-      kp.value = this.short(killPoints);
-      acclaim.value = this.short(highest);
-      this.changed.set(false);
+      // the page writes the saved values into the fields, also over what was typed on while saving: that goes back, not
+      // saved yet; the rest as the account shows it ("07" → 7, 8800000000 → 8.8B)
+      const now = { values: inputs.map((input) => input.value), svip: this.svip() };
+      await new Promise<void>((done) => afterNextRender(() => done(), { injector: this.injector }));
+      if (now.svip !== sent.svip) this.svip.set(now.svip);
+      this.shown().forEach((value, i) => {
+        inputs[i].value = now.values[i] !== sent.values[i] ? now.values[i] : value === 'SVIP' ? '' : value;
+      });
+      this.compare(...inputs);
       this.profileState.set('saved');
       // the first sign-in goes on to the page the player came for
       const next = this.nextPage();
       if ('ingame_name' in fields && next && !this.auth.needsName()) void this.router.navigateByUrl(next);
     } catch (error) {
       // a player without Discord signs in with the name – another player's name is refused
-      const taken = error instanceof HttpErrorResponse && `${error.error?.ingame_name ?? ''}`.includes('name_taken');
+      const refused = error instanceof HttpErrorResponse ? `${error.error?.ingame_name ?? ''}` : '';
+      const taken = refused.includes('name_taken');
       // locked meanwhile by the superadmin (Gether 18. 11. 2026)
       const locked = error instanceof HttpErrorResponse && `${error.error?.power ?? ''}`.includes('power_locked');
-      this.profileState.set(taken ? 'taken' : locked ? 'powerLocked' : 'failed');
+      if (locked) {
+        // the rest can be saved again right away: the power goes back and its field closes with the player asked again
+        power.value = this.powerText(this.auth.user()?.power ?? null);
+        this.compare(name, power, vip, kp, acclaim);
+        this.auth.checkSession();
+      }
+      this.profileState.set(taken ? 'taken' : refused === 'name' ? 'name' : locked ? 'powerLocked' : 'failed');
     } finally {
       this.saving.set(false);
     }
@@ -306,8 +348,7 @@ export class Account {
       await this.auth.saveLang(lang);
       this.langState.set('saved');
       if (lang !== this.i18n.lang()) {
-        const fields = this.fields();
-        if (this.changed() && fields) carried = { values: fields.map((field) => field.value), svip: this.svip() };
+        this.carry();
         // the page the player came for, in the language just picked
         const query = new URLSearchParams(location.search);
         const next = this.nextPage();
@@ -339,6 +380,7 @@ export class Account {
     this.result.set(null);
     try {
       await action();
+      this.changed.set(false);
       this.result.set(done);
       this.confirming.set(false);
     } catch {

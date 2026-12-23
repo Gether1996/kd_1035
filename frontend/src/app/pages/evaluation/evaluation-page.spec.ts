@@ -222,12 +222,27 @@ describe('EvaluationPage', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.ev-publish__state')?.textContent?.trim()).toBe('Požadovaný acclaim hráči zatiaľ nevidia.');
 
+    // everyone sees it: the newest numbers first – a power written down elsewhere meanwhile is shown, not published
+    const answer = (power: number) => ({
+      ...{ settings: { acclaim: { benchmark: 1_000_000 } }, updated_at: null, pairs: [], pairs_version: '1', formations: {}, formations_version: '1' },
+      players: [{ ...player, power }, waiting],
+      overview: { published_at: null, rows: [] },
+    });
     button(fixture, 'Zverejniť').click();
+    http.expectOne('/api/evaluation/').flush(answer(80));
+    await tick(fixture);
+    http.expectNone('/api/evaluation/overview/');
+    expect(el.querySelector('.ev-publish__state')?.textContent).toContain('nič sa nezverejnilo');
+
+    button(fixture, 'Zverejniť').click();
+    http.expectOne('/api/evaluation/').flush(answer(80));
+    await tick(fixture);
     const put = http.expectOne('/api/evaluation/overview/');
     expect(put.request.method).toBe('PUT');
+    expect(put.request.body.rows[0].power).toBe(80);
     // the approved player only; no marches, but the power asks for five
     const rows = put.request.body.rows;
-    expect(rows.map((r: { id: number; marches: number; missing: number }) => [r.id, r.marches, r.missing])).toEqual([[7, 0, 5]]);
+    expect(rows.map((r: { id: number; marches: number; missing: number }) => [r.id, r.marches, r.missing])).toEqual([[7, 0, 3]]);
     put.flush({ published_at: '2026-10-14T16:30:00Z', rows });
     await tick(fixture);
     expect(el.querySelector('.ev-publish__state')?.textContent).toContain('Hráči vidia to isté ako táto tabuľka.');
@@ -241,6 +256,61 @@ describe('EvaluationPage', () => {
     await tick(fixture);
     expect(button(fixture, 'Zverejniť').disabled).toBe(true);
     expect(el.querySelector('.ev-publish__state')?.textContent?.trim()).toBe('Pred zverejnením ulož premenné.');
+  });
+
+  it('the CSV: a name that starts like a formula is a text for Excel', async () => {
+    const player = { id: 7, name: '@nelly', ingame_name: '=HYPERLINK("http://x")', avatar_url: '', approved: true, marches: [], power: 100, t4: false };
+    const fixture = await open(SUPERUSER, undefined, [player]);
+    let csv = Promise.resolve('');
+    const url = vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => ((csv = (blob as Blob).text()), 'blob:x'));
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    const results = fixture.debugElement.query((d) => d.name === 'app-eval-results').componentInstance;
+    results['show'].set('all');
+    await tick(fixture);
+    results['download']();
+    const line = (await csv).split('\r\n')[1];
+    expect(line.startsWith(`"'=HYPERLINK(""http://x"")";"'@nelly";`)).toBe(true);
+    url.mockRestore();
+    click.mockRestore();
+  });
+
+  it('asks for the newest numbers on coming back, never over what is being changed', async () => {
+    const player = { id: 7, name: 'nelly', ingame_name: 'Nelly', avatar_url: '', approved: true, marches: [], power: 100, t4: false };
+    const fixture = await open(SUPERUSER, undefined, [player]);
+    const http = TestBed.inject(HttpTestingController);
+    const page = fixture.componentInstance;
+    const now = vi.spyOn(Date, 'now');
+    let minutes = 1;
+    const back = () => {
+      now.mockReturnValue(new Date().getTime() + minutes++ * 60_000);
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    const data = {
+      ...{ settings: { acclaim: { benchmark: 1_000_000 } }, updated_at: null, pairs: [], pairs_version: '1', formations: {}, formations_version: '1' },
+      overview: { published_at: null, rows: [] },
+    };
+    back();
+    http.expectOne('/api/evaluation/').flush({ ...data, players: [{ ...player, power: 80 }] });
+    await tick(fixture);
+    expect(page['players']()[0].power).toBe(80);
+    // no signal: the table stays
+    back();
+    http.expectOne('/api/evaluation/').flush('down', { status: 502, statusText: 'Bad Gateway' });
+    await tick(fixture);
+    expect(page['players']()[0].power).toBe(80);
+    // a power saved after the question: the older answer does not undo it
+    back();
+    const slow = http.expectOne('/api/evaluation/');
+    void page['saveRecord'](7, { power: 90 });
+    http.expectOne('/api/evaluation/players/7/').flush({ id: 7, power: 90 });
+    await tick(fixture);
+    slow.flush({ ...data, players: [{ ...player, power: 80 }] });
+    await tick(fixture);
+    expect(page['players']()[0].power).toBe(90);
+    // unsaved variables: not even asked
+    page['defaults']();
+    back();
+    http.expectNone('/api/evaluation/');
   });
 
   it('waits with publishing for the equipment catalog – without it every march counts as without equipment', async () => {

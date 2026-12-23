@@ -42,6 +42,11 @@ export class EvaluationApi {
     return httpResource<EvaluationData>(() => (this.isBrowser && when() ? '/api/evaluation/' : undefined));
   }
 
+  /** the same once, on demand – the page puts it in place of what it shows when nothing is being changed there */
+  load(): Promise<EvaluationData> {
+    return firstValueFrom(this.http.get<EvaluationData>('/api/evaluation/'));
+  }
+
   /**
    * The variables over the version they were loaded in (else 409 {settings: 'stale'}) and – only when changed on the page – the whole pair table over the version it was loaded in, both
    * or nothing. The table changed meanwhile (admin, another evaluator) → 409 {pairs: 'stale'}; a commander a march

@@ -210,6 +210,9 @@ def signup(request):
     # the page names the sign-up it changes: the superadmin withdrew the first one meanwhile and the second moved up to
     # its place – a page still showing the two must not write over it, nor sign the moved one up again as the second
     pk = body.get('id')
+    # null = a new sign-up: one made on another device meanwhile is not written over by the form that does not know it
+    if request.method == 'PUT' and 'id' in body and pk is None and saved:
+        return Response({'detail': 'moved'}, status=409)
     if type(pk) is int and (
         pk != saved.pk if saved else 0 < pk < 2**63 and KvkSignup.objects.filter(player=player, pk=pk).exists()
     ):

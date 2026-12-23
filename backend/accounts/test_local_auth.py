@@ -154,6 +154,20 @@ class SignUpTests(LocalAuthTestCase):
             self.sign_up(name='Hráč 4', password='short')
         self.assertEqual(self.sign_up(name='Hráč 4').status_code, 201)
 
+    def test_taken_names_do_not_use_the_accounts_up_but_guessing_them_ends(self):
+        self.sign_up(name='Obsadený')
+        cache.clear()
+        for _ in range(5):
+            self.fresh_client()
+            self.assertEqual(self.sign_up(name='Obsadený').json(), {'detail': 'name_taken'})
+        self.fresh_client()
+        self.assertEqual(self.sign_up(name='Voľný').status_code, 201)
+        for _ in range(14):
+            self.fresh_client()
+            self.assertEqual(self.sign_up(name='Obsadený').status_code, 409)
+        self.fresh_client()
+        self.assertEqual(self.sign_up(name='Obsadený').status_code, 429)
+
     def test_signed_in_player_cannot_sign_up_again(self):
         self.sign_up()
         self.assertEqual(self.sign_up(name='Druhý').json(), {'detail': 'signed_in'})

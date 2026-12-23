@@ -26,18 +26,24 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-23',
-    version: '1.77.0',
+    version: '1.77.1',
     sk: [
       'Prehľad účtu: tlačidlo „Obrázok na pochválenie“ spraví z celého účtu obrázok, ktorý rovno vložíš do chatu na Discorde alebo stiahneš.',
       'Prehľad účtu a Prehľad marchov: menej prázdneho miesta hore, marche v rovnomerných radoch, zlaté rámy commanderov a na širšej obrazovke bonusy armamentov hneď vidno.',
+      'Môj účet: keď odchádzaš s neuloženým profilom, web sa najprv opýta, a zamknutá power už nezastaví uloženie ostatných údajov.',
+      'Prihláška na KvK: prihláška odoslaná z iného zariadenia sa neprepíše a pri výpadku signálu ostane na obrazovke.',
     ],
     cs: [
       'Přehled účtu: tlačítko „Obrázek na pochlubení“ udělá z celého účtu obrázek, který rovnou vložíš do chatu na Discordu nebo stáhneš.',
       'Přehled účtu a Přehled marchů: méně prázdného místa nahoře, marche v rovnoměrných řadách, zlaté rámy commanderů a na širší obrazovce jsou bonusy armamentů hned vidět.',
+      'Můj účet: když odcházíš s neuloženým profilem, web se nejdřív zeptá, a zamčená power už nezastaví uložení ostatních údajů.',
+      'Přihláška na KvK: přihláška odeslaná z jiného zařízení se nepřepíše a při výpadku signálu zůstane na obrazovce.',
     ],
     en: [
       'Account overview: the button “Picture to show off” turns your whole account into a picture to paste into a Discord chat or download.',
       'Account overview and March overview: less empty space on top, marches in even rows, gold frames for the commanders, and on a wider screen the armament bonuses are visible right away.',
+      'My account: the site asks before you leave with an unsaved profile, and a locked power no longer blocks saving the rest.',
+      'KvK sign-up: a sign-up sent from another device is not overwritten, and it stays on screen when you lose the signal.',
     ],
   },
   {

@@ -582,6 +582,20 @@ describe('evaluation scoring', () => {
     expect(unknown).toEqual(['nobody 50', 'Twin 60', 'no number here']);
   });
 
+  it('a name ending in a number keeps it in the pasted list', () => {
+    const named = (id: number, ingame_name: string) => ({ ...player(id, []), ingame_name, name: `x${id}` });
+    const list = parsePowerList('Slim 2 105\nSlim 101 500 000\nMaros 7 99 500 000', [named(1, 'Slim'), named(2, 'Slim 2'), named(3, 'Maros 7')]);
+    expect(list).toEqual({ found: [{ id: 2, power: 105 }, { id: 1, power: 101.5 }, { id: 3, power: 99.5 }], unknown: [] });
+  });
+
+  it('without the power the reference player counts with the recommended one too', () => {
+    const marches = [1, 2, 3, 4, 5].map((n) => march({ id: n, position: n }));
+    const settings = withPairs({ acclaim: { player: 1 } });
+    const off = (power: number) => evaluate(settings, [{ ...player(1, marches), power }], INDEX, false).rows[0].acclaim.required;
+    expect(off(130)).toBe(off(80));
+    expect(off(130)).toBe(settings.acclaim.benchmark);
+  });
+
   it('counts the best X marches, whatever their place in the player\'s order (Gether 16. 10. 2026)', () => {
     // seven marches, the later ones better: white ones first, then gold ones (an armament holds one gold, four gold
     // ones are full points since 3. 11. 2026)

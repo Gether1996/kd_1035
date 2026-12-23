@@ -31,7 +31,7 @@ import {
   KvkBudget,
   KvkOnline,
   KvkRole,
-  KvkSignup,
+  KvkSignup, SignupForm,
   KvkState,
   March,
   asMarch,
@@ -139,7 +139,8 @@ export class KvkForm {
     return perKey((key) => all.find((s) => keyOf(s.role, s.slot ?? 1) === key) ?? null);
   });
   // a computed first: the state asked again with the same name keeps what is typed
-  private readonly savedName = computed(() => this.state().ingame_name);
+  private readonly stateName = computed(() => this.state().ingame_name);
+  protected readonly savedName = linkedSignal(this.stateName);
   protected readonly ingameName = linkedSignal(this.savedName);
   /** a player without Discord signs in with the name – the server changes it on /ucet only */
   protected readonly nameLocked = computed(() => !!this.auth.user()?.local);
@@ -200,8 +201,8 @@ export class KvkForm {
   protected readonly saved = signal(false);
   protected readonly formError = signal<'name' | 'survey' | 'moved' | 'failed' | null>(null);
   protected readonly armyProblem = signal<ArmyError | null>(null);
-  /** the sign-up whose withdraw waits for the confirmation */
-  protected readonly confirmWithdraw = signal<Key | null>(null);
+  /** the sign-up (its id) whose withdraw waits for the confirmation – not its place: another one may move up into it */
+  protected readonly confirmWithdraw = signal<number | null>(null);
   /** a second click must not withdraw the sign-up that moves up meanwhile */
   protected readonly withdrawing = signal(false);
   protected readonly withdrawFailed = signal(false);
@@ -212,6 +213,8 @@ export class KvkForm {
    * only while its pencil is on: switching the tabs closes it and its changes are not seen any more.
    */
   readonly dirty = computed(() =>
+    // the name is saved with the form, so it is on screen with it only
+    (this.formOpen() && !this.nameLocked() && this.ingameName().trim() !== this.savedName()) ||
     KEYS.some((key) => {
       const signup = this.signups()[key];
       if (signup && this.editing() !== key) return false;
@@ -261,6 +264,15 @@ export class KvkForm {
     });
   }
 
+  /** one more when a save or a withdrawal starts and when it ends – an answer about the sign-ups asked before it may not
+   * know it yet (the page's refresh) */
+  writes = 0;
+
+  /** nothing is being filled in or saved – the page may ask for the newest sign-ups */
+  idle(): boolean {
+    return !this.dirty() && !this.editing() && !this.saving() && !this.withdrawing() && !this.buildEditor().isOpen();
+  }
+
   /** for the route's leave guard (through the page): nothing unsaved, or the player agrees to drop it */
   canLeave(): boolean {
     return !this.dirty() || confirm(this.i18n.t().kvk.leaveUnsaved);
@@ -269,6 +281,7 @@ export class KvkForm {
   /** the build editor saves into the sign-up it was opened for */
   protected readonly saveBuild = (march: March, change: MarchChange): Promise<March> => {
     const signup = march as Partial<KvkSignup>;
+    this.writes++;
     return this.api.saveBuild(signup.role ?? this.role(), signup.slot ?? this.slot(), change, signup.id).then(asMarch);
   };
 
@@ -355,6 +368,7 @@ export class KvkForm {
 
   /** "Zrušiť" in the form of a saved sign-up: back to its card, the changes dropped */
   protected cancel(): void {
+    this.ingameName.set(this.savedName());
     const key = this.key();
     const signup = this.signups()[key];
     this.armies.update((all) => ({ ...all, [key]: armyDraft(signup) }));
@@ -386,10 +400,11 @@ export class KvkForm {
     const online = KVK_ONLINE.filter((key) => this.online().includes(key));
     if (!budget || !online.length) return this.formError.set('survey');
     this.saving.set(true);
+    this.writes++;
     try {
       const first = !this.signup();
-      const signup = await this.api.saveSignup({
-        id: this.signup()?.id,
+      const signup = await this.saveSignup({
+        id: this.signup()?.id ?? null,
         ingame_name: this.ingameName().trim(),
         role,
         slot,
@@ -402,6 +417,7 @@ export class KvkForm {
         budget,
         online,
       });
+      if (!this.nameLocked()) this.savedName.set(this.ingameName().trim());
       // the sign-up saved the in-game name on the player too, and the survey: the header drops its red "!"
       if (this.auth.needsName() || this.auth.needsSurvey()) this.auth.reload();
       this.store(signup);
@@ -440,9 +456,26 @@ export class KvkForm {
     }
   }
 
+  /** A new sign-up refused because there is one already: the same as this form = the first answer got lost on the way
+   * and the player sent it again – saved, not changed elsewhere. */
+  private async saveSignup(form: SignupForm): Promise<KvkSignup> {
+    try {
+      return await this.api.saveSignup(form);
+    } catch (error) {
+      if (form.id !== null || !(error instanceof HttpErrorResponse) || error.status !== 409) throw error;
+      const state = await this.api.loadState().catch(() => null);
+      const there = state?.signups.find((s) => s.role === form.role && s.slot === form.slot);
+      const { id: _id, ingame_name: _name, ...sent } = form;
+      const same = there && (Object.keys(sent) as (keyof typeof sent)[]).every((k) => JSON.stringify(there[k]) === JSON.stringify(sent[k]));
+      if (!same) throw error;
+      return there;
+    }
+  }
+
   /** a sign-up saved by the form or the build editor */
   protected store(signup: KvkSignup | March): void {
     const saved = signup as KvkSignup;
+    this.writes++;
     const key = keyOf(saved.role ?? this.role(), saved.slot ?? this.slot());
     this.signups.update((all) => {
       const next = { ...all, [key]: { ...(all[key] ?? {}), ...signup } as KvkSignup };
@@ -463,9 +496,11 @@ export class KvkForm {
     const signup = this.signup();
     if (!signup || this.withdrawing()) return;
     this.withdrawing.set(true);
+    this.writes++;
     this.withdrawFailed.set(false);
     try {
       await this.api.withdraw(role, slot, signup.id);
+      this.writes++;
       this.confirmWithdraw.set(null);
       const [first, second] = [keyOf(role, 1), keyOf(role, 2)];
       if (slot === 1) {

@@ -22,8 +22,9 @@ import { KINGDOM_ZONE } from '../../core/kingdom-zone';
 import { MarchCommander, marchCommandersUrl } from '../../core/marches-api';
 import { Seo } from '../../core/seo';
 import { PageHeader } from '../../shared/page-header';
+import { reloadOnReturn } from '../../shared/reload-on-return';
 import { EvalEquipmentTab } from './equipment-tab';
-import { EvaluationApi, RecordChange } from './evaluation-api';
+import { EvaluationApi, EvaluationData, RecordChange } from './evaluation-api';
 import { Overview, overviewChanges, overviewRows } from './overview';
 import { EvalOverviewTab } from './overview-tab';
 import { EvalResultsTab } from './results-tab';
@@ -99,9 +100,9 @@ const TABS: Tab[] = ['settings', 'results', 'overview', 'equipment'];
           } @else {
             <div class="placeholder" aria-hidden="true"></div>
           }
-        } @else if (data.error()) {
+        } @else if (data.error() && !loaded()) {
           <p class="state">{{ x.loadError }}</p>
-        } @else if (data.hasValue()) {
+        } @else if (loaded()) {
           @if (armory.failed()) {
             <p class="notice notice--error">{{ x.armoryError }}</p>
           }
@@ -152,6 +153,7 @@ const TABS: Tab[] = ['settings', 'results', 'overview', 'equipment'];
               [changes]="changes()"
               [publishing]="publishing()"
               [publishFailed]="publishFailed()"
+              [publishOutdated]="publishOutdated()"
               (publish)="publish()"
             />
           }
@@ -188,21 +190,26 @@ export class EvaluationPage {
   private readonly commanders = httpResource<MarchCommander[]>(() => (this.canEdit() ? marchCommandersUrl : undefined));
   protected readonly commanderNames = computed(() => (this.commanders.hasValue() ? this.commanders.value().map((c) => c.name) : []));
 
+  /** what the page counts with: the first answer, then a newer one (refresh) */
+  private readonly loaded = linkedSignal<EvaluationData | undefined>(() => (this.data.hasValue() ? this.data.value() : undefined));
+  /** one more when a save starts and when it ends – an answer asked before it may not know it yet */
+  private writes = 0;
+
   /** the players as loaded, with the notes the superadmin changed since */
-  protected readonly players = linkedSignal<EvalPlayer[]>(() => (this.data.hasValue() ? this.data.value().players : []));
+  protected readonly players = linkedSignal<EvalPlayer[]>(() => (this.loaded() ? this.loaded()!.players : []));
   /** the variables as saved on the server (normalised into the defaults) */
   private readonly saved = linkedSignal<EvalSettings>(() =>
-    this.data.hasValue()
-      ? normalizeSettings(this.data.value().settings, this.data.value().pairs, this.data.value().formations)
+    this.loaded()
+      ? normalizeSettings(this.loaded()!.settings, this.loaded()!.pairs, this.loaded()!.formations)
       : normalizeSettings(null),
   );
-  private readonly savedIso = linkedSignal(() => (this.data.hasValue() ? this.data.value().updated_at : null));
+  private readonly savedIso = linkedSignal(() => (this.loaded() ? this.loaded()!.updated_at : null));
   /** the version of the variables this page loaded – another evaluator's save in the meantime is not undone */
-  private readonly settingsVersion = linkedSignal(() => (this.data.hasValue() ? this.data.value().settings_version : ''));
+  private readonly settingsVersion = linkedSignal(() => (this.loaded() ? this.loaded()!.settings_version : ''));
   /** the version of the pair table this page loaded – a save of the table is refused over another one */
-  private readonly pairsVersion = linkedSignal(() => (this.data.hasValue() ? this.data.value().pairs_version : ''));
+  private readonly pairsVersion = linkedSignal(() => (this.loaded() ? this.loaded()!.pairs_version : ''));
   /** the same for the commanders' formations */
-  private readonly formationsVersion = linkedSignal(() => (this.data.hasValue() ? this.data.value().formations_version : ''));
+  private readonly formationsVersion = linkedSignal(() => (this.loaded() ? this.loaded()!.formations_version : ''));
   /** the variables being edited – the table counts with them right away */
   protected readonly draft = linkedSignal(() => this.saved());
   protected readonly dirty = computed(() => JSON.stringify(this.draft()) !== JSON.stringify(this.saved()));
@@ -248,11 +255,13 @@ export class EvaluationPage {
 
   /** what is published now and how many players would see another value after publishing again */
   protected readonly published = linkedSignal<Overview>(() =>
-    this.data.hasValue() ? this.data.value().overview : { published_at: null, rows: [] },
+    this.loaded() ? this.loaded()!.overview : { published_at: null, rows: [] },
   );
   protected readonly changes = computed(() => overviewChanges(this.published().rows, overviewRows(this.evaluation())));
   protected readonly publishing = signal(false);
   protected readonly publishFailed = signal(false);
+  /** the numbers changed since the page was opened: nothing was published, the table is up to date now */
+  protected readonly publishOutdated = signal(false);
 
   protected readonly savedAt = computed(() => {
     const iso = this.savedIso();
@@ -273,6 +282,12 @@ export class EvaluationPage {
 
   constructor() {
     this.armory.load();
+    // the marches, the power and the variables change elsewhere meanwhile
+    reloadOnReturn(() => {
+      if (!this.canEdit() || this.data.isLoading()) return;
+      if (!this.loaded()) this.data.reload();
+      else if (!this.publishing()) this.refresh().catch(() => undefined); // no signal yet: the table stays as it was
+    });
     const seo = inject(Seo);
     effect(() => seo.set({ ...this.i18n.t().seo.evaluation, noindex: true }));
     inject(DestroyRef).onDestroy(() => seo.set(null));
@@ -294,7 +309,7 @@ export class EvaluationPage {
           ? this.overview.hasValue()
           : tab === 'equipment'
             ? this.equipment.hasValue() && !!this.armory.index()
-            : tab === 'results' && this.data.hasValue();
+            : tab === 'results' && !!this.loaded();
       if (!ready) return;
       scroll = false;
       afterNextRender({ read: () => scroller.scrollToAnchor(`ev-player-${id}`) }, { injector });
@@ -319,6 +334,25 @@ export class EvaluationPage {
     });
   }
 
+  /**
+   * Everything as it is on the server now. false = not taken over: variables are being changed here or something was
+   * saved meanwhile (the answer may be older than the save).
+   */
+  private async refresh(): Promise<boolean> {
+    if (this.dirty() || this.saving()) return false;
+    const writes = this.writes;
+    const now = await this.api.load();
+    if (this.dirty() || this.writes !== writes) return false;
+    this.loaded.set(now);
+    this.publishOutdated.set(false);
+    return true;
+  }
+
+  private wrote(): void {
+    this.writes++;
+    this.publishOutdated.set(false);
+  }
+
   /** for the route's leave guard: nothing unsaved, or the user agrees to drop it */
   canLeave(): boolean {
     return !this.dirty() || confirm(this.texts().leaveUnsaved);
@@ -337,6 +371,7 @@ export class EvaluationPage {
    */
   protected async save(): Promise<void> {
     this.saving.set(true);
+    this.wrote();
     this.failed.set(false);
     this.unknownNames.set([]);
     this.stalePairs.set(false);
@@ -362,6 +397,7 @@ export class EvaluationPage {
       this.stalePairs.set(answer?.settings === 'stale' || answer?.pairs === 'stale' || answer?.formations === 'stale');
       this.failed.set(true);
     } finally {
+      this.wrote();
       this.saving.set(false);
     }
   }
@@ -380,16 +416,26 @@ export class EvaluationPage {
   }
 
   /** "Zverejniť": the required acclaim as the table counts it now (not with unsaved variables nor before
-   * the equipment catalog is there, without it every march counts as without equipment – the button waits) */
+   * the equipment catalog is there, without it every march counts as without equipment – the button waits). Everyone
+   * sees it, so the page asks for the newest marches, power and variables first: with other numbers than on the screen
+   * nothing is published, the evaluator looks at the new ones and publishes again. */
   protected async publish(): Promise<void> {
-    if (this.dirty() || !this.armory.index()) return;
+    if (this.dirty() || this.publishing() || !this.armory.index()) return;
     this.publishing.set(true);
     this.publishFailed.set(false);
+    this.publishOutdated.set(false);
     try {
-      this.published.set(await this.api.publish(overviewRows(this.evaluation())));
+      const shown = JSON.stringify(overviewRows(this.evaluation()));
+      // a power saved at that moment makes the first answer too old
+      if (!((await this.refresh()) || (await this.refresh()))) return this.publishFailed.set(true);
+      const rows = overviewRows(this.evaluation());
+      if (JSON.stringify(rows) !== shown) return this.publishOutdated.set(true);
+      this.wrote();
+      this.published.set(await this.api.publish(rows));
     } catch {
       this.publishFailed.set(true);
     } finally {
+      this.writes++;
       this.publishing.set(false);
     }
   }
@@ -397,6 +443,7 @@ export class EvaluationPage {
   /** many players at once (the power pasted for everyone): saved first, then shown */
   protected async saveRecords(list: (RecordChange & { id: number })[], done: (saved: boolean) => void): Promise<void> {
     this.recordFailed.set(false);
+    this.wrote();
     try {
       const { players } = await this.api.saveRecords(list);
       const saved = new Map(players.map((p) => [p.id, p]));
@@ -410,6 +457,8 @@ export class EvaluationPage {
     } catch {
       this.recordFailed.set(true);
       done(false);
+    } finally {
+      this.wrote();
     }
   }
 
@@ -421,6 +470,7 @@ export class EvaluationPage {
       Object.fromEntries(Object.entries(values).filter(([key]) => key in change));
     put(change);
     this.recordFailed.set(false);
+    this.wrote();
     try {
       const saved = await this.api.saveRecord(id, change);
       // only what this save changed: T4 ticked right after the power is another request on its way
@@ -438,6 +488,8 @@ export class EvaluationPage {
         );
       }
       this.recordFailed.set(true);
+    } finally {
+      this.wrote();
     }
   }
 }

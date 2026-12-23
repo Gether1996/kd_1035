@@ -328,7 +328,7 @@ export const en: Dict = {
       name: 'Fill in your in-game name.',
       failed: 'Could not save. Try again.',
       survey: 'Choose how much you spend on KvK and at least one time you are online.',
-      moved: 'This sign-up was withdrawn meanwhile and the second one took its place. Reload the page.',
+      moved: 'Your sign-ups changed meanwhile (for example on another device). Reload the page.',
     },
     privacy: 'Your sign-up is seen by you, the leaders the superadmin allowed to review sign-ups, and the superadmin.',
     signedUp: 'signed up',
@@ -338,6 +338,7 @@ export const en: Dict = {
     withdrawNo: 'No',
     listTitle: 'Sign-ups',
     all: 'Everyone',
+    noMatch: 'No sign-up matches this filter.',
     noSignups: 'Nobody has signed up yet.',
     updated: 'edited',
     contact: 'Contact',
@@ -1473,7 +1474,7 @@ export const en: Dict = {
     // the newest reminder the bot sent did not arrive ({date} = when); the reason is test.blocked or `other`
     lastFailed: {
       title: 'Your last reminder did not arrive ({date}).',
-      other: 'Discord did not accept it. Send yourself a test message to see if it works now.',
+      other: 'It could not be delivered. Send yourself a test message to see whether it works now.',
     },
     empty: 'No events scheduled yet.',
     error: 'Could not load the reminders. Try again in a moment.',

@@ -4,6 +4,7 @@ import { About } from './pages/about/about';
 import { leaveEvaluation } from './pages/evaluation/leave-guard';
 import { Home } from './pages/home/home';
 import { leaveUnsaved } from './core/unsaved';
+import { leaveAccount } from './pages/account/leave-guard';
 import { leaveKvk } from './pages/kvk/leave-guard';
 import { NotFound } from './pages/not-found/not-found';
 import { Privacy } from './pages/privacy/privacy';
@@ -22,7 +23,11 @@ const pages = (): Routes => [
   },
   { path: 'podmienky', component: Terms },
   { path: 'ochrana-udajov', component: Privacy },
-  { path: 'ucet', loadComponent: () => import('./pages/account/account').then((m) => m.Account) },
+  {
+    path: 'ucet',
+    loadComponent: () => import('./pages/account/account').then((m) => m.Account),
+    canDeactivate: [leaveAccount],
+  },
   {
     path: 'pripomienky',
     loadComponent: () => import('./pages/reminders/reminders-page').then((m) => m.RemindersPage),

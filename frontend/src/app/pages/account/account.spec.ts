@@ -6,6 +6,7 @@ import { Router, provideRouter } from '@angular/router';
 import { Me } from '../../core/auth';
 import { Scroll } from '../../core/scroll';
 import { Account } from './account';
+import { leaveAccount } from './leave-guard';
 import { vi } from 'vitest';
 
 describe('Account', () => {
@@ -22,6 +23,8 @@ describe('Account', () => {
   });
 
   /** the signed-in player is known a moment after /api/auth/me/ answers, then the own marches are asked for */
+  let shownPage: Account | undefined;
+
   async function settle() {
     TestBed.tick();
     await new Promise((resolve) => setTimeout(resolve));
@@ -30,6 +33,7 @@ describe('Account', () => {
 
   async function render(me: Me, next?: string) {
     const fixture = TestBed.createComponent(Account);
+    shownPage = fixture.componentInstance;
     if (next) fixture.componentRef.setInput('next', next);
     const http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
@@ -325,6 +329,100 @@ describe('Account', () => {
     expect(page.querySelector<HTMLInputElement>('#account-power')!.value).toBe('101,5');
     expect(page.querySelector<HTMLInputElement>('.profile-form input[type="checkbox"]')!.checked).toBe(true);
     expect(page.querySelector('.profile-form__save')!.getAttribute('aria-disabled')).toBeNull();
+  });
+
+  it('a profile not saved: another page asks, the other language goes on with it, typing while saving stays', async () => {
+    const user = { discord_id: '1', name: 'Nelly', avatar_url: '', ingame_name: 'Nelly', power: 90, kill_points: null, approved: true, terms_accepted: true, is_staff: false, is_superuser: false };
+    const el = await render({ login_enabled: true, user });
+    const page = shownPage!;
+    const type = (id: string, value: string) => {
+      const field = el.querySelector<HTMLInputElement>(id)!;
+      field.value = value;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    const ask = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    expect(page.canLeave('/marche')).toBe(true);
+    type('#account-power', '101,5');
+    expect(page.canLeave('/marche')).toBe(false);
+    expect(ask).toHaveBeenCalledOnce();
+    expect(page.canLeave('/cz/ucet')).toBe(true);
+    expect(ask).toHaveBeenCalledOnce();
+    // the page in the other language is a new component
+    const czech = TestBed.createComponent(Account);
+    czech.detectChanges();
+    await settle();
+    await settle();
+    expect((czech.nativeElement as HTMLElement).querySelector<HTMLInputElement>('#account-power')!.value).toBe('101,5');
+    czech.destroy();
+
+    el.querySelector('form.profile-form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    type('#account-kp', '8.8B');
+    type('#account-power', '102,5');
+    const save = TestBed.inject(HttpTestingController).expectOne((r) => r.method === 'PATCH');
+    expect(save.request.body).toEqual({ power: 101.5 });
+    save.flush({ login_enabled: true, user: { ...user, power: 101.5 } });
+    await settle();
+    await settle();
+    // also in the very field that was being saved
+    expect(el.querySelector<HTMLInputElement>('#account-kp')!.value).toBe('8.8B');
+    expect(el.querySelector<HTMLInputElement>('#account-power')!.value).toBe('102,5');
+    expect(el.querySelector('.profile-form__save')!.getAttribute('aria-disabled')).toBeNull();
+    ask.mockRestore();
+  });
+
+  it('what was saved shows as the account has it; a refused name and a power locked meanwhile say so', async () => {
+    const user = { discord_id: null, local: true, name: 'Nelly', avatar_url: '', ingame_name: 'Nelly', power: 90, vip: 7, approved: true, terms_accepted: true, is_staff: false, is_superuser: false };
+    const el = await render({ login_enabled: true, user });
+    const http = TestBed.inject(HttpTestingController);
+    const type = (id: string, value: string) => {
+      const field = el.querySelector<HTMLInputElement>(id)!;
+      field.value = value;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    const send = async (status: number, body: object) => {
+      el.querySelector('form.profile-form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+      http.expectOne((r) => r.method === 'PATCH').flush(body, { status, statusText: 'x' });
+      await settle();
+      await settle();
+    };
+    const state = () => el.querySelector('#profile-state')!.textContent!.trim();
+    type('#account-vip', '07');
+    type('#account-kp', '8800000000');
+    await send(200, { login_enabled: true, user: { ...user, kill_points: 8_800_000_000 } });
+    expect(el.querySelector<HTMLInputElement>('#account-vip')!.value).toBe('7');
+    expect(el.querySelector('.profile-form__save')!.getAttribute('aria-disabled')).toBe('true');
+    expect(shownPage!.canLeave('/marche')).toBe(true);
+
+    type('#ingame-name', 'N​');
+    await send(400, { ingame_name: ['name'] });
+    expect(state()).toBe('Meno v hre musí mať 2 až 32 znakov.');
+
+    type('#ingame-name', 'Nelly');
+    type('#account-power', '101,5');
+    type('#account-vip', '8');
+    await send(400, { power: ['power_locked'] });
+    expect(state()).toContain('zamknutá');
+    expect(el.querySelector<HTMLInputElement>('#account-power')!.value).toBe('90');
+    expect(el.querySelector<HTMLInputElement>('#account-vip')!.value).toBe('8');
+    // the player asked again – its answer comes after the rest was saved: it does not put the old numbers back
+    const older = http.expectOne('/api/auth/me/');
+    el.querySelector('form.profile-form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    const patch = http.expectOne((r) => r.method === 'PATCH');
+    expect(patch.request.body).toEqual({ vip: 8 });
+    patch.flush({ login_enabled: true, user: { ...user, vip: 8, power_locked: true } });
+    await settle();
+    older.flush({ login_enabled: true, user: { ...user, power_locked: true } });
+    await settle();
+    expect(el.querySelector<HTMLInputElement>('#account-vip')!.value).toBe('8');
+  });
+
+  it('the guard: the same page and a clean one leave at once, another page asks the page', () => {
+    const guard = (canLeave: boolean | null, to: string) =>
+      leaveAccount(canLeave === null ? (null as never) : ({ canLeave: () => canLeave } as unknown as Account), {} as never, { url: '/ucet?next=%2Fmarche' } as never, { url: to } as never);
+    expect(guard(false, '/marche')).toBe(false);
+    expect(guard(true, '/marche')).toBe(true);
+    expect(guard(false, '/ucet?login=error')).toBe(true);
+    expect(guard(null, '/marche')).toBe(true);
   });
 
   it('VIP 1–19, the top level SVIP is a switch saved as 20 (Gether 12. 11. 2026)', async () => {

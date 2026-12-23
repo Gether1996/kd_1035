@@ -146,6 +146,7 @@ describe('KvkForm', () => {
     const req = http.expectOne('/api/kvk/signup/');
     expect(req.request.method).toBe('PUT');
     expect(req.request.body).toEqual({
+      id: null,
       ingame_name: 'Nelly',
       role: 'rally',
       slot: 1,
@@ -185,7 +186,7 @@ describe('KvkForm', () => {
     dialog.querySelector<HTMLButtonElement>('.be__actions .pill-btn')!.click();
     http.expectOne((r) => r.method === 'PATCH').flush({ detail: 'moved' }, { status: 409, statusText: 'Conflict' });
     await flushAll(fixture);
-    expect(dialog.textContent).toContain('druhá sa posunula na jej miesto');
+    expect(dialog.textContent).toContain('sa medzitým zmenili');
     dialog.querySelector<HTMLButtonElement>('.be__actions .pill-btn')!.click();
     const build = http.expectOne((r) => r.method === 'PATCH' && r.url === '/api/kvk/signup/');
     expect(build.request.body).toEqual({
@@ -287,6 +288,7 @@ describe('KvkForm', () => {
     el.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
     const req = http.expectOne((r) => r.method === 'PUT' && r.url === '/api/kvk/signup/');
     expect(req.request.body).toEqual({
+      id: null,
       ingame_name: 'Nelly',
       role: 'rally',
       slot: 1,
@@ -299,12 +301,13 @@ describe('KvkForm', () => {
       budget: 'to200',
       online: ['weekends'],
     });
-    const saved = { ...SIGNUP, ...req.request.body, gear: {}, formation: '', inscriptions: [] };
+    const saved = { ...SIGNUP, ...req.request.body, id: SIGNUP.id, gear: {}, formation: '', inscriptions: [] };
     req.flush(saved);
     await flushAll(fixture);
     // …then the build and the armaments of the march, checked by the server like the build editor's
     const build = http.expectOne((r) => r.method === 'PATCH' && r.url === '/api/kvk/signup/');
     expect(build.request.body).toEqual({
+      id: SIGNUP.id,
       role: 'rally',
       slot: 1,
       gear: { weapon: { item: 'sacred-dominion', crit: true, iconic: 3 } },
@@ -647,6 +650,55 @@ describe('KvkForm', () => {
       expect(el.querySelectorAll('.role-tabs__done').length).toBe(1);
       await click('.slot-tabs button', 0);
       expect(el.querySelector('.kvk-note')?.textContent).toBe('novšia');
+    });
+
+    it('the open question about withdrawing goes when another sign-up moves up to that place', async () => {
+      const second: KvkSignup = { ...SIGNUP, id: 11, slot: 2 };
+      const { fixture, el, click } = await open({ ...STATE, signups: [SIGNUP, second] });
+      await click('.withdraw button');
+      expect(el.querySelector('.withdraw__ask')).not.toBeNull();
+      // the first one withdrawn on another device, the state asked again on coming back
+      fixture.componentRef.setInput('state', { ...STATE, signups: [{ ...second, slot: 1 }] });
+      await flushAll(fixture);
+      expect(el.querySelector('.withdraw__ask')).toBeNull();
+    });
+
+    it('a new sign-up sent twice (the first answer lost) is saved; one from another device is not written over', async () => {
+      const { fixture, form } = await open(STATE);
+      const http = TestBed.inject(HttpTestingController);
+      form['setArmy']({ ...form['army'](), kind: 'cavalry', primary: 'Attila', secondary: 'Takeda Shingen' });
+      form['budgets'].update((all) => ({ ...all, 'rally-1': 'to100' as const }));
+      form['onlines'].update((all) => ({ ...all, 'rally-1': ['evenings' as const] }));
+      const send = async (there: KvkSignup) => {
+        void form['save'](new Event('submit'));
+        const put = http.expectOne((r) => r.method === 'PUT');
+        expect(put.request.body.id).toBeNull();
+        put.flush({ detail: 'moved' }, { status: 409, statusText: 'Conflict' });
+        await flushAll(fixture);
+        http.expectOne('/api/kvk/').flush({ ...STATE, signups: [there] });
+        await flushAll(fixture);
+      };
+      await send({ ...SIGNUP, primary: 'Leonidas I' });
+      expect(form['formError']()).toBe('moved');
+      expect(form['signup']()).toBeFalsy();
+      await send(SIGNUP);
+      expect(form['formError']()).toBeNull();
+      expect(form['signup']()?.id).toBe(9);
+    });
+
+    it('a changed name is unsaved work, and on screen with the form only', async () => {
+      const { el, form, click } = await open({ ...STATE, signups: [SIGNUP] });
+      expect(el.querySelector('#kvk-name')).toBeNull();
+      expect(form.idle()).toBe(true);
+      await click('.kvk-card .icon-btn');
+      const name = el.querySelector<HTMLInputElement>('#kvk-name')!;
+      expect(form.dirty()).toBe(false);
+      name.value = 'Nelly II';
+      name.dispatchEvent(new Event('input'));
+      expect(form.dirty()).toBe(true);
+      form['cancel']();
+      expect(form.dirty()).toBe(false);
+      expect(form['ingameName']()).toBe('Nelly');
     });
 
     it('a player without Discord changes the in-game name on /ucet only', async () => {
@@ -1103,6 +1155,73 @@ describe('KvkPage', () => {
     await settle();
     expect(requested).toEqual(['/api/kvk/signups/']);
     expect(fixture.debugElement.query(By.directive(KvkForm)).componentInstance).toBe(form.componentInstance);
+  });
+
+  it('back on the tab: no signal keeps the sign-ups, an answer older than a save here is dropped, signing out forgets them', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } },
+        { provide: CommanderIndex, useValue: { commanders: signal(null), load: () => {} } },
+      ],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(KvkPage);
+    const user = { discord_id: '1', name: 'Nelly', avatar_url: '', ingame_name: 'Nelly', approved: true, terms_accepted: true, is_staff: false, is_superuser: false };
+    const answers: Record<string, unknown> = {
+      '/api/auth/me/': { login_enabled: true, user },
+      '/api/kvk/': { ...STATE, signups: [SIGNUP] },
+      '/api/commanders/marches/': COMMANDERS,
+      '/api/armory/': ARMORY,
+      '/api/me/marches/': { marches: [], max: 10, public: false },
+      '/api/links/': [],
+      '/api/alliances/': [],
+    };
+    const settle = async () => {
+      for (let round = 0; round < 4; round++) {
+        fixture.detectChanges();
+        http.match((r) => r.url !== '/api/kvk/' || !fixture.componentInstance['current']()).forEach((req) => req.flush(answers[req.request.url] ?? {}));
+        await new Promise((resolve) => setTimeout(resolve));
+      }
+      fixture.detectChanges();
+    };
+    await settle();
+    const page = fixture.componentInstance;
+    const note = () => page['current']()?.signups[0]?.note;
+    const now = vi.spyOn(Date, 'now');
+    let minutes = 1;
+    const back = () => {
+      now.mockReturnValue(new Date().getTime() + minutes++ * 60_000);
+      document.dispatchEvent(new Event('visibilitychange'));
+      return http.expectOne('/api/kvk/');
+    };
+    back().flush({ ...STATE, signups: [{ ...SIGNUP, note: 'novšia' }] });
+    await settle();
+    expect(note()).toBe('novšia');
+    back().flush('down', { status: 502, statusText: 'Bad Gateway' });
+    await settle();
+    expect(note()).toBe('novšia');
+    // the build saved here while the answer was on its way
+    const slow = back();
+    const form = fixture.debugElement.query(By.directive(KvkForm)).componentInstance as KvkForm;
+    form['store']({ ...SIGNUP, note: 'novšia', formation: 'delta' });
+    slow.flush({ ...STATE, signups: [SIGNUP] });
+    await settle();
+    expect(note()).toBe('novšia');
+    expect(form['signup']()?.formation).toBe('delta');
+    // something being filled in: not asked at all
+    form['editing'].set('rally-1');
+    now.mockReturnValue(new Date().getTime() + minutes++ * 60_000);
+    document.dispatchEvent(new Event('visibilitychange'));
+    http.expectNone('/api/kvk/');
+    now.mockRestore();
+
+    answers['/api/auth/me/'] = { login_enabled: true, user: null };
+    TestBed.inject(Auth).reload();
+    await settle();
+    expect(page['current']()).toBeUndefined();
   });
 
   it('a player approved while the page is open gets the form on coming back', async () => {

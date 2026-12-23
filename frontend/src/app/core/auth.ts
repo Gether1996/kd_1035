@@ -139,10 +139,14 @@ export class Auth {
   checkSession(): void {
     if (this.asking || !this.user()) return;
     this.asking = true;
+    const before = this.me.value();
     this.http.get<Me>('/api/auth/me/').subscribe({
       next: (me) => {
         this.asking = false;
-        if (me.user && this.lost()) this.me.set(me);
+        // signed in again, or something else was the reason: the approval taken back, new terms, the power locked – not
+        // when something was saved meanwhile, this answer may be older
+        const other = this.me.value() === before && JSON.stringify(me) !== JSON.stringify(before);
+        if (me.user && (this.lost() || other)) this.me.set(me);
         this.lost.set(!me.user);
       },
       error: () => (this.asking = false),

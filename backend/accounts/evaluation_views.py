@@ -252,7 +252,8 @@ def evaluation_settings(request):
 
 class RecordSerializer(serializers.Serializer):
     power = serializers.DecimalField(
-        max_digits=6, decimal_places=1, min_value=Decimal(0), allow_null=True, required=False
+        # the same maximum as in the published overview, one typo must not block publishing for everyone
+        max_digits=6, decimal_places=1, min_value=Decimal(0), max_value=Decimal('9999.9'), allow_null=True, required=False
     )
     t4 = serializers.BooleanField(required=False)
     power_bonus = serializers.DecimalField(

@@ -31,6 +31,12 @@ describe('sessionWatch', () => {
     save(403); // refused for another reason: still signed in
     http.expectOne('/api/auth/me/').flush(PLAYER);
     expect(auth.signedOut()).toBe(false);
+    const same = auth.user();
+
+    save(403); // the approval taken back meanwhile: the page learns it
+    http.expectOne('/api/auth/me/').flush({ ...PLAYER, user: { ...PLAYER.user, approved: false } });
+    expect(same).not.toBe(auth.user());
+    expect(auth.user()?.approved).toBe(false);
 
     save(403);
     http.expectOne('/api/auth/me/').flush(NOBODY);

@@ -85,6 +85,8 @@ export class EvalResultsTab {
   readonly changes = input(0);
   readonly publishing = input(false);
   readonly publishFailed = input(false);
+  /** the table was not up to date when "Zverejniť" was clicked: nothing published, now it is */
+  readonly publishOutdated = input(false);
   readonly publish = output<void>();
   /** ?f=fix|nopower|over of the page – a link from Discord opens the same view */
   readonly filter = input<string>();
@@ -452,6 +454,8 @@ export class EvalResultsTab {
     const separator = this.i18n.lang() === 'en' ? ',' : ';';
     const cell = (v: string | number | null) => {
       const text = v === null ? '' : typeof v === 'number' ? decimalText(Math.round(v * 100) / 100, this.i18n.lang()) : v;
+      // a player's name that starts like a formula is a text for Excel, not one
+      if (typeof v === 'string' && /^[=+\-@\t]/.test(v)) return `"'${v.replace(/"/g, '""')}"`;
       return /[;,"\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
     };
     const lines = this.rows().map((r) =>

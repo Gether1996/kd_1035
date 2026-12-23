@@ -185,8 +185,9 @@ export interface KvkState {
 
 /** the form of a sign-up (PUT); its build goes with saveBuild (PATCH) */
 export interface SignupForm {
-  /** the sign-up being changed (409 when another one took its place), left out for a new one */
-  id?: number;
+  /** the sign-up being changed (409 when another one took its place); null = a new one – 409 when one is there already,
+   * from another device */
+  id: number | null;
   ingame_name: string;
   role: KvkRole;
   slot: 1 | 2;
@@ -244,6 +245,11 @@ export class KvkApi {
    * value while it loads (a changed request would drop it and the page would remount its forms) */
   state(signedIn: () => boolean) {
     return httpResource<KvkState>(() => (this.isBrowser && signedIn() ? '/api/kvk/' : undefined));
+  }
+
+  /** the state once more, without touching what the page shows */
+  loadState(): Promise<KvkState> {
+    return firstValueFrom(this.http.get<KvkState>('/api/kvk/'));
   }
 
   saveSignup(form: SignupForm): Promise<KvkSignup> {

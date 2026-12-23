@@ -347,7 +347,7 @@ describe('Reminders on /pripomienky', () => {
     TestBed.resetTestingModule();
     ({ el } = await render({ ...SETTINGS, last_delivery: { ok: false, blocked: false, at } }));
     expect(text(el.querySelector('.delivery__text'))).toBe(
-      'Discord ju neprijal. Pošli si skúšobnú správu a uvidíš, či to už funguje.',
+      'Nepodarilo sa ju doručiť. Pošli si skúšobnú správu a uvidíš, či to už funguje.',
     );
     expect(el.querySelector('.delivery a.join')).toBeNull();
   });

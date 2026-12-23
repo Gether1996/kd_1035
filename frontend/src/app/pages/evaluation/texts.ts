@@ -69,6 +69,7 @@ const sk = {
     changed: 'Od zverejnenia sa zmenil u hráčov: {n}.',
     saveFirst: 'Pred zverejnením ulož premenné.',
     failed: 'Zverejnenie sa nepodarilo. Skús to znova.',
+    outdated: 'Medzitým sa niečo zmenilo, nič sa nezverejnilo. Tabuľka je už aktuálna – pozri ju a zverejni znova.',
   },
   overview: {
     search: 'Hľadať hráča',
@@ -467,6 +468,7 @@ const cs: EvalTexts = {
     changed: 'Od zveřejnění se změnil u hráčů: {n}.',
     saveFirst: 'Před zveřejněním ulož proměnné.',
     failed: 'Zveřejnění se nepodařilo. Zkus to znovu.',
+    outdated: 'Mezitím se něco změnilo, nic se nezveřejnilo. Tabulka je už aktuální – podívej se na ni a zveřejni znovu.',
   },
   overview: {
     search: 'Hledat hráče',
@@ -853,6 +855,7 @@ const en: EvalTexts = {
     changed: 'Players changed since publishing: {n}.',
     saveFirst: 'Save the variables before publishing.',
     failed: 'Publishing failed. Try again.',
+    outdated: 'Something changed meanwhile, so nothing was published. The table is up to date now – check it and publish again.',
   },
   overview: {
     search: 'Search player',

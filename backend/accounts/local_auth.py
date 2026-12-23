@@ -61,13 +61,20 @@ CODE_VALID = timedelta(days=3)
 
 class SignupThrottle(SimpleRateThrottle):
     """New accounts per IP (in memory, per process – a soft limit; PENDING_CAP is the hard one). Counted only when an
-    account is about to be created, so a too short password does not use it up."""
+    account is about to be created, so a too short password or a taken name does not use it up."""
 
     scope = 'local_signup'
     rate = '3/hour'
 
     def get_cache_key(self, request, view):
         return self.cache_format % {'scope': self.scope, 'ident': self.get_ident(request)}
+
+
+class SignupNameThrottle(SignupThrottle):
+    """Names tried per IP – enough for a player whose name is taken, not for guessing who has an account."""
+
+    scope = 'local_signup_name'
+    rate = '20/hour'
 
 
 class SignInThrottle(SignupThrottle):
@@ -157,7 +164,7 @@ def sign_up(request):
     if errors:
         return refuse('password', errors=errors)
     lang = site.lang_or_default(body.get('lang'))
-    if not SignupThrottle().allow_request(request, None):
+    if not SignupNameThrottle().allow_request(request, None):
         log.warning('Sign-up without Discord throttled')
         return refuse('throttled', status=429)
 
@@ -167,6 +174,9 @@ def sign_up(request):
             return refuse('full', status=409)
         if name_taken(name):
             return refuse('name_taken', status=409)
+        if not SignupThrottle().allow_request(request, None):
+            log.warning('Sign-up without Discord throttled')
+            return refuse('throttled', status=429)
         user = User(username=f'local_{secrets.token_hex(8)}', first_name=name[:150])
         user.set_password(password)
         user.save()

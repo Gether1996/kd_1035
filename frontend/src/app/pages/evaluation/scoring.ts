@@ -460,7 +460,8 @@ export function evaluate(settings: EvalSettings, players: EvalPlayer[], index: A
   const a = settings.acclaim;
   const picked = a.player !== null ? partial.find((x) => x.player.id === a.player && x.counted > 0) : undefined;
   const benchmark = {
-    power: (picked && picked.player.power) || a.power,
+    // counted from the marches only, the picked player's power is the recommended one like everyone's
+    power: (picked && (usePower ? picked.player.power : recommendedPower(settings, picked.counted))) || a.power,
     marches: max,
     quality: picked ? picked.marchScore / picked.counted : a.score / max,
   };
@@ -552,7 +553,7 @@ export function missingPairs(settings: EvalSettings, players: EvalPlayer[]): Mis
  * The power of many players pasted at once, one per line: a name and the power in millions ("Gether 101,5",
  * "Gether;101.5", "Gether: 101 M"; a full number like 101 500 000 is read as millions). A name matches the in-game
  * name or the Discord name, without case and diacritics; a line not understood or matching nobody (or more players)
- * comes back as it was.
+ * comes back as it was. Spaces in the number may belong to the name ("Slim 2 105"): the longest name of a player wins.
  */
 export function parsePowerList(text: string, players: EvalPlayer[]): { found: { id: number; power: number }[]; unknown: string[] } {
   const found = new Map<number, number>();
@@ -562,15 +563,24 @@ export function parsePowerList(text: string, players: EvalPlayer[]): { found: { 
     if (!line) continue;
     // the name, a separator, the number last (thousands may be split by spaces: 101 500 000)
     const match = /^(.+?)[\s;:,=]+(\d{1,3}(?:[  ]\d{3})+|\d+(?:[.,]\d+)?)\s*(?:m|mil\.?)?$/i.exec(line);
-    const name = match?.[1].trim() ?? '';
-    let power = match ? Number(match[2].replace(/\s/g, '').replace(',', '.')) : NaN;
+    const named = (name: string) => players.filter((p) => fold(p.ingame_name) === fold(name) || fold(p.name) === fold(name));
+    let name = match?.[1].trim() ?? '';
+    let digits = match?.[2] ?? '';
+    const groups = digits.split(/\s/);
+    for (let n = groups.length - 1; n > 0; n--) {
+      const longer = `${name} ${groups.slice(0, n).join(' ')}`;
+      if (!named(longer).length) continue;
+      name = longer;
+      digits = groups.slice(n).join(' ');
+      break;
+    }
+    let power = digits ? Number(digits.replace(/\s/g, '').replace(',', '.')) : NaN;
     if (!name || !Number.isFinite(power)) {
       unknown.push(line);
       continue;
     }
     if (power >= 100_000) power /= 1_000_000;
-    const who = fold(name);
-    const hits = players.filter((p) => fold(p.ingame_name) === who || fold(p.name) === who);
+    const hits = named(name);
     if (hits.length !== 1) {
       unknown.push(line);
       continue;

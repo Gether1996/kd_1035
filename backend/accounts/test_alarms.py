@@ -5,6 +5,7 @@ from django.test import TestCase, override_settings
 
 from . import alarms, discord_bot
 from .models import Alarm
+from .reminder_views import last_delivery
 from .test_reminders import BOT, ApiTestCase, make_player, utc
 
 NOW = utc(2026, 10, 11, 12)
@@ -107,6 +108,21 @@ class SendAlarmsTests(TestCase):
         self.player.save()
         self.alarm(-1)
         self.assertEqual(alarms.send_alarms(NOW), 0)
+
+    def test_a_switched_off_alarm_is_no_failed_delivery(self):
+        self.player.remind_discord = False
+        self.player.save()
+        alarm = self.alarm(-30)
+        alarms.send_alarms(NOW)
+        alarm.refresh_from_db()
+        self.assertEqual((alarm.sent_at, alarm.error), (NOW, alarms.OFF))
+        self.assertIsNone(last_delivery(self.player))
+        # the worker did not run: that one the player should know about
+        self.player.remind_discord = True
+        self.player.save()
+        self.alarm(-30)
+        alarms.send_alarms(NOW)
+        self.assertFalse(last_delivery(self.player)['ok'])
 
     def test_temporary_error_waits_blocked_is_logged(self):
         alarm = self.alarm(-1)

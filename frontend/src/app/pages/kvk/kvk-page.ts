@@ -13,7 +13,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../core/auth';
 import { I18n } from '../../core/i18n/i18n';
-import { KvkApi } from '../../core/kvk-api';
+import { KvkApi, KvkState } from '../../core/kvk-api';
 import { Seo } from '../../core/seo';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
@@ -67,10 +67,9 @@ const QUERY: Record<Tab, string | null> = { mine: null, list: 'prihlasky' };
           <a class="login__other" [routerLink]="other.path" [queryParams]="other.query">{{ t().account.local.other }}</a>
           <a class="login__privacy" [routerLink]="i18n.path('privacy')">{{ t().account.privacy }}</a>
         </section>
-      } @else if (state.error()) {
+      } @else if (state.error() && !current()) {
         <p class="state">{{ k.loadError }}</p>
-      } @else if (state.hasValue()) {
-        @let s = state.value();
+      } @else if (current(); as s) {
         @if (s.reviewer || s.superuser) {
           <div class="segmented kvk-tabs" role="group" [attr.aria-label]="k.title">
             @if (s.player) {
@@ -129,8 +128,13 @@ export class KvkPage {
   // a boolean: a new user object (the in-game name saved) must not ask again
   private readonly signedIn = computed(() => !!this.auth.user());
   protected readonly state = this.api.state(() => this.signedIn());
+  /** the last answer – asked again without a signal, the page (and what is filled in) stays */
+  protected readonly current = linkedSignal<{ now?: KvkState; signedIn: boolean }, KvkState | undefined>({
+    source: () => ({ now: this.state.hasValue() ? this.state.value() : undefined, signedIn: this.signedIn() }),
+    computation: ({ now, signedIn }, before) => (signedIn ? (now ?? before?.value) : undefined),
+  });
   private readonly canReview = computed(() => {
-    const s = this.state.hasValue() ? this.state.value() : null;
+    const s = this.current();
     return !!s && (s.reviewer || s.superuser);
   });
   protected readonly signups = this.api.signups(() => this.canReview());
@@ -139,11 +143,11 @@ export class KvkPage {
   /** the tab shown: a player who is not a reviewer has only the own one, a reviewer without a player only the list */
   protected readonly view = computed<Tab>(() => {
     if (!this.canReview()) return 'mine';
-    return this.state.value()?.player ? this.tab() : 'list';
+    return this.current()?.player ? this.tab() : 'list';
   });
   /** the own tab was open – from then on its form stays on the page */
   protected readonly ownOpened = linkedSignal<boolean, boolean>({
-    source: () => this.state.hasValue() && this.view() === 'mine',
+    source: () => !!this.current() && this.view() === 'mine',
     computation: (now, previous) => now || !!previous?.value,
   });
   /** the own sign-up's form, also while the list hides it */
@@ -170,19 +174,31 @@ export class KvkPage {
     reloadOnReturn(() => {
       // also after a failed load (a phone back before its network) – the next return tries again
       if (this.canReview() && !this.signups.isLoading()) this.signups.reload();
+      // the own sign-ups changed on another device: an old card saved here would write its old army over the new one
+      if (!this.auth.user() || this.state.isLoading() || !(this.form()?.idle() ?? true)) return;
+      if (!this.current()) this.state.reload();
+      else this.refresh().catch(() => undefined); // no signal yet: the sign-ups stay as they were
     });
     // approved (or not any more) while the page is open: PendingApproval asks for the player only, the sign-ups follow
     const approved = computed(() => this.auth.user()?.approved);
     effect(() => {
       const now = approved();
       untracked(() => {
-        const state = this.state.hasValue() ? this.state.value() : null;
+        const state = this.current();
         if (now !== undefined && state?.player && state.approved !== now) this.state.reload();
       });
     });
     const seo = inject(Seo);
     effect(() => seo.set({ ...this.t().seo.kvk, noindex: true }));
     inject(DestroyRef).onDestroy(() => seo.set(null));
+  }
+
+  /** the newest sign-ups – not when one was saved or withdrawn here meanwhile, the answer may be older than that */
+  private async refresh(): Promise<void> {
+    const form = this.form();
+    const writes = form?.writes;
+    const now = await this.api.loadState();
+    if (this.signedIn() && this.form() === form && form?.writes === writes) this.current.set(now);
   }
 
   /** the tab in the address without a new history entry – back leaves the page, not the tab; ?online= and ?hrac= stay */

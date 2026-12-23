@@ -60,7 +60,7 @@
                 autocomplete="nickname"
                 [value]="user.ingame_name"
                 [attr.aria-required]="auth.needsName() || null"
-                [attr.aria-invalid]="auth.needsName() || ps === 'required' || ps === 'taken' || null"
+                [attr.aria-invalid]="auth.needsName() || ps === 'required' || ps === 'taken' || ps === 'name' || null"
                 aria-describedby="ingame-hint profile-state"
               />
               <p class="field__hint" id="ingame-hint">{{ user.local ? a.local.loginName : a.ingame.hint }}</p>

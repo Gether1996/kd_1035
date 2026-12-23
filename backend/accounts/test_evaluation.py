@@ -48,6 +48,11 @@ class EvaluationApiTests(TestCase):
         url = f'/api/evaluation/players/{self.player.pk}/'
         self.assertEqual(self.call('patch', url, {'t4': True}, self.nelly).status_code, 403)
 
+    def test_a_power_the_overview_could_not_publish_is_refused(self):
+        url = f'/api/evaluation/players/{self.player.pk}/'
+        self.assertEqual(self.call('patch', url, {'power': 9999.9}).status_code, 200)
+        self.assertEqual(self.call('patch', url, {'power': 10000}).status_code, 400)
+
     def test_the_history_of_changes_is_the_superadmins(self):
         """Gether 24. 10. 2026: "históriu zmien … aby som videl, čo kto kedy zmení" – written by the server, read by the
         superadmin only"""

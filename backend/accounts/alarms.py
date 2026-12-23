@@ -26,6 +26,8 @@ KEEP_SENT = timedelta(days=1)
 ANCHOR = 'budiky'
 # the error of an alarm the worker missed (admin only)
 MISSED = 'Worker nebežal, budík sa neposlal.'
+# not a failed delivery: the player did not want it
+OFF = 'Hráč má správy bota vypnuté.'
 
 TEXTS = {
     'sk': {
@@ -72,9 +74,9 @@ def send_alarms(now=None) -> int:
     """
     now = now or timezone.now()
     # closed also while the bot is off: /pripomienky would show them as waiting forever
-    Alarm.objects.filter(sent_at__isnull=True, remind_at__lte=now - WINDOW).update(
-        sent_at=now, error=MISSED
-    )
+    over = Alarm.objects.filter(sent_at__isnull=True, remind_at__lte=now - WINDOW)
+    over.filter(player__remind_discord=False).update(sent_at=now, error=OFF)
+    over.update(sent_at=now, error=MISSED)
     if not discord_bot.enabled():
         return 0
     due = Alarm.objects.filter(
