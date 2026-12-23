@@ -1,7 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  EnvironmentInjector,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -12,6 +14,7 @@ import { I18n } from '../../../core/i18n/i18n';
 import { dayMonthOf } from '../../../core/i18n/dates';
 import { EventIcon } from '../../../shared/event-icon';
 import { Icon } from '../../../shared/icon';
+import { focusWhenLost } from '../../../shared/keep-focus';
 import { plural, repeatLabel } from '../../reminders/format';
 import { pick } from '../../../core/i18n/pick';
 
@@ -36,6 +39,10 @@ export class EventsPanel {
   readonly schedule = output<number | null>();
   readonly changed = output<void>();
 
+  private readonly injector = inject(EnvironmentInjector);
+  /** the event just switched: its row moves (active ones are first), and a moved switch loses the keyboard focus */
+  private switched: number | null = null;
+
   private readonly api = inject(EventsAdminApi);
   protected readonly i18n = inject(I18n);
   protected readonly t = computed(() => this.i18n.t().eventAdmin);
@@ -46,6 +53,15 @@ export class EventsPanel {
   /** switches being saved, so a double click does not send twice */
   protected readonly saving = signal<ReadonlySet<number>>(new Set());
   protected readonly error = signal(false);
+
+  constructor() {
+    effect(() => {
+      if (!this.data() || this.switched === null) return;
+      const id = this.switched;
+      this.switched = null;
+      focusWhenLost(this.injector, () => [document.getElementById(`event-switch-${id}`)]);
+    });
+  }
 
   /** aria-disabled while saving: the switch keeps the keyboard focus. (Not `saving && preventDefault()` in the template:
    * a listener that returns false cancels the click itself.) */
@@ -88,6 +104,7 @@ export class EventsPanel {
     this.error.set(false);
     try {
       await this.api.update(event.id, { is_active: active });
+      this.switched = event.id;
       this.changed.emit();
     } catch {
       input.checked = !active; // e.g. an active twin – the editor says why

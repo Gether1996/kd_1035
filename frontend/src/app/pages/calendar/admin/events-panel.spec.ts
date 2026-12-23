@@ -11,10 +11,13 @@ describe('EventsPanel', () => {
     repeat_days: 14, players: 0, next_start: null, usual_time: '14:00', time_basis: 'utc', show_on_web: true, variants: [],
   };
 
+  const data = (events: object[]) =>
+    ({ events, icons: [], guides: [], reminder_choices: [], webhook: true }) as unknown as ManageData;
+
   function setup() {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
     const panel = TestBed.createComponent(EventsPanel);
-    panel.componentRef.setInput('data', { events: [event], icons: [], guides: [], reminder_choices: [], webhook: true } as unknown as ManageData);
+    panel.componentRef.setInput('data', data([event]));
     panel.detectChanges();
     return {
       panel,
@@ -39,6 +42,22 @@ describe('EventsPanel', () => {
     await panel.whenStable();
     panel.detectChanges();
     expect(box.hasAttribute('aria-disabled')).toBe(false);
+  });
+
+  it('keeps the focus on the switch when its row moves to the end of the reloaded list', async () => {
+    const { panel, http, box } = setup();
+    document.body.append(panel.nativeElement);
+    try {
+      box.focus();
+      box.click();
+      http.expectOne((r) => r.method === 'PATCH').flush({});
+      await panel.whenStable();
+      panel.componentRef.setInput('data', data([{ ...event, id: 8 }, { ...event, is_active: false }]));
+      panel.detectChanges();
+      expect(document.activeElement?.id).toBe('event-switch-7');
+    } finally {
+      panel.nativeElement.remove();
+    }
   });
 
   it('jumps back when the server refuses', async () => {
