@@ -101,7 +101,7 @@ describe('ForumPage', () => {
       get().flush(null, { status: 503, statusText: 'Down' });
       await tick(fixture);
       expect(el.querySelector('#forum-post-1')).toBeNull();
-      vi.advanceTimersByTime(11_000);
+      vi.advanceTimersByTime(35_000); // one question at a time, however long the answer takes
       get().flush({ thread: thread(1, at(1)), posts: [post(1)], now: at(1), wait: 0 });
       await tick(fixture);
       expect(el.querySelector('#forum-post-1')).not.toBeNull();
@@ -111,7 +111,7 @@ describe('ForumPage', () => {
       const list = () => http.expectOne((r) => r.method === 'GET' && r.url === '/api/forum/' && !r.params.has('brief'));
       list().flush(null, { status: 503, statusText: 'Down' });
       await tick(fixture);
-      vi.advanceTimersByTime(31_000);
+      vi.advanceTimersByTime(95_000);
       list().flush({ threads: [thread(1, at(1))], wait: 0 });
       await tick(fixture);
       expect(el.textContent).not.toContain('nepodarilo načítať');

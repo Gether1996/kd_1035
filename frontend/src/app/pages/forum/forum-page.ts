@@ -206,7 +206,10 @@ export class ForumPage {
         this.now.set(Date.now());
         if (document.visibilityState !== 'visible') return;
         if (this.threadId() && Date.now() - this.polled >= POLL_MS) void this.poll();
-        if (!this.threadId() && (this.threads() || this.listFailed()) && Date.now() - this.listPolled >= LIST_POLL_MS) void this.loadList(true);
+        if (!this.threadId() && (this.threads() || this.listFailed()) && !this.listAsking && Date.now() - this.listPolled >= LIST_POLL_MS) {
+          this.listAsking = true;
+          void this.loadList(true).finally(() => (this.listAsking = false));
+        }
       }, 1000);
       destroyRef.onDestroy(() => clearInterval(tick));
     });
@@ -228,6 +231,9 @@ export class ForumPage {
   }
 
   // ---------------------------------------------------------------- list
+
+  /** the quiet question is on its way – it can wait for a deploy to end (core/api-retry.ts) */
+  private listAsking = false;
 
   /** the threads; `quiet` = the list asking again on its own – a failure keeps what is shown */
   private async loadList(quiet = false): Promise<void> {
@@ -349,11 +355,24 @@ export class ForumPage {
     return res;
   }
 
+  private polling: number | null = null;
+
   /** the newer messages of the open thread (every POLL_MS while the tab is visible) */
   private async poll(): Promise<void> {
     const id = this.threadId();
-    if (id && this.threadState() === 'failed') return this.loadThread(id, true);
-    if (!id || this.threadState() !== 'ready') return;
+    // the last question still waits for a deploy to end (core/api-retry.ts): one at a time
+    if (!id || this.polling === id) return;
+    this.polling = id;
+    try {
+      await this.ask(id);
+    } finally {
+      if (this.polling === id) this.polling = null;
+    }
+  }
+
+  private async ask(id: number): Promise<void> {
+    if (this.threadState() === 'failed') return this.loadThread(id, true);
+    if (this.threadState() !== 'ready') return;
     const last = this.posts().at(-1)?.id;
     try {
       await this.loadNewer(id, last);

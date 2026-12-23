@@ -276,7 +276,7 @@ def deliver(player: Player, event: KingdomEvent, start, offset: int) -> bool:
         discord_bot.send_dm(player.discord_id, discord_message(event, start, player.lang))
         row.ok = True
     except discord_bot.BotError as exc:
-        if exc.temporary:
+        if exc.temporary or exc.token:
             row.delete()
             log.warning('Discord unavailable, reminders wait for the next tick: %s', exc)
             raise DiscordPaused from exc

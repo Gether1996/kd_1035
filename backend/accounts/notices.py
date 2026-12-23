@@ -374,7 +374,7 @@ def send_march_notices(now: datetime | None = None) -> int:
         try:
             discord_bot.send_dm(player.discord_id, message(player, problems))
         except discord_bot.BotError as exc:
-            if exc.temporary:  # nothing was posted (send_dm)
+            if exc.temporary or exc.token:  # nothing was posted (send_dm)
                 MarchNotice.objects.filter(pk=notice.pk).update(claimed_at=None)
                 log.warning('Discord unavailable, the march notice waits for the next tick: %s', exc)
                 if in_round.stops(exc):

@@ -17,7 +17,7 @@ from django.test import Client, TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from PIL import Image
 
-from . import cleanup, discord_bot, private_images
+from . import cleanup, discord_bot, newcomers, private_images
 from .models import MAX_MARCHES, TERMS_VERSION, KvkSignup, March, Player, PlayerSettings
 from .newcomers import NAME_GRACE, announce_new_players, send_welcomes
 from .reminder_views import iso
@@ -886,6 +886,7 @@ class ApprovalTests(KvkTestCase):
 @override_settings(DISCORD_ADMIN_IDS=['245662824171438090'], DISCORD_BOT_TOKEN='bot', SITE_URL='https://kd1035.eu')
 class NewcomerTests(TestCase):
     def setUp(self):
+        newcomers.unreachable_since = None
         patcher = mock.patch('accounts.discord_bot.send_dm')
         self.send = patcher.start()
         self.addCleanup(patcher.stop)
@@ -952,6 +953,11 @@ class NewcomerTests(TestCase):
             with self.assertRaises(DiscordPaused):
                 announce_new_players()
             self.assertFalse(Player.objects.get(pk=newbie.pk).announced)
+            # not every tick: again in an hour
+            calls = self.send.call_count
+            self.assertEqual(announce_new_players(), 0)
+            self.assertEqual(self.send.call_count, calls)
+            newcomers.unreachable_since -= timedelta(hours=1)
         # … a week at most; maybe arrived = never again
         self.assertEqual(announce_new_players(newbie.created_at + timedelta(days=8)), 0)
         self.assertTrue(Player.objects.get(pk=newbie.pk).announced)

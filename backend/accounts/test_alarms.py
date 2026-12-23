@@ -161,6 +161,11 @@ class SendAlarmsTests(TestCase):
             alarms.send_alarms(NOW)
         alarm.refresh_from_db()
         self.assertIsNone(alarm.sent_at)
+        self.dm.side_effect = discord_bot.BotError('401', token=True)  # a changed token: waits too, WINDOW at most
+        with self.assertRaises(alarms.DiscordPaused):
+            alarms.send_alarms(NOW)
+        alarm.refresh_from_db()
+        self.assertIsNone(alarm.sent_at)
 
         self.dm.side_effect = discord_bot.BotError(discord_bot.BLOCKED_MESSAGE, blocked=True)
         alarms.send_alarms(NOW)

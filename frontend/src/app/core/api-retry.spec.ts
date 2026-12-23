@@ -48,6 +48,17 @@ describe('apiRetry (a deploy: the web answers before the API)', () => {
     expect(failed).toBe(502);
   });
 
+  it('a slow server is not asked again and again', () => {
+    let failed = 0;
+    client.get('/api/marches/').subscribe({ error: (e) => (failed = e.status) });
+    vi.advanceTimersByTime(30_000); // gunicorn gave the request up
+    down('/api/marches/');
+    vi.advanceTimersByTime(3000);
+    vi.advanceTimersByTime(30_000);
+    down('/api/marches/');
+    expect(failed).toBe(502);
+  });
+
   it('a save, another error and another address fail at once', () => {
     const failed: number[] = [];
     const error = (e: { status: number }) => failed.push(e.status);

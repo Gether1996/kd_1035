@@ -97,7 +97,7 @@ def send_alarms(now=None) -> int:
             alarm.ok = True
             in_round.went()
         except discord_bot.BotError as exc:
-            if exc.temporary:
+            if exc.temporary or exc.token:
                 Alarm.objects.filter(pk=alarm.pk).update(sent_at=None)
                 log.warning('Discord unavailable, alarms wait for the next tick: %s', exc)
                 if in_round.stops(exc):

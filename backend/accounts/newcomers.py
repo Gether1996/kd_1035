@@ -43,6 +43,9 @@ PER_TICK = 5
 NAME_GRACE = timedelta(minutes=15)
 # the superadmin not reachable (no common server with the bot, a changed token): the news waits, not longer than this
 ANNOUNCE_WITHIN = timedelta(days=7)
+# ... and is tried again this often (a new token restarts the worker, which tries at once)
+UNREACHABLE_PAUSE = timedelta(hours=1)
+unreachable_since: datetime | None = None
 LANGS = {'sk': 'SK', 'cs': 'CZ', 'en': 'EN'}
 
 
@@ -86,11 +89,15 @@ def announce_new_players(now: datetime | None = None) -> int:
     superadmin ID nobody can be told – all the players are marked announced at once, so no pile of old news arrives
     once the bot is set up.
     """
+    global unreachable_since
     now = now or timezone.now()
     targets = [str(i) for i in settings.DISCORD_ADMIN_IDS if i]
     if not targets or not discord_bot.enabled():
         return Player.objects.filter(announced=False).update(announced=True)
     Player.objects.filter(announced=False, created_at__lt=now - ANNOUNCE_WITHIN).update(announced=True)
+    if unreachable_since and now - unreachable_since < UNREACHABLE_PAUSE:
+        return 0
+    unreachable_since = None
     pending = (
         Player.objects.filter(announced=False)
         .filter(Q(ingame_name__gt='') | Q(created_at__lte=now - NAME_GRACE))
@@ -119,6 +126,7 @@ def announce_new_players(now: datetime | None = None) -> int:
                     maybe = True
         if unreachable and not sent and not maybe:
             Player.objects.filter(pk=player.pk).update(announced=False)
+            unreachable_since = now
             raise DiscordPaused from unreachable
         count += 1
     return count
