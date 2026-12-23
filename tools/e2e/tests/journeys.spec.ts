@@ -336,7 +336,29 @@ test.describe('tools', () => {
     await open(page, '/nastroje/skiny?a=d8&b=ch20&m=alp-hermann.arthur-ivan');
     const colour = (n: number) => page.locator('.march__gain strong').nth(n).evaluate((el) => getComputedStyle(el).color);
     await expect(page.locator('.march__gain strong').first()).toContainText('−');
-    expect(await colour(0)).not.toBe(await colour(1));
-    expect(await colour(0)).toBe(await page.locator('.march__gain .bar').first().evaluate((el) => getComputedStyle(el).color));
+    // polled: the colour of the default choice may still be fading into the new one
+    await expect.poll(async () => (await colour(0)) !== (await colour(1))).toBe(true);
+    const bar = () => page.locator('.march__gain .bar').first().evaluate((el) => getComputedStyle(el).color);
+    await expect.poll(async () => (await colour(0)) === (await bar())).toBe(true);
+  });
+
+  test('materials: the bag typed in counts at once and survives a reload @journey', async ({ page }) => {
+    await open(page, '/nastroje/materialy');
+    await page.locator('#mat-leather-3').fill('40');
+    await page.locator('#mat-chest-4').fill('2');
+    await page.locator('#mat-chest-4').blur();
+    await expect(page.locator('.result__number')).toContainText('12');
+    await page.locator('#mat-item').selectOption('mountain-crushers');
+    await page.locator('.pick button').click();
+    await expect(page.locator('.verdict')).toBeVisible();
+    await expect(page).toHaveURL(/l=\.\.\.40&c=\.\.\.\.2&g=mountain-crushers/);
+    await page.reload();
+    await expect(page.locator('#mat-leather-3')).toHaveValue('40');
+    await expect(page.locator('.picked li')).toHaveCount(1);
+    // the tap that ends the typing counts: Chrome lost it under the view transition of the saved address
+    await page.locator('#mat-iron-3').pressSequentially('8');
+    await page.locator('.panel__head .pill-btn').first().click();
+    await expect(page.locator('#mat-leather-3')).toHaveValue('');
+    await expect(page.locator('#mat-iron-3')).toHaveValue('');
   });
 });

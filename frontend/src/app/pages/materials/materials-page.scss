@@ -1,0 +1,230 @@
+@use '../tools/tool';
+
+// ------------------------------------------------------------- the bag: a type a row, a rarity a column
+
+.bag {
+  display: grid;
+  gap: 8px;
+}
+
+.bag__row {
+  display: grid;
+  grid-template-columns: 118px repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: 6px;
+
+  // phones: the name above its five fields
+  @media (max-width: 560px) {
+    grid-template-columns: minmax(0, 1.25fr) repeat(4, minmax(0, 1fr));
+  }
+
+  .input {
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 4px;
+    border-bottom: 2px solid var(--tier);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+
+    // six digits have to fit a 320 px phone
+    @media (max-width: 380px) {
+      padding: 0 1px;
+      font-size: 0.875rem;
+    }
+  }
+}
+
+.bag__name {
+  font-weight: 600;
+
+  @media (max-width: 560px) {
+    grid-column: 1 / -1;
+  }
+}
+
+.bag__head {
+  .bag__name {
+    display: block;
+
+    @media (max-width: 560px) {
+      display: none;
+    }
+  }
+}
+
+.bag__tier {
+  overflow: hidden;
+  color: var(--tier);
+  font-size: 0.875rem;
+  text-align: center;
+
+  @media (max-width: 380px) {
+    font-size: 0.8125rem;
+  }
+}
+
+[data-tier='common'] {
+  --tier: var(--rarity-common);
+}
+[data-tier='advanced'] {
+  --tier: var(--rarity-advanced);
+}
+[data-tier='elite'] {
+  --tier: var(--rarity-elite);
+}
+[data-tier='epic'] {
+  --tier: var(--rarity-epic);
+}
+[data-tier='legendary'] {
+  --tier: var(--rarity-legendary);
+}
+
+.columns .facts div {
+  flex-wrap: nowrap;
+}
+
+.facts small {
+  display: block;
+  color: var(--text-mute);
+  font-size: 0.875rem;
+}
+
+// ------------------------------------------------------------- what to craft
+
+.goal {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px clamp(24px, 4vw, 56px);
+  margin-top: 12px;
+
+  @media (max-width: 960px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.goal__form {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+
+  @media (max-width: 380px) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+}
+
+.picked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding-left: 6px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+  }
+
+  img {
+    flex: none;
+    width: 32px;
+    height: 32px;
+  }
+
+  button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: none;
+    color: var(--text-dim);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--text);
+    }
+  }
+
+  .icon {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.own {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+}
+
+.own__fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+
+  @media (max-width: 480px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  label {
+    display: grid;
+    gap: 4px;
+    color: var(--text-dim);
+    font-size: 0.9375rem;
+  }
+}
+
+.goal__result {
+  min-width: 0;
+}
+
+.verdict {
+  margin: 0;
+  color: var(--gold-300);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.4;
+
+  &.is-plus {
+    color: var(--green-300);
+  }
+}
+
+.goal__note {
+  margin: 8px 0 0;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+.goal .facts dd {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lack {
+  color: var(--gold-300);
+}

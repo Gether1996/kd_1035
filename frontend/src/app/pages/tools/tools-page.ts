@@ -55,7 +55,8 @@ export class ToolsPage {
 
   protected readonly tools = computed<Tool[]>(() => [
     { key: 'skins', icon: 'castle', link: this.i18n.path('skins') },
-    { key: 'heads', icon: 'crown', link: this.i18n.path('heads'), isNew: true },
+    { key: 'heads', icon: 'crown', link: this.i18n.path('heads') },
+    { key: 'materials', icon: 'scale', link: this.i18n.path('materials'), isNew: true },
     { key: 'crystal', icon: 'gem', link: this.i18n.guidePath('tipy', 'crystal-tech') },
     { key: 'finder', icon: 'swords', link: this.i18n.path('guideHub'), fragment: 'najdi-par' },
     { key: 'builder', icon: 'users', link: this.i18n.path('guideHub'), fragment: 'co-mozem-postavit' },

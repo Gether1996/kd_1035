@@ -13,6 +13,7 @@ export const PUBLIC = [
   '/nastroje',
   '/nastroje/skiny',
   '/nastroje/hlavy',
+  '/nastroje/materialy',
   '/slovnik',
   '/podmienky',
   '/ochrana-udajov',

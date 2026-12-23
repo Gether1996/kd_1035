@@ -1,0 +1,117 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from '../../app.routes';
+import { Scroll } from '../../core/scroll';
+import { Seo } from '../../core/seo';
+import { SAVE_DELAY_MS } from '../tools/tool-address';
+import { MaterialsPage } from './materials-page';
+
+describe('MaterialsPage', () => {
+  async function render(url: string) {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(routes, withComponentInputBinding()),
+        { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } },
+        { provide: Seo, useValue: { set: () => undefined } },
+      ],
+    });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(url, MaterialsPage);
+    const el = harness.routeNativeElement as HTMLElement;
+    const settle = async () => {
+      harness.detectChanges();
+      await new Promise((done) => setTimeout(done, SAVE_DELAY_MS + 20));
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+    };
+    const type = async (id: string, value: string, event = 'input') => {
+      const field = el.querySelector<HTMLInputElement | HTMLSelectElement>(`#${id}`)!;
+      field.value = value;
+      field.dispatchEvent(new Event(event));
+      if (event === 'input') field.dispatchEvent(new Event('change'));
+      await settle();
+    };
+    await settle();
+    return { el, settle, type, router: TestBed.inject(Router) };
+  }
+  const text = (el: HTMLElement, css: string) => el.querySelector(css)?.textContent!.replace(/\s+/g, ' ').trim();
+
+  it('counts the bag of the address, chests filling up what is left', async () => {
+    const { el } = await render('/nastroje/materialy?l=857.40.23.2.23&i=99.40.18.4.34&e=122.34.20.7.25&c=300.405.153.67.27');
+    expect(text(el, '.result__number')).toBe('155 zlatých materiálov');
+    expect(text(el, '.result__text')).toContain('Z toho 1 navyše');
+    expect(el.querySelector<HTMLInputElement>('#mat-leather-0')!.value).toBe('857');
+  });
+
+  it('typing counts right away and lands in the address', async () => {
+    const { el, type, router } = await render('/nastroje/materialy');
+    expect(text(el, '.result__text')).toBe('Zadaj počty a hneď uvidíš výsledok.');
+    expect(el.querySelector('.goal__result')).toBeNull();
+    await type('mat-leather-3', '1 2x');
+    expect(text(el, '.result__number')).toBe('3 zlaté materiály');
+    expect(router.url).toBe('/nastroje/materialy?l=...12');
+  });
+
+  it('adds pieces up and says what is missing, with the chests counted in', async () => {
+    const { el, type, settle, router } = await render('/nastroje/materialy?l=....8&i=....40&e=....10');
+    await type('mat-item', 'hope-cloak', 'change');
+    // arrows on a closed select fire `change` as well – only the button adds
+    expect(el.querySelector('.picked')).toBeNull();
+    el.querySelector<HTMLButtonElement>('.pick button')!.click();
+    await settle();
+    expect(el.querySelector<HTMLSelectElement>('#mat-item')!.value).toBe('');
+    expect(text(el, '.verdict')).toBe('Chýbajú ti ešte 2 zlaté materiály.');
+    expect(text(el, '.goal .facts')).toContain('8 z 10');
+    await type('mat-chest-4', '2');
+    expect(text(el, '.verdict')).toBe('Máš dosť, ak chýbajúce doplníš z truhiel na výber.');
+    expect(router.url).toContain('g=hope-cloak');
+    el.querySelector<HTMLButtonElement>('[aria-label="Odobrať Hope Cloak"]')!.click();
+    await settle();
+    expect(el.querySelector('.goal__result')).toBeNull();
+    // a piece that is not on the list: its cost by hand
+    await type('cost-iron', '70');
+    expect(text(el, '.verdict')).toBe('Chýba ti ešte 28 zlatých materiálov.');
+    expect(router.url).toContain('x=.70');
+  });
+
+  it('keeps what is typed while the address of the previous field is being written', async () => {
+    const { el, settle, router } = await render('/nastroje/materialy');
+    const fill = (id: string, value: string, ...events: string[]) => {
+      const field = el.querySelector<HTMLInputElement>(`#${id}`)!;
+      field.value = value;
+      events.forEach((event) => field.dispatchEvent(new Event(event)));
+    };
+    fill('mat-leather-3', '40', 'input', 'change');
+    await new Promise((done) => setTimeout(done, SAVE_DELAY_MS));
+    fill('mat-chest-4', '2', 'input');
+    await settle();
+    expect(text(el, '.result__number')).toBe('12 zlatých materiálov');
+    fill('mat-chest-4', '2', 'change');
+    await settle();
+    expect(router.url).toBe('/nastroje/materialy?l=...40&c=....2');
+    // a foreign address still changes the page
+    await router.navigateByUrl('/nastroje/materialy?l=....5');
+    await settle();
+    expect(text(el, '.result__number')).toBe('5 zlatých materiálov');
+  });
+
+  it('says the chests are counted in even when they make no gold on their own', async () => {
+    const { el } = await render('/nastroje/materialy?i=...1&c=...3&x=.2');
+    expect(text(el, '.verdict')).toBe('Chýba ti ešte 1 zlatý materiál.');
+    expect(text(el, '.goal__note')).toContain('Truhly na výber sú už započítané.');
+  });
+
+  it('takes a repeated parameter as a list', async () => {
+    const { el } = await render('/nastroje/materialy?g=hope-cloak&g=horn-of-fury');
+    expect(el.querySelectorAll('.picked li').length).toBe(2);
+  });
+
+  it('ignores nonsense in the address', async () => {
+    const { el } = await render('/nastroje/materialy?l=abc&i=-5&c=1e9&g=nothing.hope-cloak&x=a');
+    expect(text(el, '.result__number')).toContain('0');
+    expect(el.querySelectorAll('.picked li').length).toBe(1);
+  });
+});

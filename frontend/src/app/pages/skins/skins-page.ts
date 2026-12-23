@@ -81,7 +81,7 @@ export class SkinsPage {
   protected readonly idA = linkedSignal(() => known(this.a(), DEFAULT_A));
   protected readonly idB = linkedSignal(() => known(this.b(), DEFAULT_B));
   protected readonly lineup = linkedSignal<readonly string[]>(() => {
-    const ids = (this.m() ?? '').split('.').filter((id) => pairOf(id));
+    const ids = String(this.m() ?? '').split(/[.,]/).filter((id) => pairOf(id));
     return ids.length ? ids.slice(0, MAX_MARCHES) : DEFAULT_LINEUP;
   });
 

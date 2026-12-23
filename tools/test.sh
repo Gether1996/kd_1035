@@ -27,12 +27,12 @@ strip() { sed -e 's/\x1b\[[0-9;]*m//g' -e 's/\r$//' -e '/^npm notice/d'; }
 source_of() {
   local dir=$1
   shift
-  if [ -n "$REF" ]; then git archive --format=tar "$REF:$dir"; else tar -c "$@" -C "$dir" .; fi
+  if [ -n "$REF" ]; then git -c core.autocrlf=false archive --format=tar "$REF:$dir"; else tar -c "$@" -C "$dir" .; fi
 }
 
 # the kingdoms' packs (instances/<id>/site.json), which config/site.py reads from /app/instances
 instances_of() {
-  if [ -n "$REF" ]; then git archive --format=tar "$REF" instances; else tar -c instances; fi
+  if [ -n "$REF" ]; then git -c core.autocrlf=false archive --format=tar "$REF" instances; else tar -c instances; fi
 }
 
 backend() {

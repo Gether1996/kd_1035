@@ -24,6 +24,7 @@ export type Page =
   | 'tools'
   | 'skins'
   | 'heads'
+  | 'materials'
   | 'kvk'
   | 'playersMarches'
   | 'evaluation'
@@ -68,6 +69,7 @@ const FIXED_PATHS = {
   tools: '/nastroje',
   skins: '/nastroje/skiny',
   heads: '/nastroje/hlavy',
+  materials: '/nastroje/materialy',
   kvk: '/kvk',
   playersMarches: '/marche',
   evaluation: '/vyhodnocovanie',

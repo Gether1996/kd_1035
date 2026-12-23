@@ -1,0 +1,198 @@
+@let t = texts();
+
+<app-page-header [compact]="true" [crumbs]="crumbs()" [title]="t.title" [intro]="t.intro" />
+
+<div class="container content">
+  <div class="columns">
+    <section class="panel" aria-labelledby="mat-bag">
+      <header class="panel__head">
+        <h2 id="mat-bag">{{ t.bag.title }}</h2>
+        @if (!empty()) {
+          <button type="button" class="pill-btn pill-btn--quiet" (click)="clear()">{{ t.bag.clear }}</button>
+        }
+      </header>
+      <p class="panel__hint">{{ t.bag.hint }}</p>
+
+      <div class="bag">
+        <div class="bag__row bag__head" aria-hidden="true">
+          <span class="bag__name"></span>
+          @for (tier of tiers; track tier; let n = $index) {
+            <span class="bag__tier" [attr.data-tier]="tier">{{ t.tiers[n] }}</span>
+          }
+        </div>
+        @for (row of rows; track row) {
+          <div class="bag__row" role="group" [attr.aria-label]="t.rows[row]">
+            <span class="bag__name">{{ t.rows[row] }}</span>
+            @for (tier of tiers; track tier; let n = $index) {
+              <input
+                #count
+                class="input"
+                type="text"
+                inputmode="numeric"
+                maxlength="6"
+                autocomplete="off"
+                placeholder="0"
+                [id]="inputId(row, n)"
+                [attr.data-tier]="tier"
+                [attr.aria-label]="t.rows[row] + ', ' + t.tiers[n]"
+                [value]="counts()[row][n] || ''"
+                (input)="count.value = setCount(row, n, count.value)"
+                (change)="save()"
+              />
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="mat-result">
+      <div role="status">
+        <h2 id="mat-result" class="result__title">{{ t.result.title }}</h2>
+        <p class="result__number">
+          {{ number(total()) }} <small>{{ plural(t.result.unit, total()) }}</small>
+        </p>
+        @if (empty()) {
+          <p class="result__text">{{ t.result.empty }}</p>
+        } @else if (extra()) {
+          <p class="result__text">{{ plural(t.result.extra, extra()) }}</p>
+        }
+      </div>
+      <dl class="facts">
+        @for (row of rows; track row) {
+          <div>
+            <dt>
+              {{ t.rows[row] }}
+              @if (left(row); as list) {
+                <small>{{ t.result.left.replace('{list}', list) }}</small>
+              }
+            </dt>
+            <dd>{{ number(crafted()[row].gold) }}</dd>
+          </div>
+        }
+      </dl>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="mat-goal">
+    <header class="panel__head">
+      <h2 id="mat-goal">{{ t.goal.title }}</h2>
+    </header>
+    <div class="goal">
+      <div class="goal__form">
+        <div class="field">
+          <label class="field__label" for="mat-item">{{ t.goal.add }}</label>
+          <div class="pick">
+            <select #item id="mat-item" class="select">
+              <option value="">{{ t.goal.choose }}</option>
+              @for (group of slots; track group.slot) {
+                <optgroup [label]="t.goal.slots[group.slot]">
+                  @for (option of group.items; track option.id) {
+                    <option [value]="option.id">{{ option.name }}</option>
+                  }
+                </optgroup>
+              }
+            </select>
+            <button type="button" class="pill-btn" (click)="pick(item.value); item.value = ''; item.focus()">
+              <svg appIcon="plus"></svg> {{ t.goal.addButton }}
+            </button>
+          </div>
+        </div>
+        @if (picked().length) {
+          <ul class="picked">
+            @for (piece of picked(); track $index) {
+              <li>
+                <img [src]="'/static/guides/gear/' + piece.id + '.webp'" alt="" width="32" height="32" loading="lazy" />
+                <span>{{ piece.name }}</span>
+                <button type="button" [attr.aria-label]="t.goal.remove.replace('{name}', piece.name)" (click)="drop($index); item.focus()">
+                  <svg appIcon="x"></svg>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+        <fieldset class="own">
+          <legend class="field__label">{{ t.goal.own }}</legend>
+          <div class="own__fields">
+            @for (type of types; track type; let n = $index) {
+              <label>
+                <span>{{ t.rows[type] }}</span>
+                <input
+                  #cost
+                  class="input"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="6"
+                  autocomplete="off"
+                  placeholder="0"
+                  [id]="ownId(type)"
+                  [value]="own()[n] || ''"
+                  (input)="cost.value = setOwn(n, cost.value)"
+                  (change)="save()"
+                />
+              </label>
+            }
+          </div>
+          <span class="field__hint">{{ t.goal.ownHint }}</span>
+        </fieldset>
+      </div>
+
+      @if (goal(); as g) {
+        <div class="goal__result">
+          <p class="verdict" [class.is-plus]="!g.missing" role="status">
+            @if (g.missing) {
+              {{ plural(t.goal.missing, g.missing) }}
+            } @else {
+              {{ g.chests ? t.goal.enoughChests : t.goal.enough }}
+            }
+          </p>
+          @if (g.missing) {
+            <p class="goal__note">
+              {{ t.goal.purple.replace('{n}', number(g.missing * 4)) }}
+              @if (hasChests()) {
+                {{ t.goal.missingChests }}
+              }
+            </p>
+          }
+          <dl class="facts">
+            @for (row of g.rows; track row.type) {
+              <div>
+                <dt>{{ t.rows[row.type] }}</dt>
+                <dd>
+                  {{ t.goal.of.replace('{have}', number(row.have)).replace('{need}', number(row.need)) }}
+                  @if (row.lack) {
+                    <span class="lack">{{ t.goal.lack.replace('{n}', number(row.lack)) }}</span>
+                  } @else {
+                    <svg class="is-plus" appIcon="check"></svg>
+                  }
+                </dd>
+              </div>
+            }
+          </dl>
+          @if (gold()) {
+            <p class="goal__note">{{ t.goal.gold.replace('{n}', number(gold())) }}</p>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <app-tool-share page="materials" [params]="params()" [title]="t.title" />
+
+  <div class="notes">
+    <section>
+      <h2>{{ t.tips.title }}</h2>
+      <p>{{ t.tips.text }}</p>
+      <a class="notes__link" [routerLink]="i18n.guidePath('vybava')">{{ t.tips.guide }} <svg appIcon="arrow-right"></svg></a>
+    </section>
+    <section>
+      <h2>{{ t.method.title }}</h2>
+      <p>{{ t.method.text }}</p>
+      <p class="notes__sources">
+        {{ t.method.sources }}:
+        <a href="https://codexhelper.com/tools/equipment/crafting-calculator/" target="_blank" rel="noopener noreferrer">Codex Helper (12/2026)</a>,
+        <a href="https://riseofkingdomsguides.com/rise-of-kingdoms-equipment-guide/" target="_blank" rel="noopener noreferrer">Rise of Kingdoms Guides (1/2026)</a>,
+        <a href="https://rokhub.xyz/rok-guides/equipment-guide" target="_blank" rel="noopener noreferrer">RoK Hub (11/2026)</a>
+      </p>
+    </section>
+  </div>
+</div>

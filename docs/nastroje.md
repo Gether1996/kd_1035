@@ -14,6 +14,9 @@ Spoločné diely v `pages/tools/`: `toolPage(page, texts)` (omrvinky + SEO), `<a
 ## Hlavy na skilly (`/nastroje/hlavy`, `pages/heads/`)
 Cena patrí poradiu vylepšenia, nie skillu: legendárny spolu 690, epický 440 (`COSTS` v `model.ts`; Heaven Guardian 16. 12. 2026, Packsify 3. 12. 2026). Ukazujeme len presný najlepší a najhorší prípad – šance hra nezverejňuje, priemer nevymýšľame. Bez 10 sôch na získanie a sôch na hviezdy. Adresa `?n=5111&t=5511&h=300&r=epic` (0 = zamknutý skill).
 
+## Materiály na výbavu (`/nastroje/materialy`, `pages/materials/`)
+Počíta rovnako ako skill `/mats-count` (test na Getherov batoh z 9. 11. 2026 = 155): 4 : 1 len v rámci typu, truhla na výber = ktorýkoľvek typ svojej farby, žiadna sa nepoužije dvakrát; rozdelenie truhiel (`spare` v `model.ts`) je presné, nie odhad. **Zoznam kusov** `items.ts` má len ceny, na ktorých sa zhodli dva zdroje (Codex Helper + RoK Guides alebo RoK Hub); KvK zbrane a prilby majú zatiaľ jeden, hráč ich cenu zadá ručne. Adresa: `?l= i= e= b= c=` (počty od bielych, bodkou), `g=` kusy, `x=` vlastná cena.
+
 ## Porovnanie skinov mesta (`/nastroje/skiny`, `pages/skins/`)
 Podľa **City Skin Comparatora 1.1 od Davora** (offline HTML, buymeacoffee.com/davorrok; nesťahovali sme ho). Výsledky jeho nástroja sme odčítali z videí ROK with Cao (`DAKSCQxr7jQ`) a WarDaddyChadski (`L78-bErtMXg`, `AZXfP7u2XoM`) a model na ne napasovali.
 
