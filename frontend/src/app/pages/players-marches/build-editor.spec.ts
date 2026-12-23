@@ -1,8 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import { ARMORY } from '../../core/armory-testing';
 import { March } from '../../core/kvk-api';
+import { sk } from '../../core/i18n/sk';
+import { MarchChange } from '../../core/marches-api';
 import { BuildEditor } from './build-editor';
 
 describe('BuildEditor: Načítať z marchu (Gether 3. 11. 2026)', () => {
@@ -40,5 +43,60 @@ describe('BuildEditor: Načítať z marchu (Gether 3. 11. 2026)', () => {
     // an unknown choice leaves the draft as it is
     editor.loadFrom('');
     expect(editor.draft().formation).toBe('wedge');
+  });
+});
+
+describe('BuildEditor: Uložiť', () => {
+  const open = async (build: Partial<March>) => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+      this.dispatchEvent(new Event('close'));
+    };
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const fixture = TestBed.createComponent(BuildEditor);
+    const sent: MarchChange[] = [];
+    fixture.componentRef.setInput('saveWith', async (march: March, change: MarchChange) => {
+      sent.push(change);
+      return march;
+    });
+    const stats = { attack: 1, defense: 2, health: 3, damage: 0 };
+    fixture.componentInstance.open({ id: 1, position: 1, kind: 'cavalry', primary: 'Attila', secondary: '', ...stats, ...build });
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController).expectOne('/api/armory/').flush(ARMORY);
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const save = async () => {
+      el.querySelector<HTMLButtonElement>('.be__actions > .pill-btn:not(.pill-btn--quiet)')!.click();
+      await new Promise((resolve) => setTimeout(resolve));
+      fixture.detectChanges();
+    };
+    return { el, sent, save };
+  };
+
+  it('neither counts nor sends what the catalog does not have any more', async () => {
+    const { el, sent, save } = await open({
+      gear: { weapon: { item: 'sacred-dominion', crit: false, iconic: 1 }, boots: { item: 'gone-boots', crit: true, iconic: 1 } },
+      formation: 'delta',
+      inscriptions: ['delta-scroll-thrasher', 'gone-inscription'],
+    });
+    expect([...el.querySelectorAll('.be__count')].map((c) => c.textContent)).toEqual(['1/8', '1/8']);
+    await save();
+    expect(sent).toHaveLength(1);
+    expect(Object.keys(sent[0].gear!)).toEqual(['weapon']);
+    expect(sent[0].inscriptions).toEqual(['delta-scroll-thrasher']);
+  });
+
+  it('two gold inscriptions on one armament are not sent, the reason is said', async () => {
+    const { el, sent, save } = await open({
+      formation: 'pincer',
+      inscriptions: ['pincer-scroll-toppler', 'pincer-scroll-dominate'],
+    });
+    await save();
+    expect(sent).toEqual([]);
+    expect(el.textContent).toContain(sk.marches.build.oneRare);
   });
 });

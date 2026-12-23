@@ -1278,6 +1278,9 @@ class TermsTests(KvkTestCase):
         # new terms: asked again
         Player.objects.filter(pk=newbie.pk).update(terms_version='2026-01-01')
         self.assertFalse(client.get('/api/auth/me/').json()['user']['terms_accepted'])
+        march = March.objects.create(player=newbie, position=1, kind='cavalry', primary='Attila')
+        res = self.call('patch', f'/api/me/marches/{march.pk}/', {'kind': 'archer'}, client)
+        self.assertEqual((res.status_code, res.json()), (403, {'detail': 'terms'}))
 
 
 class GoldGearIconicMigrationTests(TestCase):
