@@ -483,13 +483,14 @@
             <tr>
               @for (column of [0, 1]; track column) {
                 @let name = p.row[column];
+                @let bad = this.bad(p.row, column);
                 <td>
                   <input
                     class="input ev-input ev-input--cell"
                     list="ev-commanders"
-                    [class.is-invalid]="unknown(name)"
-                    [attr.aria-invalid]="unknown(name) || null"
-                    [attr.title]="unknown(name) ? s.pairs.unknownName : null"
+                    [class.is-invalid]="bad || unknown(name)"
+                    [attr.aria-invalid]="bad || unknown(name) || null"
+                    [attr.title]="bad ? texts().badPairs : unknown(name) ? s.pairs.unknownName : null"
                     [attr.aria-label]="column === 0 ? s.pairs.primaryName : s.pairs.secondaryName"
                     [value]="name"
                     (change)="setPair(p.index, $any(column), $event)"

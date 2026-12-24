@@ -600,15 +600,16 @@ def the_week() -> HallFortsWeek:
 def forts_week(request):
     """PUT {week_from, week_to} (YYYY-MM-DD Monday and Sunday, or both null): the week the fort ranking is of – not
     once it is posted"""
-    if refused := locked(HallEntry.Category.FORTS):
-        return refused
     serializer = WeekSerializer(data=request.data)
     if not serializer.is_valid():
-        return Response(serializer.errors, status=400)
-    week = HallFortsWeek.load()
-    week.week_from = serializer.validated_data['week_from']
-    week.week_to = serializer.validated_data['week_to']
-    week.save()
+        return locked(HallEntry.Category.FORTS) or Response(serializer.errors, status=400)
+    with transaction.atomic():
+        week = the_week()
+        if refused := locked(HallEntry.Category.FORTS):
+            return refused
+        week.week_from = serializer.validated_data['week_from']
+        week.week_to = serializer.validated_data['week_to']
+        week.save(update_fields=['week_from', 'week_to'])
     return Response(week_data(week, superuser=True))
 
 

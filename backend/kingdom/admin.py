@@ -1,4 +1,5 @@
 import re
+import time
 from datetime import UTC, timedelta
 
 from django import forms
@@ -38,6 +39,8 @@ from .permissions import SuperuserOnlyAdmin
 
 # "Odoslať na Discord hneď": each one waits up to 8 s for Discord inside the admin's request
 SEND_NOW_MAX = 3
+# no further one is started after this long
+SEND_NOW_SECONDS = 5
 
 WEEKDAYS = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne']
 REMINDER_LABELS = dict(REMINDER_CHOICES)
@@ -506,13 +509,24 @@ class EventNotificationAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
                 request, f'Naraz najviac {SEND_NOW_MAX} – vyber menej (ostatné pošle worker v ich čase).', messages.ERROR
             )
             return
-        sent = sum(deliver(n) for n in rows)
-        failed = len(rows) - sent
+        sent = tried = 0
+        started = time.monotonic()
+        for n in rows:
+            # a slow Discord: another one could outlast the request
+            if time.monotonic() - started > SEND_NOW_SECONDS:
+                break
+            tried += 1
+            sent += deliver(n)
+        failed = tried - sent
         if sent:
             self.message_user(request, f'Odoslané: {sent}', messages.SUCCESS)
         if failed:
             # the list has no error column, the reason is on the notification's page
             self.message_user(request, f'Neodoslané: {failed} – dôvod je v detaile (pole Chyba).', messages.ERROR)
+        if tried < len(rows):
+            self.message_user(
+                request, f'Discord odpovedá pomaly, neskúšané: {len(rows) - tried} – skús ich o chvíľu znova.', messages.WARNING
+            )
         if skipped:
             self.message_user(request, f'Preskočené (odoslané alebo zrušené): {skipped}', messages.WARNING)
 

@@ -17,6 +17,7 @@ import {
   untracked,
 } from '@angular/core';
 import { EventNote, EventsAdminApi, eventNotesUrl } from '../../../core/events-admin-api';
+import { gone } from '../../../core/gone';
 import { I18n } from '../../../core/i18n/i18n';
 import { KINGDOM_ZONE, otherYear, zoneName } from '../../../core/kingdom-zone';
 import { monthStyle } from '../../../core/i18n/dates';
@@ -226,7 +227,7 @@ export class EventNotes implements OnInit {
       return;
     }
     await this.save(async () => {
-      await this.api.removeNote(note.id);
+      await gone(this.api.removeNote(note.id));
       this.confirming.set(null);
       if (this.data.hasValue())
         this.data.value.update(({ notes }) => ({ notes: notes.filter((n) => n.id !== note.id) }));

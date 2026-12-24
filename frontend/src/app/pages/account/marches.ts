@@ -16,10 +16,11 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { AddOnce } from '../../core/add-once';
 import { emptyParts, hasBuild } from '../../core/armory';
 import { I18n } from '../../core/i18n/i18n';
 import { March, REQUIRED_STATS, marchHasProblem } from '../../core/kvk-api';
-import { MarchCommander, MarchesApi, OwnMarches, marchCommandersUrl } from '../../core/marches-api';
+import { MarchChange, MarchCommander, MarchesApi, OwnMarches, marchCommandersUrl } from '../../core/marches-api';
 import { UnsavedWork } from '../../core/unsaved';
 import { Icon } from '../../shared/icon';
 import { KeepFocus, focusWhenLost, showInvalid } from '../../shared/keep-focus';
@@ -264,7 +265,7 @@ export class Marches {
     };
     const editing = this.editing;
     await this.run(async () => {
-      const march = draft.id === null ? await this.api.add(change) : await this.api.update(draft.id, change);
+      const march = draft.id === null ? await this.adds.add(change, this.marches()) : await this.api.update(draft.id, change);
       this.store(march);
       // cancelled meanwhile, perhaps another march is being filled in
       if (this.editing !== editing) return;
@@ -287,6 +288,13 @@ export class Marches {
   protected built(march: March): boolean {
     return hasBuild(march);
   }
+
+  private readonly adds = new AddOnce<MarchChange, March>({
+    post: (change) => this.api.add(change),
+    list: async () => (await this.api.load()).marches,
+    same: (march, change) => (Object.keys(change) as (keyof MarchChange & keyof March)[]).every((key) => JSON.stringify(march[key]) === JSON.stringify(change[key])),
+    change: (march, change) => this.api.update(march.id, change),
+  });
 
   /** a new or changed march into the list */
   protected store(march: March): void {

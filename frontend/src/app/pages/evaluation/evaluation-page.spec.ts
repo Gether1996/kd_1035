@@ -426,6 +426,32 @@ describe('EvaluationPage', () => {
     expect(button(fixture, 'Zverejniť').disabled).toBe(false);
   });
 
+  it('a pair with one commander is marked and nothing is sent until it is complete or removed', async () => {
+    const fixture = await open(SUPERUSER, 'settings', [], {});
+    const el = fixture.nativeElement as HTMLElement;
+    const http = TestBed.inject(HttpTestingController);
+    const page = fixture.componentInstance;
+    const rows = (first: [string, string, number][]) =>
+      page['draft'].update((d) => ({ ...d, pairs: { ...d.pairs, rows: [...first, ...d.pairs.rows] } }));
+    const save = () => http.match('/api/evaluation/settings/');
+    for (const half of [['Attila', '', 90], ['', 'Attila', 90], ['Attila', 'attila', 90]] as [string, string, number][]) {
+      rows([half]);
+      await tick(fixture);
+      button(fixture, 'Uložiť').click();
+      await tick(fixture);
+      expect(save().length, String(half)).toBe(0);
+      expect(el.querySelector('.ev-actions .is-error')?.textContent).toContain('bez jedného commandera');
+      expect(el.querySelectorAll('.ev-table--pairs tbody tr:first-child [aria-invalid]').length, String(half)).toBeGreaterThan(0);
+      button(fixture, 'Zahodiť zmeny').click();
+      await tick(fixture);
+    }
+    // an empty row added and not filled in is only left out
+    rows([['', '', 0]]);
+    await tick(fixture);
+    button(fixture, 'Uložiť').click();
+    expect(save().length).toBe(1);
+  });
+
   it('saves the variables over the version it loaded, says when someone was faster and keeps what is changed meanwhile', async () => {
     const fixture = await open(SUPERUSER, 'settings', [], { settings_version: 'v1' });
     const http = TestBed.inject(HttpTestingController);
@@ -750,7 +776,7 @@ describe('EvaluationPage', () => {
     await tick(fixture);
     await tick(fixture);
     expect(field('Anna').value).toBe('0,001');
-    expect(el.querySelector('.ev-note--error')?.textContent?.trim()).toBe('Anna: Zmenu sa nepodarilo uložiť. Skús to znova.');
+    expect(el.querySelector('.list-error')?.textContent?.trim()).toBe('Anna: Zmenu sa nepodarilo uložiť. Skús to znova.');
     field('Anna').value = '0';
     field('Anna').dispatchEvent(new Event('change'));
     expect(http.expectOne('/api/evaluation/players/1/').request.body).toEqual({ current_acclaim: 0 });
@@ -776,7 +802,7 @@ describe('EvaluationPage', () => {
     await tick(fixture);
     await tick(fixture);
     expect([result(), box.value]).toEqual(['', list]);
-    expect(el.querySelector('.ev-note--error')?.textContent?.trim()).toBe('Vyplniť všetkým: Zmenu sa nepodarilo uložiť. Skús to znova.');
+    expect(el.querySelector('.list-error')?.textContent?.trim()).toBe('Vyplniť všetkým: Zmenu sa nepodarilo uložiť. Skús to znova.');
 
     button(fixture, 'Uložiť power').click();
     const req = http.expectOne('/api/evaluation/players/');
@@ -786,7 +812,7 @@ describe('EvaluationPage', () => {
     await tick(fixture);
     expect(result()).toMatch(/^Uložené: 1\. Nerozpoznané riadky: /);
     expect(box.value).toBe('Nikto 50');
-    expect(el.querySelector('.ev-note--error')?.textContent?.trim()).toBe('');
+    expect(el.querySelector('.list-error')?.textContent?.trim()).toBe('');
   });
 
   it('the acclaim of everyone pasted at once: only it is sent, shown at once and nothing else of the players changes', async () => {
@@ -905,7 +931,7 @@ describe('EvaluationPage', () => {
       const fixture = await open(SUPERUSER, undefined, players, data);
       const http = TestBed.inject(HttpTestingController);
       const el = fixture.nativeElement as HTMLElement;
-      const error = () => el.querySelector('.ev-note--error')?.textContent?.trim();
+      const error = () => el.querySelector('.list-error')?.textContent?.trim();
       write(cell(el, 'Power (M): Anna'), '80');
       http.expectOne('/api/evaluation/players/1/').flush({}, { status: 429, statusText: 'Too Many Requests' });
       await tick(fixture);

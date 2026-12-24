@@ -46,6 +46,7 @@
         </li>
       }
     </ul>
+    <p class="alarms__warn" role="status">{{ removeFailed() ? a.removeFailed : '' }}</p>
   } @else if (data.error()) {
     <!-- without the list the player would think there are none and run into the limit -->
     <p class="alarms__empty is-error">{{ a.loadError }}</p>

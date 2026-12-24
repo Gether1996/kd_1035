@@ -91,7 +91,7 @@ export class Violations {
   protected readonly validDay = () => !!this.day() && this.day() <= this.today() && this.day() >= this.oldest();
   protected readonly reason = signal('');
   protected readonly adding = signal(false);
-  protected readonly addState = signal<'added' | 'invalid' | 'twice' | 'failed' | null>(null);
+  protected readonly addState = signal<'added' | 'invalid' | 'twice' | 'left' | 'failed' | null>(null);
   /** who the form offers: the server takes a violation of an approved player only */
   protected readonly candidates = computed(() => this.players().filter((p) => p.approved));
   /** "Bude to 2. strike – Kick z aliancie (14 dní)" */
@@ -185,8 +185,10 @@ export class Violations {
     } catch (error) {
       const refused = error instanceof HttpErrorResponse && error.status === 400;
       const twice = refused && error.error?.reason === 'twice';
-      if (twice) this.data.reload();
-      this.addState.set(twice ? 'twice' : refused ? 'invalid' : 'failed');
+      // the approval was taken back since the list was loaded
+      const left = refused && !!error.error?.player;
+      if (twice || left) this.data.reload();
+      this.addState.set(twice ? 'twice' : left ? 'left' : refused ? 'invalid' : 'failed');
     } finally {
       this.adding.set(false);
     }

@@ -132,7 +132,6 @@
 @if (dirty()) {
   <p class="ev-note ev-note--gold">{{ x.unsaved }}</p>
 }
-<p class="ev-note ev-note--error" role="status">{{ failedText() }}</p>
 
 <div class="ev-scroll ev-scroll--results">
   <table class="ev-table ev-results">
@@ -391,6 +390,7 @@
     </tbody>
   </table>
 </div>
+<p class="list-error" role="status">{{ failedText() }}</p>
 
 <!-- who changed a power, T4 or the correction and when – the superadmin only (Gether 24. 10. 2026) -->
 <app-eval-history kind="players" />

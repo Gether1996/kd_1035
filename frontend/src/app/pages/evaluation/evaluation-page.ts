@@ -32,7 +32,7 @@ import { Overview, overviewChanges, overviewRows } from './overview';
 import { EvalOverviewTab } from './overview-tab';
 import { BulkDraft, EvalResultsTab } from './results-tab';
 import { EvalPlayer, evaluate } from './scoring';
-import { EvalSettings, normalizeSettings, toSave } from './settings';
+import { EvalSettings, badPair, normalizeSettings, toSave } from './settings';
 import { EvalSettingsTab } from './settings-tab';
 import { EVAL_TEXTS } from './texts';
 
@@ -125,7 +125,7 @@ const TABS: Tab[] = ['settings', 'results', 'overview', 'equipment'];
             <div class="ev-actions" role="group" [attr.aria-label]="x.tabs.settings">
               <p class="ev-actions__state" role="status">
                 @if (failed()) {
-                  <span class="is-error">{{ stalePairs() ? x.stalePairs : unknownNames().length ? x.unknownCommanders.replace('{names}', unknownNames().join(', ')) : x.settingsFailed }}</span>
+                  <span class="is-error">{{ badPairs() ? x.badPairs : stalePairs() ? x.stalePairs : unknownNames().length ? x.unknownCommanders.replace('{names}', unknownNames().join(', ')) : x.settingsFailed }}</span>
                 } @else if (dirty()) {
                   {{ x.dirty }}
                 } @else if (savedAt(); as at) {
@@ -231,6 +231,8 @@ export class EvaluationPage {
   protected readonly unknownNames = signal<string[]>([]);
   /** the variables, the pair table or the formations were changed elsewhere meanwhile – the save was refused */
   protected readonly stalePairs = signal(false);
+  /** a half-filled pair in the table: nothing was sent */
+  protected readonly badPairs = signal(false);
   /** whose note was not saved, until that player's next save; 0 = the pasted list */
   private readonly unsaved = signal<readonly number[]>([]);
   protected readonly failedNames = computed(() =>
@@ -395,6 +397,9 @@ export class EvaluationPage {
   protected async save(): Promise<void> {
     // aria-disabled, not disabled: the button keeps the focus once there is nothing left to save
     if (!this.dirty() || this.saving()) return;
+    const half = this.draft().pairs.rows.some(badPair);
+    this.badPairs.set(half);
+    if (half) return this.failed.set(true);
     this.saving.set(true);
     this.wrote();
     this.failed.set(false);
@@ -430,6 +435,7 @@ export class EvaluationPage {
   protected discard(): void {
     if (!this.dirty() || this.saving()) return;
     this.draft.set(this.saved());
+    this.badPairs.set(false);
     this.failed.set(false);
     this.unknownNames.set([]);
     this.stalePairs.set(false);

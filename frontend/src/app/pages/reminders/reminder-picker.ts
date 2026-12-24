@@ -12,7 +12,7 @@ import {
   signal,
 } from '@angular/core';
 import { I18n } from '../../core/i18n/i18n';
-import { MAX_MINUTES, MAX_REMINDERS, ReminderEvent, RemindersApi } from '../../core/reminders-api';
+import { MAX_CHANNEL_REMINDERS, MAX_MINUTES, MAX_REMINDERS, ReminderEvent, RemindersApi } from '../../core/reminders-api';
 import { Icon } from '../../shared/icon';
 import { focusWhenLost } from '../../shared/keep-focus';
 import { EVENING_BEFORE, leadOrder, reminderLabel } from './format';
@@ -70,7 +70,8 @@ export class ReminderPicker {
   /** the player's times, largest first; [] = not reminded */
   protected readonly offsets = linkedSignal(() => this.event().offsets ?? []);
   protected readonly on = computed(() => this.offsets().length > 0);
-  protected readonly full = computed(() => this.offsets().length >= MAX_REMINDERS);
+  protected readonly max = computed(() => (this.saver() ? MAX_CHANNEL_REMINDERS : MAX_REMINDERS));
+  protected readonly full = computed(() => this.offsets().length >= this.max());
   protected readonly offered = computed(() => [...this.event().offered].sort((a, b) => leadOrder(a) - leadOrder(b)));
   /** times the player typed in, not among the offered ones */
   protected readonly own = computed(() =>

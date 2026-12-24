@@ -1,9 +1,10 @@
 import re
 import unicodedata
+from functools import partial
 from html import unescape
 
 from django.core.validators import MaxValueValidator, MinValueValidator
-from django.db import models
+from django.db import models, transaction
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
 from django.utils.html import strip_tags
@@ -149,7 +150,9 @@ class GuideImage(models.Model):
 @receiver(post_delete, sender=GuideImage)
 def _delete_image_file(sender, instance, **kwargs):
     # also runs when the whole guide is deleted (cascade)
-    instance.image.delete(save=False)
+    # only once that is saved: a transaction taken back brings the row back, a deleted file not
+    if instance.image:
+        transaction.on_commit(partial(instance.image.storage.delete, instance.image.name), robust=True)
 
 
 class CommanderPair(models.Model):

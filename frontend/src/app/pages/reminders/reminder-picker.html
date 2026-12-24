@@ -112,7 +112,7 @@
         @if (invalid()) {
           {{ r.invalid }}
         } @else if (full()) {
-          {{ r.max }}
+          {{ r.max.replace('{n}', '' + max()) }}
         }
       </p>
     </form>

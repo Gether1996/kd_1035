@@ -42,6 +42,7 @@ import {
   SLOTS,
   DEFAULT_SETTINGS,
   rowsFor,
+  badPair,
 } from './settings';
 import { EvalTexts } from './texts';
 import { EvalHistory } from './history';
@@ -345,6 +346,11 @@ export class EvalSettingsTab {
   private readonly known = computed(() => new Set(this.commanders().map(fold)));
 
   /** a name a march cannot have – the server would refuse it (the list loaded, the name filled in) */
+  /** the cell of a half-filled pair: the missing commander, or the same one again */
+  protected bad(row: PairRow, column: number): boolean {
+    return badPair(row) && (column === 1 ? !!row[0].trim() : !row[0].trim());
+  }
+
   protected unknown(name: string | number): boolean {
     const text = String(name).trim();
     return !!text && this.known().size > 0 && !this.known().has(fold(text));

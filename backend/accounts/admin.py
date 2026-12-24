@@ -48,9 +48,16 @@ class NamelessHistory:
 
 
 class PlayerForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # the page tells which name it was opened with (clean_ingame_name)
+        self.fields['ingame_name'].show_hidden_initial = True
+
     def clean_ingame_name(self):
         """A player without Discord signs in with it – the same rules as on /account (ProfileSerializer). Checked only when
         it changes: a Discord player may have taken the same name later, the other switches still save."""
+        if self.add_initial_prefix('ingame_name') in self.data and 'ingame_name' not in self.changed_data:
+            return self.instance.ingame_name  # the player may have changed it while the page was open
         name = self.cleaned_data['ingame_name']
         if not self.instance.local:
             return name

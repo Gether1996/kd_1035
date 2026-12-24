@@ -272,7 +272,9 @@ export class PasswordForm {
     } catch (error) {
       const refused = error as LocalAuthError;
       this.state.set({ text: localMessage(t, refused, 'change'), error: true });
-      this.point(refused.detail === 'current' ? 'current' : 'next', current, next);
+      // too many attempts, no connection: nothing is wrong with the fields
+      if (refused.detail === 'current') this.point('current', current, next);
+      else if (refused.detail === 'password') this.point('next', current, next);
     } finally {
       this.busy.set(false);
     }

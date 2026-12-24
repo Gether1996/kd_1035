@@ -73,6 +73,10 @@ export class MarchesApi {
     return httpResource<OwnMarches>(() => (this.isBrowser && when() ? '/api/me/marches/' : undefined));
   }
 
+  load(): Promise<OwnMarches> {
+    return firstValueFrom(this.http.get<OwnMarches>('/api/me/marches/'));
+  }
+
   /** true = every signed-in player sees the marches, false = only R4 and the superuser */
   setPublic(value: boolean): Promise<{ public: boolean }> {
     return this.write(this.http.patch<{ public: boolean }>('/api/me/marches/', { public: value }));

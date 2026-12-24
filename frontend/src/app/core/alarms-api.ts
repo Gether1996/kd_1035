@@ -2,6 +2,8 @@ import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { AddOnce } from './add-once';
+import { gone } from './gone';
 
 export interface Alarm {
   id: number;
@@ -35,9 +37,22 @@ export class AlarmsApi {
     return httpResource<AlarmList>(() => (this.isBrowser ? URL : undefined));
   }
 
-  async add(target: Date, lead: number, note: string): Promise<Alarm | AlarmError> {
+  private readonly adds = new AddOnce<{ target: string; lead: number; note: string }, Alarm>({
+    post: (alarm) => firstValueFrom(this.http.post<Alarm>(URL, alarm)),
+    list: async () => (await firstValueFrom(this.http.get<AlarmList>(URL))).alarms,
+    same: (saved, { target, lead, note }) =>
+      saved.note === note && Date.parse(saved.target) === Date.parse(target) && Date.parse(saved.remind_at) === Date.parse(target) - lead * 60_000,
+    // "in 2 h" tried again a minute later
+    change: async ({ id }, alarm) => {
+      await gone(firstValueFrom(this.http.delete(`${URL}${id}/`)));
+      return firstValueFrom(this.http.post<Alarm>(URL, alarm));
+    },
+  });
+
+  /** `shown` = the alarms on the page */
+  async add(target: Date, lead: number, note: string, shown: readonly Alarm[]): Promise<Alarm | AlarmError> {
     try {
-      return await firstValueFrom(this.http.post<Alarm>(URL, { target: target.toISOString(), lead, note }));
+      return await this.adds.add({ target: target.toISOString(), lead, note }, shown);
     } catch (e) {
       const body = e instanceof HttpErrorResponse && e.status === 400 ? e.error : null;
       if (body?.detail === 'limit') return 'limit';

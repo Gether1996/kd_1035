@@ -11,7 +11,7 @@ from django.shortcuts import redirect
 
 from kingdom.permissions import SuperuserOnlyAdmin
 
-from .evaluation_views import SETTINGS_MAX_BYTES, clean_settings
+from .evaluation_views import SETTINGS_MAX_BYTES, clean_settings, settings_version
 from .models import EvaluationSettings
 
 
@@ -35,9 +35,22 @@ class EvaluationSettingsForm(forms.ModelForm):
         ),
     )
 
+    # the variables the page was opened with, like on /evaluation
+    version = forms.CharField(widget=forms.HiddenInput, required=False, label='')
+
     class Meta:
         model = EvaluationSettings
         fields = ['data']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['version'].initial = settings_version(self.instance.data)
+
+    def clean_version(self):
+        version = self.cleaned_data['version']
+        if version and version != settings_version(self.instance.data):
+            raise forms.ValidationError('Premenné medzitým niekto zmenil. Skopíruj si svoje úpravy a otvor stránku znova – uloženie by jeho zmenu vrátilo.')
+        return version
 
     def clean_data(self):
         data = self.cleaned_data.get('data')
@@ -61,7 +74,7 @@ class EvaluationSettingsAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
     """One row – the list opens it right away (created empty = the page's defaults)."""
 
     form = EvaluationSettingsForm
-    fields = ['data', 'updated_at']
+    fields = ['data', 'version', 'updated_at']
     readonly_fields = ['updated_at']
 
     def changelist_view(self, request, extra_context=None):

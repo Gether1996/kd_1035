@@ -139,5 +139,6 @@ describe('Alarms', () => {
     await fixture.whenStable();
     await fixture.whenStable();
     expect(el.querySelector('.alarm__note')?.textContent).toBe('Končí mi štít');
+    expect(el.querySelector('.alarms__warn')?.textContent).toContain('nepodarilo zrušiť');
   });
 });

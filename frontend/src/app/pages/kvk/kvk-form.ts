@@ -395,7 +395,8 @@ export class KvkForm {
     const army = this.army();
     const copy = this.copy();
     const key = this.key();
-    const name = this.ingameName().trim();
+    const tidy = (text: string) => text.split(/\s+/).filter(Boolean).join(' '); // as the server keeps it
+    const name = tidy(this.ingameName());
     const input = () => ({ army: this.armies()[key], note: this.notes()[key], budget: this.budgets()[key], online: this.onlines()[key] });
     let before = JSON.stringify(input());
     this.formError.set(null);
@@ -429,11 +430,11 @@ export class KvkForm {
       // still filled in: not closed or switched away while it was being saved
       const open = () => this.key() === key && this.formOpen();
       const nameNow = this.ingameName();
-      const renamed = open() && nameNow.trim() !== name;
+      const renamed = open() && tidy(nameNow) !== name;
       if (!this.nameLocked()) this.savedName.set(name);
-      if (renamed) this.ingameName.set(nameNow);
-      // the sign-up saved the in-game name on the player too, and the survey: the header drops its red "!"
-      if (this.auth.needsName() || this.auth.needsSurvey()) this.auth.reload();
+      this.ingameName.set(renamed ? nameNow : this.savedName());
+      // the sign-up saved the in-game name on the player too (/account, the forum), and the survey: the header drops its red "!"
+      if (this.auth.needsName() || this.auth.needsSurvey() || (this.auth.user() && !this.nameLocked() && name !== this.auth.user()?.ingame_name)) this.auth.reload();
       // the saved sign-up fills its form again: what was typed meanwhile is put back and the form stays open
       const store = (saved: KvkSignup) => {
         const now = input();

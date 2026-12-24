@@ -1,4 +1,5 @@
 import json
+import re
 from decimal import Decimal
 from importlib import import_module
 
@@ -656,6 +657,42 @@ class EvaluationAdminTests(TestCase):
         }
         self.assertEqual(self.client.post(self.pairs, form).status_code, 302)
         self.assertEqual(sorted(CommanderPair.objects.values_list('points', flat=True)), [30, 110])
+
+    def test_a_page_opened_before_somebody_elses_change_does_not_undo_it(self):
+        CommanderPair.objects.all().delete()
+        mine = CommanderPair.objects.create(primary='Ivan IV', secondary='Achilles', points=116)
+        theirs = CommanderPair.objects.create(primary='Attila', secondary='Achilles', points=40)
+
+        def hidden(url):
+            page = self.client.get(url).content.decode()
+            tags = re.findall(r'<input type="hidden"[^>]*>', page)
+            return {re.search('name="([^"]*)"', t)[1]: (re.search('value="([^"]*)"', t) or ['', ''])[1] for t in tags}
+
+        listed, sheet, variables = hidden(self.pairs), hidden(f'{self.pairs}import/'), hidden(self.change_url())
+        # an evaluator saves on /evaluation meanwhile
+        CommanderPair.objects.filter(pk=theirs.pk).update(points=95)
+        row = EvaluationSettings.load()
+        row.data = {'acclaim': {'minimum': 1}}
+        row.save()
+        # the list: only the points changed on it
+        form = {k: v for k, v in listed.items() if k.startswith(('form-', 'initial-form-'))}
+        order = {form[f'form-{i}-id']: i for i in range(2)}
+        form |= {f'form-{order[str(mine.pk)]}-points': '110', f'form-{order[str(theirs.pk)]}-points': '40', '_save': 'x'}
+        self.assertEqual(self.client.post(self.pairs, form).status_code, 302)
+        self.assertEqual(dict(CommanderPair.objects.values_list('primary', 'points')), {'Ivan IV': 110, 'Attila': 95})
+        # the whole table and the variables: refused
+        data = {'lines': 'Ivan IV; Achilles; 116', 'replace': 'on', 'version': sheet['version']}
+        self.assertContains(self.client.post(f'{self.pairs}import/', data), 'medzitým niekto zmenil')
+        self.assertEqual(CommanderPair.objects.count(), 2)
+        data = {'data': '{}', 'version': variables['version']}
+        self.assertContains(self.client.post(self.change_url(), data), 'medzitým niekto zmenil')
+        self.assertEqual(EvaluationSettings.load().data, {'acclaim': {'minimum': 1}})
+        # opened again: saved
+        data['version'] = hidden(self.change_url())['version']
+        self.assertEqual(self.client.post(self.change_url(), data).status_code, 302)
+        data = {'lines': 'Ivan IV; Achilles; 116', 'replace': 'on', 'version': hidden(f'{self.pairs}import/')['version']}
+        self.assertEqual(self.client.post(f'{self.pairs}import/', data).status_code, 302)
+        self.assertEqual(CommanderPair.objects.count(), 1)
 
     def test_many_pairs_from_a_spreadsheet(self):
         self.assertContains(self.client.get(f'{self.pairs}import/'), 'Ivan IV; Achilles; 116')

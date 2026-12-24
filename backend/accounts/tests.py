@@ -728,6 +728,20 @@ class PlayerAdminTests(TestCase):
         self.player.refresh_from_db()
         self.assertEqual((self.player.approved, self.player.welcome_due), (False, False))
 
+    def test_a_name_changed_by_the_player_meanwhile_stays(self):
+        bob = self.local_player('Bob')
+        self.client.force_login(self.admin)
+        url = f'{self.url}{bob.pk}/change/'
+        self.assertContains(self.client.get(url), 'name="initial-ingame_name" value="Bob"')
+        Player.objects.filter(pk=bob.pk).update(ingame_name='Robo', login='robo')
+        page = {'initial-ingame_name': 'Bob', 'ingame_name': 'Bob', 'approved': 'on'}
+        self.assertEqual(self.client.post(url, page).status_code, 302)
+        bob.refresh_from_db()
+        self.assertEqual((bob.ingame_name, bob.login, bob.approved), ('Robo', 'robo', True))
+        self.assertEqual(self.client.post(url, {**page, 'ingame_name': 'Bobo'}).status_code, 302)
+        bob.refresh_from_db()
+        self.assertEqual((bob.ingame_name, bob.login), ('Bobo', 'bobo'))
+
     def local_player(self, name):
         user = User.objects.create_user(f'local_{name}')
         return Player.objects.create(user=user, ingame_name=name, login=name.casefold(), announced=True)

@@ -21,6 +21,7 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ArmoryApi } from '../../core/armory';
+import { gone } from '../../core/gone';
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
 import { KINGDOM_ZONE, otherYear, zoneName } from '../../core/kingdom-zone';
@@ -395,7 +396,7 @@ export class KvkSignups {
     this.failed.set(false);
     const next = nextInPlace(this.environment, '.signup__remove', '#kvk-list-title');
     try {
-      await this.api.deleteSignup(signup.id);
+      await gone(this.api.deleteSignup(signup.id));
       this.gone = { id: signup.id, next };
       this.changed.emit();
     } catch {

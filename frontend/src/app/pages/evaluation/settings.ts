@@ -435,6 +435,11 @@ function uniquePairs(rows: PairRow[]): PairRow[] {
 export const RARITIES = ITEM_RARITIES;
 export const SLOTS = GEAR_SLOTS;
 
+/** a pair with one commander missing or the same one twice: the server leaves it out, so it is not saved without a word */
+export function badPair([primary, secondary]: PairRow): boolean {
+  return fold(primary.trim()) === fold(secondary.trim()) ? !!primary.trim() : !primary.trim() || !secondary.trim();
+}
+
 /** what the server keeps: the variables as JSON, the pair table (rows filled in) and the formations as tables of their own */
 export function toSave(settings: EvalSettings): { settings: unknown; pairs: PairRow[]; formations: Record<string, string[]> } {
   const { rows, ...pairs } = settings.pairs;

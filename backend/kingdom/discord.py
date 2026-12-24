@@ -10,13 +10,16 @@ from datetime import timedelta
 from django.conf import settings
 from django.utils import timezone
 
-from config import site
+from config import outgoing, site
 
 from .discord_time import until, when
 from .events import occurrences, render, run_variant, send_time
 from .models import EventNotification
 
 log = logging.getLogger(__name__)
+
+# every urlopen of the website (the bot and the sign-in too)
+outgoing.install()
 
 # the embed colour of the other webhook messages (Hall of Fame)
 GOLD = 0xF5C451

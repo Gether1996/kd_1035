@@ -140,6 +140,13 @@ describe('ReminderPicker', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.toggle__text')?.textContent).toBe('Posielať do kanála');
     expect(el.querySelector('.switch')?.getAttribute('aria-label')).toMatch(/^Posielať do kanála: /);
+    // one more time than a player, as in the event's editor
+    fixture.componentRef.setInput('event', { ...EVENT, offsets: [1, 2, 3, 4, 5] });
+    await fixture.whenStable();
+    expect(el.querySelector('.own__hint')?.textContent?.trim()).toBe('');
+    fixture.componentRef.setInput('event', { ...EVENT, offsets: [1, 2, 3, 4, 5, 6] });
+    await fixture.whenStable();
+    expect(el.querySelector('.own__hint')?.textContent?.trim()).toBe('Najviac 6 pripomienok na event.');
   });
 
   it('switching on picks the shortest offered time and saves it', async () => {

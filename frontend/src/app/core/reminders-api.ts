@@ -80,6 +80,8 @@ const PREVIEW_ERRORS: readonly PreviewResult[] = ['no_date', 'no_discord', 'bot_
 const REMINDERS_URL = '/api/me/reminders/';
 const CHANNEL_URL = '/api/events/channel/';
 export const MAX_REMINDERS = 5;
+/** the channel's: as many as the event itself may have (backend MAX_OFFERED_REMINDERS) */
+export const MAX_CHANNEL_REMINDERS = 6;
 export const MAX_MINUTES = 7 * 24 * 60;
 
 /**

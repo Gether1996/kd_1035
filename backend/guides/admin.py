@@ -14,7 +14,7 @@ from .armory import armory
 from .formations import MAX_PER_COMMANDER
 from .meta import MODULES
 from .models import CommanderFormation, CommanderPair, Guide, GuideImage
-from .pairs import check_rows, known_name, merge_pairs, pair_rows, parse_lines, replace_pairs
+from .pairs import check_rows, known_name, merge_pairs, pair_rows, pairs_version, parse_lines, replace_pairs
 
 PREVIEW_STYLE = (
     'max-height:520px;overflow:auto;padding:20px 24px;border-radius:10px;'
@@ -155,6 +155,15 @@ class CommanderPairForm(forms.ModelForm):
         return cleaned
 
 
+class PairPointsForm(forms.ModelForm):
+    """A row of the list: only the points changed on the page are saved – an evaluator may have changed others on
+    /evaluation meanwhile."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['points'].show_hidden_initial = True
+
+
 class PairImportForm(forms.Form):
     lines = forms.CharField(
         label='Páry',
@@ -169,6 +178,14 @@ class PairImportForm(forms.Form):
         required=False,
         help_text='Zaškrtnuté = páry, ktoré tu nie sú, sa zmažú. Inak sa nové pridajú a existujúcim sa zmenia body.',
     )
+    # the table the page was opened with, like on /evaluation
+    version = forms.CharField(widget=forms.HiddenInput, required=False)
+
+    def clean_version(self):
+        version = self.cleaned_data['version']
+        if version and version != pairs_version(pair_rows()):
+            raise forms.ValidationError('Tabuľku párov medzitým niekto zmenil. Skopíruj si svoje úpravy a otvor stránku znova – uloženie by jeho zmenu vrátilo.')
+        return version
 
     def clean_lines(self):
         rows, errors = parse_lines(self.cleaned_data['lines'])
@@ -190,6 +207,9 @@ class CommanderPairAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
     fields = ['primary', 'secondary', 'points']
     change_list_template = 'admin/guides/commanderpair/change_list.html'
 
+    def get_changelist_form(self, request, **kwargs):
+        return super().get_changelist_form(request, **{'form': PairPointsForm, **kwargs})
+
     def get_urls(self):
         view = self.admin_site.admin_view(self.import_view)
         return [path('import/', view, name='guides_commanderpair_import'), *super().get_urls()]
@@ -197,7 +217,8 @@ class CommanderPairAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
     def import_view(self, request):
         if not self.has_change_permission(request) or not self.has_add_permission(request):
             raise PermissionDenied
-        initial = {'lines': '\n'.join(f'{p}; {s}; {n}' for p, s, n in pair_rows())}
+        table = pair_rows()
+        initial = {'lines': '\n'.join(f'{p}; {s}; {n}' for p, s, n in table), 'version': pairs_version(table)}
         form = PairImportForm(request.POST or None, initial=initial)
         if request.method == 'POST' and form.is_valid():
             rows, _ = check_rows(form.cleaned_data['lines'])

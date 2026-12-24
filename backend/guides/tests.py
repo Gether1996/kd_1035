@@ -813,7 +813,12 @@ class GuideApiTests(TestCase):
             path = Path(image.image.path)
             self.assertTrue(path.exists())
             self.assertTrue(image.image.url.startswith('/uploads/guides/'))
-            self.guide.delete()
+            # only once the delete is saved: one taken back would leave the guide with a broken picture
+            with self.captureOnCommitCallbacks() as callbacks:
+                self.guide.delete()
+            self.assertTrue(path.exists())
+            for callback in callbacks:
+                callback()
             self.assertFalse(path.exists())
 
     @override_settings(SITE_URL='https://kd1035.test')

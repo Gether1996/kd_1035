@@ -177,6 +177,23 @@ describe('Violations – the Správa tab (Gether 18. 11. 2026)', () => {
     expect(Array.from(el.querySelectorAll('.row__name'), text)).toEqual(['Nelly']);
   });
 
+  it('says that the player lost the approval meanwhile and keeps the reason', async () => {
+    const { answer, el, fixture, http } = await render();
+    const select = el.querySelector<HTMLSelectElement>('.add select')!;
+    select.value = '1';
+    select.dispatchEvent(new Event('change'));
+    const reason = el.querySelector<HTMLInputElement>('.add__reason input')!;
+    reason.value = 'MGE';
+    reason.dispatchEvent(new Event('input'));
+    el.querySelector<HTMLFormElement>('.add__form')!.dispatchEvent(new Event('submit'));
+    http.expectOne((r) => r.method === 'POST').flush({ player: 'unknown' }, { status: 400, statusText: '' });
+    await tick(fixture);
+    http.expectOne('/api/violations/').flush(answer);
+    await tick(fixture);
+    expect(text(el.querySelector('.add .state-line'))).toContain('už nie je schválený');
+    expect(el.querySelector<HTMLInputElement>('.add__reason input')!.value).toBe('MGE');
+  });
+
   it('the same offence written by another manager meanwhile is refused and the list loaded again', async () => {
     const { answer, el, fixture, http } = await render();
     const select = el.querySelector<HTMLSelectElement>('.add select')!;

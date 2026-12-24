@@ -232,7 +232,7 @@ type KvkFilter = 'all' | 'any' | 'rally' | 'garrison' | 'none';
           </li>
         }
       </ul>
-      <p class="form__state is-error" role="status">{{ failed() ? k.failed : '' }}</p>
+      <p class="form__state is-error list-error" role="status">{{ failed() ? k.failed : '' }}</p>
     </section>
   `,
   styleUrl: '../kvk/kvk.scss',

@@ -75,6 +75,7 @@ export class Alarms {
   protected readonly note = signal('');
   protected readonly saving = signal(false);
   protected readonly error = signal<AlarmError | 'empty' | null>(null);
+  protected readonly removeFailed = signal(false);
   protected readonly removing = signal<ReadonlySet<number>>(new Set());
 
   protected readonly target = computed(() =>
@@ -116,13 +117,13 @@ export class Alarms {
       return;
     }
     this.saving.set(true);
-    const result = await this.api.add(target, this.lead(), this.note().trim());
+    const result = await this.api.add(target, this.lead(), this.note().trim(), this.alarms());
     this.saving.set(false);
     if (typeof result === 'string') {
       this.error.set(result);
       return;
     }
-    this.alarms.update((list) => [...list, result].sort((a, b) => a.remind_at.localeCompare(b.remind_at)));
+    this.alarms.update((list) => [...list.filter((a) => a.id !== result.id), result].sort((a, b) => a.remind_at.localeCompare(b.remind_at)));
     this.error.set(null);
     this.open.set(false);
     this.days.set(0);
@@ -142,6 +143,7 @@ export class Alarms {
       next.delete(alarm.id);
       return next;
     });
+    this.removeFailed.set(!ok);
     if (!ok) return;
     this.alarms.update((list) => list.filter((a) => a.id !== alarm.id));
     // the row goes with its button: on to the next one

@@ -590,6 +590,25 @@ describe('Marches', () => {
       http.verify();
     });
 
+    it('a new march whose answer got lost is found, not added twice', async () => {
+      const { http, fixture, el, click } = await open();
+      await click('.add-march');
+      const page = fixture.componentInstance;
+      page['update']({ kind: 'cavalry', primary: 'Attila', secondary: '', skills: { primary: '5555', secondary: '' } } as never);
+      await tick(fixture);
+      await click('.march--editing .form__actions .pill-btn');
+      const post = http.expectOne((r) => r.method === 'POST');
+      const saved = { ...MARCH, ...post.request.body, id: 9, position: 9 };
+      post.error(new ProgressEvent('error'));
+      await tick(fixture);
+      http.expectOne((r) => r.method === 'GET' && r.url === '/api/me/marches/').flush({ marches: [...page['marches'](), saved], max: 9 });
+      await settle(fixture);
+      await tick(fixture);
+      expect(el.querySelector('[data-march="9"]')).toBeTruthy();
+      expect(el.querySelector('.march--editing')).toBeNull();
+      expect(http.match((r) => r.method === 'POST').length).toBe(0);
+    });
+
     it('a failed save says so in the form', async () => {
       const { http, fixture, el, click } = await open();
       await click('[data-march="1"] .march__edit');

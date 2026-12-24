@@ -401,13 +401,16 @@ def evaluation_overview(request):
         if any(r is None for r in rows):
             return Response({'rows': 'invalid'}, status=400)
         ids = [r['id'] for r in rows]
-        known = set(approved_players().filter(pk__in=ids).values_list('pk', flat=True))
-        if len(set(ids)) != len(ids) or known != set(ids):
-            return Response({'rows': 'players'}, status=400)
-        evaluation_history.published(request.user, len(row.overview), len(rows))
-        row.overview = rows
-        row.overview_at = timezone.now() if rows else None
-        row.save(update_fields=['overview', 'overview_at'])
+        # together: the history never tells of a table the players do not see
+        with transaction.atomic():
+            known = set(approved_players().filter(pk__in=ids).values_list('pk', flat=True))
+            if len(set(ids)) != len(ids) or known != set(ids):
+                return Response({'rows': 'players'}, status=400)
+            row.refresh_from_db()
+            evaluation_history.published(request.user, len(row.overview), len(rows))
+            row.overview = rows
+            row.overview_at = timezone.now() if rows else None
+            row.save(update_fields=['overview', 'overview_at'])
         return Response(overview_data(row))
     published = [r for r in row.overview if isinstance(r, dict) and type(r.get('id')) is int]
     players = approved_players().select_related('user', 'evaluation').in_bulk([r['id'] for r in published])

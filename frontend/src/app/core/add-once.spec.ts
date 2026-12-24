@@ -1,0 +1,76 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { AddOnce } from './add-once';
+
+interface Row {
+  id: number;
+  name: string;
+}
+
+describe('AddOnce', () => {
+  const lost = () => new HttpErrorResponse({ status: 0 });
+
+  /** a server that saves everything, its answers and its list may get lost */
+  function setup() {
+    const rows: Row[] = [{ id: 1, name: 'old' }];
+    const net = { post: true, list: true };
+    const adds = new AddOnce<string, Row>({
+      post: async (name) => {
+        const row = { id: rows.length + 1, name };
+        rows.push(row);
+        if (!net.post) throw lost();
+        return row;
+      },
+      list: async () => {
+        if (!net.list) throw lost();
+        return [...rows];
+      },
+      same: (row, name) => row.name === name,
+      change: async (row, name) => Object.assign(rows.find((r) => r.id === row.id)!, { name }),
+    });
+    return { rows, net, adds, shown: [rows[0]] };
+  }
+
+  it('finds the row whose answer got lost', async () => {
+    const { rows, net, adds, shown } = setup();
+    net.post = false;
+    expect(await adds.add('new', shown)).toEqual({ id: 2, name: 'new' });
+    expect(rows.length).toBe(2);
+  });
+
+  it('offline: trying again later makes no second one, also when the form was changed meanwhile', async () => {
+    for (const again of ['new', 'newer']) {
+      const { rows, net, adds, shown } = setup();
+      net.post = net.list = false;
+      await expect(adds.add('new', shown)).rejects.toBeInstanceOf(HttpErrorResponse);
+      // still offline: nothing more is sent
+      await expect(adds.add(again, shown)).rejects.toBeInstanceOf(HttpErrorResponse);
+      net.post = net.list = true;
+      expect(await adds.add(again, shown)).toEqual({ id: 2, name: again });
+      expect(rows.length).toBe(2);
+      // the next one is a new one
+      expect((await adds.add('third', rows)).id).toBe(3);
+    }
+  });
+
+  it('a row that was there before is not taken for the lost one, one seen in the list is not changed', async () => {
+    const { rows, net, adds, shown } = setup();
+    net.post = net.list = false;
+    await expect(adds.add('old', shown)).rejects.toBeInstanceOf(HttpErrorResponse);
+    net.post = net.list = true;
+    expect(await adds.add('other', [...rows])).toEqual({ id: 3, name: 'other' });
+    expect(rows.map((r) => r.name)).toEqual(['old', 'old', 'other']);
+  });
+
+  it('a refusal is a refusal', async () => {
+    let listed = 0;
+    const adds = new AddOnce<string, Row>({
+      post: () => Promise.reject(new HttpErrorResponse({ status: 400 })),
+      list: async () => (listed++, []),
+      same: () => true,
+      change: async (row) => row,
+    });
+    await expect(adds.add('x', [])).rejects.toMatchObject({ status: 400 });
+    await expect(adds.add('x', [])).rejects.toMatchObject({ status: 400 });
+    expect(listed).toBe(0);
+  });
+});

@@ -1009,6 +1009,16 @@ class EventNotificationAdminTests(TestCase):
         rows[Status.SENT].refresh_from_db()
         self.assertEqual(rows[Status.SENT].sent_at, yesterday)
 
+    def test_send_now_starts_no_other_message_when_discord_is_slow(self):
+        rows = [self.make(Status.PENDING) for _ in range(3)]
+        with mock.patch.object(discord, 'post') as post, mock.patch('kingdom.admin.time.monotonic', side_effect=[0, 0, 9]):
+            response = self.act('send_now', rows)
+        self.assertEqual(post.call_count, 1)
+        self.assertContains(response, 'Odoslané: 1')
+        self.assertContains(response, 'neskúšané: 2')
+        self.assertNotContains(response, 'Neodoslané')
+        self.assertEqual(EventNotification.objects.filter(status=Status.PENDING).count(), 2)
+
     def test_reschedule_leaves_sent_alone_and_warns_about_old_times(self):
         yesterday = timezone.now() - timedelta(days=1)
         sent = self.make(Status.SENT, sent_at=yesterday)

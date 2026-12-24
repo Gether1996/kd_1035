@@ -164,6 +164,29 @@ describe('Signing in without Discord', () => {
     expect(el.querySelector('a[href="/reminders"]')).toBeNull();
   });
 
+  it('a refused change marks only the field that is wrong', async () => {
+    const { fixture, el } = await render({ login_enabled: true, discord_login: true, user: LOCAL });
+    const form = el.querySelector<HTMLFormElement>('.password form')!;
+    const wrong = () => Array.from(form.querySelectorAll('input'), (i) => i.getAttribute('aria-invalid'));
+    for (const [detail, status, marked] of [
+      ['throttled', 429, [null, null]],
+      ['', 0, [null, null]],
+      ['current', 400, ['true', null]],
+      ['password', 400, [null, 'true']],
+    ] as const) {
+      form.querySelectorAll('input').forEach((i) => (i.value = 'Kral0vstvo-1035'));
+      form.querySelectorAll('input')[0].dispatchEvent(new Event('input'));
+      form.dispatchEvent(new Event('submit'));
+      const req = http.expectOne((r) => r.url.includes('password'));
+      if (status) req.flush({ detail, errors: [] }, { status, statusText: 'x' });
+      else req.error(new ProgressEvent('error'));
+      await settle();
+      fixture.detectChanges();
+      expect(wrong(), detail).toEqual(marked);
+      expect(form.querySelector('#password-state')?.textContent?.trim(), detail).not.toBe('');
+    }
+  });
+
   it('the language of the website and the messages: saved, the page goes on in it', async () => {
     const { fixture, el } = await render({ login_enabled: true, discord_login: true, user: { ...LOCAL, lang: 'sk' } });
     const router = TestBed.inject(Router);
