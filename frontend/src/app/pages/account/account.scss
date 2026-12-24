@@ -487,6 +487,11 @@
 
 // .danger is global (styles.scss)
 .cancel {
+  &[aria-disabled='true'] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
   display: inline-flex;
   align-items: center;
   gap: 0.5em;

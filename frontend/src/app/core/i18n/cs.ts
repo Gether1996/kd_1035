@@ -454,6 +454,7 @@ export const cs: Dict = {
       cooldown: 'Počkej, až od tvé poslední zprávy uplyne 5 minut.',
       links: 'Odkazy mohou posílat jen přihlášení hráči.',
       busy: 'Na fóru je teď příliš mnoho zpráv. Zkus to za chvíli.',
+      limit: 'Příliš mnoho úprav za hodinu. Zkus to později.',
       named: 'Pod jménem mohou psát jen schválení hráči.',
       failed: 'Zprávu se nepodařilo odeslat. Zkus to znovu za chvíli.',
     },

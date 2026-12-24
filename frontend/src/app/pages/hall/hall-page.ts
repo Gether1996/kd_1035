@@ -18,6 +18,7 @@ import { Auth } from '../../core/auth';
 import { marchIcon } from '../../core/kvk-api';
 import { I18n } from '../../core/i18n/i18n';
 import { Seo } from '../../core/seo';
+import { SiteUpdate } from '../../core/site-update';
 import { Icon } from '../../shared/icon';
 import { PendingApproval } from '../../shared/pending-approval';
 import { HallAdmin } from './hall-admin';
@@ -89,6 +90,7 @@ export class HallPage {
 
   protected readonly i18n = inject(I18n);
   protected readonly auth = inject(Auth);
+  protected readonly update = inject(SiteUpdate);
   /** a visitor signs in and comes back here */
   protected readonly login = computed(() => this.auth.accountLink());
   protected readonly t = this.i18n.t;

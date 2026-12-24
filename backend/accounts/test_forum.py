@@ -4,6 +4,9 @@ from unittest import mock
 
 from django.core.cache import cache
 from django.test import Client, TestCase
+from django.utils import timezone
+
+from . import forum_views
 from .forum_views import cookie_name
 from .models import ForumPost, ForumThread
 from .test_reminders import make_player
@@ -277,6 +280,33 @@ class Forum(TestCase):
         polled = self.as_bob.get(f'/api/forum/{tid}/?after={first}&since={seen}').json()
         self.assertEqual(([p['body'] for p in polled['edited']], polled['posts']), (['Ahoj všetci'], []))
         self.assertEqual(self.send(self.as_nelly, 'patch', f'/api/forum/posts/{first}/', {'body': ' '}).status_code, 400)
+
+    def test_a_signed_message_needs_the_approval_for_a_new_text_too(self):
+        self.send(self.as_nelly, 'post', '/api/forum/', {'title': 'Rally', 'body': 'Ahoj', 'named': True})
+        first = ForumPost.objects.get().pk
+        edit = lambda body: self.send(self.as_nelly, 'patch', f'/api/forum/posts/{first}/', {'body': body})
+        self.assertEqual(edit('Dnes').status_code, 200)
+        type(self.nelly).objects.filter(pk=self.nelly.pk).update(approved=False)
+        self.assertEqual((edit('Zajtra').status_code, edit('Zajtra').json()), (403, {'detail': 'named'}))
+        # taking it back stays possible
+        self.assertEqual(self.send(self.as_nelly, 'delete', f'/api/forum/posts/{first}/').status_code, 200)
+
+    def test_edits_have_a_limit_reading_and_the_superadmin_do_not(self):
+        tid = self.thread().json()['id']
+        first = ForumPost.objects.get().pk
+        with mock.patch.object(forum_views.EditThrottle, 'rate', '2/hour'):
+            edit = lambda client: self.send(client, 'patch', f'/api/forum/posts/{first}/', {'body': 'Text'}).status_code
+            self.assertEqual([edit(self.as_nelly) for _ in range(3)], [200, 200, 429])
+            self.assertEqual(self.as_nelly.get(f'/api/forum/{tid}/').status_code, 200)
+            self.assertEqual(self.send(self.as_admin, 'delete', f'/api/forum/{tid}/').status_code, 204)
+
+    def test_the_edited_messages_of_one_answer_are_limited(self):
+        tid = self.thread().json()['id']
+        now = timezone.now()
+        ForumPost.objects.bulk_create(ForumPost(thread_id=tid, alias=1, body=str(i), edited_at=now) for i in range(5))
+        with mock.patch.object(forum_views, 'MAX_POSTS', 3):
+            answer = self.as_bob.get(f'/api/forum/{tid}/?after=999999999&since=2000-01-01T00:00:00Z').json()
+        self.assertEqual(len(answer['edited']), 3)
 
     def test_likes(self):
         tid = self.thread().json()['id']

@@ -468,6 +468,7 @@ export const sk = {
       cooldown: 'Počkaj, kým od tvojej poslednej správy uplynie 5 minút.',
       links: 'Odkazy môžu posielať len prihlásení hráči.',
       busy: 'Na fóre je teraz priveľa správ. Skús to o chvíľu.',
+      limit: 'Priveľa úprav za hodinu. Skús to neskôr.',
       named: 'Pod menom môžu písať len schválení hráči.',
       failed: 'Správu sa nepodarilo odoslať. Skús to znova o chvíľu.',
     },

@@ -87,7 +87,7 @@ interface ForumQuote {
   body: string;
 }
 
-type ErrorKey = 'empty' | 'invalid' | 'cooldown' | 'links' | 'busy' | 'named' | 'failed';
+type ErrorKey = 'empty' | 'invalid' | 'cooldown' | 'links' | 'busy' | 'limit' | 'named' | 'failed';
 
 const API = '/api/forum/';
 /** the keys of the new thread's draft */
@@ -490,8 +490,8 @@ export class ForumPage {
         ];
       });
       this.thread.update((t) => (t ? { ...t, posts: t.posts - 1 } : t));
-    } catch {
-      this.error.set('failed');
+    } catch (err) {
+      this.error.set(err instanceof HttpErrorResponse && err.status === 429 ? 'limit' : 'failed');
     }
   }
 
@@ -502,8 +502,8 @@ export class ForumPage {
     try {
       await firstValueFrom(this.http.delete(`${API}${id}/`));
       void this.router.navigate([], { queryParams: {} });
-    } catch {
-      this.error.set('failed');
+    } catch (err) {
+      this.error.set(err instanceof HttpErrorResponse && err.status === 429 ? 'limit' : 'failed');
     }
   }
 
@@ -587,8 +587,9 @@ export class ForumPage {
       }
       this.editing.set(null);
     } catch (err) {
-      const detail = err instanceof HttpErrorResponse ? err.error?.detail : undefined;
-      this.error.set(detail === 'links' ? 'links' : 'failed');
+      const { status, error } = err instanceof HttpErrorResponse ? err : { status: 0, error: null };
+      const detail = error?.detail;
+      this.error.set(detail === 'links' || detail === 'named' ? detail : status === 429 ? 'limit' : 'failed');
     } finally {
       this.sending.set(false);
     }

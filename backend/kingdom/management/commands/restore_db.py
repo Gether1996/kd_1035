@@ -4,7 +4,7 @@ from django.conf import settings
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 
-from kingdom.backups import files_archive, pre_restore_copy, restore_backup, restore_files
+from kingdom.backups import files_archive, restore_backup, restore_files, safety_copy
 
 
 class Command(BaseCommand):
@@ -22,7 +22,9 @@ class Command(BaseCommand):
             archive = Path(settings.BACKUP_DIR) / archive
         if not archive.is_file():
             raise CommandError(f'{archive} does not exist')
-        safety = pre_restore_copy(Path(settings.BACKUP_DIR))
+        safety, broken = safety_copy(Path(settings.BACKUP_DIR))
+        if broken:
+            self.stderr.write(f'The current database cannot be read ({broken}), it is kept as it is')
         self.stdout.write(f'The current database was saved as {safety.name} first')
         restore_backup(archive)
         # the backup may predate migrations the running code needs (the same steps as import_snapshot)

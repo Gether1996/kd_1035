@@ -132,6 +132,11 @@
 }
 
 .slot__icon-btn {
+  &[aria-disabled='true'] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
   display: grid;
   place-items: center;
   width: 32px;

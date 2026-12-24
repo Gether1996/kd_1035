@@ -1271,10 +1271,11 @@ class BackupTests(TransactionTestCase):
         self.assertEqual(ahead.status, EventNotification.Status.PENDING)
 
     def test_a_restore_sends_no_private_message_again(self):
-        from accounts.models import Alarm, Player, SentReminder
+        from accounts.models import Alarm, MarchNotice, Player, SentReminder
 
         now = timezone.now()
-        player = Player.objects.create(user=User.objects.create_user('hrac'), login='hrac', username='hrac')
+        player = Player.objects.create(user=User.objects.create_user('hrac'), login='hrac', username='hrac', welcome_due=True)
+        notice = MarchNotice.objects.create(player=player, fingerprint='x')
         event = KingdomEvent.objects.create(name_sk='Ruiny', starts_at=now + timedelta(minutes=10), duration_minutes=60)
         due = Alarm.objects.create(player=player, target_at=now, remind_at=now - timedelta(minutes=2))
         ahead = Alarm.objects.create(player=player, target_at=now + timedelta(hours=2), remind_at=now + timedelta(hours=1))
@@ -1286,12 +1287,47 @@ class BackupTests(TransactionTestCase):
                 archive = backups.create_backup(folder, keep=2)
                 # after the backup: the alarm rang, the next reminder went out – also to a player the backup lacks
                 Alarm.objects.filter(pk=due.pk).update(sent_at=now)
+                Player.objects.filter(pk=player.pk).update(announced=True, welcome_due=False)
                 SentReminder.objects.create(**sent, offset=15)
                 newer = Player.objects.create(user=User.objects.create_user('novy'), login='novy', username='novy')
                 SentReminder.objects.create(**{**sent, 'player': newer}, offset=15)
                 backups.restore_backup(archive)
         self.assertEqual(sorted(SentReminder.objects.values_list('player_id', 'offset')), [(player.pk, 15), (player.pk, 60)])
         self.assertEqual(list(Alarm.objects.values_list('pk', flat=True)), [ahead.pk])
+        notice.refresh_from_db()
+        self.assertEqual(notice.state, MarchNotice.State.FAILED)
+        player.refresh_from_db()
+        self.assertEqual((player.announced, player.welcome_due), (True, False))
+
+    def test_restore_db_replaces_a_database_that_cannot_be_read(self):
+        from django.core.management import call_command
+
+        with tempfile.TemporaryDirectory() as tmp:
+            media = Path(tmp) / 'media'
+            with override_settings(MEDIA_ROOT=media, PRIVATE_MEDIA_ROOT=Path(tmp) / 'private'):
+                archive = backups.create_backup(Path(tmp) / 'backups', keep=2)
+                whole = gzip.decompress(archive.read_bytes())
+                # another file, and one cut off in the middle (its header still says SQLite)
+                for name, content in (('garbage', b'broken disk' * 500), ('cut', whole[: len(whole) // 2]), ('page', whole[:4096])):
+                    with self.subTest(name):
+                        folder = Path(tmp) / name
+                        folder.mkdir()
+                        live = folder / 'live.sqlite3'
+                        live.write_bytes(content)
+                        live.with_name('live.sqlite3-wal').write_bytes(b'latest')
+                        with (
+                            override_settings(BACKUP_DIR=folder),
+                            mock.patch.object(backups, '_db_name', return_value=str(live)),
+                            mock.patch('kingdom.management.commands.restore_db.call_command'),
+                        ):
+                            call_command('restore_db', str(archive), stdout=io.StringIO(), stderr=io.StringIO())
+                        (kept,) = folder.glob('pre-restore_*.sqlite3')
+                        self.assertEqual(kept.read_bytes(), content)
+                        self.assertEqual(kept.with_name(f'{kept.name}-wal').read_bytes(), b'latest')
+                        db = sqlite3.connect(live)
+                        self.assertEqual(db.execute('PRAGMA integrity_check').fetchone()[0], 'ok')
+                        self.assertEqual(db.execute("SELECT COUNT(*) FROM kingdom_alliance WHERE tag = 'CS35'").fetchone()[0], 1)
+                        db.close()
 
 
 class SnapshotTests(TransactionTestCase):

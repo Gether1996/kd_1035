@@ -176,6 +176,20 @@ class SignUpTests(LocalAuthTestCase):
         self.fresh_client()
         self.assertEqual(self.sign_up(name='Obsadený').status_code, 429)
 
+    def test_renaming_does_not_tell_who_has_an_account_either(self):
+        self.sign_up(name='Obsadený')
+        self.fresh_client()
+        self.sign_up(name='Nelly')
+        def rename(name):
+            return self.client.patch(
+                '/api/auth/me/', {'ingame_name': name}, content_type='application/json', HTTP_X_CSRFTOKEN=self.token
+            ).status_code
+
+        self.assertEqual([rename('Obsadený') for _ in range(20)], [400] * 20)
+        self.assertEqual(rename('Voľný'), 429)
+        # the rest of the profile is saved on, also with the name left as it is
+        self.assertEqual(rename('Nelly'), 200)
+
     def test_signed_in_player_cannot_sign_up_again(self):
         self.sign_up()
         self.assertEqual(self.sign_up(name='Druhý').json(), {'detail': 'signed_in'})

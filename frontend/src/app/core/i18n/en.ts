@@ -474,6 +474,7 @@ export const en: Dict = {
       cooldown: 'Wait until 5 minutes have passed since your last message.',
       links: 'Only signed-in players can post links.',
       busy: 'There are too many messages on the forum right now. Try again in a moment.',
+      limit: 'Too many edits within an hour. Try again later.',
       named: 'Only approved players can post under their name.',
       failed: 'Could not send the message. Try again in a moment.',
     },

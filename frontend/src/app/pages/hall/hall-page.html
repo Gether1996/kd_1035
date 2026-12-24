@@ -33,7 +33,11 @@
       } @placeholder {
         <div class="placeholder" aria-hidden="true"></div>
       } @error {
-        <p class="state">{{ h.error }}</p>
+        <!-- a deploy removed the editor's bundle while the tab was open: a fresh page has the new one -->
+        <div class="state">
+          <p>{{ h.error }}</p>
+          <button type="button" class="pill-btn pill-btn--quiet" (click)="update.reload()">{{ t().update.reload }}</button>
+        </div>
       }
     } @else if (failed()) {
       <p class="state">{{ h.error }}</p>

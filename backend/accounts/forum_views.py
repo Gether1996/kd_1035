@@ -29,7 +29,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.views.decorators.cache import never_cache
 from rest_framework import serializers
-from rest_framework.decorators import api_view, authentication_classes, permission_classes
+from rest_framework.decorators import api_view, authentication_classes, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
@@ -96,6 +96,22 @@ class LikeThrottle(SimpleRateThrottle):
 
     scope = 'forum_like'
     rate = '120/hour'
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {'scope': self.scope, 'ident': self.get_ident(request)}
+
+
+class EditThrottle(SimpleRateThrottle):
+    """Edited, renamed and deleted messages and threads per IP (in memory, per process) – the superadmin tidies up
+    without a limit; reading and new messages have their own"""
+
+    scope = 'forum_edit'
+    rate = '120/hour'
+
+    def allow_request(self, request, view):
+        if request.method not in ('PATCH', 'DELETE') or request.user.is_superuser:
+            return True
+        return super().allow_request(request, view)
 
     def get_cache_key(self, request, view):
         return self.cache_format % {'scope': self.scope, 'ident': self.get_ident(request)}
@@ -323,6 +339,7 @@ def threads(request):
 @api_view(['GET', 'POST', 'PATCH', 'DELETE'])
 @authentication_classes([Csrf])
 @permission_classes([AllowAny])
+@throttle_classes([EditThrottle])
 @writes_in_turn
 def thread(request, thread_id):
     """GET ?after=<message id>&since=<time>: the thread and its latest messages (with after only the newer ones, with
@@ -348,7 +365,7 @@ def thread(request, thread_id):
             if since and 2000 <= since.year <= 2100:
                 edited = item.posts.select_related('reply_to__signed_by', 'signed_by').filter(
                     pk__lte=int(after), edited_at__gte=since
-                )
+                ).order_by('-edited_at')[:MAX_POSTS]
         latest = list(posts.order_by('-created_at', '-pk')[:MAX_POSTS])[::-1]
         # every message of the window with its hearts: the open room refreshes the counts and drops the deleted ones
         # (those from `window` on that are missing here)
@@ -415,6 +432,7 @@ def thread(request, thread_id):
 @api_view(['PATCH', 'DELETE'])
 @authentication_classes([Csrf])
 @permission_classes([AllowAny])
+@throttle_classes([EditThrottle])
 @writes_in_turn
 def post(request, post_id):
     """PATCH {body}: a new text – its author only (Gether 25. 10. 2026: "edit nech majú autori povolený"); no pause,
@@ -425,6 +443,9 @@ def post(request, post_id):
     if request.method == 'PATCH':
         if item.pk not in mine.posts:
             return Response({'detail': 'forbidden'}, status=403)
+        # a new text under the name needs what a new signed message does (the approval may be gone since)
+        if item.signed_by_id and not signer(request, True):
+            return Response({'detail': 'named'}, status=403)
         serializer = PostSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)

@@ -43,17 +43,21 @@ describe('sculptures for skills', () => {
     expect(plan('legendary', skills('4111', '4211')).worst.upgrades).toBe(2);
   });
 
-  /** every order in which the game can hand out the upgrades */
-  function extremes(now: number[], target: number[]): [number, number] {
+  /** every order in which the game can hand out the upgrades (levels reached in another order are counted once: millions
+   * of orders took seconds, too long on a busy computer) */
+  function extremes(now: number[], target: number[], known = new Map<string, [number, number]>()): [number, number] {
+    const reached = known.get(now.join(''));
+    if (reached) return reached;
     if (now.every((level, i) => level >= target[i])) return [0, 0];
     let best = Infinity;
     let worst = 0;
     now.forEach((level, i) => {
       if (!level || level === 5) return;
-      const [b, w] = extremes(now.map((l, j) => (j === i ? l + 1 : l)), target);
+      const [b, w] = extremes(now.map((l, j) => (j === i ? l + 1 : l)), target, known);
       best = Math.min(best, b + 1);
       worst = Math.max(worst, w + 1);
     });
+    known.set(now.join(''), [best, worst]);
     return [best, worst];
   }
 

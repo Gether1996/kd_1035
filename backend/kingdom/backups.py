@@ -9,6 +9,7 @@ import gzip
 import shutil
 import sqlite3
 import tarfile
+from contextlib import suppress
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -41,8 +42,12 @@ def databases(folder: Path) -> list[Path]:
     return sorted(names, key=lambda path: path.name.split('_', 1)[1])
 
 
+def _db_name() -> str:
+    return str(settings.DATABASES['default']['NAME'])
+
+
 def _connect_db() -> sqlite3.Connection:
-    name = str(settings.DATABASES['default']['NAME'])
+    name = _db_name()
     # the test runner uses a shared in-memory database addressed by a file: URI
     return sqlite3.connect(name, uri=name.startswith('file:'))
 
@@ -113,6 +118,40 @@ def pre_restore_copy(folder: Path) -> Path:
     archive = _write_database(folder / f'{PRE_RESTORE}{prefix()}{_stamp()}.sqlite3.gz')
     _write_private(archive)
     return archive
+
+
+def safety_copy(folder: Path) -> tuple[Path, sqlite3.DatabaseError | None]:
+    """The live database before restore_db replaces it. One SQLite cannot read any more is no reason to refuse – that
+    is exactly when a backup is needed: then it is pre-restore_kd1035_<time>.sqlite3, the files as they are, and the
+    error. They are copied before SQLite opens them: it drops a -wal (the latest changes) next to a broken file."""
+    folder.mkdir(parents=True, exist_ok=True)
+    live = Path(_db_name())
+    raw = folder / f'{PRE_RESTORE}{prefix()}{_stamp()}.sqlite3'
+    copies = []
+    keep = False
+    try:
+        for rest in ('', '-wal'):
+            if (part := live.with_name(live.name + rest)).is_file():
+                copies.append(raw.with_name(raw.name + rest))
+                shutil.copyfile(part, copies[-1])
+                copies[-1].chmod(MODE)
+        try:
+            return pre_restore_copy(folder), None
+        except sqlite3.DatabaseError as exc:
+            if not _broken(exc):
+                raise
+            keep = True
+            _write_private(raw.with_name(f'{raw.name}.gz'))
+            return raw, exc
+    finally:
+        if not keep:
+            for copy in copies:
+                copy.unlink(missing_ok=True)
+
+
+def _broken(exc: sqlite3.DatabaseError) -> bool:
+    """The file itself is damaged – not a lock or a full disk (the low byte: SQLite has finer kinds of "corrupt")"""
+    return getattr(exc, 'sqlite_errorcode', 0) & 0xFF in (sqlite3.SQLITE_NOTADB, sqlite3.SQLITE_CORRUPT)
 
 
 def _write_private(archive: Path) -> None:
@@ -187,7 +226,8 @@ def prune(folder: Path, keep: int) -> None:
     copies = [*folder.glob(f'{PRE_RESTORE}*.sqlite3.gz'), *folder.glob(f'{PRE_RESTORE}*_private.tar.gz')]
     # ... and so does an unpacked database: by hand, or left by a backup killed before v1.77.5
     for start in {prefix(), f'{site.HOME}_', PRE_RESTORE}:
-        copies += [*folder.glob(f'{start}*.sqlite3'), *folder.glob(f'{start}*.sqlite3-journal')]
+        for end in ('.sqlite3', '.sqlite3-journal', '.sqlite3-wal'):
+            copies += folder.glob(f'{start}*{end}')
     for copy in copies:
         if datetime.fromtimestamp(copy.stat().st_mtime, tz=timezone.get_current_timezone()) < oldest:
             copy.unlink()
@@ -259,34 +299,61 @@ def _give_up_due_messages(path: Path) -> None:
 
 def _keep_sent_reminders(path: Path) -> None:
     """The same for the bot's private messages: the log of reminders sent since the backup comes along from the live
-    database, and an alarm of the backup whose time has come goes (its player got it). Else the running worker would
-    send them once more. Nothing to bring along (a damaged live database, an old schema) – the restore goes on."""
-    from accounts.models import Alarm, SentReminder
+    database, an alarm of the backup whose time has come goes (its player got it), a notice about marches still in the
+    queue is given up (the superadmin can queue it again) and who was told about a new player or an approval stays told.
+    Else the running worker would send them once more. Nothing to bring along (a damaged live database, an old schema) –
+    the restore goes on."""
+    from accounts.models import Alarm, MarchNotice, Player, SentReminder
+    from accounts.notices import texts
 
-    log = SentReminder._meta.db_table
-    columns = [f.column for f in SentReminder._meta.concrete_fields if not f.primary_key]
-    names = ', '.join(columns)
     now = timezone.now().astimezone(UTC).strftime('%Y-%m-%d %H:%M:%S')
+    given_up = texts(site.default_lang())['stuck']
     live = _connect_db()
     db = sqlite3.connect(path)
+    # each on its own: one unreadable table of a damaged database does not cost the others
+    readable = lambda: suppress(sqlite3.DatabaseError)  # noqa: E731
     try:
-        with db:
+        with readable(), db:
             db.execute(f'DELETE FROM {Alarm._meta.db_table} WHERE sent_at IS NULL AND remind_at <= ?', (now,))
-        rows = live.execute(f'SELECT {names} FROM {log}').fetchall()
-        # only of players and events the backup knows; what it has already stays (one row per reminder)
-        players = {pk for (pk,) in db.execute(f'SELECT id FROM {SentReminder.player.field.related_model._meta.db_table}')}
-        events = {pk for (pk,) in db.execute(f'SELECT id FROM {SentReminder.event.field.related_model._meta.db_table}')}
-        player, event = columns.index('player_id'), columns.index('event_id')
-        with db:
-            db.executemany(
-                f'INSERT OR IGNORE INTO {log} ({names}) VALUES ({", ".join("?" * len(columns))})',
-                [row for row in rows if row[player] in players and row[event] in events],
+        with readable(), db:
+            db.execute(
+                f'UPDATE {MarchNotice._meta.db_table} SET state = ?, error = ? WHERE state = ?',
+                (MarchNotice.State.FAILED, given_up, MarchNotice.State.PENDING),
             )
-    except sqlite3.DatabaseError:
-        pass
+        table = Player._meta.db_table
+        for column, told in (('announced', 1), ('welcome_due', 0)):
+            with readable(), db:
+                done = live.execute(f'SELECT id FROM {table} WHERE {column} = {told}').fetchall()
+                db.executemany(f'UPDATE {table} SET {column} = {told} WHERE id = ?', done)
+        with readable(), db:
+            _merge_sent_log(live, db, SentReminder)
     finally:
         db.close()
         live.close()
+
+
+def _merge_sent_log(live: sqlite3.Connection, db: sqlite3.Connection, model) -> None:
+    """The live log of sent reminders into the backup's: only of players and events the backup knows; what it has
+    already stays (one row per reminder)."""
+    log = model._meta.db_table
+    columns = [f.column for f in model._meta.concrete_fields if not f.primary_key]
+    names = ', '.join(columns)
+    rows = live.execute(f'SELECT {names} FROM {log}').fetchall()
+    players = {pk for (pk,) in db.execute(f'SELECT id FROM {model.player.field.related_model._meta.db_table}')}
+    events = {pk for (pk,) in db.execute(f'SELECT id FROM {model.event.field.related_model._meta.db_table}')}
+    player, event = columns.index('player_id'), columns.index('event_id')
+    db.executemany(
+        f'INSERT OR IGNORE INTO {log} ({names}) VALUES ({", ".join("?" * len(columns))})',
+        [row for row in rows if row[player] in players and row[event] in events],
+    )
+
+
+def _copy_into_live(source: sqlite3.Connection) -> None:
+    target = _connect_db()
+    try:
+        source.backup(target)
+    finally:
+        target.close()
 
 
 def restore_database(path: Path, label: str = '') -> None:
@@ -296,10 +363,16 @@ def restore_database(path: Path, label: str = '') -> None:
         if source.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
             raise ValueError(f'{label or path.name} je poškodená')
         connection.close()
-        target = _connect_db()
         try:
-            source.backup(target)
-        finally:
-            target.close()
+            _copy_into_live(source)
+        except sqlite3.DatabaseError as exc:
+            if not _broken(exc):  # (the source passed its check: it is the live file)
+                raise
+            # the live file is no whole database any more (a broken disk): SQLite writes into an empty one, same owner
+            live = Path(_db_name())
+            for rest in ('-wal', '-shm', '-journal'):
+                live.with_name(live.name + rest).unlink(missing_ok=True)
+            live.write_bytes(b'')
+            _copy_into_live(source)
     finally:
         source.close()

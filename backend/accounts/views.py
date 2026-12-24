@@ -20,7 +20,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET
 from rest_framework.decorators import api_view, throttle_classes
-from rest_framework.exceptions import NotAuthenticated, PermissionDenied, ValidationError
+from rest_framework.exceptions import NotAuthenticated, PermissionDenied, Throttled, ValidationError
 from rest_framework.response import Response
 from rest_framework.permissions import SAFE_METHODS
 from rest_framework.throttling import SimpleRateThrottle, UserRateThrottle
@@ -275,6 +275,14 @@ class ProfileThrottle(UserRateThrottle):
         return request.method in SAFE_METHODS or super().allow_request(request, view)
 
 
+class RenameThrottle(UserRateThrottle):
+    """Names a player without Discord tries to take (the answer says whether another player has it) – like the names
+    at the sign-up, not for guessing who has an account."""
+
+    scope = 'rename'
+    rate = '20/hour'
+
+
 @never_cache
 @ensure_csrf_cookie
 @api_view(['GET', 'PATCH', 'DELETE'])
@@ -364,6 +372,11 @@ def update_profile(request):
     if not player:
         # anonymous, or an admin signed in with a password (no Discord profile)
         raise PermissionDenied() if request.user.is_authenticated else NotAuthenticated()
+    name = request.data.get('ingame_name') if isinstance(request.data, dict) else None
+    if player.local and name is not None and local_auth.login_key(name) != player.login:
+        throttle = RenameThrottle()
+        if not throttle.allow_request(request, None):
+            raise Throttled(throttle.wait())
     # the request: the author of the power change in the history of the evaluation
     profile = ProfileSerializer(player, data=request.data, partial=True, context={'request': request})
     profile.is_valid(raise_exception=True)
@@ -389,6 +402,7 @@ def delete_account(request):
 
 @never_cache
 @api_view(['POST'])
+@throttle_classes([ProfileThrottle])
 def accept_terms(request):
     """The player agrees to the current terms of use: the version and the time are saved (the privacy page says so)."""
     player = player_of(request.user)

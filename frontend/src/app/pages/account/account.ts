@@ -39,7 +39,7 @@ import { LocalLogin, PasswordForm } from './local-login';
  * Not indexed, not in the sitemap.
  */
 /** what the profile's save says: saved, or why not */
-type ProfileState = 'saved' | 'failed' | 'name' | 'required' | 'taken' | 'powerInvalid' | 'powerLocked' | 'invalid';
+type ProfileState = 'saved' | 'failed' | 'name' | 'required' | 'taken' | 'powerInvalid' | 'powerLocked' | 'invalid' | 'throttled';
 
 /** what was typed into the profile but not saved when the language was switched – the page in the other language is a new
  * component */
@@ -285,7 +285,7 @@ export class Account {
     if (state === 'powerInvalid') return a.power.invalid;
     if (state === 'powerLocked') return a.stats.powerLocked;
     if (state === 'invalid') return a.stats.invalid;
-    if (state === 'name') return a.local.errors.name;
+    if (state === 'name' || state === 'throttled') return a.local.errors[state];
     return a.ingame[state];
   }
 
@@ -377,7 +377,10 @@ export class Account {
         this.compare(name, power, vip, kp, acclaim);
         this.auth.checkSession();
       }
-      this.profileState.set(taken ? 'taken' : refused === 'name' ? 'name' : locked ? 'powerLocked' : 'failed');
+      const throttled = error instanceof HttpErrorResponse && error.status === 429;
+      this.profileState.set(
+        taken ? 'taken' : refused === 'name' ? 'name' : locked ? 'powerLocked' : throttled ? 'throttled' : 'failed',
+      );
     } finally {
       this.saving.set(false);
     }
