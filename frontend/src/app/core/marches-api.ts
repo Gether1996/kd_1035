@@ -55,7 +55,7 @@ export interface OwnMarches {
   counting?: MarchCounting;
 }
 
-/** The player's marches on /ucet (backend accounts/march_views.py); browser only, session + CSRF. */
+/** The player's marches on /account (backend accounts/march_views.py); browser only, session + CSRF. */
 @Injectable({ providedIn: 'root' })
 export class MarchesApi {
   private readonly http = inject(HttpClient);
@@ -68,7 +68,7 @@ export class MarchesApi {
     return firstValueFrom(request).finally(() => this.writes++);
   }
 
-  /** must run in an injection context; `when` false = nothing is asked (/ucet before the player is known) */
+  /** must run in an injection context; `when` false = nothing is asked (/account before the player is known) */
   list(when: () => boolean = () => true) {
     return httpResource<OwnMarches>(() => (this.isBrowser && when() ? '/api/me/marches/' : undefined));
   }
@@ -78,7 +78,7 @@ export class MarchesApi {
     return this.write(this.http.patch<{ public: boolean }>('/api/me/marches/', { public: value }));
   }
 
-  /** /marche: the public marches of every player (all of them for R4); must run in an injection context */
+  /** /marches: the public marches of every player (all of them for R4); must run in an injection context */
   players(when: () => boolean) {
     return httpResource<{ players: PlayerMarches[]; reviewer: boolean }>(() =>
       this.isBrowser && when() ? '/api/marches/' : undefined,

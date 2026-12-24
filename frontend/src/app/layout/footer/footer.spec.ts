@@ -41,10 +41,10 @@ describe('Footer', () => {
       a.textContent?.trim(),
     ]);
     expect(links).toEqual([
-      ['/podmienky', 'Podmienky používania'],
-      ['/ochrana-udajov', 'Ochrana údajov'],
+      ['/terms', 'Podmienky používania'],
+      ['/privacy', 'Ochrana údajov'],
       // what is new on the website (Slim 30. 10. 2026)
-      ['/novinky', 'Novinky'],
+      ['/news', 'Novinky'],
     ]);
   });
 
@@ -53,7 +53,7 @@ describe('Footer', () => {
     instance.news = false;
     try {
       const el = await render(() => undefined);
-      expect(el.querySelector('.footer__links a[href="/novinky"]')).toBeNull();
+      expect(el.querySelector('.footer__links a[href="/news"]')).toBeNull();
       expect(el.querySelectorAll('.footer__links a').length).toBe(2);
     } finally {
       instance.news = true;

@@ -33,9 +33,9 @@ export interface InstanceConfig {
     title: Partial<Record<Lang, string>>;
     alt: Partial<Record<Lang, string>>;
   } | null;
-  /** the day the website started (YYYY-MM-DD): /novinky shows what came later; '' = everything (KD 1035) */
+  /** the day the website started (YYYY-MM-DD): /news shows what came later; '' = everything (KD 1035) */
   launched: string;
-  /** /novinky has something to show – the footer and the search link to it */
+  /** /news has something to show – the footer and the search link to it */
   news: boolean;
 }
 

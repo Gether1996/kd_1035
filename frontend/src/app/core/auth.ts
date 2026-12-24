@@ -11,13 +11,13 @@ export interface Player {
   local?: boolean;
   name: string;
   avatar_url: string;
-  /** typed by the player on /ucet, '' until then */
+  /** typed by the player on /account, '' until then */
   ingame_name: string;
-  /** SK/CZ picked on /ucet: the website opens in it, the bot writes in it (Gether 17. 10. 2026) */
+  /** SK/CZ picked on /account: the website opens in it, the bot writes in it (Gether 17. 10. 2026) */
   lang?: Lang;
-  /** the current power in millions – the one of the KvK evaluation, typed on /ucet or by the superadmin; null = none */
+  /** the current power in millions – the one of the KvK evaluation, typed on /account or by the superadmin; null = none */
   power?: number | null;
-  /** the account overview (Gether 10. 11. 2026): written down on /ucet, null = not; missing in an older response */
+  /** the account overview (Gether 10. 11. 2026): written down on /account, null = not; missing in an older response */
   vip?: number | null;
   kill_points?: number | null;
   /** the best KvK acclaim the player ever reached (Gether 11. 11. 2026, in place of the deads) */
@@ -31,15 +31,15 @@ export interface Player {
   is_staff: boolean;
   /** manages events (the admin, and in the calendar) */
   is_superuser: boolean;
-  /** /vyhodnocovanie: the superadmin, and the players the superadmin lets in (Gether 13. and 14. 10. 2026) – the
+  /** /evaluation: the superadmin, and the players the superadmin lets in (Gether 13. and 14. 10. 2026) – the
    * estimate with the variables, or only the published required acclaim (true with the first one too) */
   evaluation_settings?: boolean;
   /** the superadmin stopped the players' own power changes (Gether 18. 11. 2026) */
   power_locked?: boolean;
-  /** /priestupky – yellow cards (Gether 18. 11. 2026) */
+  /** /violations – yellow cards (Gether 18. 11. 2026) */
   violations?: boolean;
   evaluation_overview?: boolean;
-  /** R4 (and the superadmin): every sign-up and march, and "Top 5 equip" of /vyhodnocovanie (Gether 19. 10. 2026) */
+  /** R4 (and the superadmin): every sign-up and march, and "Top 5 equip" of /evaluation (Gether 19. 10. 2026) */
   reviewer?: boolean;
   /** a KvK sign-up without the survey of its form (from before 20. 10. 2026) – the header reminds the player */
   kvk_survey_missing?: boolean;
@@ -75,7 +75,7 @@ export interface LocalAuthError {
 /** VIP levels go 1–19, the top one is SVIP – kept as 20 (Gether 12. 11. 2026) */
 export const SVIP = 20;
 
-/** The fields of the profile on /ucet: the in-game name, the power (M), VIP, kill points, the highest acclaim */
+/** The fields of the profile on /account: the in-game name, the power (M), VIP, kill points, the highest acclaim */
 export interface ProfileFields {
   ingame_name?: string;
   power?: number | null;
@@ -126,7 +126,7 @@ export class Auth {
   });
   /** the red "!" in the header: something of the profile is missing, or the superadmin should check the admin */
   readonly needsAttention = computed(() => this.needsName() || this.needsPower() || this.needsSurvey() || this.needsOps());
-  /** opens /vyhodnocovanie – the account menu item and the links to it (/marche) show exactly then */
+  /** opens /evaluation – the account menu item and the links to it (/marches) show exactly then */
   readonly canEvaluate = computed(() => {
     const user = this.user();
     return !!user && (!!user.evaluation_settings || !!user.evaluation_overview || !!user.reviewer || user.is_superuser);
@@ -190,7 +190,7 @@ export class Auth {
     return '/api/auth/discord/login/?link=1&next=' + encodeURIComponent(next);
   }
 
-  /** The page with every way to sign in (/ucet), coming back to `next` – the header, KvK and marches link there. */
+  /** The page with every way to sign in (/account), coming back to `next` – the header, KvK and marches link there. */
   accountLink(next = this.i18n.switchPath(this.i18n.lang())): { path: string; query: { next?: string } } {
     const path = this.i18n.path('account');
     return { path, query: next === path ? {} : { next } };
@@ -285,7 +285,7 @@ export class Auth {
   }
 
   /** The player's current power in millions (null clears it) – the KvK evaluation counts with it. */
-  /** The profile from /ucet in one save – only the fields that changed (null clears a number). */
+  /** The profile from /account in one save – only the fields that changed (null clears a number). */
   async saveProfile(fields: ProfileFields): Promise<void> {
     this.me.set(await firstValueFrom(this.http.patch<Me>('/api/auth/me/', fields)));
   }

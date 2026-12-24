@@ -10,9 +10,10 @@ import { Reveal } from '../../shared/reveal';
 import { fold } from '../../shared/search';
 import { typedEarly } from '../../shared/typed-early';
 import { TOOL_TEXTS } from '../tools/texts';
+import { toolsOpen } from '../tools/tool-gate';
 
 /**
- * /navody – every published guide on one page, grouped by category. Above them a search (titles in every
+ * /guides – every published guide on one page, grouped by category. Above them a search (titles in every
  * language and the intro, without diacritics, every word must match) and chips of the commander specialties that some guide has;
  * while either is set, a flat list of the matches takes the place of the rest of the hub. Both live in the URL
  * (?q=, ?typ=garrison,cavalry) – a shared link and back/forward keep them.
@@ -36,6 +37,8 @@ export class GuideHub {
   protected readonly guides = inject(GuidesApi);
   protected readonly categories = GUIDE_CATEGORIES;
   protected readonly tools = computed(() => TOOL_TEXTS[this.i18n.lang()].items);
+  /** the buttons to the tools only for who may open them (approved players, Gether 24. 12. 2026) */
+  protected readonly toolsOpen = toolsOpen();
 
   /** categories with at least one guide, in the fixed order */
   protected readonly groups = computed(() =>

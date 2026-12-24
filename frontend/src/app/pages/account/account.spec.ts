@@ -50,7 +50,7 @@ describe('Account', () => {
   it('links the login card to the privacy page', async () => {
     const el = await render({ login_enabled: true, user: null });
     expect(el.querySelector('#account-login')).not.toBeNull();
-    expect(privacyLink(el)?.getAttribute('href')).toBe('/ochrana-udajov');
+    expect(privacyLink(el)?.getAttribute('href')).toBe('/privacy');
     expect(privacyLink(el)?.textContent).toContain('Čo o tebe ukladáme');
   });
 
@@ -91,12 +91,12 @@ describe('Account', () => {
       fixture.destroy();
     };
     try {
-      await signIn('cs', '/marche?tab=ucet');
-      expect(go).toHaveBeenCalledWith('/cz/marche?tab=ucet', { replaceUrl: false });
+      await signIn('cs', '/marches?tab=ucet');
+      expect(go).toHaveBeenCalledWith('/cz/marches?tab=ucet', { replaceUrl: false });
       await signIn('cs');
-      expect(go).toHaveBeenCalledWith('/cz/ucet', { replaceUrl: true });
-      await signIn('sk', '/marche');
-      expect(go).toHaveBeenCalledWith('/marche');
+      expect(go).toHaveBeenCalledWith('/cz/account', { replaceUrl: true });
+      await signIn('sk', '/marches');
+      expect(go).toHaveBeenCalledWith('/marches');
       await signIn('sk');
       expect(go).not.toHaveBeenCalled();
       expect(stay).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { login: null } }));
@@ -111,9 +111,9 @@ describe('Account', () => {
       user: { discord_id: '1', name: 'Nelly', avatar_url: '', ingame_name: '', approved: true, terms_accepted: true, is_staff: false, is_superuser: false },
     });
     expect(el.querySelector('#account-name')?.textContent).toContain('Nelly');
-    expect(privacyLink(el)?.getAttribute('href')).toBe('/ochrana-udajov');
+    expect(privacyLink(el)?.getAttribute('href')).toBe('/privacy');
     // the reminders have their own page
-    expect(el.querySelector('.shortcut')?.getAttribute('href')).toBe('/pripomienky');
+    expect(el.querySelector('.shortcut')?.getAttribute('href')).toBe('/reminders');
   });
 
   it('counts the own marches the evaluation does not like on the Moje marche shortcut', async () => {
@@ -158,7 +158,7 @@ describe('Account', () => {
     http.match(() => true).forEach((req) => req.flush('down', { status: 500, statusText: 'Server Error' }));
     await fixture.whenStable();
     const links = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.shortcut'), (a) => a.getAttribute('href'));
-    expect(links.some((href) => href?.startsWith('/marche'))).toBe(false);
+    expect(links.some((href) => href?.startsWith('/marches'))).toBe(false);
   });
 
   describe('the waiting status on the profile card', () => {
@@ -196,7 +196,7 @@ describe('Account', () => {
   it('asks for the in-game name first and then goes on to the page the player came for', async () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     const user = { discord_id: '1', name: 'Nelly', avatar_url: '', ingame_name: '', approved: true, terms_accepted: true, is_staff: false, is_superuser: false };
-    const el = await render({ login_enabled: true, user }, '/kalendar');
+    const el = await render({ login_enabled: true, user }, '/calendar');
     const input = el.querySelector<HTMLInputElement>('#ingame-name')!;
     expect(el.querySelector('.ingame__ask')?.textContent).toContain('Najprv si nastav meno v hre');
     expect(input.getAttribute('aria-required')).toBe('true');
@@ -213,7 +213,7 @@ describe('Account', () => {
     expect(req.request.body).toEqual({ ingame_name: 'Nelly' });
     req.flush({ login_enabled: true, user: { ...user, ingame_name: 'Nelly' } });
     await new Promise((resolve) => setTimeout(resolve));
-    expect(navigate).toHaveBeenCalledWith('/kalendar');
+    expect(navigate).toHaveBeenCalledWith('/calendar');
   });
 
   it('does not send an empty in-game name – it can be changed, not cleared', async () => {
@@ -316,7 +316,7 @@ describe('Account', () => {
 
   it('the language switched with the profile half filled in: nothing typed is lost, nor the way back', async () => {
     const user = { discord_id: '1', name: 'Nelly', avatar_url: '', ingame_name: '', approved: true, terms_accepted: true, is_staff: false, is_superuser: false };
-    const el = await render({ login_enabled: true, user }, '/marche');
+    const el = await render({ login_enabled: true, user }, '/marches');
     const go = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     const type = (id: string, value: string) => {
       const field = el.querySelector<HTMLInputElement>(id)!;
@@ -333,7 +333,7 @@ describe('Account', () => {
     await settle();
     expect(go).toHaveBeenCalledOnce();
     // back to the page the player came for, in Czech
-    expect(go.mock.calls[0][0]).toBe('/cz/ucet?next=%2Fcz%2Fmarche');
+    expect(go.mock.calls[0][0]).toBe('/cz/account?next=%2Fcz%2Fmarches');
 
     // the page in the other language is a new component
     const next = TestBed.createComponent(Account);
@@ -356,11 +356,11 @@ describe('Account', () => {
       field.dispatchEvent(new Event('input', { bubbles: true }));
     };
     const ask = vi.spyOn(window, 'confirm').mockReturnValue(false);
-    expect(page.canLeave('/marche')).toBe(true);
+    expect(page.canLeave('/marches')).toBe(true);
     type('#account-power', '101,5');
-    expect(page.canLeave('/marche')).toBe(false);
+    expect(page.canLeave('/marches')).toBe(false);
     expect(ask).toHaveBeenCalledOnce();
-    expect(page.canLeave('/cz/ucet')).toBe(true);
+    expect(page.canLeave('/cz/account')).toBe(true);
     expect(ask).toHaveBeenCalledOnce();
     // the page in the other language is a new component
     const czech = TestBed.createComponent(Account);
@@ -406,7 +406,7 @@ describe('Account', () => {
     await send(200, { login_enabled: true, user: { ...user, kill_points: 8_800_000_000 } });
     expect(el.querySelector<HTMLInputElement>('#account-vip')!.value).toBe('7');
     expect(el.querySelector('.profile-form__save')!.getAttribute('aria-disabled')).toBe('true');
-    expect(shownPage!.canLeave('/marche')).toBe(true);
+    expect(shownPage!.canLeave('/marches')).toBe(true);
 
     type('#ingame-name', 'N​');
     await send(400, { ingame_name: ['name'] });
@@ -433,11 +433,11 @@ describe('Account', () => {
 
   it('the guard: the same page and a clean one leave at once, another page asks the page', () => {
     const guard = (canLeave: boolean | null, to: string) =>
-      leaveAccount(canLeave === null ? (null as never) : ({ canLeave: () => canLeave } as unknown as Account), {} as never, { url: '/ucet?next=%2Fmarche' } as never, { url: to } as never);
-    expect(guard(false, '/marche')).toBe(false);
-    expect(guard(true, '/marche')).toBe(true);
-    expect(guard(false, '/ucet?login=error')).toBe(true);
-    expect(guard(null, '/marche')).toBe(true);
+      leaveAccount(canLeave === null ? (null as never) : ({ canLeave: () => canLeave } as unknown as Account), {} as never, { url: '/account?next=%2Fmarches' } as never, { url: to } as never);
+    expect(guard(false, '/marches')).toBe(false);
+    expect(guard(true, '/marches')).toBe(true);
+    expect(guard(false, '/account?login=error')).toBe(true);
+    expect(guard(null, '/marches')).toBe(true);
   });
 
   it('VIP 1–19, the top level SVIP is a switch saved as 20 (Gether 12. 11. 2026)', async () => {

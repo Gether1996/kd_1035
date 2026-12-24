@@ -229,7 +229,7 @@ describe('ReminderPicker', () => {
 
   it('shows a failed save in Czech, with the Czech name read by the switch', async () => {
     const { fixture, el } = await render({ name_cs: 'Ruiny CZ', offsets: [10] });
-    await TestBed.inject(Router).navigateByUrl('/cz/ucet');
+    await TestBed.inject(Router).navigateByUrl('/cz/account');
     await fixture.whenStable();
     expect(el.querySelector('.switch')?.getAttribute('aria-label')).toBe('Připomínat: Ruiny CZ');
     el.querySelector<HTMLInputElement>('.switch')!.click();

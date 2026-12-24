@@ -1,4 +1,4 @@
-"""The player's marches on /marche ("Prehľad marchov", Gether 11. and 12. 10. 2026): up to MAX_MARCHES, each with a
+"""The player's marches on /marches ("Prehľad marchov", Gether 11. and 12. 10. 2026): up to MAX_MARCHES, each with a
 type, the commander pair (army.py), the build clicked together (equipment, formation, inscriptions – guides/armory.py)
 and the armament bonuses typed in its editor; the inscription counts follow from the inscriptions. No screenshot since
 12. 10. 2026. The player edits them; the reviewers and the superuser see them next to the player's KvK sign-up.
@@ -164,7 +164,7 @@ class CanSeeMarches(BasePermission):
 @api_view(['GET'])
 @permission_classes([CanSeeMarches])
 def players_marches(request):
-    """/marche: the marches of every player who made them public – for R4 and the superuser of every player – with
+    """/marches: the marches of every player who made them public – for R4 and the superuser of every player – with
     the player's in-game name, Discord name, avatar and when a march changed last. Players without a march are left
     out. A player the superadmin has not approved yet sees none – not even their own (Gether 14. 10. 2026) – and the
     others – R4 and the superuser too – see only approved players' marches (Gether 20. 10. 2026: an un-approved

@@ -43,7 +43,7 @@ const QUERY: Record<Tab, string | null> = { settings: 'premenne', results: null,
 const TABS: Tab[] = ['settings', 'results', 'overview', 'equipment'];
 
 /**
- * /vyhodnocovanie – the KvK evaluation of the superadmin (Gether 13. 10. 2026: the spreadsheet "KVK Requirements" on
+ * /evaluation – the KvK evaluation of the superadmin (Gether 13. 10. 2026: the spreadsheet "KVK Requirements" on
  * the web, better). "Premenné" edits the variables, "Odhad acclaimu" shows what each player should reach from the
  * marches they clicked together; a changed variable counts in the table at once, "Uložiť" keeps it. Power is optional
  * (not asked from the players yet): when the superadmin writes it down, the marches it asks for and the excess count.
@@ -54,7 +54,7 @@ const TABS: Tab[] = ['settings', 'results', 'overview', 'equipment'];
  * not indexed, not in the sitemap.
  * Unsaved Premenné are not lost by leaving (14. 10. 2026): a link or back asks first (leave-guard.ts), closing or
  * reloading the tab gets the browser's own question – so does the full page load of a newer build (core/site-update.ts).
- * ?hrac=<id> (the "Vyhodnocovanie" link of a player on /marche, 14. 10. 2026) opens that player's row of the table, or
+ * ?hrac=<id> (the "Vyhodnocovanie" link of a player on /marches, 14. 10. 2026) opens that player's row of the table, or
  * highlights it in the overview, and scrolls to it once after the load.
  * "Top 5 equip" (Gether 19. 10. 2026) is R4's (Player.kvk_reviewer, and the superadmin's): the best equipment and
  * formation of each player per troop type – a tab of its own next to whatever else the reader may see.
@@ -185,7 +185,7 @@ export class EvaluationPage {
   protected readonly texts = computed(() => EVAL_TEXTS[this.i18n.lang()]);
 
   protected readonly superuser = computed(() => !!this.auth.user()?.is_superuser);
-  /** the superadmin and the players let in with the switches in Hráči on /ucet (Gether 13. and 14. 10. 2026): the
+  /** the superadmin and the players let in with the switches in Hráči on /account (Gether 13. and 14. 10. 2026): the
    * estimate with the variables (all three tabs), or only the published required acclaim */
   protected readonly canEdit = computed(() => this.superuser() || !!this.auth.user()?.evaluation_settings);
   private readonly canOverview = computed(() => this.canEdit() || !!this.auth.user()?.evaluation_overview);

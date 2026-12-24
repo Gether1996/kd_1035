@@ -113,9 +113,9 @@ export const sk = {
     reminders: 'Pripomienky eventov',
     marches: 'Marche',
     kvk: 'KvK rally / garrison',
-    // the superadmin only (/vyhodnocovanie)
+    // the superadmin only (/evaluation)
     evaluation: 'Vyhodnocovanie',
-    // the superadmin's list of players (/hraci, Gether 20. 10. 2026)
+    // the superadmin's list of players (/players, Gether 20. 10. 2026)
     design: 'Dizajn webu',
     players: 'Hráči',
     violations: 'Priestupky',
@@ -258,7 +258,7 @@ export const sk = {
     back: 'Späť na zoznam',
     notFound: 'Tento návod neexistuje alebo už nie je zverejnený.',
     error: 'Návody sa nepodarilo načítať. Skús to znova o chvíľu.',
-    // search and specialty filter on /navody (guide-hub.ts)
+    // search and specialty filter on /guides (guide-hub.ts)
     search: {
       label: 'Hľadať v návodoch',
       placeholder: 'Hľadať návod – napr. garrison, MGE, Ark',
@@ -407,7 +407,7 @@ export const sk = {
     queued: 'Zaradené: {n}. Bot ich pošle v najbližších minútach.',
     failed: 'Nepodarilo sa odoslať. Skús to znova.',
   },
-  // the commander filter of /marche and the KvK sign-ups (shared/commander-filter.ts)
+  // the commander filter of /marches and the KvK sign-ups (shared/commander-filter.ts)
   marchFilters: { commander: 'Commander', any: 'Všetci commanderi' },
   // the anonymous forum on /forum (Gether 25. 10. 2026)
   forum: {
@@ -472,7 +472,7 @@ export const sk = {
       failed: 'Správu sa nepodarilo odoslať. Skús to znova o chvíľu.',
     },
   },
-  // the Hall of Fame on /sien-slavy (Gether 28. 10. 2026)
+  // the Hall of Fame on /hall-of-fame (Gether 28. 10. 2026)
   hall: {
     title: 'Sieň slávy',
     teaser: {
@@ -503,7 +503,7 @@ export const sk = {
       lead: 'Vyber hráča z webu alebo napíš meno. Prázdne miesto sa v sieni neukáže.',
       clowns: ['Klaun vľavo', 'Klaun vpravo'],
       graves: ['Náhrobok vľavo', 'Náhrobok v strede', 'Náhrobok vpravo'],
-      // the best equipment: the winners of Top 5 equip (/vyhodnocovanie), shown before they are saved
+      // the best equipment: the winners of Top 5 equip (/evaluation), shown before they are saved
       equipment: {
         load: 'Načítať z Top 5 equip',
         loading: 'Načítavam…',
@@ -644,7 +644,7 @@ export const sk = {
     kindFilter: 'Typ marchu',
     allKinds: 'Všetky typy',
     updated: 'upravené {date}',
-    // ?hrac= – one player, from a row of /vyhodnocovanie; a player the visitor does not see is never named
+    // ?hrac= – one player, from a row of /evaluation; a player the visitor does not see is never named
     player: {
       label: 'Hráč: {name}',
       clear: 'zobraziť všetkých hráčov',
@@ -658,10 +658,10 @@ export const sk = {
     title: 'Moje marche',
     pending: {
       title: 'Čakáš na schválenie',
-      text: 'Superadmin ťa ešte neschválil. Keď ťa schváli, pridáš marche aj prihlášku na KvK a uvidíš marche ostatných. Po schválení ti napíše bot na Discorde, ak máš povolené súkromné správy.',
+      text: 'Superadmin ťa ešte neschválil. Keď ťa schváli, pridáš marche aj prihlášku na KvK, uvidíš marche ostatných a otvoria sa ti nástroje. Po schválení ti napíše bot na Discorde, ak máš povolené súkromné správy.',
       // without Discord no bot writes (Gether 17. 10. 2026)
       textLocal:
-        'Superadmin ťa ešte neschválil. Keď ťa schváli, pridáš marche aj prihlášku na KvK – táto stránka sa otvorí sama, keď sa na ňu vrátiš.',
+        'Superadmin ťa ešte neschválil. Keď ťa schváli, pridáš marche aj prihlášku na KvK a otvoria sa ti nástroje – táto stránka sa otvorí sama, keď sa na ňu vrátiš.',
     },
     loadError: 'Marche sa nepodarilo načítať.',
     march: '{n}. march',
@@ -762,7 +762,7 @@ export const sk = {
       r4: 'Len R4',
       all: 'Všetci hráči',
     },
-    // the build clicked together on /marche (core/armory.ts; Gether 12. 10. 2026); game terms stay English
+    // the build clicked together on /marches (core/armory.ts; Gether 12. 10. 2026); game terms stay English
     build: {
       // the bonuses in % and set bonuses of a march card (Gether 13. 10. 2026)
       detail: 'Detail',
@@ -1321,7 +1321,7 @@ export const sk = {
       saved: 'Uložené.',
       failed: 'Nepodarilo sa uložiť. Skús to znova.',
     },
-    // the game's numbers for the account overview on /marche (Gether 10. 11. 2026)
+    // the game's numbers for the account overview on /marches (Gether 10. 11. 2026)
     stats: {
       title: 'Údaje z hry',
       hint: 'Power vidí vedenie a po zverejnení požadovaného acclaimu všetci schválení hráči. Ostatné čísla len ty.',
@@ -1398,7 +1398,7 @@ export const sk = {
       current: 'Súčasné heslo',
       save: 'Uložiť heslo',
       changed: 'Heslo je zmenené.',
-      // under the Discord button on /kvk and /marche
+      // under the Discord button on /kvk and /marches
       other: 'Prihlásiť bez Discordu',
       // the same account linked to Discord
       link: 'Prepojiť s Discordom',

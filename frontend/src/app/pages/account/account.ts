@@ -32,8 +32,8 @@ import { powerMillions } from '../../shared/power';
 import { LocalLogin, PasswordForm } from './local-login';
 
 /**
- * /ucet – the player's own account: sign in with Discord or without it (local-login.ts), in-game name, current power,
- * the password without Discord, sign out, delete; a link to the event reminders (/pripomienky).
+ * /account – the player's own account: sign in with Discord or without it (local-login.ts), in-game name, current power,
+ * the password without Discord, sign out, delete; a link to the event reminders (/reminders).
  * Not indexed, not in the sitemap.
  */
 /** what the profile's save says: saved, or why not */
@@ -126,7 +126,7 @@ export class Account {
         this.checkChanges(...fields);
       });
     });
-    // the Hráči list was /ucet#hraci until 20. 10. 2026 (older Discord messages link there): on to its own page
+    // the Hráči list was /account#hraci until 20. 10. 2026 (older Discord messages link there): on to its own page
     const fragment = inject(ActivatedRoute).snapshot.fragment;
     effect(() => {
       if (fragment === 'hraci' && this.auth.user()?.is_superuser) {

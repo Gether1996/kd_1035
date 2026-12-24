@@ -2,6 +2,9 @@
 
 <app-page-header [compact]="true" [crumbs]="crumbs()" [title]="t.title" [intro]="t.intro" />
 
+@if (!open()) {
+  <div class="container content"><app-tool-gate /></div>
+} @else {
 <ng-template #box let-field="field">
   <input
     #input
@@ -149,3 +152,4 @@
     </section>
   </div>
 </div>
+}

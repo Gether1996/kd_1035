@@ -1,7 +1,7 @@
 @use 'mixins' as m;
 
 html[data-design='moonlit'],
-[data-design='moonlit'] { // the second one: its card on /dizajn
+[data-design='moonlit'] { // the second one: its card on /design
   --bg-rgb: 13, 12, 26;
   --ink-rgb: 7, 6, 16;
   --panel-rgb: 42, 37, 80;

@@ -1,5 +1,5 @@
 /**
- * The texts of the city skin comparator (/nastroje/skiny, Gether 23. 12. 2026) – with the page, not in sk.ts/cs.ts/en.ts, so the
+ * The texts of the city skin comparator (/tools/skins, Gether 23. 12. 2026) – with the page, not in sk.ts/cs.ts/en.ts, so the
  * initial bundle does not carry them (like the glossary).
  */
 const sk = {

@@ -3,7 +3,7 @@ import { EQUIPMENT_KINDS, EquipmentData, EquipmentPlayer, equipmentRanking } fro
 import { normalizeSettings } from '../evaluation/settings';
 
 /**
- * "Načítať z Top 5 equip" of the hall's editor (3. 11. 2026): the player Top 5 equip of /vyhodnocovanie shows first
+ * "Načítať z Top 5 equip" of the hall's editor (3. 11. 2026): the player Top 5 equip of /evaluation shows first
  * for infantry, cavalry and archers – the same scoring, the same data (/api/evaluation/equipment/) – in the order of
  * the places of the best equipment; null = nobody has scored with that troop type, the place stays empty.
  */

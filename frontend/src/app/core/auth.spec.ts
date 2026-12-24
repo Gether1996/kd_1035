@@ -105,9 +105,9 @@ describe('Auth', () => {
   });
 
   it('login URL returns to the current page in the current language', async () => {
-    await TestBed.inject(Router).navigateByUrl('/cz/navody/vybava?x=1#top');
-    expect(auth.loginUrl()).toBe('/api/auth/discord/login/?next=%2Fcz%2Fnavody%2Fvybava');
-    expect(auth.loginUrl('/ucet')).toBe('/api/auth/discord/login/?next=%2Fucet');
+    await TestBed.inject(Router).navigateByUrl('/cz/guides/equipment?x=1#top');
+    expect(auth.loginUrl()).toBe('/api/auth/discord/login/?next=%2Fcz%2Fguides%2Fequipment');
+    expect(auth.loginUrl('/account')).toBe('/api/auth/discord/login/?next=%2Faccount');
   });
 
   it('logout and delete call the API and reload the player', async () => {

@@ -178,7 +178,7 @@ export class EventEditor {
   protected readonly duration = computed(() =>
     durationMinutes(this.durDays(), this.durHours(), this.durMinutes()),
   );
-  /** the usual times and any other the event has (typed in on /pripomienky → Kanál or in the admin) */
+  /** the usual times and any other the event has (typed in on /reminders → Kanál or in the admin) */
   protected readonly reminderChoices = computed(() =>
     [...new Set([...this.data().reminder_choices, ...(this.event()?.reminders ?? [])])].sort(
       (a, b) => leadOrder(b) - leadOrder(a),
@@ -321,7 +321,7 @@ export class EventEditor {
   }
 
   /** Only what was changed here: the rest may have been changed elsewhere since the calendar was loaded (the channel on
-   * /pripomienky, a new date) and must not go back. */
+   * /reminders, a new date) and must not go back. */
   private changes(event: ManagedEvent, fields: Partial<EventFields>): Partial<EventFields> {
     const when = this.when();
     const moved = this.date() !== when.date || this.time() !== when.time || this.basis() !== event.time_basis;

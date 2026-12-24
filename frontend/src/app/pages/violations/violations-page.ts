@@ -10,9 +10,9 @@ import { Violations } from './violations';
 import { ViolationsBoard } from './violations-board';
 
 /**
- * /priestupky – strikes for rule violations (Gether 18. 11. 2026). Two tabs: Prehľad for every approved player (the
+ * /violations – strikes for rule violations (Gether 18. 11. 2026). Two tabs: Prehľad for every approved player (the
  * description and who has a strike until when) and Správa (?tab=sprava) for the superadmin and the players with the
- * switch "Priestupky" on /hraci – the violations and the rules. A prerendered shell, not indexed, not in the sitemap;
+ * switch "Priestupky" on /players – the violations and the rules. A prerendered shell, not indexed, not in the sitemap;
  * the API refuses everyone else.
  */
 @Component({

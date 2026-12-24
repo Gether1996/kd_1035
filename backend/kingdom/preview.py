@@ -1,7 +1,7 @@
 """Open Graph page of one calendar event for link-preview bots (Discord, Facebook…), which do not run JavaScript.
 
 The calendar page is prerendered with its generic meta only. nginx sends known preview bots asking for
-/[<lang>/]kalendar?event=<id>[&on=<day>] here (frontend/nginx/default.conf.template), so a link posted on Discord reads
+/[<lang>/]calendar?event=<id>[&on=<day>] here (frontend/nginx/default.conf.template), so a link posted on Discord reads
 "Ark of Osiris · 14.–18. 10. 2026" instead of the calendar's own card. Same pattern as guides.views.link_preview.
 """
 
@@ -76,7 +76,7 @@ def run_title(event: KingdomEvent, name: str, begin: datetime, lang: str = 'sk')
 
 @require_GET
 def event_preview(request, segment=None):
-    """GET /api/link-preview/[<lang>/]kalendar?event=<id>[&on=YYYY-MM-DD] – what a calendar link to one event shows.
+    """GET /api/link-preview/[<lang>/]calendar?event=<id>[&on=YYYY-MM-DD] – what a calendar link to one event shows.
 
     `on` (a day in Europe/Bratislava) picks the run like the .ics download (events.run_on()). Without it, or when the
     event has no run that day (an irregular event moved to a new date), the card shows the event's next or running
@@ -84,11 +84,11 @@ def event_preview(request, segment=None):
     without a run says that the next date will be announced. An unknown, hidden or inactive event and a malformed id or day are a 404 with the
     calendar's generic meta – the name of a hidden event never leaks.
     """
-    lang, rest = site.split_path(f'{segment}/kalendar' if segment else 'kalendar')
-    if rest != 'kalendar':  # a prefix of no language of this website
+    lang, rest = site.split_path(f'{segment}/calendar' if segment else 'calendar')
+    if rest != 'calendar':  # a prefix of no language of this website
         raise Http404
     origin = site_origin(request)
-    calendar_url = f'{origin}{site.prefix(lang)}/kalendar'
+    calendar_url = f'{origin}{site.prefix(lang)}/calendar'
     raw_id, raw_day = request.GET.get('event', ''), request.GET.get('on')
     try:
         if not EVENT_ID.fullmatch(raw_id):

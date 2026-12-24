@@ -14,7 +14,7 @@ export interface LangInfo {
   og: string;
   /** label of the language switch */
   label: string;
-  /** the language's name in itself (the picker on /ucet) */
+  /** the language's name in itself (the picker on /account) */
   name: string;
 }
 

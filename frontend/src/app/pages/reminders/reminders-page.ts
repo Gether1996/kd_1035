@@ -8,7 +8,7 @@ import { PageHeader } from '../../shared/page-header';
 import { Reminders } from './reminders';
 
 /**
- * /pripomienky – the player's event reminders, sent as a Discord message by the bot (the bell in the header).
+ * /reminders – the player's event reminders, sent as a Discord message by the bot (the bell in the header).
  * A prerendered shell: who is signed in is known only in the browser. Not indexed, not in the sitemap.
  * The superadmin has a second tab (?tab=kanal, Gether 29. 10. 2026): the messages in the kingdom's Discord channel.
  */

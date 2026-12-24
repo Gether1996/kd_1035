@@ -1,4 +1,4 @@
-// The designs of the website (docs/dizajny.md): the superadmin picks one on /dizajn, nginx writes it into
+// The designs of the website (docs/dizajny.md): the superadmin picks one on /design, nginx writes it into
 // <html data-design="…"> of every page. All of them are dark; a design = its tokens + its shapes.
 //   dusk      the original: navy and gold, a castle at dusk (KD 1035)
 //   fjord     northern night: aurora, a stave hall, ice blue
@@ -53,14 +53,14 @@
   --red-500: #c9372c;
   --red-700: #8f231c;
   --badge-bg: var(--red-500); // a number or "!" in --text on it, ≥ 4.5:1
-  // done, on track (the share of the required acclaim on /vyhodnocovanie)
+  // done, on track (the share of the required acclaim on /evaluation)
   --green-300: #8fd9a4;
   --green-500: #2f9a57;
   // armament inscriptions by rarity, like in the game (march rows and the march editor) – the same in every design
   --insc-white: #e4e9f2;
   --insc-blue: #5aa2ff;
   --insc-gold: #f5c451;
-  // equipment rarity, like the item frames in the game (march builds on /marche)
+  // equipment rarity, like the item frames in the game (march builds on /marches)
   --rarity-legendary: #f5c451;
   --rarity-epic: #b98cf2;
   --rarity-elite: var(--insc-blue);
@@ -104,7 +104,7 @@
   }
 
   // the Hall of Fame (pages/hall): the arena behind it, the banners, the stones of the zero, the wood
-  // the map behind the account overview on /marche (tools/overview)
+  // the map behind the account overview on /marches (tools/overview)
   --art-map: url('/img/overview/war-map.svg');
   --hall-arena: url('/img/hall/tournament.svg');
   --hall-zero: url('/img/hall/tournament-grave.svg');

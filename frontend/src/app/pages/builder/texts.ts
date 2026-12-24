@@ -1,4 +1,4 @@
-/** The texts of /nastroje/co-mozem-postavit – with the page, not in sk.ts/cs.ts/en.ts (the initial bundle). */
+/** The texts of /tools/what-can-i-build – with the page, not in sk.ts/cs.ts/en.ts (the initial bundle). */
 const sk = {
   title: 'Čo môžem postaviť',
   intro: 'Označ commanderov, ktorých máš, a uvidíš páry z našich návodov, ktoré vieš hneď postaviť.',

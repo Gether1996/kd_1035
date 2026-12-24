@@ -17,7 +17,7 @@ export function localMessage(t: ReturnType<I18n['t']>['account']['local'], error
 }
 
 /**
- * /ucet signed out: signing in without Discord (Gether 17. 10. 2026) – the in-game name and a password, a new account,
+ * /account signed out: signing in without Discord (Gether 17. 10. 2026) – the in-game name and a password, a new account,
  * a new password with the superadmin's one-off code. The field `website` is hidden from people (bots fill it in) and the
  * server also wants the form open a few seconds; at most 10 new players wait for the approval at once.
  */
@@ -193,7 +193,7 @@ export class LocalLogin {
 }
 
 /**
- * /ucet signed in without Discord: a new password (the current one first). Other devices stay signed in until their
+ * /account signed in without Discord: a new password (the current one first). Other devices stay signed in until their
  * next request – Django ends their sessions.
  */
 @Component({

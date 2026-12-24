@@ -1,4 +1,4 @@
-/** The texts of /nastroje/migracia – with the page, not in sk.ts/cs.ts/en.ts (the initial bundle). */
+/** The texts of /tools/migration – with the page, not in sk.ts/cs.ts/en.ts (the initial bundle). */
 const sk = {
   title: 'Kalkulačka migrácie',
   intro: 'Koľko pasov (Passport Pages) potrebuješ na prestup do iného kráľovstva podľa sily účtu.',

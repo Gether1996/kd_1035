@@ -18,7 +18,7 @@ export interface NoticePlayer {
   text: string;
   /** the player switched the bot's messages off – nothing can be sent */
   muted: boolean;
-  /** without Discord – the bot cannot write to them, they see the red marches on /marche */
+  /** without Discord – the bot cannot write to them, they see the red marches on /marches */
   local?: boolean;
   /** already told about exactly these problems */
   told_at: string | null;
@@ -26,7 +26,7 @@ export interface NoticePlayer {
 }
 
 /**
- * "Upozorniť hráčov na chyby" – the superadmin only (Gether 14. 10. 2026), in Hráči on /ucet and on /marche: a preview
+ * "Upozorniť hráčov na chyby" – the superadmin only (Gether 14. 10. 2026), in Hráči on /account and on /marches: a preview
  * of every player whose marches show a wrong pair or formation in red, with the exact Discord message; the ticked ones
  * are queued and the worker sends them. Players already told about the same problems, waiting for a message or with the
  * bot's messages off start unticked. Loaded only when opened (the browser only).

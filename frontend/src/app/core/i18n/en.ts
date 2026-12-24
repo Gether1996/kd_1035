@@ -116,9 +116,9 @@ export const en: Dict = {
     reminders: 'Event reminders',
     marches: 'Marches',
     kvk: 'KvK rally / garrison',
-    // the superadmin only (/vyhodnocovanie)
+    // the superadmin only (/evaluation)
     evaluation: 'Evaluation',
-    // the superadmin's list of players (/hraci)
+    // the superadmin's list of players (/players)
     design: 'Website design',
     players: 'Players',
     violations: 'Violations',
@@ -261,7 +261,7 @@ export const en: Dict = {
     back: 'Back to the list',
     notFound: 'This guide does not exist or is no longer published.',
     error: 'Could not load the guides. Try again in a moment.',
-    // search and specialty filter on /navody (guide-hub.ts)
+    // search and specialty filter on /guides (guide-hub.ts)
     search: {
       label: 'Search guides',
       placeholder: 'Search guides – e.g. garrison, MGE, Ark',
@@ -297,7 +297,7 @@ export const en: Dict = {
       copyFailed: 'Copy the link yourself:',
     },
   },
-  // "who to pair a commander with" on /navody (pages/guides/commander-finder.ts)
+  // "who to pair a commander with" on /guides (pages/guides/commander-finder.ts)
   kvk: {
     eyebrow: 'KvK',
     title: 'KvK rally / garrison',
@@ -413,7 +413,7 @@ export const en: Dict = {
     queued: 'Queued: {n}. The bot sends them within the next few minutes.',
     failed: 'Could not send. Try again.',
   },
-  // the commander filter of /marche and the KvK sign-ups (shared/commander-filter.ts)
+  // the commander filter of /marches and the KvK sign-ups (shared/commander-filter.ts)
   marchFilters: { commander: 'Commander', any: 'All commanders' },
   // the anonymous forum on /forum
   forum: {
@@ -478,7 +478,7 @@ export const en: Dict = {
       failed: 'Could not send the message. Try again in a moment.',
     },
   },
-  // the Hall of Fame on /sien-slavy
+  // the Hall of Fame on /hall-of-fame
   hall: {
     title: 'Hall of Fame',
     teaser: {
@@ -509,7 +509,7 @@ export const en: Dict = {
       lead: 'Pick a player from the website or type a name. An empty place is not shown in the hall.',
       clowns: ['Left clown', 'Right clown'],
       graves: ['Left gravestone', 'Middle gravestone', 'Right gravestone'],
-      // the best equipment: the winners of Top 5 equip (/vyhodnocovanie), shown before they are saved
+      // the best equipment: the winners of Top 5 equip (/evaluation), shown before they are saved
       equipment: {
         load: 'Load from Top 5 equip',
         loading: 'Loading…',
@@ -650,7 +650,7 @@ export const en: Dict = {
     kindFilter: 'March type',
     allKinds: 'All types',
     updated: 'edited {date}',
-    // ?hrac= – one player, from a row of /vyhodnocovanie; a player the visitor does not see is never named
+    // ?hrac= – one player, from a row of /evaluation; a player the visitor does not see is never named
     player: {
       label: 'Player: {name}',
       clear: 'show all players',
@@ -664,10 +664,10 @@ export const en: Dict = {
     title: 'My marches',
     pending: {
       title: 'Waiting for approval',
-      text: 'The superadmin has not approved you yet. Once approved, you can add marches and a KvK sign-up and see other players’ marches. The bot messages you on Discord after approval if you allow direct messages.',
+      text: 'The superadmin has not approved you yet. Once approved, you can add marches and a KvK sign-up, see other players’ marches and use the tools. The bot messages you on Discord after approval if you allow direct messages.',
       // without Discord no bot writes
       textLocal:
-        'The superadmin has not approved you yet. Once approved, you can add marches and a KvK sign-up – this page opens by itself when you come back to it.',
+        'The superadmin has not approved you yet. Once approved, you can add marches and a KvK sign-up and use the tools – this page opens by itself when you come back to it.',
     },
     loadError: 'Could not load the marches.',
     march: 'March {n}',
@@ -768,7 +768,7 @@ export const en: Dict = {
       r4: 'R4 only',
       all: 'All players',
     },
-    // the build clicked together on /marche (core/armory.ts); game terms stay English
+    // the build clicked together on /marches (core/armory.ts); game terms stay English
     build: {
       // the bonuses in % and set bonuses of a march card
       detail: 'Details',
@@ -1327,7 +1327,7 @@ export const en: Dict = {
       saved: 'Saved.',
       failed: 'Could not save. Try again.',
     },
-    // the game's numbers for the account overview on /marche
+    // the game's numbers for the account overview on /marches
     stats: {
       title: 'Game data',
       hint: 'The leadership sees your power, and so do all approved players once the required acclaim is published. The other numbers are visible only to you.',
@@ -1404,7 +1404,7 @@ export const en: Dict = {
       current: 'Current password',
       save: 'Save password',
       changed: 'Password changed.',
-      // under the Discord button on /kvk and /marche
+      // under the Discord button on /kvk and /marches
       other: 'Sign in without Discord',
       // the same account linked to Discord
       link: 'Link with Discord',

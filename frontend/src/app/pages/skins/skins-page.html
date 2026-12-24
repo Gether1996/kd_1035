@@ -2,6 +2,9 @@
 
 <app-page-header [compact]="true" [crumbs]="crumbs()" [title]="t.title" [intro]="t.intro" />
 
+@if (!open()) {
+  <div class="container content"><app-tool-gate /></div>
+} @else {
 <!-- better to the right, worse to the left; data-tone and not a class: hydration of the prerendered page keeps the old
      class of a [class] binding, so a shared address showed the colours of the default choice -->
 <ng-template #gainBar let-gain>
@@ -162,3 +165,4 @@
     </section>
   </div>
 </div>
+}

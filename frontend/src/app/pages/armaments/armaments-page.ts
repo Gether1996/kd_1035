@@ -3,6 +3,7 @@ import { I18n } from '../../core/i18n/i18n';
 import { PageHeader } from '../../shared/page-header';
 import { typedEarly } from '../../shared/typed-early';
 import { toolAddress } from '../tools/tool-address';
+import { ToolGate, toolsOpen } from '../tools/tool-gate';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
 import { Bonuses, EQUIPMENT, Equipment, PAIRS, STATS, Stat, TROOPS, compare, pairOf, parseBonuses, parsePercent, writeBonuses } from './model';
@@ -12,13 +13,13 @@ type Side = 'a' | 'b';
 const SIDES: readonly Side[] = ['a', 'b'];
 
 /**
- * /nastroje/armamenty – which of two armaments has the better bonuses for a commander pair (autopilot, Gether
+ * /tools/armaments – which of two armaments has the better bonuses for a commander pair (autopilot, Gether
  * 23. 12. 2026: tools like Davor's). Address: ?p=achilles-gang-gamchan&a=2.5_0_1.8&b=…&s=budget (attack, defense,
  * health, all damage; the equipment).
  */
 @Component({
   selector: 'app-armaments-page',
-  imports: [PageHeader, ToolShare],
+  imports: [PageHeader, ToolShare, ToolGate],
   templateUrl: './armaments-page.html',
   styleUrl: './armaments-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,6 +36,7 @@ export class ArmamentsPage {
 
   protected readonly x = computed(() => ARMAMENT_TEXTS[this.i18n.lang()]);
   protected readonly crumbs = toolPage('armaments', this.x);
+  protected readonly open = toolsOpen();
   protected readonly sides = SIDES;
   protected readonly stats = STATS;
   protected readonly sets = EQUIPMENT;

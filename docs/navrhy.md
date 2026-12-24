@@ -15,7 +15,7 @@ Náročnosť: **S** = hodiny, **M** = jeden deň práce, **L** = viac dní. Osob
 ## A. Nástroje, ktoré hráč použije každý týždeň
 
 ### 1. Kalkulačky – **M** (každá zvlášť S)
-Samostatná stránka `/nastroje` so záložkami, všetko beží v prehliadači, nič sa neukladá.
+Samostatná stránka `/tools` so záložkami, všetko beží v prehliadači, nič sa neukladá.
 - **Speedupy:** zadáš počty (1 min, 5 min, 1 h, 8 h, 1 deň…) zvlášť pre výcvik, stavbu, výskum, liečenie a univerzálne → spolu v dňoch a hodinách.
 - **Body do MGE / KvK:** koľko bodov dajú tvoje speedupy, výcvik T4/T5, sila – pre konkrétnu fázu MGE alebo Most Powerful Governor.
 - **Výcvik jednotiek:** počet a tier → suroviny, čas (s tvojím bonusom rýchlosti), sila a body.

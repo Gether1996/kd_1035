@@ -12,12 +12,12 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { Auth } from '../../core/auth';
 import { I18n } from '../../core/i18n/i18n';
 import { MarchesApi } from '../../core/marches-api';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { typedEarly } from '../../shared/typed-early';
+import { ToolGate, toolsOpen } from '../tools/tool-gate';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
 import {
@@ -52,13 +52,13 @@ const SHORT_RANKING = 8;
 const known = (id: string | undefined, fallback: string) => (id === NONE || skinOf(id) ? id! : fallback);
 
 /**
- * /nastroje/skiny – two city skins compared for the player's marches (Gether 23. 12. 2026: "potrebujem ten tool na porovnanie
+ * /tools/skins – two city skins compared for the player's marches (Gether 23. 12. 2026: "potrebujem ten tool na porovnanie
  * zenith skinov zapracovať ku nám na web", after Davor's City Skin Comparator). The arithmetic is in model.ts; the
  * whole choice is in the address (?a=d8&b=ch20&m=arthur-ivan.qin-yiss), so it can be sent to a friend.
  */
 @Component({
   selector: 'app-skins-page',
-  imports: [NgTemplateOutlet, RouterLink, Icon, PageHeader, ToolShare],
+  imports: [NgTemplateOutlet, RouterLink, Icon, PageHeader, ToolShare, ToolGate],
   templateUrl: './skins-page.html',
   styleUrl: './skins-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -72,8 +72,8 @@ export class SkinsPage {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly auth = inject(Auth);
-  private readonly own = inject(MarchesApi).list(() => !!this.auth.user());
+  /** the own marches – only of who sees the tool (the API gives them to approved players) */
+  private readonly own = inject(MarchesApi).list(() => this.open());
 
   protected readonly x = computed(() => SKIN_TEXTS[this.i18n.lang()]);
   protected readonly none = NONE;
@@ -155,6 +155,7 @@ export class SkinsPage {
   );
 
   protected readonly crumbs = toolPage('skins', this.x);
+  protected readonly open = toolsOpen();
   protected readonly params = computed(() => ({ a: this.idA(), b: this.idB(), m: this.lineup().join('.') }));
 
   protected pick(side: 'a' | 'b', id: string): void {

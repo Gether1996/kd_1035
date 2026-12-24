@@ -1,5 +1,5 @@
 /**
- * The texts of /vyhodnocovanie in both languages. They live in the page's own chunk, not in sk.ts/cs.ts – a
+ * The texts of /evaluation in both languages. They live in the page's own chunk, not in sk.ts/cs.ts – a
  * superadmin-only page should not weigh on the initial bundle of every visitor (budget in angular.json; the glossary
  * does the same). The frame (menu item, title for the browser) is in i18n. A test checks both have the same keys.
  */
@@ -161,7 +161,7 @@ const sk = {
     acclaimBonus: 'Ručná úprava acclaimu (M, napr. 2 alebo −1,5)',
     acclaimBonusShort: 'ručná úprava',
     noMarches: 'Žiadny march sa nezapočítava.',
-    // /marche?hrac= – what the visitor may see there, the page of the marches decides
+    // /marches?hrac= – what the visitor may see there, the page of the marches decides
     marchesLink: 'Marche hráča',
     pair: 'Pár',
     skills: 'skilly',

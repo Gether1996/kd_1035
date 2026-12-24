@@ -10,8 +10,8 @@ import { TERMS, Term, TermGroup } from './terms';
 
 const GROUPS: TermGroup[] = ['kingdom', 'battle', 'account', 'alliance'];
 
-/** /slovnik – abbreviations and slang of Rise of Kingdoms in Slovak and Czech, prerendered for search engines; the
- * filter runs in the browser. Each term has an anchor (/slovnik#kvk) and a link to its guide when there is one. */
+/** /glossary – abbreviations and slang of Rise of Kingdoms in Slovak and Czech, prerendered for search engines; the
+ * filter runs in the browser. Each term has an anchor (/glossary#kvk) and a link to its guide when there is one. */
 @Component({
   selector: 'app-glossary',
   imports: [RouterLink, Icon, PageHeader],

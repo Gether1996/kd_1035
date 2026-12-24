@@ -265,7 +265,7 @@ class LocalPlayerSignupTests(KvkTestCase):
         client = self.login(user)
         res = self.sign_up(client, ingame_name='Iný')
         self.assertEqual(res.status_code, 200, res.content)
-        # the name they sign in with stays – it changes on /ucet only
+        # the name they sign in with stays – it changes on /account only
         local.refresh_from_db()
         self.assertEqual((local.ingame_name, local.login), ('Ľubo', 'ľubo'))
         build = {'role': 'rally', 'gear': {'weapon': {'item': 'sacred-dominion', 'crit': False}}, **STATS}
@@ -907,7 +907,7 @@ class NewcomerTests(TestCase):
         self.assertIn('Meno v hre: **Nelly1035**', embed['description'])
         self.assertIn('<@42> · nelly', embed['description'])
         self.assertIn('Jazyk: CZ', embed['description'])
-        self.assertIn('https://kd1035.eu/hraci', embed['description'])
+        self.assertIn('https://kd1035.eu/players', embed['description'])
         # no DISCORD_PUBLIC_KEY: no button, the link only
         self.assertEqual(message['components'], [])
         self.assertEqual(announce_new_players(), 0)
@@ -1025,8 +1025,8 @@ class WelcomeTests(KvkTestCase):
         embed = message['embeds'][0]
         self.assertEqual(embed['title'], 'Si schválený na webe KD 1035')
         self.assertIn('Môžeš pridať marche a prihlášku na KvK.', embed['description'])
-        self.assertIn('[Pridať marche](https://kd1035.eu/marche)', embed['description'])
-        self.assertEqual((embed['url'], embed['footer']['text']), ('https://kd1035.eu/marche', 'KD 1035'))
+        self.assertIn('[Pridať marche](https://kd1035.eu/marches)', embed['description'])
+        self.assertEqual((embed['url'], embed['footer']['text']), ('https://kd1035.eu/marches', 'KD 1035'))
         self.assertFalse(self.due())
         self.assertEqual(send_welcomes(), 0)
         self.assertEqual(self.send.call_count, 1)
@@ -1037,7 +1037,7 @@ class WelcomeTests(KvkTestCase):
         send_welcomes()
         embed = self.send.call_args.args[1]['embeds'][0]
         self.assertEqual(embed['title'], 'Jsi schválen na webu KD 1035')
-        self.assertIn('[Přidat marche](https://kd1035.eu/cz/marche)', embed['description'])
+        self.assertIn('[Přidat marche](https://kd1035.eu/cz/marches)', embed['description'])
 
     def test_other_switches_and_saving_again_never_queue_it(self):
         self.patch(reviewer=True, evaluation_settings=True)

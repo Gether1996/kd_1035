@@ -31,7 +31,7 @@ class OnlyChanged:
 
 
 class ProfileSerializer(OnlyChanged, serializers.ModelSerializer):
-    """What the player edits on /ucet: the language SK/CZ, the in-game name (whitespace trimmed; required since 11. 10. 2026 (Gether) –
+    """What the player edits on /account: the language SK/CZ, the in-game name (whitespace trimmed; required since 11. 10. 2026 (Gether) –
     it can be changed, not cleared) and the current power in millions, null = not written down. The power is the one of
     the KvK evaluation (Gether 14. 10. 2026: "aktuálna power, to isté ako vo vyhodnocovaní") – the superadmin may
     have written it down already."""

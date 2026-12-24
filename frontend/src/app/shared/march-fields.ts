@@ -93,7 +93,7 @@ export function pickerGroups(commanders: MarchCommander[], kind: MarchKind | '')
  * The fields of a march or a KvK sign-up: the type as icons (first – the commanders show once it is chosen), two
  * commander tiles (the picker is a dialog with a grid of
  * heads) and the commanders' skill levels – expertise by default, else four levels 1–5 (Gether 12. 10. 2026). Used by
- * "Prehľad marchov" (/marche) and the KvK sign-up (/kvk).
+ * "Prehľad marchov" (/marches) and the KvK sign-up (/kvk).
  */
 @Component({
   selector: 'app-march-fields',

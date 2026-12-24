@@ -15,7 +15,7 @@ describe('Header account slot', () => {
   let http: HttpTestingController;
 
   const el = () => fixture.nativeElement as HTMLElement;
-  // the sign-in goes to /ucet – Discord or the in-game name and a password (Gether 17. 10. 2026)
+  // the sign-in goes to /account – Discord or the in-game name and a password (Gether 17. 10. 2026)
   const loginLinks = () => el().querySelectorAll<HTMLAnchorElement>('a.account__login, a.drawer__login');
 
   const answer = async (me: Me) => {
@@ -38,7 +38,7 @@ describe('Header account slot', () => {
   });
 
   it('links the calendar in the bar and in the mobile menu', () => {
-    const links = [...el().querySelectorAll<HTMLAnchorElement>('a[href="/kalendar"]')];
+    const links = [...el().querySelectorAll<HTMLAnchorElement>('a[href="/calendar"]')];
     expect(links.map((a) => a.className.split(' ')[0])).toEqual(['nav__link', 'drawer__link']);
     expect(links[0].textContent?.trim()).toBe('Kalendár');
   });
@@ -121,13 +121,13 @@ describe('Header account slot', () => {
     await answer({ login_enabled: true, user: null });
     const links = loginLinks();
     expect(links.length).toBe(2);
-    expect(links[0].getAttribute('href')).toBe('/ucet?next=%2F');
+    expect(links[0].getAttribute('href')).toBe('/account?next=%2F');
     expect(links[0].textContent).toContain('Prihlásiť');
   });
 
   it('has no bell any more – a visitor sees only the sign-in', async () => {
     await answer({ login_enabled: true, user: null });
-    expect(el().querySelector('[href="/pripomienky"]')).toBeNull();
+    expect(el().querySelector('[href="/reminders"]')).toBeNull();
     expect(el().querySelector('.account__dropdown')).toBeNull();
     expect(loginLinks().length).toBeGreaterThan(0);
   });
@@ -149,7 +149,7 @@ describe('Header account slot', () => {
     });
     expect(loginLinks().length).toBe(0);
     const link = el().querySelector<HTMLAnchorElement>('.account__link');
-    expect(link?.getAttribute('href')).toBe('/ucet');
+    expect(link?.getAttribute('href')).toBe('/account');
     expect(link?.textContent).toContain('Nelly');
     expect(link?.querySelector('img')?.getAttribute('alt')).toBe('');
     // the player's pages: in the menu of the pill (hover / focus) and in the mobile menu
@@ -159,14 +159,14 @@ describe('Header account slot', () => {
     ]);
     // no in-game name yet: a red "!" on the pill and the burger, and the menu leads to the name field first
     expect(menu).toEqual([
-      ['/ucet#meno', '!Doplň meno v hre'],
-      ['/ucet', 'Môj účet'],
-      ['/marche', 'Marche'],
-      ['/pripomienky', 'Pripomienky eventov'],
+      ['/account#meno', '!Doplň meno v hre'],
+      ['/account', 'Môj účet'],
+      ['/marches', 'Marche'],
+      ['/reminders', 'Pripomienky eventov'],
       ['/kvk', 'KvK rally / garrison'],
       ['/forum', 'Fórum'],
       // the strikes board every approved player sees (Gether 18. 11. 2026)
-      ['/priestupky', 'Priestupky'],
+      ['/violations', 'Priestupky'],
     ]);
     expect(link?.querySelector('.alert-badge')).not.toBeNull();
     expect(link?.textContent).toContain('Chýba ti meno v hre');
@@ -174,12 +174,12 @@ describe('Header account slot', () => {
     expect(el().querySelector('.burger')?.getAttribute('aria-label')).toContain('Chýba ti meno v hre');
     expect(el().querySelector('.drawer__user')?.textContent).toContain('Nelly');
     expect(Array.from(el().querySelectorAll('.drawer__page'), (a) => a.getAttribute('href'))).toEqual([
-      '/ucet#meno',
-      '/marche',
-      '/pripomienky',
+      '/account#meno',
+      '/marches',
+      '/reminders',
       '/kvk',
       '/forum',
-      '/priestupky',
+      '/violations',
     ]);
   });
 
@@ -193,12 +193,12 @@ describe('Header account slot', () => {
     const navs = Array.from(el().querySelectorAll('.drawer nav'), (nav) => nav.getAttribute('aria-label'));
     expect(navs).toEqual(['Hlavná navigácia', 'Stránky hráča']);
     const account = el().querySelector('.drawer nav.drawer__account')!;
-    expect(account.querySelector('.drawer__user')?.getAttribute('href')).toBe('/ucet');
+    expect(account.querySelector('.drawer__user')?.getAttribute('href')).toBe('/account');
     // what is missing comes before the pages
     const lists = Array.from(account.querySelectorAll('ul'), (ul) => Array.from(ul.querySelectorAll('a'), (a) => a.getAttribute('href')));
     expect(lists).toEqual([
-      ['/ucet#meno', '/ucet#power'],
-      ['/marche', '/pripomienky', '/kvk', '/forum', '/priestupky'],
+      ['/account#meno', '/account#power'],
+      ['/marches', '/reminders', '/kvk', '/forum', '/violations'],
     ]);
   });
 
@@ -235,8 +235,8 @@ describe('Header account slot', () => {
       user: { discord_id: '1', name: 'Nelly', avatar_url: '', ingame_name: 'Nelly', power: 90, approved: false, terms_accepted: true, is_staff: false, is_superuser: false },
     });
     const hrefs = (selector: string) => Array.from(el().querySelectorAll(selector), (a) => a.getAttribute('href'));
-    expect(hrefs('.account__dropdown a')).toEqual(['/ucet', '/pripomienky', '/kvk', '/forum']);
-    expect(hrefs('.drawer__page')).toEqual(['/pripomienky', '/kvk', '/forum']);
+    expect(hrefs('.account__dropdown a')).toEqual(['/account', '/reminders', '/kvk', '/forum']);
+    expect(hrefs('.drawer__page')).toEqual(['/reminders', '/kvk', '/forum']);
   });
 
   it('asks for the current power like for the name (Gether 14. 10. 2026)', async () => {
@@ -249,8 +249,8 @@ describe('Header account slot', () => {
     expect(link?.textContent).toContain('Chýba ti aktuálna power');
     expect(el().querySelector('.burger')?.getAttribute('aria-label')).toContain('Chýba ti aktuálna power');
     const alerts = (selector: string) => Array.from(el().querySelectorAll(selector), (a) => [a.getAttribute('href'), a.textContent?.trim()]);
-    expect(alerts('.account__dropdown .is-alert')).toEqual([['/ucet#power', '!Doplň aktuálnu power']]);
-    expect(alerts('.drawer__page.is-alert').map(([href]) => href)).toEqual(['/ucet#power']);
+    expect(alerts('.account__dropdown .is-alert')).toEqual([['/account#power', '!Doplň aktuálnu power']]);
+    expect(alerts('.drawer__page.is-alert').map(([href]) => href)).toEqual(['/account#power']);
   });
 
   it('asks for the survey of a KvK sign-up from before it, leading to /kvk (Gether 20. 10. 2026)', async () => {
@@ -271,7 +271,7 @@ describe('Header account slot', () => {
       login_enabled: true,
       user: { discord_id: '1', name: 'Gether', avatar_url: '', ingame_name: 'Gether', power: 90, approved: true, terms_accepted: true, is_staff: true, is_superuser: true, pending_players: 2 },
     });
-    for (const item of ['.account__dropdown a[href="/hraci"]', '.drawer__page[href="/hraci"]'].map((s) => el().querySelector(s))) {
+    for (const item of ['.account__dropdown a[href="/players"]', '.drawer__page[href="/players"]'].map((s) => el().querySelector(s))) {
       expect(item?.querySelector('.count-badge')?.textContent).toBe('2');
       expect(item?.querySelector('.sr-only')?.textContent).toBe('(čakajú na schválenie: 2)');
     }
@@ -332,14 +332,14 @@ describe('Header active item', () => {
   }
 
   // a section link marks the current section (aria-current="true"), never claims to be the exact page
-  const guides = ['nav__link /navody Návody true', 'drawer__link /navody Návody true'];
+  const guides = ['nav__link /guides Návody true', 'drawer__link /guides Návody true'];
   const cases: [string, string[]][] = [
-    ['/navody', guides],
-    ['/navody/commanderi', guides],
-    ['/navody/commanderi/pary-pre-jazdu', guides],
-    ['/cz/navody/eventy', ['nav__link /cz/navody Návody true', 'drawer__link /cz/navody Návody true']],
-    ['/o-nas', ['nav__link /o-nas O nás page', 'drawer__link /o-nas O nás page']],
-    ['/kalendar', ['nav__link /kalendar Kalendár page', 'drawer__link /kalendar Kalendár page']],
+    ['/guides', guides],
+    ['/guides/commanders', guides],
+    ['/guides/commanders/pary-pre-jazdu', guides],
+    ['/cz/guides/events', ['nav__link /cz/guides Návody true', 'drawer__link /cz/guides Návody true']],
+    ['/about', ['nav__link /about O nás page', 'drawer__link /about O nás page']],
+    ['/calendar', ['nav__link /calendar Kalendár page', 'drawer__link /calendar Kalendár page']],
     ['/', []],
   ];
   for (const [url, active] of cases) {

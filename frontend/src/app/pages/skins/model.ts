@@ -1,5 +1,5 @@
 /**
- * The arithmetic of the city skin comparator (/nastroje/skiny, Gether 23. 12. 2026). Our own code; the numbers are Davor's.
+ * The arithmetic of the city skin comparator (/tools/skins, Gether 23. 12. 2026). Our own code; the numbers are Davor's.
  *
  * Combat Effectiveness (damage dealt and damage taken together) of a march grows linearly with each stat, and the
  * stats multiply: +1% attack is worth `attack` percent of the march without a skin, and so on. `measured` pairs are
@@ -247,7 +247,7 @@ export const DEFAULT_LINEUP: readonly string[] = [
   'qin-yiss',
   'alp-hermann',
 ];
-/** as many as a player may have on /marche (MAX_MARCHES in backend/accounts/models.py) */
+/** as many as a player may have on /marches (MAX_MARCHES in backend/accounts/models.py) */
 export const MAX_MARCHES = 10;
 
 /** how much a march of the troop type weighs in the whole lineup (fitted to the overall results of Davor's tool; siege

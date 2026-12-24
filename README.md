@@ -66,7 +66,7 @@ Ten istý kód, vlastný stack a vlastná databáza ([docs/multi-kd-plan.md](doc
 tools/new-kd.sh 3000 en
 ```
 
-Začína všeobecne: návody, kalendár s eventmi, prázdna databáza, neutrálny hrad. Nič z 1035 sa doň nedostane. V `site.json` potom doplň, čo vieš: `seed` = aliancia (`{"tag": "", "name": "…"}`), vedenie a odkazy na prvý štart (alebo neskôr v admine), `kvkStart` = odpočet do KvK, `launched` = deň spustenia (Novinky ukazujú len to, čo pribudlo po ňom), `design` = predvolený dizajn (superadmin ho zmení na `/dizajn`, [docs/dizajny.md](docs/dizajny.md)). Vlastné vety namiesto všeobecných: `texts.json` ako v `instances/kd1035/`.
+Začína všeobecne: návody, kalendár s eventmi, prázdna databáza, neutrálny hrad. Nič z 1035 sa doň nedostane. V `site.json` potom doplň, čo vieš: `seed` = aliancia (`{"tag": "", "name": "…"}`), vedenie a odkazy na prvý štart (alebo neskôr v admine), `kvkStart` = odpočet do KvK, `launched` = deň spustenia (Novinky ukazujú len to, čo pribudlo po ňom), `design` = predvolený dizajn (superadmin ho zmení na `/design`, [docs/dizajny.md](docs/dizajny.md)). Vlastné vety namiesto všeobecných: `texts.json` ako v `instances/kd1035/`.
 
 Grafika KD: `docker run --rm -v "$PWD:/work" kd1035-artgen --instance instances/kd2492 --raster --discord` (do balíka idú len súbory, ktoré sa od 1035 líšia).
 
@@ -86,11 +86,11 @@ Grafika KD: `docker run --rm -v "$PWD:/work" kd1035-artgen --instance instances/
    **Prístupové logy v proxy nezapínaj** (v Caddy žiadna direktíva `log`, v Nginx Proxy Manager / Traefik vypnutý access log). Stránka Ochrana údajov sľubuje, že IP adresy návštevníkov neukladáme – logy kontajnerov sú bez IP a majú najviac 3 × 10 MB na službu.
 4. **Kontrola:** https://kd1035.eu, https://www.kd1035.eu (presmeruje), https://kd1035.eu/sitemap.xml (adresy začínajú `https://kd1035.eu`), https://kd1035.eu/admin/. Náhľad odkazu na návod (tak ho vidí Discord):
    ```bash
-   curl -s -A 'Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)' https://kd1035.eu/navody/commanderi/pary-pre-jazdu | grep og:
+   curl -s -A 'Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)' https://kd1035.eu/guides/commanders/pary-pre-jazdu | grep og:
    ```
    Detail návodu tak, ako ho dostane Google (titulok návodu, nie úvodu):
    ```bash
-   curl -s https://kd1035.eu/cz/navody/commanderi/pary-pre-jazdu | grep -E '<title>|canonical'
+   curl -s https://kd1035.eu/cz/guides/commanders/pary-pre-jazdu | grep -E '<title>|canonical'
    ```
 5. **Google:** [Search Console](https://search.google.com/search-console) → pridaj doménu `kd1035.eu` (overenie TXT záznamom v DNS) → Sitemaps → `https://kd1035.eu/sitemap.xml`.
 
@@ -158,12 +158,12 @@ Podobný event (napr. ďalšie MGE): otvor existujúci, zmeň názov alebo prvý
 
 ## Prihlásenie cez Discord (hráčske účty)
 
-Hráči sa prihlásia svojím Discord účtom (web dostane iba Discord ID, meno a avatar, žiadny e-mail). Bez nastavenia sa neukáže len prihlásenie cez Discord – registrácia menom v hre a heslom funguje vždy, preto web zbiera osobné údaje od prvého dňa. Nových hráčov schvaľuje superadmin na `/hraci`; bez bota o nich nepríde správa.
+Hráči sa prihlásia svojím Discord účtom (web dostane iba Discord ID, meno a avatar, žiadny e-mail). Bez nastavenia sa neukáže len prihlásenie cez Discord – registrácia menom v hre a heslom funguje vždy, preto web zbiera osobné údaje od prvého dňa. Nových hráčov schvaľuje superadmin na `/players`; bez bota o nich nepríde správa.
 
-> **Na produkčnom serveri ho zapni až po nasadení stránky [Ochrana údajov](https://kd1035.eu/ochrana-udajov)** (`/ochrana-udajov`, odkaz je v pätičke). Ukladáme osobné údaje a stránka presne popisuje, ktoré.
+> **Na produkčnom serveri ho zapni až po nasadení stránky [Ochrana údajov](https://kd1035.eu/privacy)** (`/privacy`, odkaz je v pätičke). Ukladáme osobné údaje a stránka presne popisuje, ktoré.
 
 Pred zapnutím na serveri skontroluj:
-- stránka Ochrana údajov je nasadená (https://kd1035.eu/ochrana-udajov sa otvorí),
+- stránka Ochrana údajov je nasadená (https://kd1035.eu/privacy sa otvorí),
 - HTTPS proxy nemá zapnutý prístupový log (pozri Doména kd1035.eu, krok 3),
 - `DJANGO_NUM_PROXIES=2`, ak je pred webom HTTPS proxy (inak by všetci hráči zdieľali jeden limit 20 prihlásení za hodinu),
 - `SITE_URL` je presne doména zaregistrovaná v Discord aplikácii (krok 3).
@@ -177,17 +177,17 @@ Pred zapnutím na serveri skontroluj:
    Web posiela `SITE_URL` + `/api/auth/discord/callback/`, takže `SITE_URL` v `.env` musí sedieť s jednou z nich. Lokálne môže `SITE_URL` ostať prázdne – použije sa adresa z prehliadača (`http://localhost:4200`).
 4. Pre prihlásenie nič iné nezaškrtávaj. Bot pre pripomienky eventov je samostatný, nepovinný krok (nižšie). `docker compose up -d` (načíta nový `.env`).
 
-Hráč sa prihlási tlačidlom **Prihlásiť** v hlavičke, svoj účet vidí na `/ucet` (meno v hre, odhlásenie, zmazanie účtu). Admin (iba superuser) → **Hráči**: zoznam prihlásených, zmazanie hráča zmaže aj jeho účet. Zablokovanie: **Používatelia** → `discord_<id>` → vypni „Aktívny“. Hráči sa neprenášajú cez git (snapshot ich vynechá).
+Hráč sa prihlási tlačidlom **Prihlásiť** v hlavičke, svoj účet vidí na `/account` (meno v hre, odhlásenie, zmazanie účtu). Admin (iba superuser) → **Hráči**: zoznam prihlásených, zmazanie hráča zmaže aj jeho účet. Zablokovanie: **Používatelia** → `discord_<id>` → vypni „Aktívny“. Hráči sa neprenášajú cez git (snapshot ich vynechá).
 
 ## Meno v hre a superadmin
 
-Prihlásený hráč si na `/ucet` vyplní **meno v hre**, aby ho vedenie spoznalo. Superadmin ho vidí v admine → **Hráči** (dá sa podľa neho aj hľadať a opraviť).
+Prihlásený hráč si na `/account` vyplní **meno v hre**, aby ho vedenie spoznalo. Superadmin ho vidí v admine → **Hráči** (dá sa podľa neho aj hľadať a opraviť).
 
-Superadmin sa do adminu prihlasuje cez Discord: jeho Discord ID patrí do `DISCORD_ADMIN_IDS` v `.env` (Gether: `245662824171438090`). Po prihlásení na webe má na `/ucet` odkaz **Administrácia**. Práva pre R4 a vedenie sa zapínajú na `/hraci`. Správcovský prístup zapnutý v admine na produkcii nič neurobí – admin práva má len ten, kto je v `.env` (`SUPERUSER_GUARD`); keď ID z `DISCORD_ADMIN_IDS` zmažeš a spustíš `docker compose up -d`, práva hneď stratí.
+Superadmin sa do adminu prihlasuje cez Discord: jeho Discord ID patrí do `DISCORD_ADMIN_IDS` v `.env` (Gether: `245662824171438090`). Po prihlásení na webe má na `/account` odkaz **Administrácia**. Práva pre R4 a vedenie sa zapínajú na `/players`. Správcovský prístup zapnutý v admine na produkcii nič neurobí – admin práva má len ten, kto je v `.env` (`SUPERUSER_GUARD`); keď ID z `DISCORD_ADMIN_IDS` zmažeš a spustíš `docker compose up -d`, práva hneď stratí.
 
 ## Pripomienky eventov pre hráčov (Discord správa)
 
-Prihlásený hráč si na stránke **Pripomienky eventov** (`/pripomienky`, zvonček v hlavičke) vyberie eventy a kedy mu ich pripomenúť. Príde mu **súkromná správa od Discord bota** – iný spôsob nie je (notifikácie v prehliadači sme 9. 10. 2026 zrušili). Bez tokenu bota je to vypnuté (na webe „Bot zatiaľ nie je zapnutý“), nič sa nepokazí.
+Prihlásený hráč si na stránke **Pripomienky eventov** (`/reminders`, zvonček v hlavičke) vyberie eventy a kedy mu ich pripomenúť. Príde mu **súkromná správa od Discord bota** – iný spôsob nie je (notifikácie v prehliadači sme 9. 10. 2026 zrušili). Bez tokenu bota je to vypnuté (na webe „Bot zatiaľ nie je zapnutý“), nič sa nepokazí.
 
 **Discord bot** (tá istá aplikácia ako prihlásenie):
 
@@ -208,9 +208,9 @@ Po úprave `.env`: `docker compose up -d` (backend aj worker načítajú nové h
 
 Kanálové pripomienky cez webhook (vyššie) fungujú ďalej nezávisle od týchto osobných.
 
-## Kalendár eventov (/kalendar)
+## Kalendár eventov (/calendar)
 
-Záložka **Kalendár** v hornej lište ukazuje mesiac s eventmi – časy v pásme návštevníka aj v UTC. Zobrazí sa každý event, ktorý je v admine **aktívny** a má **zobraziť na webe**; nepravidelné bez termínu sú v bloku „Ďalší termín oznámime“. Klik na event otvorí detail s návodom a prihlásený hráč si tam rovno zapne pripomienky (rovnako ako na `/pripomienky`). Nič ďalšie sa nenastavuje – stačí mať eventy v admine (napr. zapnúť koncepty zo šablóny).
+Záložka **Kalendár** v hornej lište ukazuje mesiac s eventmi – časy v pásme návštevníka aj v UTC. Zobrazí sa každý event, ktorý je v admine **aktívny** a má **zobraziť na webe**; nepravidelné bez termínu sú v bloku „Ďalší termín oznámime“. Klik na event otvorí detail s návodom a prihlásený hráč si tam rovno zapne pripomienky (rovnako ako na `/reminders`). Nič ďalšie sa nenastavuje – stačí mať eventy v admine (napr. zapnúť koncepty zo šablóny).
 
 ## Testy
 

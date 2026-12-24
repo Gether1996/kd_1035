@@ -36,7 +36,7 @@ export function targetOf(
 }
 
 /**
- * "Budíky" on /pripomienky: one-off DMs from the bot ("my shield ends in 7 h 30 min, remind me 15 min before"). The
+ * "Budíky" on /reminders: one-off DMs from the bot ("my shield ends in 7 h 30 min, remind me 15 min before"). The
  * player gives the time as "in …" (the game shows countdowns) or as a date and time; the worker sends it
  * (backend accounts/alarms.py).
  */

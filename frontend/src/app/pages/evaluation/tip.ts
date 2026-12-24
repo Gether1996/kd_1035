@@ -4,7 +4,7 @@ import { Icon } from '../../shared/icon';
 let next = 0;
 
 /**
- * A small "i" next to a variable or a column of /vyhodnocovanie with what it does (Slim 13. 10. 2026: "vysvetlivky do
+ * A small "i" next to a variable or a column of /evaluation with what it does (Slim 13. 10. 2026: "vysvetlivky do
  * toho rozhrania, tooltip na hover" – e.g. whether a higher weight means more impact). A mouse opens it on hover (the
  * bubble can be hovered too), a tap or a click pins it until the next tap anywhere, the keyboard on focus; Esc and a
  * scroll hide it. The bubble is a popover in the top layer, so a scrolled table or a card does not cut it off; its

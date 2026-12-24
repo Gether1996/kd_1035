@@ -1,5 +1,5 @@
 """The commander pair table of the KvK evaluation (CommanderPair, Gether 13. 10. 2026: in the database, editable without
-a deploy): read for /vyhodnocovanie, saved from its Premenné tab, merged from lines pasted from a spreadsheet in the
+a deploy): read for /evaluation, saved from its Premenné tab, merged from lines pasted from a spreadsheet in the
 admin (Slim: "upravíš excel a prepočíta sa to"). The names are always written like the roster (commander_names)."""
 
 import hashlib

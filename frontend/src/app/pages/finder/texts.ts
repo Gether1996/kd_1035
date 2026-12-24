@@ -1,4 +1,4 @@
-/** The texts of /nastroje/par – with the page, not in sk.ts/cs.ts/en.ts (the initial bundle). */
+/** The texts of /tools/pair-finder – with the page, not in sk.ts/cs.ts/en.ts (the initial bundle). */
 const sk = {
   title: 'Nájdi pár pre commandera',
   intro: 'S kým spárovať commandera, ktorého máš – podľa našich návodov.',

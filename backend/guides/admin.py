@@ -159,7 +159,7 @@ class PairImportForm(forms.Form):
 
 @admin.register(CommanderPair)
 class CommanderPairAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
-    """The commander pairs of /vyhodnocovanie (also in Premenné on the page); "Vložiť z Excelu" takes many at once."""
+    """The commander pairs of /evaluation (also in Premenné on the page); "Vložiť z Excelu" takes many at once."""
 
     list_display = ['primary', 'secondary', 'points', 'updated_at']
     list_editable = ['points']
@@ -231,7 +231,7 @@ class CommanderFormationForm(forms.ModelForm):
 
 @admin.register(CommanderFormation)
 class CommanderFormationAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
-    """The formations of the commanders for /vyhodnocovanie (also in Premenné on the page)."""
+    """The formations of the commanders for /evaluation (also in Premenné on the page)."""
 
     list_display = ['commander', 'formation_names', 'updated_at']
     search_fields = ['commander']

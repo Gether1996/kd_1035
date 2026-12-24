@@ -1,4 +1,4 @@
-/** The texts of /nastroje/materialy – with the page, not in sk.ts/cs.ts/en.ts (the initial bundle). */
+/** The texts of /tools/materials – with the page, not in sk.ts/cs.ts/en.ts (the initial bundle). */
 const sk = {
   title: 'Materiály na výbavu',
   intro: 'Koľko zlatých materiálov spravíš z toho, čo máš v batohu, a či stačia na výbavu, ktorú chceš.',

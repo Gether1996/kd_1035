@@ -53,14 +53,14 @@ describe('Seo', () => {
   });
 
   it('keeps the query of a shared link out of canonical and hreflang', async () => {
-    await TestBed.inject(Router).navigateByUrl('/kalendar?event=5&on=2026-10-14#top');
+    await TestBed.inject(Router).navigateByUrl('/calendar?event=5&on=2026-10-14#top');
     TestBed.tick();
     const hrefs = Array.from(
       head().querySelectorAll('link[rel="canonical"], link[rel="alternate"][hreflang]'),
       (el) => el.getAttribute('href'),
     );
     expect(hrefs.length).toBe(4);
-    for (const href of hrefs) expect(href).toMatch(/\/(cz\/)?kalendar$/);
-    expect(head().querySelector('meta[property="og:url"]')?.getAttribute('content')).toMatch(/\/kalendar$/);
+    for (const href of hrefs) expect(href).toMatch(/\/(cz\/)?calendar$/);
+    expect(head().querySelector('meta[property="og:url"]')?.getAttribute('content')).toMatch(/\/calendar$/);
   });
 });

@@ -8,14 +8,14 @@ Nová verzia sa nasadzuje v **oboch** priečinkoch na serveri: `git pull && dock
 
 - **Vymeniť tajné hodnoty z času nastavovania** (oba weby): v Discord Developer Portáli Reset Secret a Reset Token bota, nové webhooky, na 1035 aj heslo admina. Nové hodnoty len do `.env` na serveri, potom `docker compose up -d`.
 - **Tlačidlo Schváliť v správe o novom hráčovi:** v `.env` daného webu `DISCORD_PUBLIC_KEY` (aplikácia → General Information → Public Key), nasadiť a potom tam nastaviť Interactions Endpoint URL `https://<doména>/api/discord/interactions/`. Bez toho má správa len odkaz na Hráčov.
-- **Bot KD 2492:** pozvať na server, kde sú aj hráči, a na `/pripomienky` poslať skúšobnú správu. Webhooky kanálov (`DISCORD_WEBHOOK_URL`, `DISCORD_HALL_WEBHOOK_URL`) zo servera 2492, nikdy z 1035.
+- **Bot KD 2492:** pozvať na server, kde sú aj hráči, a na `/reminders` poslať skúšobnú správu. Webhooky kanálov (`DISCORD_WEBHOOK_URL`, `DISCORD_HALL_WEBHOOK_URL`) zo servera 2492, nikdy z 1035.
 - **Admin KD 2492:** odkazy na Discord a Facebook, začiatok KvK, pravidlá priestupkov (kým ich nezmeníš, platia tresty z 1035).
 - **Vedenie 1035 – „na čo sa obrátiť“:** krátky text pre Methiu, seba a Hefariona v SK aj CZ. Kým chýba, riadok sa neukazuje.
 
 ## 2. Čo sa oplatí raz skontrolovať
 
 - **Zálohy mimo servera:** sú len na tom istom disku ako web. Občas ich stiahni (`scp -r`) a kópie po 8 týždňoch zmaž.
-- **Nepravidelné eventy** (Silk Road, Shadow Legion, Karuak…): pred každým konaním nastaviť termín v `/kalendar`.
+- **Nepravidelné eventy** (Silk Road, Shadow Legion, Karuak…): pred každým konaním nastaviť termín v `/calendar`.
 - **Kalendár v mobile:** odber `https://<doména>/api/calendar.ics` v Google Kalendári a na iPhone, čas jedného eventu (00:00 UTC = 01:00 v zime, 02:00 v lete).
 - **Fotky, texty a tipy z hry** môžeš dodať len ty – web si fakty nevymýšľa.
 
@@ -24,10 +24,10 @@ Nová verzia sa nasadzuje v **oboch** priečinkoch na serveri: `git pull && dock
 - **Pravidlo v CLAUDE.md o Ochrane údajov** hovorí len o `sk.ts` a `cs.ts`. Stránka je aj v `en.ts` a KD 2492 ukazuje iba tú – doplniť do pravidla aj `en.ts`? (Autopilot pravidlá nemení.)
 - **Priestupok zmazaný uprostred série strikov:** keď hráč porušuje pravidlá tak často, že sa strike nestihne vynulovať, a prvý priestupok série je starší než „Uchovať priestupky“ (predvolene 365 dní), worker ho zmaže a z 3. striku sa stane 2. S predvolenými pravidlami treba rok bez prestávky, s krátkym uchovávaním stačia týždne. Oprava = priestupky platnej série nemazať, kým strike platí, čiže ich uchovať dlhšie, než dnes sľubuje Ochrana údajov (zmena textu a dátumu) – áno/nie.
 - **Discord odpovie 500/502/504 na správu do kanála:** dnes sa posiela znova (`docs/eventy.md`), lebo väčšinou neprešla. Zriedka však prejsť mohla a @everyone by prišlo dvakrát. Druhá možnosť je neopakovať ju, potom sa však správa pri výpadku Discordu stratí. Odporúčame nechať tak – áno/nie.
-- **Predvolené tresty priestupkov na novom webe:** `/priestupky` na KD 2492 hneď od začiatku ukazuje hráčom tresty podľa 1035 (1. strike týždeň kick z aliancie, 2. dva týždne, 3. zero), aj keď ich tam vedenie nenastavilo. Odporúčame na nových weboch začať bez trestov (hráč uvidí „pravidlá ešte nie sú nastavené“) a tieto len ponúknuť pri úprave – áno/nie. Dovtedy ich uprav v Správe na `/priestupky`.
+- **Predvolené tresty priestupkov na novom webe:** `/violations` na KD 2492 hneď od začiatku ukazuje hráčom tresty podľa 1035 (1. strike týždeň kick z aliancie, 2. dva týždne, 3. zero), aj keď ich tam vedenie nenastavilo. Odporúčame na nových weboch začať bez trestov (hráč uvidí „pravidlá ešte nie sú nastavené“) a tieto len ponúknuť pri úprave – áno/nie. Dovtedy ich uprav v Správe na `/violations`.
 - **CI pre KD 2492:** workflow ho len zostaví. Autopilot do `.github/` nesiaha – navrhuje pridať po builde krátku kontrolu HTML (`lang="en"`, žiadne `/cz`, žiadne „1035“) – áno/nie.
 - **Staré záznamy v histórii adminu** o poznámkach k eventom a archívoch Siene slávy (spred v1.76.7) môžu obsahovať mená hráčov, vidíš ich len ty. Nové už nevznikajú; staré môže zmazať migrácia – áno/nie.
-- **Priestupky hráča so zrušeným schválením:** tabuľa `/priestupky` ho ukazuje ďalej (meno, strike, trest), hoci v ostatných zoznamoch pre hráčov nie je. Nechať, alebo skryť, kým nebude znova schválený?
+- **Priestupky hráča so zrušeným schválením:** tabuľa `/violations` ho ukazuje ďalej (meno, strike, trest), hoci v ostatných zoznamoch pre hráčov nie je. Nechať, alebo skryť, kým nebude znova schválený?
 - **Týždenný prehľad eventov:** automaticky na Discord (napr. pondelok 9:00), ako tlačidlo „Skopírovať týždeň“ do aliančnej pošty (len pre superadmina), alebo vôbec?
 - **Discord Scheduled Events** (eventy priamo v Discord serveri) – áno/nie; treba `DISCORD_GUILD_ID` a právo Manage Events.
 - **Stav migrácie na webe** (otvorená / po dohode / zatvorená) – iba ak ho vedenie bude udržiavať aktuálny.

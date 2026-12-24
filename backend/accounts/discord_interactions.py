@@ -8,7 +8,7 @@ Developer Portal), signed with the application's Ed25519 key:
 - an unsigned or badly signed request = 401 (Discord itself checks that when the URL is saved),
 - PING (Discord checking the URL) = PONG,
 - the button = only a Discord ID from DISCORD_ADMIN_IDS may approve (like the guard, accounts/guard.py); the player is
-  approved like with the switch on /hraci (Player.approval_changed – the player's welcome DM), and the message is
+  approved like with the switch on /players (Player.approval_changed – the player's welcome DM), and the message is
   rewritten in place: "Schválený", no button.
 
 The button's custom_id names the player and is signed with DJANGO_SECRET_KEY: development and production share the
@@ -120,7 +120,7 @@ def interactions(request):
 
     if player is None:
         return reply('Hráč už na webe nie je.')
-    # approved meanwhile (on /hraci, or the button of another superadmin's message): the message only catches up
+    # approved meanwhile (on /players, or the button of another superadmin's message): the message only catches up
     if not player.approved:
         player.approved = True
         player.save(update_fields=['approved'] + player.approval_changed(False))

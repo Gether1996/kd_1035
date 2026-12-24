@@ -1,4 +1,4 @@
-/** Texts of /dizajn and of the bar while a design is tried – like PLAYERS_TEXTS out of the dictionaries: only the
+/** Texts of /design and of the bar while a design is tried – like PLAYERS_TEXTS out of the dictionaries: only the
  * superadmin sees them, the initial bundle has a budget. */
 export const DESIGN_TEXTS = {
   sk: {

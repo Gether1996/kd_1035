@@ -85,7 +85,7 @@
             </nav>
           </div>
         } @else {
-          <!-- /ucet: Discord or the in-game name and a password, then back here -->
+          <!-- /account: Discord or the in-game name and a password, then back here -->
           @let signIn = auth.accountLink();
           <a class="account__link account__login" [routerLink]="signIn.path" [queryParams]="signIn.query">
             <svg appIcon="log-in"></svg>

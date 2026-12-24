@@ -133,7 +133,7 @@ describe('PlayersMarches', () => {
     await tick(fixture);
     expect(Array.from(el.querySelectorAll('.player__name'), (n) => n.textContent)).toEqual(['bob']);
 
-    // three tabs: the player's own marches first (the plain /marche), the account at a glance, then the players'
+    // three tabs: the player's own marches first (the plain /marches), the account at a glance, then the players'
     expect(Array.from(el.querySelectorAll('.tabs button'), (b) => b.textContent?.trim())).toEqual(['Prehľad marchov', 'Prehľad účtu', 'Marche hráčov']);
     http.match(() => true).forEach((r) => r.flush({}));
   });
@@ -426,7 +426,7 @@ describe('PlayersMarches', () => {
     http.match(() => true).forEach((r) => r.flush([]));
   });
 
-  describe('?hrac= – one player, from a row of /vyhodnocovanie', () => {
+  describe('?hrac= – one player, from a row of /evaluation', () => {
     const player = (id: number, name: string, extra: object = {}) => ({
       id,
       name,
@@ -519,7 +519,7 @@ describe('PlayersMarches', () => {
       expect(router.url).toBe('/?cmd=Attila&tab=hraci');
     });
 
-    it('links a player to /vyhodnocovanie only for the ones with it in the account menu', async () => {
+    it('links a player to /evaluation only for the ones with it in the account menu', async () => {
       const players = [player(1, 'nelly'), player(2, 'nova')];
       const links = (el: HTMLElement) =>
         Array.from(el.querySelectorAll<HTMLAnchorElement>('.player__links a'), (a) => a.getAttribute('href'));
@@ -532,7 +532,7 @@ describe('PlayersMarches', () => {
       let page = await load({ name: 'Slim', approved: true, evaluation_settings: true }, undefined, players);
       await openAll(page.fixture, page.el);
       expect(page.el.querySelectorAll('.player.is-open').length).toBe(2);
-      expect(links(page.el)).toEqual(['/vyhodnocovanie?hrac=1', '/vyhodnocovanie?hrac=2']);
+      expect(links(page.el)).toEqual(['/evaluation?hrac=1', '/evaluation?hrac=2']);
       TestBed.resetTestingModule();
 
       // a regular approved player and an R4 without the evaluation: no link

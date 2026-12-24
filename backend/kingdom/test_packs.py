@@ -106,8 +106,8 @@ class PlainKingdomTests(TestCase):
 
     def test_novinky_are_not_in_the_sitemap(self):
         xml = self.client.get('/sitemap.xml').content.decode()
-        self.assertIn('/slovnik</loc>', xml)
-        self.assertNotIn('/novinky', xml)
+        self.assertIn('/glossary</loc>', xml)
+        self.assertNotIn('/news', xml)
 
 
 @override_settings(INSTANCE=PLAIN)
@@ -137,7 +137,7 @@ class HomeKingdomTests(TestCase):
         self.assertEqual(site.user_agent(), 'KD1035Bot (https://github.com/Gether1996/kd_1035, 1.0)')
         self.assertEqual((cookie_name(), backups.prefix()), ('kd1035_forum', 'kd1035_'))
         self.assertEqual(self.client.get('/api/reactions/brana-8/').status_code, 200)
-        self.assertIn('/novinky</loc>', self.client.get('/sitemap.xml').content.decode())
+        self.assertIn('/news</loc>', self.client.get('/sitemap.xml').content.decode())
         html = {guide['slug']: guide for guide in rendered_guides()}
         self.assertIn('Gether, R4 KD 1035 – overené v hre', html['maximum-speedupov-z-fortov']['html_sk'])
         self.assertIn('Season of Conquest – to je aj KD 1035.', html['reset-commandera']['html_sk'])

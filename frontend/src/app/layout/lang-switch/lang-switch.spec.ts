@@ -48,22 +48,22 @@ describe('LangSwitch', () => {
 
   it('keeps the query and the section of a shared link after a navigation', async () => {
     await signedIn(null);
-    await TestBed.inject(Router).navigateByUrl('/kalendar?event=5&on=2026-10-14#top');
+    await TestBed.inject(Router).navigateByUrl('/calendar?event=5&on=2026-10-14#top');
     await fixture.whenStable();
-    expect(href('cs')).toBe('/cz/kalendar?event=5&on=2026-10-14#top');
-    expect(href('sk')).toBe('/kalendar?event=5&on=2026-10-14#top');
+    expect(href('cs')).toBe('/cz/calendar?event=5&on=2026-10-14#top');
+    expect(href('sk')).toBe('/calendar?event=5&on=2026-10-14#top');
 
-    await TestBed.inject(Router).navigateByUrl('/cz/navody?commander=attila');
+    await TestBed.inject(Router).navigateByUrl('/cz/guides?commander=attila');
     await fixture.whenStable();
-    expect(href('sk')).toBe('/navody?commander=attila');
-    expect(href('cs')).toBe('/cz/navody?commander=attila');
+    expect(href('sk')).toBe('/guides?commander=attila');
+    expect(href('cs')).toBe('/cz/guides?commander=attila');
   });
 
   it('links the plain page when there is no query', async () => {
     await signedIn(null);
-    await TestBed.inject(Router).navigateByUrl('/o-nas');
+    await TestBed.inject(Router).navigateByUrl('/about');
     await fixture.whenStable();
-    expect(href('cs')).toBe('/cz/o-nas');
+    expect(href('cs')).toBe('/cz/about');
   });
 
   it("a signed-in player's switch saves the profile language too", async () => {

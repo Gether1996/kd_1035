@@ -35,7 +35,7 @@ describe('Privacy', () => {
     expect(external?.getAttribute('href')).toBe('https://discord.com/privacy');
     expect(external?.getAttribute('rel')).toBe('noopener noreferrer');
     const internal = Array.from(el.querySelectorAll('.links a'), (a) => a.getAttribute('href'));
-    expect(internal).toEqual(['/ucet', '/#alliance']);
+    expect(internal).toEqual(['/account', '/#alliance']);
     expect(el.querySelector('time')?.getAttribute('datetime')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });

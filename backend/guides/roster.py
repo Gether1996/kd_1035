@@ -1,4 +1,4 @@
-"""Every commander a player can pick for a march on /marche (Gether 11. 10. 2026: players missed older commanders that
+"""Every commander a player can pick for a march on /marches (Gether 11. 10. 2026: players missed older commanders that
 are not in the meta – "všetkých commanderov zo season 1 2 3 4, okrem zlatých kľúčov a gathering commanderov").
 
 ROSTER = the legendary commanders of the game client (app.rokstats.online/commanders, data read from the client,

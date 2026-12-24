@@ -1,4 +1,4 @@
-"""The background of "Prehľad účtu" on /marche (Gether 10. 11. 2026: "pekné pozadie … nie moc distracting"): a war map
+"""The background of "Prehľad účtu" on /marches (Gether 10. 11. 2026: "pekné pozadie … nie moc distracting"): a war map
 on the commander's table – faint contour lines of hills, the map's squares, a river, dotted roads between small forts
 and a compass rose, all in the site's navy and a whisper of gold, darker at the edges so the cards stay readable.
 Written to frontend/public/img/overview/war-map.svg. Run in the artgen image (tools/background):

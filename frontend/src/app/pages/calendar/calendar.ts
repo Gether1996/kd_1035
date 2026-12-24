@@ -68,7 +68,7 @@ function queryKey(event: unknown, on: unknown): string {
 }
 
 /**
- * /kalendar – kingdom events in a month grid (an agenda list on phones), in the visitor's time and in UTC.
+ * /calendar – kingdom events in a month grid (an agenda list on phones), in the visitor's time and in UTC.
  * The prerendered page is only the shell: the month depends on today, so it is built in the browser. Clicking an event
  * opens its details; a signed-in player sets the reminders right there.
  */
@@ -188,7 +188,7 @@ export class Calendar {
     const user = this.auth.user();
     if (!user) return { kind: 'login', loginUrl: this.auth.loginUrl(this.returnPath(item)) };
     // without Discord: no reminders – the way out is linking the account (when Discord sign-in is set up), back at
-    // this event afterwards (a failed link lands on /ucet, which explains it)
+    // this event afterwards (a failed link lands on /account, which explains it)
     if (user.local)
       return { kind: 'local', linkUrl: this.auth.discordLogin() ? this.auth.linkUrl(this.returnPath(item)) : null };
     if (this.reminders.error()) return { kind: 'error' };

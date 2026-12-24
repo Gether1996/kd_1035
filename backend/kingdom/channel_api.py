@@ -1,4 +1,4 @@
-"""The superadmin's reminders in the Discord channel, set like the players' own (/pripomienky → Kanál, Gether
+"""The superadmin's reminders in the Discord channel, set like the players' own (/reminders → Kanál, Gether
 29. 10. 2026: "notifikácie nastaviteľné podobne ako pre hráča … do channelu s @everyone, napr. 10 min pred eventom").
 
 They are the event's own channel reminders (`KingdomEvent.reminders` + `notify_discord`, sent through the webhook by

@@ -6,8 +6,8 @@ import { shownCommander } from './hidden-commanders';
 import { GuideCategory } from './i18n/i18n';
 
 // The commander index of our guides (GET /api/commanders/, backend/guides/commander_index.py) and the pairs in it –
-// shared by "Nájdi pár pre commandera", "Čo môžem postaviť" (/navody) and the march cards, which link to the guide of
-// their pair (CommanderIndex below) without pulling either /navody component into their chunks.
+// shared by "Nájdi pár pre commandera", "Čo môžem postaviť" (/guides) and the march cards, which link to the guide of
+// their pair (CommanderIndex below) without pulling either /guides component into their chunks.
 
 export interface CommanderRef {
   name: string;
@@ -82,7 +82,7 @@ export function pairsOf(all: IndexedCommander[]): Pair[] {
   return [...pairs.values()];
 }
 
-/** Where a march card links: the guide of its pair, or the pairs of its primary commander in the finder on /navody. */
+/** Where a march card links: the guide of its pair, or the pairs of its primary commander in the finder on /guides. */
 export type PairGuideLink =
   | { kind: 'pair'; slug: string; category: GuideCategory; title_sk: string; title_cs: string; title_en?: string }
   | { kind: 'commander'; name: string; key: string };

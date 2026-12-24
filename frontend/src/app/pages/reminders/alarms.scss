@@ -1,7 +1,7 @@
 // .unit* come from reminder-picker.scss; the rest mirrors "Moje pripomienky" (reminders.scss)
 :host {
   display: block;
-  // a jump to /pripomienky#budiky (the link in the bot's message) stops under the header
+  // a jump to /reminders#budiky (the link in the bot's message) stops under the header
   scroll-margin-top: calc(var(--header-h) + 16px);
 }
 

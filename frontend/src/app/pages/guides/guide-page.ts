@@ -19,18 +19,19 @@ import {
 import { DomSanitizer } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { GuideDetail, GuidesApi } from '../../core/guides-api';
-import { GUIDE_CATEGORIES, GuideCategory, I18n } from '../../core/i18n/i18n';
+import { GUIDE_CATEGORIES, GuideCategory, I18n, categoryOfSegment, categorySegment } from '../../core/i18n/i18n';
 import { Seo } from '../../core/seo';
 import { Breadcrumbs } from '../../shared/breadcrumbs';
 import { CopyLinkStatus } from '../../shared/copy-link';
 import { Icon, IconName } from '../../shared/icon';
 import { NotFoundLinks, notFoundMeta } from '../../shared/not-found';
 import { TOOL_TEXTS } from '../tools/texts';
+import { toolsOpen } from '../tools/tool-gate';
 import { GuideEvents } from './guide-events';
 import { relatedGuides } from './related';
 import { INSTANCE } from '../../core/instance';
 
-/** /navody/:category/:slug – one guide; its HTML comes from the admin. */
+/** /guides/:category/:slug – one guide; its HTML comes from the admin. */
 @Component({
   selector: 'app-guide-page',
   imports: [RouterLink, Breadcrumbs, GuideEvents, Icon, NotFoundLinks],
@@ -39,11 +40,13 @@ import { INSTANCE } from '../../core/instance';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GuidePage {
-  /** route parameters */
+  /** route parameters; the category as the address has it ("equipment") */
   readonly category = input.required<string>();
   readonly slug = input.required<string>();
 
   protected readonly i18n = inject(I18n);
+  /** the link to a tool only for who may open it */
+  protected readonly toolsOpen = toolsOpen();
   protected readonly guides = inject(GuidesApi);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly doc = inject(DOCUMENT);
@@ -61,14 +64,14 @@ export class GuidePage {
   protected readonly failed = computed(() => !!this.res.error() && !this.notFound());
 
   protected readonly categoryKey = computed(() => {
-    const key = (this.guide()?.category ?? this.category()) as GuideCategory;
-    return GUIDE_CATEGORIES.includes(key) ? key : null;
+    const key = this.guide()?.category as GuideCategory | undefined;
+    return key ? (GUIDE_CATEGORIES.includes(key) ? key : null) : categoryOfSegment(this.category());
   });
   protected readonly title = computed(() => {
     const g = this.guide();
     return g ? this.guides.title(g) : '';
   });
-  /** the guide's own tool in /nastroje – a button above the text */
+  /** the guide's own tool in /tools – a button above the text */
   protected readonly tool = computed<{ link: string; icon: IconName; label: string } | null>(() => {
     switch (this.slug()) {
       case 'zenith-of-power':
@@ -94,7 +97,7 @@ export class GuidePage {
       { label: t.nav.home, link: this.i18n.path('home') },
       { label: t.nav.guides, link: this.i18n.path('guideHub') },
       ...(key ? [{ label: t.guides.categories[key].title, link: this.i18n.guidePath(key) }] : []),
-      ...(this.guide() ? [{ label: this.title(), link: this.i18n.guidePath(this.category(), this.slug()) }] : []),
+      ...(this.guide() ? [{ label: this.title(), link: this.i18n.guidePath(this.guide()!.category, this.slug()) }] : []),
     ];
   });
 
@@ -173,7 +176,7 @@ export class GuidePage {
       const g = this.guide();
       if (!g) return;
       // a guide moved to another category in the admin → correct address
-      if (g.category !== this.category()) {
+      if (categorySegment(g.category) !== this.category()) {
         router.navigateByUrl(this.i18n.guidePath(g.category, g.slug), { replaceUrl: true });
         return;
       }

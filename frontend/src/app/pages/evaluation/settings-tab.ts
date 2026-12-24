@@ -70,7 +70,7 @@ function readOpen(): Set<string> {
 }
 
 /**
- * "Premenné" of /vyhodnocovanie: every variable of the evaluation in sections (acclaim, power, marches, armaments,
+ * "Premenné" of /evaluation: every variable of the evaluation in sections (acclaim, power, marches, armaments,
  * the inscription tier list, equipment, commander pairs, the commanders' formations), each with an
  * explanation behind an "i". The sections are closed until opened (Gether 14. 10. 2026: "nech si admin otvorí, čo
  * potrebuje"); the browser remembers which were open. A change

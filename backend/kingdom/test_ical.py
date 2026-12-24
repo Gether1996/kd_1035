@@ -29,7 +29,7 @@ class IcalFormatTests(SimpleTestCase):
             'name': 'Ark of Osiris',
             'start': utc(2026, 10, 14),
             'end': utc(2026, 10, 19),
-            'url': 'https://kd1035.eu/kalendar?event=7&on=2026-10-14',
+            'url': 'https://kd1035.eu/calendar?event=7&on=2026-10-14',
             'description': 'Kingdom 1035',
             'now': utc(2026, 10, 10, 12),
         }
@@ -50,7 +50,7 @@ class IcalFormatTests(SimpleTestCase):
             'DTSTART:20261014T000000Z',
             'DTEND:20261019T000000Z',
             'SUMMARY:Ark of Osiris',
-            'URL:https://kd1035.eu/kalendar?event=7&on=2026-10-14',
+            'URL:https://kd1035.eu/calendar?event=7&on=2026-10-14',
         ):
             self.assertIn(expected, lines)
         self.assertEqual(text.count('BEGIN:VEVENT'), 1)
@@ -90,7 +90,7 @@ class IcalFormatTests(SimpleTestCase):
             'DTSTART:20261014T000000Z\r\n'
             'DTEND:20261019T000000Z\r\n'
             'SUMMARY:Ark of Osiris\r\n'
-            'URL:https://kd1035.eu/kalendar?event=7&on=2026-10-14\r\n'
+            'URL:https://kd1035.eu/calendar?event=7&on=2026-10-14\r\n'
             'DESCRIPTION:Kingdom 1035\r\n'
             'END:VEVENT\r\n'
             'END:VCALENDAR\r\n',
@@ -102,7 +102,7 @@ class IcalFormatTests(SimpleTestCase):
             'name': 'Ruiny',
             'start': utc(2026, 10, 14),
             'end': None,
-            'url': 'https://kd1035.eu/kalendar',
+            'url': 'https://kd1035.eu/calendar',
             'description': 'Kingdom 1035',
             'now': utc(2026, 10, 10),
         }
@@ -140,7 +140,7 @@ class EventIcsTests(TestCase):
         text = unfold(response.content.decode())
         self.assertIn(f'UID:{ark.pk}-20261014T000000Z@kd1035\r\n', text)
         self.assertIn('DTSTART:20261014T000000Z\r\nDTEND:20261019T000000Z\r\n', text)
-        self.assertIn(f'URL:https://kd1035.test/kalendar?event={ark.pk}&on=2026-10-14\r\n', text)
+        self.assertIn(f'URL:https://kd1035.test/calendar?event={ark.pk}&on=2026-10-14\r\n', text)
         # a day in the middle of the run gives the same run; two weeks later the next one
         self.assertIn('DTSTART:20261014T000000Z', self.get(ark.pk, on='2026-10-16').content.decode())
         self.assertIn('DTSTART:20261028T000000Z', self.get(ark.pk, on='2026-10-28').content.decode())
@@ -150,7 +150,7 @@ class EventIcsTests(TestCase):
         response = self.get(mge.pk, on='2026-10-12', lang='cs')
         text = unfold(response.content.decode())
         self.assertIn('SUMMARY:MGE – Lučištníci\r\n', text)
-        self.assertIn(f'/cz/kalendar?event={mge.pk}&on=2026-10-12', text)
+        self.assertIn(f'/cz/calendar?event={mge.pk}&on=2026-10-12', text)
         # the file name stays ASCII
         self.assertIn('filename="kd1035-mge-lukostrelci-2026-10-12.ics"', response['Content-Disposition'])
 
@@ -256,7 +256,7 @@ class CalendarFeedTests(TestCase):
         self.assertEqual(first['DTSTAMP'], '20261010T120000Z')
         self.assertEqual(first['DTEND'], '20261005T000000Z')
         self.assertEqual(first['SUMMARY'], 'Ark of Osiris')
-        self.assertEqual(first['URL'], f'https://kd1035.test/kalendar?event={ark.pk}&on=2026-09-30')
+        self.assertEqual(first['URL'], f'https://kd1035.test/calendar?event={ark.pk}&on=2026-09-30')
         self.assertEqual(first['DESCRIPTION'], f'Kingdom 1035: {first["URL"]}')
         # a stable UID per run: a refreshed feed updates the runs instead of adding copies
         self.assertEqual(len({run['UID'] for run in runs}), len(runs))
@@ -268,7 +268,7 @@ class CalendarFeedTests(TestCase):
         run = vevents(self.get().content.decode())[0]
         self.assertEqual(run['DTSTART'], '20261012T223000Z')
         self.assertNotIn('DTEND', run)
-        self.assertTrue(run['URL'].endswith(f'/kalendar?event={boss.pk}&on=2026-10-13'))
+        self.assertTrue(run['URL'].endswith(f'/calendar?event={boss.pk}&on=2026-10-13'))
 
     def test_hidden_inactive_and_daily_events_are_left_out(self, _now):
         make_event(name_sk='Ruiny')
@@ -295,7 +295,7 @@ class CalendarFeedTests(TestCase):
         make_event(name_sk='Ruiny', name_cs='', starts_at=utc(2026, 10, 13))
         text = self.get(lang='cs').content.decode()
         self.assertEqual({run['SUMMARY'] for run in vevents(text)}, {'MGE – Lučištníci', 'Ruiny'})
-        self.assertIn('/cz/kalendar?event=', unfold(text))
+        self.assertIn('/cz/calendar?event=', unfold(text))
         # only lang=cs is Czech: anything else, or nothing, is Slovak
         for params in ({}, {'lang': 'sk'}, {'lang': 'CS'}, {'lang': 'cz'}, {'lang': 'en'}):
             with self.subTest(params=params):

@@ -22,7 +22,7 @@ import {
 type Filter = 'active' | 'cards' | 'all';
 
 /**
- * The Správa tab of /priestupky (Gether 18. 11. 2026: "pridávanie priestupkov pre hráčov s nejakým časom a stupňovaním
+ * The Správa tab of /violations (Gether 18. 11. 2026: "pridávanie priestupkov pre hráčov s nejakým časom a stupňovaním
  * a časovým resetom, všetko dynamické a nastaviteľné"; the same day strikes instead of yellow cards): the rules and the
  * description for the players (the superadmin edits them), a form for a new violation with the strike it will get, and
  * the players with their standing and the history of their violations.

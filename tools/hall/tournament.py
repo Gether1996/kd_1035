@@ -1,4 +1,4 @@
-"""The Hall of Fame as a knights' tournament (/sien-slavy, Gether 28. 10. 2026: chosen from ten designs, "toto je
+"""The Hall of Fame as a knights' tournament (/hall-of-fame, Gether 28. 10. 2026: chosen from ten designs, "toto je
 fajn"): the page's background – a row of striped pavilions on the horizon, a green tilting field with its wooden
 barrier – and the decor behind the zero shields (broken lances in the ground) and behind the clowns (a jester's
 pavilion). Written to frontend/public/img/hall/. Run in the artgen image (tools/background):

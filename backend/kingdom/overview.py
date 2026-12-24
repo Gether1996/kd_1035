@@ -165,7 +165,7 @@ def ops(now: datetime | None = None) -> dict:
 
 
 def setup() -> list[str]:
-    """What a website that is just starting still misses, for the superadmin on /ucet – names only, never a value:
+    """What a website that is just starting still misses, for the superadmin on /account – names only, never a value:
     `webhook` (an event should post to the channel), `bot` (private reminders), `links` (no Discord nor Facebook)."""
     missing = []
     if not settings.DISCORD_WEBHOOK_URL and KingdomEvent.objects.filter(is_active=True, notify_discord=True).exists():

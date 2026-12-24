@@ -110,7 +110,7 @@
             }
 
             <!-- the game's numbers: the power for the KvK, VIP, kill points and the highest acclaim for the account
-                 overview on /marche (Gether 10. 11. 2026) -->
+                 overview on /marches (Gether 10. 11. 2026) -->
             <section id="game-stats" class="panel panel--wide ingame" [class.is-required]="auth.needsPower()" aria-labelledby="stats-title">
               <div class="panel__head">
                 <h3 class="field__label panel__title" id="stats-title">{{ st.title }}</h3>
@@ -297,7 +297,7 @@
           <span class="shortcut__body">
             <strong
               >{{ a.marches.title }}
-              <!-- marches the KvK evaluation does not like (red on /marche) -->
+              <!-- marches the KvK evaluation does not like (red on /marches) -->
               @if (marchIssues(); as n) {
                 <span class="shortcut__issues">{{ n }}<span class="sr-only"> {{ a.marches.issues }}</span></span>
               }

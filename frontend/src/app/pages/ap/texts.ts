@@ -1,4 +1,4 @@
-/** The texts of /nastroje/akcne-body – with the page, not in sk.ts/cs.ts/en.ts (the initial bundle). */
+/** The texts of /tools/action-points – with the page, not in sk.ts/cs.ts/en.ts (the initial bundle). */
 const sk = {
   title: 'Na koľko fortov máš AP',
   intro: 'Zrátaj AP, flašky a dopĺňanie do konca týždňa a zisti, koľko fortov z nich vyjde.',

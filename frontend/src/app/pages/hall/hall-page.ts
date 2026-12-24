@@ -62,7 +62,7 @@ export function centreOut<T extends { entries: readonly unknown[] }>(columns: re
 }
 
 /**
- * /sien-slavy – the Hall of Fame (Gether 28. 10. 2026: "kde budú určití naši hráči vyznamenaní za určité kritériá …
+ * /hall-of-fame – the Hall of Fame (Gether 28. 10. 2026: "kde budú určití naši hráči vyznamenaní za určité kritériá …
  * nech sa ľudia v sieni cítia dobre a dôležito"): a knights' tournament (img/hall/tournament.svg from tools/hall/tournament.py)
  * as a colonnade – each category's one champion (Gether: "vždy bude len 1 top hráč") a bust on a stone column, three
  * on a raised step, the others below – and, in the corner, the

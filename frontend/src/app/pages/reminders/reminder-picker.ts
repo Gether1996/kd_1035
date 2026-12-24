@@ -36,7 +36,7 @@ export function ownMinutes({ days, hours, minutes }: OwnTime): number | null {
 
 /**
  * The player's reminders of one event: the on/off switch, the offered times and an own time (days + hours + minutes).
- * Used on /ucet (EventRow) and in the event dialog of the calendar. Projected content is shown next to the switch.
+ * Used on /account (EventRow) and in the event dialog of the calendar. Projected content is shown next to the switch.
  * Every change is saved at once; changes made while a save is running are sent right after it, in order. A failed save
  * goes back to the times the server has.
  */

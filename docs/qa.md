@@ -42,7 +42,7 @@ Rovnaké v e2e (`tools/e2e/playwright.config.ts`, projekty) aj pri manuálnom QA
 | `tests/smoke.spec.ts` | `@smoke` | každá stránka SK + CZ: stav 200, `lang`, jeden `h1`, title, description, canonical + hreflang (alebo `noindex` pri účte), hlavička, pätička s verziou, žiadny posun do strany; 404 stránky |
 | `tests/layout.spec.ts` | `@layout` | každá stránka na každom zariadení + mobilné menu, dialóg eventu, výsledky hľadania: posun do strany (s vinníkom), časti riadku mimo spoločnej osi (`ALIGNED` v `tests/layout.ts`), orezaný text, roztiahnuté obrázky. **Varovania** (nezhodia test): dotykové plochy pod 24 × 24 px, písmo pod 11 px |
 | `tests/journeys.spec.ts` | `@journey` | mobilné menu (Esc, fokus), lišta, zdieľaný odkaz na sekciu, späť/dopredu (PR #1), nová stránka hore, skip link, prepínač jazyka, český prehliadač → `/cz`, návody (hub → kategória → návod → breadcrumbs), hľadanie, kalendár (dialóg, Esc, mesiace), web bez API; s `PROD=1` aj cache hlavičky, sitemap, robots, náhľad pre Discord, meta návodu v prvom HTML (SK, CZ, neznámy = 404), 404 zo servera |
-| `tests/player.spec.ts` | `@player` | s test hráčom: `/ucet`, `/pripomienky`, `/marche`, `/kvk` – prihlásený, rozloženie, ukážkové marche |
+| `tests/player.spec.ts` | `@player` | s test hráčom: `/account`, `/reminders`, `/marches`, `/kvk` – prihlásený, rozloženie, ukážkové marche |
 
 Každý test navyše zlyhá pri chybe JS, chybe v konzole, odpovedi 5xx alebo zlyhanej požiadavke (`tests/fixtures.ts`).
 
@@ -72,7 +72,7 @@ Claude ovláda skutočný Chrome cez [Chrome DevTools MCP](https://github.com/Ch
 
 **Raz na každom PC:** Node ≥ 20.19 a Google Chrome. Otvor Claude Code v repe, schváľ server `chrome-devtools` (výzva pri štarte alebo `/mcp`). `.mcp.json` ho spúšťa cez `node tools/qa/chrome-devtools-mcp.mjs` (rovnako na Windows aj macOS), ten si pri prvom štarte nainštaluje pinnutú verziu. Povolené nástroje sú v `.claude/settings.json` (bez `upload_file`).
 
-**Použitie:** `/kd-qa` (smoke celého webu), `/kd-qa mobil`, `/kd-qa /kalendar`, `/kd-qa PR 12`, `/kd-qa live` (živý web, len čítanie). Skill najprv spustí automatické testy, potom paralelných agentov `kd-qa-tester` (jeden na skupinu zariadení) a vráti jeden zoradený report: Blokujúce → Vážne → Drobné → Nápad, so screenshotmi v `tools/qa/out/`.
+**Použitie:** `/kd-qa` (smoke celého webu), `/kd-qa mobil`, `/kd-qa /calendar`, `/kd-qa PR 12`, `/kd-qa live` (živý web, len čítanie). Skill najprv spustí automatické testy, potom paralelných agentov `kd-qa-tester` (jeden na skupinu zariadení) a vráti jeden zoradený report: Blokujúce → Vážne → Drobné → Nápad, so screenshotmi v `tools/qa/out/`.
 
 - Chrome má vždy dočasný profil (žiadne tvoje cookies). Bez okna: `KD_QA_HEADLESS=1`. Tvoj vlastný Chrome s `--remote-debugging-port=9222`: `KD_QA_BROWSER_URL=http://127.0.0.1:9222` – spusti ho s osobitným profilom (`--user-data-dir=<prázdny priečinok>`), nikdy nie s tým, kde si prihlásený (admin webu, Discord, GitHub): nástroje z `.claude/settings.json` (aj `evaluate_script`, `navigate_page`) bežia bez pýtania.
 - Prihlásený hráč: `manage.py test_session [--superuser] [--marches] [--new]` – skill ho vytvorí aj zmaže.
@@ -105,16 +105,16 @@ Scenáre pre `kd-qa-tester` aj pre ručné klikanie. **A** = pokryté automatick
 - K2 (A) Dialóg eventu: otvorí, Esc/zatvoriť, fokus späť, odkaz `?event=` sa dá zdieľať; na mobile spodný panel celý viditeľný.
 - K3 Prihlásený hráč: pripomienky v dialógu (časy, vlastný čas dni/h/min).
 
-**O – O nás**: O1 tlačidlo na kalkulačku migrácie `/nastroje/migracia` (čísla s čiarkou, T4/T5), O2 Kontaktovať (Discord / kopírovanie mena), O3 kroky migrácie.
+**O – O nás**: O1 tlačidlo na kalkulačku migrácie `/tools/migration` (čísla s čiarkou, T4/T5), O2 Kontaktovať (Discord / kopírovanie mena), O3 kroky migrácie.
 
 **P – hráč** (`test_session`, `--new` = neschválený bez súhlasu s podmienkami)
-- P1 `/ucet`: meno v hre (max. 32, prázdne web odmietne), odhlásenie. Nikdy nepotvrdzuj zmazanie účtu.
-- P2 `/pripomienky`: výber eventu, časy, vlastný čas; kanál Discord.
-- P3 `/marche`: pridanie a úprava marchu na telefóne – typ, commanderi, výbava, armamenty, Detail.
+- P1 `/account`: meno v hre (max. 32, prázdne web odmietne), odhlásenie. Nikdy nepotvrdzuj zmazanie účtu.
+- P2 `/reminders`: výber eventu, časy, vlastný čas; kanál Discord.
+- P3 `/marches`: pridanie a úprava marchu na telefóne – typ, commanderi, výbava, armamenty, Detail.
 - P4 `/kvk`: prihláška rally/garrison; P5 nový hráč: dialóg podmienok, čakanie na schválenie.
 
-**S – superadmin** (`--superuser`): S1 správa eventov v kalendári („+“, editor, Termín), S2 Hráči na `/hraci` (prepínače, filtre), S3 `/vyhodnocovanie`.
+**S – superadmin** (`--superuser`): S1 správa eventov v kalendári („+“, editor, Termín), S2 Hráči na `/players` (prepínače, filtre), S3 `/evaluation`.
 
 **R – odolnosť**: R1 (A) web bez API – sekcie zmiznú, nič nespadne; R2 offline po načítaní; R3 lišta „Web má novú verziu“ po novom builde.
 
-**L – výkon a SEO**: Lighthouse (mobil) pre `/`, `/navody`, `/kalendar`: prístupnosť ≥ 95, SEO 100, CLS < 0,1, LCP < 2,5 s.
+**L – výkon a SEO**: Lighthouse (mobil) pre `/`, `/guides`, `/calendar`: prístupnosť ≥ 95, SEO 100, CLS < 0,1, LCP < 2,5 s.

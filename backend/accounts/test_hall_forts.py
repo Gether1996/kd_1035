@@ -120,7 +120,7 @@ class FortsWeekTests(HallBase):
         self.assertEqual((payload['content'], payload['allowed_mentions']), ('@everyone', {'parse': ['everyone']}))
         [card] = payload['embeds']
         self.assertEqual(card['description'], 'Týždeň **26. 10. – 1. 11. 2026**\nNajviac zničených pevností za týždeň.')
-        self.assertEqual(card['url'], 'https://kd1035.test/sien-slavy')
+        self.assertEqual(card['url'], 'https://kd1035.test/hall-of-fame')
         self.assertEqual(card['footer'], {'text': 'Sieň slávy · KD 1035'})
         # one card (Gether 7. 11. 2026): the top 3 side by side, the 4th and 5th in their own row – with only two on
         # top, an empty field ends the row first

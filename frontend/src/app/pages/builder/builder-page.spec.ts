@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { CommanderEntry, IndexedCommander, commanderKey, pairsOf } from '../../core/commander-index';
 import { BuilderPage, OWNED_KEY, plan } from './builder-page';
+import { Auth } from '../../core/auth';
 import { Scroll } from '../../core/scroll';
 import { Seo } from '../../core/seo';
 
@@ -68,7 +69,7 @@ describe('BuilderPage', () => {
   beforeEach(() => {
     localStorage.clear();
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } }, { provide: Seo, useValue: { set: () => undefined } }],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } }, { provide: Auth, useValue: { ready: () => true, failed: () => false, user: signal({ approved: true }) } }, { provide: Seo, useValue: { set: () => undefined } }],
     });
   });
 

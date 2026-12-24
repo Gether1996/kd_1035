@@ -1,6 +1,6 @@
 # Dizajny webu
 
-Gether 21. 12. 2026: „nech mám prepínanie na iný dizajn … 4 nové designy, čo sa týka pozadí, farieb, štýlov“. 22. 12. 2026: „ďalšie nové 3 dizajny … univerzálne, medieval alebo hrady“, potom „témy musia byť jednoduché a nedistractovať … nech ich máme dokopy 9“. Jeden kód, deväť vzhľadov, všetky tmavé; vyberá superadmin na **`/dizajn`** (menu účtu).
+Gether 21. 12. 2026: „nech mám prepínanie na iný dizajn … 4 nové designy, čo sa týka pozadí, farieb, štýlov“. 22. 12. 2026: „ďalšie nové 3 dizajny … univerzálne, medieval alebo hrady“, potom „témy musia byť jednoduché a nedistractovať … nech ich máme dokopy 9“. Jeden kód, deväť vzhľadov, všetky tmavé; vyberá superadmin na **`/design`** (menu účtu).
 
 | id | Svet | Farby a tvary | Sieň slávy |
 |---|---|---|---|
@@ -25,7 +25,7 @@ Gether 21. 12. 2026: „nech mám prepínanie na iný dizajn … 4 nové designy
 
 ## Kde čo je
 - Tokeny a tvary: `dusk` a spoločné veľkosti vo `frontend/src/designs.scss`, ostatné v `frontend/src/designs/<id>.scss` (prvá časť farby, písma, grafika, `--hall-*`; druhá `html[data-design='…'] .trieda`), spoločné mixiny `designs/_mixins.scss`.
-- **Každý dizajn okrem `dusk` je samostatný súbor `design-<id>.css`** aj so svojimi písmami (`angular.json` → `styles`, `inject: false`): web stiahne len ten svoj. Do stránky ho dá SSI (`design-ssi.mjs`), pri skúšaní `core/design.ts` (vzhľad prepne až po načítaní), `/dizajn` načíta všetky kvôli kartám.
+- **Každý dizajn okrem `dusk` je samostatný súbor `design-<id>.css`** aj so svojimi písmami (`angular.json` → `styles`, `inject: false`): web stiahne len ten svoj. Do stránky ho dá SSI (`design-ssi.mjs`), pri skúšaní `core/design.ts` (vzhľad prepne až po načítaní), `/design` načíta všetky kvôli kartám.
 - Komponenty používajú len tokeny, nikdy názov dizajnu. Pravidlo pre triedu z jednej stránky vždy zúž rodičom (`.pillars .pillar` – samotné `.pillar` rozhodilo aj zástavy v Sieni).
 - Grafika: `tools/background/designs.py` (hero, krajina, náhľad karty; stredoveké v `medieval.py`), `tools/background/ornaments.py` (rámy a deliče `throne`, `moonlit`, `wildwood`), `tools/hall/scenes.py` (Sieň slávy) → `frontend/public/img/designs/<id>/`. Meň skript, nie SVG. `dusk` ostáva v `generate.py` a `tools/hall/tournament.py`.
 - Texty: `pages/design/texts.ts`.

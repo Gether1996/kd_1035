@@ -32,7 +32,7 @@ export interface KvkSignup extends Omit<March, 'position'> {
   updated_at: string;
   /** for reviewers */
   player?: { id: number; name: string; ingame_name: string; avatar_url: string; discord_id: string | null };
-  /** for reviewers: the player's marches from /ucet */
+  /** for reviewers: the player's marches from /account */
   marches?: March[];
 }
 
@@ -115,7 +115,7 @@ export interface March extends Partial<Record<MarchStat, number | null>> {
   /** the commanders' skill levels, four digits 1–5 (5555 = expertise) – a march only */
   primary_skills?: string;
   secondary_skills?: string;
-  /** the build clicked together on /marche (core/armory.ts); missing in an older response */
+  /** the build clicked together on /marches (core/armory.ts); missing in an older response */
   gear?: Gear;
   formation?: string;
   inscriptions?: string[];
@@ -201,7 +201,7 @@ export interface SignupForm {
   online: KvkOnline[];
 }
 
-/** the switches of a player in Hráči (/hraci) */
+/** the switches of a player in Hráči (/players) */
 export type PlayerFlag = 'reviewer' | 'approved' | 'evaluation_settings' | 'violations_manager' | 'inactive';
 
 export interface ReviewerRow {
@@ -215,10 +215,10 @@ export interface ReviewerRow {
   approved: boolean;
   /** hidden in the superadmin's list until "Zobraziť neaktívnych" (Gether 20. 10. 2026) – nothing else */
   inactive: boolean;
-  /** /vyhodnocovanie (Gether 13. and 14. 10. 2026): the estimate with the variables (the published required acclaim
+  /** /evaluation (Gether 13. and 14. 10. 2026): the estimate with the variables (the published required acclaim
    * every approved player sees, 23. 10. 2026) */
   evaluation_settings: boolean;
-  /** /priestupky – sees, adds and deletes yellow cards (Gether 18. 11. 2026) */
+  /** /violations – sees, adds and deletes yellow cards (Gether 18. 11. 2026) */
   violations_manager: boolean;
   superuser: boolean;
   /** without Discord – the superadmin gives a code for a new password and deletes one waiting (Gether 17. 10. 2026) */
@@ -229,7 +229,7 @@ export interface ReviewerRow {
   last_login: string | null;
   /** how many marches the player has */
   marches: number;
-  /** how many of them are red on /marche – a wrong pair or formation for the KvK evaluation */
+  /** how many of them are red on /marches – a wrong pair or formation for the KvK evaluation */
   issues: number;
   /** the KvK sign-ups: 'garrison', 'rally' */
   kvk: string[];
@@ -289,7 +289,7 @@ export class KvkApi {
     );
   }
 
-  /** players cannot change their power on /ucet (superuser, Gether 18. 11. 2026) */
+  /** players cannot change their power on /account (superuser, Gether 18. 11. 2026) */
   setPowerLock(value: boolean): Promise<{ power_locked: boolean }> {
     return firstValueFrom(
       this.http.put<{ power_locked: boolean }>('/api/kvk/reviewers/power-lock/', { power_locked: value }),

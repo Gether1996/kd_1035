@@ -46,7 +46,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--card-bg);
-  // a jump to /slovnik#kvk stops under the fixed header
+  // a jump to /glossary#kvk stops under the fixed header
   scroll-margin-top: calc(var(--header-h) + 16px);
 
   &:target {

@@ -1,7 +1,7 @@
 """The history of the KvK evaluation (Gether 24. 10. 2026: "históriu zmien do premenných a do druhého tabu, aby som
 videl, čo kto kedy zmení … či niečo zmenil kolega"): every save of the variables, the commander pairs and formations,
 a player's power / T4 / power correction and every publication of the required acclaim is written down here by the
-server – who, when, what was before and what after. Only the superadmin reads it on /vyhodnocovanie; the worker deletes
+server – who, when, what was before and what after. Only the superadmin reads it on /evaluation; the worker deletes
 entries older than KEEP_DAYS (the privacy page says so)."""
 
 from datetime import timedelta

@@ -4,7 +4,7 @@ import { PageHeader } from '../../shared/page-header';
 import { INSTANCE } from '../../core/instance';
 import { changesFor } from './changes';
 
-/** /novinky – what is new on the website, one block per day (Slim 30. 10. 2026: "changelog do footra"); prerendered,
+/** /news – what is new on the website, one block per day (Slim 30. 10. 2026: "changelog do footra"); prerendered,
  * linked from the version in the footer */
 @Component({
   selector: 'app-changelog',

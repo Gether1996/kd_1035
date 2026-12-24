@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
+import { Auth } from '../../core/auth';
 import { Scroll } from '../../core/scroll';
 import { Seo } from '../../core/seo';
 import { SAVE_DELAY_MS } from '../tools/tool-address';
@@ -15,6 +16,8 @@ describe('HeadsPage', () => {
         provideRouter(routes, withComponentInputBinding()),
         { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } },
         { provide: Seo, useValue: { set: () => undefined } },
+        // the tools are for approved players (tool-gate.ts)
+        { provide: Auth, useValue: { ready: () => true, failed: () => false, user: signal({ approved: true }) } },
       ],
     });
     const harness = await RouterTestingHarness.create();
@@ -41,7 +44,7 @@ describe('HeadsPage', () => {
     Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent!.trim() === label)!;
 
   it('opens with two skills to 5: exactly 190', async () => {
-    const { el } = await render('/nastroje/hlavy');
+    const { el } = await render('/tools/heads');
     expect(text(el, '.result__number')).toBe('190 hláv');
     expect(text(el, '.result__text')).toContain('Presne');
     expect(el.querySelectorAll('.steps [data-state="need"]').length).toBe(8);
@@ -49,56 +52,56 @@ describe('HeadsPage', () => {
   });
 
   it('shows the best and the worst case and what own heads are missing', async () => {
-    const { el } = await render('/nastroje/hlavy?n=1111&t=5511&h=300');
+    const { el } = await render('/tools/heads?n=1111&t=5511&h=300');
     expect(text(el, '.result__number')).toBe('190 – 690 hláv');
     expect(text(el, '.facts')).toContain('Ak nebudeš mať šťastie, chýba ti až390');
     expect(text(el, '.facts')).toContain('10 vylepšení, ostane 20');
   });
 
   it('writes the choice into the address and fits the target to the level', async () => {
-    const { el, pick, router } = await render('/nastroje/hlavy?n=1100&t=1100');
+    const { el, pick, router } = await render('/tools/heads?n=1100&t=1100');
     expect(text(el, '.result__text')).toBe('Cieľ už máš.');
     await pick('now-1', '4');
-    expect(router.url).toBe('/nastroje/hlavy?n=1400&t=1400');
+    expect(router.url).toBe('/tools/heads?n=1400&t=1400');
     await pick('target-0', '5');
-    expect(router.url).toBe('/nastroje/hlavy?n=1400&t=5400');
+    expect(router.url).toBe('/tools/heads?n=1400&t=5400');
     // locking a skill drops its target
     await pick('now-1', '0');
-    expect(router.url).toBe('/nastroje/hlavy?n=1000&t=5000');
+    expect(router.url).toBe('/tools/heads?n=1000&t=5000');
     expect(text(el, '.result__number')).toBe('50 hláv');
   });
 
   it('a quick target opens the skills it needs; an epic commander is cheaper', async () => {
-    const { el, settle, router } = await render('/nastroje/hlavy');
+    const { el, settle, router } = await render('/tools/heads');
     button(el, '5555').click();
     await settle();
-    expect(router.url).toBe('/nastroje/hlavy?n=1111&t=5555');
+    expect(router.url).toBe('/tools/heads?n=1111&t=5555');
     expect(text(el, '.result__number')).toBe('690 hláv');
     button(el, 'Epický').click();
     await settle();
-    expect(router.url).toBe('/nastroje/hlavy?n=1111&t=5555&r=epic');
+    expect(router.url).toBe('/tools/heads?n=1111&t=5555&r=epic');
     expect(text(el, '.result__number')).toBe('440 hláv');
   });
 
   it('ignores nonsense in the address', async () => {
-    const { el } = await render('/nastroje/hlavy?n=9999&t=abc&h=-5&r=x');
+    const { el } = await render('/tools/heads?n=9999&t=abc&h=-5&r=x');
     expect(text(el, '.result__number')).toBe('190 hláv');
     expect(el.querySelector('.facts')).toBeNull();
   });
 
   it('a target alone opens the skills it needs', async () => {
-    const { el } = await render('/nastroje/hlavy?t=5551');
+    const { el } = await render('/tools/heads?t=5551');
     expect(el.querySelector<HTMLSelectElement>('#now-2')!.value).toBe('1');
     expect(text(el, '.result__number')).toBe('380 hláv');
   });
 
   it('a quick target does not leave skills open for the next one', async () => {
-    const { el, settle, router } = await render('/nastroje/hlavy');
+    const { el, settle, router } = await render('/tools/heads');
     button(el, '5551').click();
     await settle();
     button(el, '5511').click();
     await settle();
-    expect(router.url).toBe('/nastroje/hlavy?n=1100&t=5500');
+    expect(router.url).toBe('/tools/heads?n=1100&t=5500');
     expect(text(el, '.result__number')).toBe('190 hláv');
   });
 
@@ -106,7 +109,7 @@ describe('HeadsPage', () => {
     const early = document.body.appendChild(document.createElement('input'));
     early.id = 'heads-own';
     early.value = '1 500';
-    const { el, settle, router } = await render('/nastroje/hlavy');
+    const { el, settle, router } = await render('/tools/heads');
     early.remove();
     const own = el.querySelector<HTMLInputElement>('#heads-own')!;
     expect(own.value).toBe('1500');
@@ -123,7 +126,7 @@ describe('HeadsPage', () => {
       const field = document.body.appendChild(document.createElement('input'));
       return Object.assign(field, { id, value });
     });
-    const { el } = await render('/nastroje/hlavy?n=1111&t=5511');
+    const { el } = await render('/tools/heads?n=1111&t=5511');
     early.forEach((field) => field.remove());
     const values = ['now-0', 'now-1', 'now-2', 'target-0', 'target-1'].map((id) => el.querySelector<HTMLSelectElement>(`#${id}`)!.value);
     expect(values).toEqual(['3', '1', '1', '5', '1']);

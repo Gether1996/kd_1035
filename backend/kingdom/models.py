@@ -228,7 +228,7 @@ class KingdomEvent(models.Model):
         help_text='Discord Role ID len pre tento event. Prázdne = DISCORD_EVENT_ROLE_ID z .env.',
     )
     mention_role = models.BooleanField('označiť rolu', default=True)
-    # the superadmin's channel reminders on /pripomienky (Gether 29. 10. 2026: "s @everyone značkou"); wins over the role
+    # the superadmin's channel reminders on /reminders (Gether 29. 10. 2026: "s @everyone značkou"); wins over the role
     mention_everyone = models.BooleanField(
         'označiť @everyone', default=False, help_text='Správa v kanáli označí všetkých (namiesto roly).'
     )
@@ -480,7 +480,7 @@ class EventNotification(models.Model):
 
 
 class SiteSettings(models.Model):
-    """The look of the website (one row, Gether 21. 12. 2026): the superadmin picks one of the designs on /dizajn.
+    """The look of the website (one row, Gether 21. 12. 2026): the superadmin picks one of the designs on /design.
     Kept on the server, so every visitor gets it; design_file.py hands it to nginx, which writes it into the pages."""
 
     # ids of frontend/src/app/core/design.ts and frontend/src/designs.scss; empty = the default of the kingdom's pack

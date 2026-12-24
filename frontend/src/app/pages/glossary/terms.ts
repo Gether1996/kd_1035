@@ -4,7 +4,7 @@ import { INSTANCE } from '../../core/instance';
 export type TermGroup = 'kingdom' | 'battle' | 'account' | 'alliance';
 
 export interface Term {
-  /** the anchor: /slovnik#kvk */
+  /** the anchor: /glossary#kvk */
   id: string;
   /** as players write it */
   term: string;
@@ -22,7 +22,7 @@ export interface Term {
 }
 
 /**
- * The glossary of /slovnik. It lives in the page's own chunk, not in sk.ts/cs.ts – the initial bundle has a budget
+ * The glossary of /glossary. It lives in the page's own chunk, not in sk.ts/cs.ts – the initial bundle has a budget
  * (angular.json) and every page would load it. Game terms stay as players use them (CLAUDE.md); both languages are
  * kept side by side and a test checks none is empty.
  */

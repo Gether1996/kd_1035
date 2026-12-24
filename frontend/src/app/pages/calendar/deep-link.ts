@@ -4,7 +4,7 @@ import { DayKey, dayKey, keyDate } from './month';
 
 export { KINGDOM_ZONE };
 
-/** Query of a link that opens the calendar on an event's dialog: /kalendar?event=<id>&on=<YYYY-MM-DD>.
+/** Query of a link that opens the calendar on an event's dialog: /calendar?event=<id>&on=<YYYY-MM-DD>.
  * `on` is the day the run is shown for (its first day, or today while it runs), so the calendar opens that month –
  * a run in the next month is found as well. A run that is over keeps its first day (with `end` given), otherwise the
  * link would open the next run. The home page's upcoming events link this way. */

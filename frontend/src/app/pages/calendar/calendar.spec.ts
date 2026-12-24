@@ -245,10 +245,10 @@ describe('Calendar', () => {
     expect(text).toContain('každých 8 týždňov');
     expect(text).toContain('Prebieha');
     expect(text).toContain('UTC 5. 10. 00:00 – 11. 10. 00:00');
-    expect(dialog()!.querySelector('.guide')?.getAttribute('href')).toBe('/navody/eventy/mge');
+    expect(dialog()!.querySelector('.guide')?.getAttribute('href')).toBe('/guides/events/mge');
     const login = dialog()!.querySelector('.remind__login');
     expect(login?.getAttribute('href')).toBe(
-      '/api/auth/discord/login/?next=%2Fkalendar%3Fevent%3D2%26on%3D2026-10-08',
+      '/api/auth/discord/login/?next=%2Fcalendar%3Fevent%3D2%26on%3D2026-10-08',
     );
     expect(dialog()!.querySelector('.switch')).toBeNull();
     // into the visitor's own calendar: Google prefilled with the exact UTC run, the .ics file of its first day
@@ -256,7 +256,7 @@ describe('Calendar', () => {
     const params = new URL(google.href).searchParams;
     expect(params.get('dates')).toBe('20261005T000000Z/20261011T000000Z');
     expect(params.get('text')).toBe('MGE – Jazda');
-    expect(params.get('details')).toContain('/kalendar?event=2&on=2026-10-08');
+    expect(params.get('details')).toContain('/calendar?event=2&on=2026-10-08');
     expect(google.target).toBe('_blank');
     expect(ics.getAttribute('href')).toBe('/api/events/2/ics?on=2026-10-05');
     expect(ics.hasAttribute('download')).toBe(true);
@@ -272,7 +272,7 @@ describe('Calendar', () => {
     // the bot's messages are switched off → the warning with a link to the reminders page
     const note = dialog()!.querySelector('.remind__note');
     expect(note?.classList).toContain('is-warning');
-    expect(note?.querySelector('a')?.getAttribute('href')).toBe('/pripomienky');
+    expect(note?.querySelector('a')?.getAttribute('href')).toBe('/reminders');
 
     dialog()!.querySelector<HTMLInputElement>('.switch')!.click();
     const put = http.expectOne('/api/me/reminders/11/');
@@ -310,7 +310,7 @@ describe('Calendar', () => {
       expect(remind.querySelector('.switch')).toBeNull();
       const link = remind.querySelector('a.remind__login');
       // linking returns to this event (v1.59.2)
-      expect(link?.getAttribute('href')).toMatch(/^\/api\/auth\/discord\/login\/\?link=1&next=%2Fkalendar%3Fevent%3D\d+%26on%3D/);
+      expect(link?.getAttribute('href')).toMatch(/^\/api\/auth\/discord\/login\/\?link=1&next=%2Fcalendar%3Fevent%3D\d+%26on%3D/);
       expect(link?.textContent).toContain('Prepojiť s Discordom');
     });
 
@@ -652,7 +652,7 @@ describe('Calendar', () => {
 
       button.click();
       // running since Monday: today's day, so the link opens the dialog while the run lasts
-      expect(writeText).toHaveBeenCalledWith(`${location.origin}/kalendar?event=2&on=2026-10-08`);
+      expect(writeText).toHaveBeenCalledWith(`${location.origin}/calendar?event=2&on=2026-10-08`);
       await fixture.whenStable();
       expect(share().querySelector('[role="status"]')?.textContent).toContain('Odkaz skopírovaný');
       expect(share().querySelector('.share__manual')).toBeNull();
@@ -664,13 +664,13 @@ describe('Calendar', () => {
       await render({ login_enabled: false, user: null });
       await open(el().querySelectorAll<HTMLButtonElement>('.strip--irregular .pill-event')[1]);
       share().querySelector<HTMLButtonElement>('button')!.click();
-      expect(writeText).toHaveBeenCalledWith(`${location.origin}/kalendar?event=12`);
+      expect(writeText).toHaveBeenCalledWith(`${location.origin}/calendar?event=12`);
     });
 
     it('the Czech page copies the Czech address', async () => {
       const router = TestBed.inject(Router);
       router.resetConfig([{ path: '**', children: [] }]);
-      await router.navigateByUrl('/cz/kalendar');
+      await router.navigateByUrl('/cz/calendar');
       const writeText = vi.fn().mockResolvedValue(undefined);
       vi.stubGlobal('navigator', { clipboard: { writeText } });
       await render({ login_enabled: false, user: null });
@@ -678,7 +678,7 @@ describe('Calendar', () => {
       const button = share().querySelector<HTMLButtonElement>('button')!;
       expect(button.textContent).toContain('Kopírovat odkaz na event');
       button.click();
-      expect(writeText).toHaveBeenCalledWith(`${location.origin}/cz/kalendar?event=11&on=2026-10-13`);
+      expect(writeText).toHaveBeenCalledWith(`${location.origin}/cz/calendar?event=11&on=2026-10-13`);
       await fixture.whenStable();
       expect(share().querySelector('[role="status"]')?.textContent).toContain('Odkaz zkopírován');
     });
@@ -690,7 +690,7 @@ describe('Calendar', () => {
       share().querySelector<HTMLButtonElement>('button')!.click();
       await fixture.whenStable();
       const input = dialog()!.querySelector<HTMLInputElement>('dialog .share__manual input');
-      expect(input?.value).toBe(`${location.origin}/kalendar?event=11&on=2026-10-13`);
+      expect(input?.value).toBe(`${location.origin}/calendar?event=11&on=2026-10-13`);
       expect(input?.readOnly).toBe(true);
       expect(input?.tabIndex).toBe(0);
     });
@@ -737,7 +737,7 @@ describe('Calendar', () => {
     it('the Czech page subscribes to the Czech feed', async () => {
       const router = TestBed.inject(Router);
       router.resetConfig([{ path: '**', children: [] }]);
-      await router.navigateByUrl('/cz/kalendar');
+      await router.navigateByUrl('/cz/calendar');
       const writeText = vi.fn().mockResolvedValue(undefined);
       vi.stubGlobal('navigator', { clipboard: { writeText } });
       await render({ login_enabled: false, user: null });

@@ -73,7 +73,7 @@ export class PassportInput {
 }
 
 /**
- * /nastroje/migracia (until 24. 12. 2026 in the migration block of /o-nas): power → Passport Pages and alliance credits,
+ * /tools/migration (until 24. 12. 2026 in the migration block of /about): power → Passport Pages and alliance credits,
  * the whole table (prerendered for search engines) and the game's migration conditions, with dated sources. The power is
  * not in the address like the choices of the other tools: it says something about the player's account.
  */
@@ -87,7 +87,7 @@ export class PassportInput {
 export class PassportsPage {
   protected readonly i18n = inject(I18n);
   protected readonly t = computed(() => PASSPORT_TEXTS[this.i18n.lang()]);
-  protected readonly crumbs = toolPage('passports', this.t);
+  protected readonly crumbs = toolPage('passports', this.t, true);
   protected readonly rows = PASSPORTS.map(([limit, pages], i) => ({
     from: i ? PASSPORTS[i - 1][0] : 0,
     to: limit,

@@ -3,24 +3,29 @@ import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
+import { ToolGate, toolsOpen } from '../tools/tool-gate';
 import { toolPage } from '../tools/tool-page';
 import { CrystalTechTree } from './crystal-tech';
 import { CRYSTAL_TECH_TEXTS } from './texts';
 
-/** /nastroje/crystal-tech – the clickable Crystal Tech tree; the advice around it is in the guide of the same name. */
+/** /tools/crystal-tech – the clickable Crystal Tech tree; the advice around it is in the guide of the same name. */
 @Component({
   selector: 'app-crystal-page',
-  imports: [RouterLink, Icon, PageHeader, CrystalTechTree],
+  imports: [RouterLink, Icon, PageHeader, CrystalTechTree, ToolGate],
   template: `
     @let t = x();
     <app-page-header [compact]="true" [crumbs]="crumbs()" [title]="t.title" [intro]="t.intro" />
     <div class="container content">
+      @if (!open()) {
+        <app-tool-gate />
+      } @else {
       <app-crystal-tech />
       <p class="links">
         <a class="pill-btn" [routerLink]="i18n.guidePath('tipy', 'crystal-tech')">
           <svg appIcon="scroll-text"></svg> {{ t.guide }}
         </a>
       </p>
+      }
     </div>
   `,
   styles: `
@@ -41,4 +46,5 @@ export class CrystalPage {
   protected readonly i18n = inject(I18n);
   protected readonly x = computed(() => CRYSTAL_TECH_TEXTS[this.i18n.lang()].page);
   protected readonly crumbs = toolPage('crystal', this.x);
+  protected readonly open = toolsOpen();
 }

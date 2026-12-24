@@ -34,7 +34,7 @@ export interface GuideSummary {
   updated_at: string;
 }
 
-/** the order of the specialty chips on /navody (backend Guide.Specialty) */
+/** the order of the specialty chips on /guides (backend Guide.Specialty) */
 export const GUIDE_SPECIALTIES: GuideSpecialty[] = [
   'cavalry',
   'infantry',

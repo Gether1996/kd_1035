@@ -1,8 +1,9 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { DOCUMENT } from '@angular/core';
+import { DOCUMENT, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { Auth } from '../../core/auth';
 import { GuideHub } from './guide-hub';
 import { GuideList } from './guide-list';
 import { GuidePage } from './guide-page';
@@ -20,7 +21,13 @@ describe('Guide pages', () => {
       },
     );
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        // an approved player: the buttons to the tools are for them only
+        { provide: Auth, useValue: { ready: () => true, failed: () => false, user: signal({ approved: true }) } },
+      ],
     });
   });
 
@@ -41,7 +48,7 @@ describe('Guide pages', () => {
 
   it('keeps an unknown guide out of search results and offers a way home', async () => {
     const fixture = TestBed.createComponent(GuidePage);
-    fixture.componentRef.setInput('category', 'vybava');
+    fixture.componentRef.setInput('category', 'equipment');
     fixture.componentRef.setInput('slug', 'neexistuje');
     fixture.detectChanges();
     TestBed.inject(HttpTestingController)
@@ -53,7 +60,7 @@ describe('Guide pages', () => {
     expect(el.querySelector('.state')?.textContent).toContain('Tento návod neexistuje');
     expect(links(el)).toEqual([
       ['/', 'Domov'],
-      ['/navody', 'Návody'],
+      ['/guides', 'Návody'],
     ]);
     expect(head().querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex');
     expect(head().querySelector('link[rel="canonical"]')).toBeNull();
@@ -68,14 +75,14 @@ describe('Guide pages', () => {
     const el = fixture.nativeElement as HTMLElement;
 
     expect(el.querySelector('.state')?.textContent).toContain('Tento návod neexistuje');
-    expect(links(el).map(([href]) => href)).toEqual(['/', '/navody']);
+    expect(links(el).map(([href]) => href)).toEqual(['/', '/guides']);
     expect(head().querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex');
     expect(head().querySelector('link[rel="canonical"]')).toBeNull();
   });
 
   it('lets a real category be indexed', async () => {
     const fixture = TestBed.createComponent(GuideList);
-    fixture.componentRef.setInput('category', 'vybava');
+    fixture.componentRef.setInput('category', 'equipment');
     fixture.detectChanges();
     await settle(fixture);
 
@@ -101,7 +108,7 @@ describe('Guide pages', () => {
     return list.itemListElement.map((item: { name: string; item: string }) => [item.name, new URL(item.item).pathname]);
   };
 
-  describe('hub /navody', () => {
+  describe('hub /guides', () => {
     async function open(answer: (req: ReturnType<HttpTestingController['expectOne']>) => void) {
       const fixture = TestBed.createComponent(GuideHub);
       fixture.detectChanges();
@@ -125,13 +132,13 @@ describe('Guide pages', () => {
       ]);
       // fixed category order, a category without guides is left out
       expect(groups).toEqual([
-        ['Commanderi', '/navody/commanderi', ['/navody/commanderi/pary-pre-jazdu', '/navody/commanderi/pary-pre-rally']],
-        ['Eventy', '/navody/eventy', ['/navody/eventy/mge']],
+        ['Commanderi', '/guides/commanders', ['/guides/commanders/pary-pre-jazdu', '/guides/commanders/pary-pre-rally']],
+        ['Eventy', '/guides/events', ['/guides/events/mge']],
       ]);
       expect(TestBed.inject(DOCUMENT).title).toBe('Návody pre Rise of Kingdoms · KD 1035 CZ/SK');
       expect(breadcrumbs()).toEqual([
         ['Domov', '/'],
-        ['Návody', '/navody'],
+        ['Návody', '/guides'],
       ]);
     });
 
@@ -154,12 +161,12 @@ describe('Guide pages', () => {
       // the Czech title and the intro count, without diacritics; every word must match
       fixture.componentRef.setInput('q', 'JIZDU');
       await fixture.whenStable();
-      expect(found()).toEqual(['/navody/commanderi/pary-pre-jazdu']);
+      expect(found()).toEqual(['/guides/commanders/pary-pre-jazdu']);
       expect(el.querySelector('.group')).toBeNull();
       expect(el.querySelector('.results__count')?.textContent).toContain('1 návod');
       fixture.componentRef.setInput('q', 'bitka artefakt');
       await fixture.whenStable();
-      expect(found()).toEqual(['/navody/eventy/ark']);
+      expect(found()).toEqual(['/guides/events/ark']);
       fixture.componentRef.setInput('q', 'nič také');
       await fixture.whenStable();
       expect(el.querySelector('.results__count')?.textContent).toContain('Nič sme nenašli.');
@@ -167,7 +174,7 @@ describe('Guide pages', () => {
       fixture.componentRef.setInput('q', undefined);
       fixture.componentRef.setInput('typ', 'garrison,cavalry');
       await fixture.whenStable();
-      expect(found()).toEqual(['/navody/commanderi/pary-pre-jazdu', '/navody/commanderi/garrison']);
+      expect(found()).toEqual(['/guides/commanders/pary-pre-jazdu', '/guides/commanders/garrison']);
       expect([...el.querySelectorAll<HTMLInputElement>('.search__chips input')].map((i) => i.checked)).toEqual([true, true]);
     });
 
@@ -186,7 +193,7 @@ describe('Guide pages', () => {
         field.value = 'jazdu';
         field.dispatchEvent(new Event('input'));
         TestBed.tick();
-        expect(found(el)).toEqual(['/navody/commanderi/pary-pre-jazdu']);
+        expect(found(el)).toEqual(['/guides/commanders/pary-pre-jazdu']);
         // a chip clicked before the address caught up keeps the text in it
         el.querySelector<HTMLInputElement>('.search__chips input')!.click();
         TestBed.tick();
@@ -202,7 +209,7 @@ describe('Guide pages', () => {
         try {
           const el = await open((req) => req.flush(guides));
           expect(el.querySelector<HTMLInputElement>('#guide-search')!.value).toBe('jazdu');
-          expect(found(el)).toEqual(['/navody/commanderi/pary-pre-jazdu']);
+          expect(found(el)).toEqual(['/guides/commanders/pary-pre-jazdu']);
         } finally {
           early.remove();
         }
@@ -221,7 +228,7 @@ describe('Guide pages', () => {
       field.value = 'crafting basics';
       field.dispatchEvent(new Event('input'));
       TestBed.tick();
-      expect([...el.querySelectorAll('.results a.row')].map((a) => a.getAttribute('href'))).toEqual(['/navody/vybava/zaklady']);
+      expect([...el.querySelectorAll('.results a.row')].map((a) => a.getAttribute('href'))).toEqual(['/guides/equipment/zaklady']);
     });
 
     it('a shared search link says that the API failed instead of loading forever', async () => {
@@ -244,7 +251,7 @@ describe('Guide pages', () => {
       http.expectOne('/api/guides/').flush('down', { status: 502, statusText: 'Bad Gateway' });
       await settle(first);
       const list = TestBed.createComponent(GuideList);
-      list.componentRef.setInput('category', 'tipy');
+      list.componentRef.setInput('category', 'tips');
       list.detectChanges();
       TestBed.tick();
       http.expectOne('/api/guides/').flush([{ slug: 'x', category: 'tipy', specialty: '', specialty_icon: null, title_sk: 'Tip', title_cs: '', excerpt_sk: '', excerpt_cs: '', updated_at: '2026-12-01T00:00:00Z' }]);
@@ -267,30 +274,30 @@ describe('Guide pages', () => {
       const el = await open((req) => req.flush([]));
       const links = Array.from(el.querySelectorAll('.hub-tools a'), (a) => [a.id, a.getAttribute('href'), a.textContent?.trim()]);
       expect(links).toEqual([
-        ['najdi-par', '/nastroje/par', 'Nájdi pár pre commandera'],
-        ['co-mozem-postavit', '/nastroje/co-mozem-postavit', 'Čo môžem postaviť'],
+        ['najdi-par', '/tools/pair-finder', 'Nájdi pár pre commandera'],
+        ['co-mozem-postavit', '/tools/what-can-i-build', 'Čo môžem postaviť'],
       ]);
     });
   });
 
   it('puts the hub between home and the category in the breadcrumbs', async () => {
     const fixture = TestBed.createComponent(GuideList);
-    fixture.componentRef.setInput('category', 'vybava');
+    fixture.componentRef.setInput('category', 'equipment');
     fixture.detectChanges();
     await settle(fixture);
 
     const crumbs = (fixture.nativeElement as HTMLElement).querySelectorAll('app-breadcrumbs a');
-    expect(Array.from(crumbs, (a) => a.getAttribute('href'))).toEqual(['/', '/navody']);
+    expect(Array.from(crumbs, (a) => a.getAttribute('href'))).toEqual(['/', '/guides']);
     expect(breadcrumbs()).toEqual([
       ['Domov', '/'],
-      ['Návody', '/navody'],
-      ['Výbava', '/navody/vybava'],
+      ['Návody', '/guides'],
+      ['Výbava', '/guides/equipment'],
     ]);
   });
 
   it('marks a guide about one commander specialty with its in-game tag', async () => {
     const fixture = TestBed.createComponent(GuideList);
-    fixture.componentRef.setInput('category', 'commanderi');
+    fixture.componentRef.setInput('category', 'commanders');
     fixture.detectChanges();
     const guide = (slug: string, specialty: string) => ({
       slug,
@@ -335,7 +342,7 @@ describe('Guide pages', () => {
 
     async function open(list: (req: ReturnType<HttpTestingController['expectOne']>) => void) {
       const fixture = TestBed.createComponent(GuidePage);
-      fixture.componentRef.setInput('category', 'commanderi');
+      fixture.componentRef.setInput('category', 'commanders');
       fixture.componentRef.setInput('slug', 'pary-pre-jazdu');
       fixture.detectChanges();
       const http = TestBed.inject(HttpTestingController);
@@ -361,9 +368,9 @@ describe('Guide pages', () => {
       expect(related?.querySelector('h2')?.textContent).toContain('Súvisiace návody');
       const rows = [...(related?.querySelectorAll('a.row') ?? [])];
       expect(rows.map((a) => a.getAttribute('href'))).toEqual([
-        '/navody/vybava/vybava-pre-jazdu',
-        '/navody/commanderi/ako-skladat-pary-commanderov',
-        '/navody/commanderi/pary-pre-pechotu',
+        '/guides/equipment/vybava-pre-jazdu',
+        '/guides/commanders/ako-skladat-pary-commanderov',
+        '/guides/commanders/pary-pre-pechotu',
       ]);
       expect(rows[0].querySelector('.row__eyebrow')?.textContent).toContain('Výbava');
       expect(rows[0].querySelector('img.row__specialty')?.getAttribute('src')).toBe(
@@ -412,7 +419,7 @@ describe('Guide pages', () => {
       const button = el.querySelector<HTMLButtonElement>('.guide-actions button')!;
       expect(button.textContent).toContain('Kopírovať odkaz');
       button.click();
-      expect(writeText).toHaveBeenCalledWith(`${location.origin}/navody/commanderi/pary-pre-jazdu`);
+      expect(writeText).toHaveBeenCalledWith(`${location.origin}/guides/commanders/pary-pre-jazdu`);
       await fixture.whenStable();
       expect(el.querySelector('[role="status"]')?.textContent).toContain('Odkaz skopírovaný');
       expect(el.querySelector('.manual-link')).toBeNull();
@@ -426,7 +433,7 @@ describe('Guide pages', () => {
       el.querySelector<HTMLButtonElement>('.guide-actions button')!.click();
       await fixture.whenStable();
       const input = el.querySelector<HTMLInputElement>('.manual-link input');
-      expect(input?.value).toBe(`${location.origin}/navody/commanderi/pary-pre-jazdu`);
+      expect(input?.value).toBe(`${location.origin}/guides/commanders/pary-pre-jazdu`);
       expect(input?.readOnly).toBe(true);
       expect(el.querySelector('[role="status"]')?.textContent?.trim()).toBe('');
     });
@@ -463,7 +470,7 @@ describe('Guide pages', () => {
 
     async function open(body: object) {
       const fixture = TestBed.createComponent(GuidePage);
-      fixture.componentRef.setInput('category', 'eventy');
+      fixture.componentRef.setInput('category', 'events');
       fixture.componentRef.setInput('slug', 'mge');
       fixture.detectChanges();
       TestBed.inject(HttpTestingController).expectOne('/api/guides/mge/').flush(body);
@@ -503,10 +510,10 @@ describe('Guide pages', () => {
 
       const hrefs = rows.map((row) => row.querySelector('a.event__remind')?.getAttribute('href'));
       expect(hrefs).toEqual([
-        '/kalendar?event=2&on=2026-10-30',
-        '/kalendar?event=9&on=2026-12-21',
-        '/kalendar?event=11&on=2026-10-31',
-        '/kalendar?event=12',
+        '/calendar?event=2&on=2026-10-30',
+        '/calendar?event=9&on=2026-12-21',
+        '/calendar?event=11&on=2026-10-31',
+        '/calendar?event=12',
       ]);
       expect(rows[0].querySelector('a.event__remind')?.getAttribute('aria-label')).toBe('Pripomenúť: MGE – Jazda');
     });

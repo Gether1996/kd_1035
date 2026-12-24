@@ -1,4 +1,4 @@
-"""Commander finder on /navody ("mám Attilu, s kým?"): every recommended pair of the commander guides, by commander.
+"""Commander finder on /guides ("mám Attilu, s kým?"): every recommended pair of the commander guides, by commander.
 
 Built from the data of guides/meta/commanders.py – the pair tables and the army line-ups – so it always says what the
 guides say. Only guides published with auto_update=True count: a guide hidden or rewritten by hand in the admin drops

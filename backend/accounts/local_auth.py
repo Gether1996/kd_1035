@@ -4,7 +4,7 @@ Bots are kept out by the superadmin's approval (a new player does nothing before
 is for Discord players only) and in front of it by:
 - PENDING_CAP: at most this many players without Discord who signed up in the last PENDING_WINDOW wait for the
   approval at once; then the sign-up is closed until the superadmin approves or deletes some (the Hráči list on
-  /hraci) or they grow old – whatever number of IPs a bot has; abandoned accounts never close it for good,
+  /players) or they grow old – whatever number of IPs a bot has; abandoned accounts never close it for good,
 - per-IP limits (SignupThrottle here, kd_login in nginx), counted in memory – no IP is stored,
 - a field hidden from people (`website`) and the time the form was open (`elapsed`, ms) – naive bots fill in the one
   and post at once.

@@ -1,7 +1,7 @@
 @use 'mixins' as m;
 
 html[data-design='wildwood'],
-[data-design='wildwood'] { // the second one: its card on /dizajn
+[data-design='wildwood'] { // the second one: its card on /design
   --bg-rgb: 14, 20, 13;
   --ink-rgb: 7, 11, 6;
   --panel-rgb: 38, 54, 31;

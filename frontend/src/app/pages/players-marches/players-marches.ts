@@ -39,14 +39,14 @@ import { AccountOverview } from './account-overview';
 type Sort = 'updated' | 'count' | 'name' | 'problems';
 
 /**
- * /marche – two tabs (Gether 11. 10. 2026): "Prehľad marchov" = the player's own marches (the Marches component; Gether
- * 12. 10. 2026: "Moje marche" merged into it) – the plain address since 27. 10. 2026 (Gether: "prázdne /marche mi dá
+ * /marches – two tabs (Gether 11. 10. 2026): "Prehľad marchov" = the player's own marches (the Marches component; Gether
+ * 12. 10. 2026: "Moje marche" merged into it) – the plain address since 27. 10. 2026 (Gether: "prázdne /marches mi dá
  * moje marche"; the old ?tab=prehlad and ?tab=moje lead there too), "Marche hráčov" (?tab=hraci, and a link to one
  * player with ?hrac=) = the marches of the players who made them public ("aby to mali ako motiváciu"; R4 and the
  * superuser see every player's). Both
  * show each march as a card with its equipment and armaments (MarchBuild). Signed-in players only; a prerendered shell,
  * not indexed, not in the sitemap. ?hrac=<id> and the "Vyhodnocovanie" link of a card jump between a player here and
- * their row of /vyhodnocovanie (14. 10. 2026) – only a filter of what /api/marches/ already gives this visitor.
+ * their row of /evaluation (14. 10. 2026) – only a filter of what /api/marches/ already gives this visitor.
  */
 @Component({
   selector: 'app-players-marches',
@@ -61,7 +61,7 @@ export class PlayersMarches {
   readonly tab = input<string>();
   /** ?cmd=Attila – only the players with a march of this commander (a shareable link, kept across the tabs) */
   readonly cmd = input<string>();
-  /** ?hrac=12 – only this player, opened (the link from a row of /vyhodnocovanie); the own tabs drop it */
+  /** ?hrac=12 – only this player, opened (the link from a row of /evaluation); the own tabs drop it */
   readonly hrac = input<string>();
 
   protected readonly i18n = inject(I18n);

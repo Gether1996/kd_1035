@@ -52,9 +52,9 @@ class DaysTextTests(SimpleTestCase):
 @mock.patch('django.utils.timezone.now', return_value=utc(2026, 10, 10, 12))
 @override_settings(SITE_URL='https://kd1035.test')
 class EventPreviewTests(TestCase):
-    """Calendar links for link-preview bots (nginx rewrites /[cz/]kalendar?event=<id> to /api/link-preview/…)."""
+    """Calendar links for link-preview bots (nginx rewrites /[cz/]calendar?event=<id> to /api/link-preview/…)."""
 
-    def preview(self, path='kalendar', **params):
+    def preview(self, path='calendar', **params):
         response = self.client.get(f'/api/link-preview/{path}', params)
         return response, response.content.decode()
 
@@ -70,7 +70,7 @@ class EventPreviewTests(TestCase):
         self.assertIn('<html lang="sk">', html)
         self.assertTitle(html, 'Ark of Osiris · 14.–18. 10. 2026')
         self.assertIn(f'<meta property="og:description" content="{DATED_SK}">', html)
-        url = f'https://kd1035.test/kalendar?event={ark.pk}&amp;on=2026-10-14'
+        url = f'https://kd1035.test/calendar?event={ark.pk}&amp;on=2026-10-14'
         self.assertIn(f'<meta property="og:url" content="{url}">', html)
         self.assertIn('<meta property="og:image" content="https://kd1035.test/og-image.jpg">', html)
         self.assertIn('<meta property="og:type" content="website">', html)
@@ -92,7 +92,7 @@ class EventPreviewTests(TestCase):
         mge = make_event(
             name_sk='MGE – Lukostrelci', name_cs='MGE – Lučištníci', starts_at=utc(2026, 10, 12), duration_minutes=DAY
         )
-        response, html = self.preview('cz/kalendar/', event=mge.pk, on='2026-10-12')
+        response, html = self.preview('cz/calendar/', event=mge.pk, on='2026-10-12')
         self.assertEqual(response.status_code, 200)
         self.assertIn('<html lang="cs">', html)
         self.assertTitle(html, 'MGE – Lučištníci · 12. 10. 2026')
@@ -101,11 +101,11 @@ class EventPreviewTests(TestCase):
             'Discordu.">',
             html,
         )
-        self.assertIn(f'content="https://kd1035.test/cz/kalendar?event={mge.pk}&amp;on=2026-10-12"', html)
+        self.assertIn(f'content="https://kd1035.test/cz/calendar?event={mge.pk}&amp;on=2026-10-12"', html)
         self.assertIn('<meta property="og:locale" content="cs_CZ">', html)
         # without a Czech name the Slovak one
         KingdomEvent.objects.filter(pk=mge.pk).update(name_cs='')
-        _, html = self.preview('cz/kalendar', event=mge.pk, on='2026-10-12')
+        _, html = self.preview('cz/calendar', event=mge.pk, on='2026-10-12')
         self.assertTitle(html, 'MGE – Lukostrelci · 12. 10. 2026')
 
     def test_short_irregular_event_shows_its_utc_time(self, _now):
@@ -128,7 +128,7 @@ class EventPreviewTests(TestCase):
         response, html = self.preview(event=ruins.pk)
         self.assertEqual(response.status_code, 200)
         self.assertTitle(html, 'Ruiny · 10. 10. 2026')
-        self.assertIn(f'content="https://kd1035.test/kalendar?event={ruins.pk}&amp;on=2026-10-10"', html)
+        self.assertIn(f'content="https://kd1035.test/calendar?event={ruins.pk}&amp;on=2026-10-10"', html)
 
     def test_one_off_event_that_is_over(self, _now):
         # Shadow Legion once, Thursday 8 October 20:00 UTC for an hour: no next date to announce, it ended
@@ -137,9 +137,9 @@ class EventPreviewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTitle(html, 'Shadow Legion · 8. 10. 2026')
         self.assertIn('<meta property="og:description" content="Event skončil.">', html)
-        self.assertIn(f'content="https://kd1035.test/kalendar?event={legion.pk}&amp;on=2026-10-08"', html)
+        self.assertIn(f'content="https://kd1035.test/calendar?event={legion.pk}&amp;on=2026-10-08"', html)
         self.assertNotIn('oznámime', html)
-        _, html = self.preview('cz/kalendar', event=legion.pk)
+        _, html = self.preview('cz/calendar', event=legion.pk)
         self.assertIn('<meta property="og:description" content="Event skončil.">', html)
         # a link to a past run of a repeating event says the same
         ruins = make_event(name_sk='Ruiny', starts_at=utc(2026, 10, 3, 18))
@@ -161,8 +161,8 @@ class EventPreviewTests(TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertTitle(html, 'Karuak Boss')
                 self.assertIn('content="Ďalší termín oznámime v kalendári KD 1035."', html)
-                self.assertIn(f'content="https://kd1035.test/kalendar?event={boss.pk}"', html)
-        _, html = self.preview('cz/kalendar', event=boss.pk)
+                self.assertIn(f'content="https://kd1035.test/calendar?event={boss.pk}"', html)
+        _, html = self.preview('cz/calendar', event=boss.pk)
         self.assertIn('content="Další termín oznámíme v kalendáři KD 1035."', html)
 
     def test_hidden_inactive_or_unknown_event_is_a_generic_404(self, _now):
@@ -195,12 +195,12 @@ class EventPreviewTests(TestCase):
                 self.assertEqual(response.status_code, 404)
                 self.assertIn(f'<title>{GENERIC_SK}</title>', html)
                 self.assertIn(f'<meta property="og:title" content="{GENERIC_SK}">', html)
-                self.assertIn('<meta property="og:url" content="https://kd1035.test/kalendar">', html)
+                self.assertIn('<meta property="og:url" content="https://kd1035.test/calendar">', html)
                 self.assertEqual(response['X-Robots-Tag'], 'noindex')
                 self.assertIn('User-Agent', response['Vary'])
                 for name in ('Ruiny', 'Tajný', 'Vypnutý'):
                     self.assertNotIn(name, html)
-        response, html = self.preview('cz/kalendar', event=hidden.pk)
+        response, html = self.preview('cz/calendar', event=hidden.pk)
         self.assertEqual(response.status_code, 404)
         self.assertIn('<title>Kalendář eventů · KD 1035 Rise of Kingdoms CZ/SK</title>', html)
         self.assertNotIn('Tajný', html)
@@ -213,13 +213,13 @@ class EventPreviewTests(TestCase):
         self.assertIn('<h1>&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;boss&quot; · 10. 10. 2026</h1>', html)
 
     def test_calendar_path_beats_the_guide_catch_all(self, _now):
-        for path in ('/api/link-preview/kalendar', '/api/link-preview/kalendar/', '/api/link-preview/cz/kalendar'):
+        for path in ('/api/link-preview/calendar', '/api/link-preview/calendar/', '/api/link-preview/cz/calendar'):
             with self.subTest(path=path):
                 self.assertIs(resolve(path).func, preview.event_preview)
         # anything else still goes to the guide previews
-        self.assertIs(resolve('/api/link-preview/kalendar/x').func, link_preview)
-        self.assertIs(resolve('/api/link-preview/navody/commanderi/pary').func, link_preview)
+        self.assertIs(resolve('/api/link-preview/calendar/x').func, link_preview)
+        self.assertIs(resolve('/api/link-preview/guides/commanders/pary').func, link_preview)
 
     def test_only_get(self, _now):
         event = make_event()
-        self.assertEqual(self.client.post(f'/api/link-preview/kalendar?event={event.pk}').status_code, 405)
+        self.assertEqual(self.client.post(f'/api/link-preview/calendar?event={event.pk}').status_code, 405)

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SITE_VERSION } from '../../core/version';
 import { CHANGES, Change, changesFor } from './changes';
 
-describe('Changelog (/novinky)', () => {
+describe('Changelog (/news)', () => {
   it('starts with the current version, so every release says what is new', () => {
     expect(CHANGES[0].version).toBe(SITE_VERSION);
   });

@@ -1,5 +1,5 @@
 /**
- * Which of two armaments helps a march more, by their bonuses alone (/nastroje/armamenty). Everything is turned into
+ * Which of two armaments helps a march more, by their bonuses alone (/tools/armaments). Everything is turned into
  * one unit – percent of attack – with Davor's Stats Weighting (codexhelper.com/tools/davor_toolkit, read 24. 12. 2026):
  * how much health, defense and attack 1% of all damage is worth for the pair, in his cheapest and dearest equipment set.
  * Inscriptions are not in it: a good one is worth more than a better roll.

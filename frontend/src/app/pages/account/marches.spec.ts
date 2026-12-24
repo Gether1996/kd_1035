@@ -1015,7 +1015,7 @@ describe('PlayersAdmin', () => {
       'gether · superadmin · od 1. 10. 2026 14:00 · naposledy 13. 10. 2026 9:05',
       'nelly · od 5. 10. 2026 14:00 · 3 marche · KvK rally, garrison · na opravu: 2 – nesprávny pár, formácia alebo bonusy armamentov pre vyhodnocovanie KvK',
     ]);
-    // the marches red on /marche: red, with the reason for screen readers and in the title
+    // the marches red on /marches: red, with the reason for screen readers and in the title
     const issues = el.querySelectorAll('.reviewer__issues');
     expect(issues.length).toBe(1);
     expect(issues[0].getAttribute('title')).toBe('nesprávny pár, formácia alebo bonusy armamentov pre vyhodnocovanie KvK');
@@ -1264,8 +1264,8 @@ describe('PlayersAdmin – approval taken back', () => {
   ];
 
   for (const [url, hint] of [
-    ['/ucet', 'Neplatí, kým nie je schválený'],
-    ['/cz/ucet', 'Neplatí, dokud není schválený'],
+    ['/account', 'Neplatí, kým nie je schválený'],
+    ['/cz/account', 'Neplatí, dokud není schválený'],
   ]) {
     it(`says the switches of a player who is not approved count only once approved (${url})`, async () => {
       TestBed.configureTestingModule({

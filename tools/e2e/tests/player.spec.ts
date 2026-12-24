@@ -2,10 +2,11 @@
 // deletes it): the player pages open, show the player and lay out on every phone. Read-only – nothing is saved.
 import { SESSION, expect, open, scrollThrough, test } from './fixtures';
 import { measure } from './layout';
+import { TOOLS } from './pages';
 
 test.skip(!SESSION, 'needs SESSION (run.sh --player)');
 
-const PLAYER_PAGES = ['/ucet', '/pripomienky', '/marche', '/marche?tab=hraci', '/kvk', '/cz/ucet', '/cz/marche'];
+const PLAYER_PAGES = ['/account', '/reminders', '/marches', '/marches?tab=hraci', '/kvk', '/cz/account', '/cz/marches', ...TOOLS, '/cz/tools'];
 
 for (const path of PLAYER_PAGES) {
   test(`${path} for a signed-in player @player`, async ({ page }) => {
@@ -24,14 +25,14 @@ for (const path of PLAYER_PAGES) {
 }
 
 test('the account shows the player and the in-game name field @player', async ({ page }) => {
-  await open(page, '/ucet');
+  await open(page, '/account');
   await expect(page.locator('#account-name')).not.toBeEmpty();
   await expect(page.locator('#ingame-name')).toBeVisible();
   await expect(page.locator('#ingame-name')).toBeEditable();
 });
 
 test('the march overview lists the sample marches @player', async ({ page }) => {
-  await open(page, '/marche');
+  await open(page, '/marches');
   await expect(page.locator('.segmented.tabs button[aria-pressed="true"]')).toBeVisible();
   await expect(page.getByText('Arthur Pendragon').first()).toBeVisible();
 });
@@ -43,7 +44,7 @@ test('the account overview makes a picture of the account @player @journey', asy
   await page.route('https://cdn.discordapp.com/**', (route) =>
     route.fulfill({ body: avatar, contentType: 'image/png', headers: { 'Access-Control-Allow-Origin': '*' } }),
   );
-  await open(page, '/marche?tab=ucet');
+  await open(page, '/marches?tab=ucet');
   await page.locator('.ov-head__share').click();
   const dialog = page.locator('dialog.modal[open]');
   const picture = dialog.locator('img.picture');
@@ -55,7 +56,7 @@ test('the account overview makes a picture of the account @player @journey', asy
 });
 
 // Unsaved equipment is not thrown away without asking (Esc, a second Esc, the tab closing). Nothing is saved.
-for (const path of ['/marche', '/kvk']) {
+for (const path of ['/marches', '/kvk']) {
   test(`${path}: the build editor asks before dropping unsaved changes @player @journey`, async ({ page }) => {
     await open(page, path);
     const opener = page.locator('.march__build').first();
@@ -99,26 +100,26 @@ for (const path of ['/marche', '/kvk']) {
 
 // Back refused because of unsaved equipment: the page, its address and its place in the history stay.
 test('back with unsaved equipment asks and does not skip a page afterwards @player @journey', async ({ page }) => {
-  await open(page, '/navody');
+  await open(page, '/guides');
   const go = async (path: string) => {
     // the link itself: on a phone it is in the closed menu
     await page.locator(`app-header a[href="${path}"]`).first().evaluate((a: HTMLElement) => a.click());
     await expect(page).toHaveURL(new RegExp(`${path}$`));
   };
-  await go('/o-nas');
-  await go('/marche');
+  await go('/about');
+  await go('/marches');
   await page.locator('.march__build').first().click();
   const dialog = page.locator('dialog.be[open]');
   await dialog.locator('.be__item[aria-pressed="false"]').first().click();
 
   page.once('dialog', (d) => void d.dismiss());
   await page.evaluate(() => history.back());
-  await expect(page).toHaveURL(/\/marche$/);
+  await expect(page).toHaveURL(/\/marches$/);
   await expect(dialog).toBeVisible();
 
   // wait for the router to be back on its place before the second try
   await page.waitForTimeout(500);
   page.once('dialog', (d) => void d.accept());
   await page.evaluate(() => history.back());
-  await expect(page).toHaveURL(/\/o-nas$/);
+  await expect(page).toHaveURL(/\/about$/);
 });

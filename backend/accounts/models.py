@@ -47,7 +47,7 @@ GAME_STAT_MAX = 10**13
 
 class Player(models.Model):
     """A member signed in with Discord. Scope identify only: ID, name and avatar – no e-mail, no servers. The player
-    adds their in-game name on /ucet themselves, so leadership recognises them.
+    adds their in-game name on /account themselves, so leadership recognises them.
 
     Or a member without Discord (Gether 17. 10. 2026, local_auth.py): no Discord ID, signs in with the in-game name
     (`login` = its casefolded key) and a password (the user's hash). No bot DMs reach them (remind_discord off).
@@ -66,7 +66,7 @@ class Player(models.Model):
     ingame_name = models.CharField(
         'meno v hre', max_length=32, blank=True, help_text='Vyplní si ho hráč sám na webe (Môj účet).'
     )
-    # what the player writes down on /ucet for the overview of their account (Gether 10. 11. 2026: "do Účet pridať
+    # what the player writes down on /account for the overview of their account (Gether 10. 11. 2026: "do Účet pridať
     # môj VIP level a ak ešte niečo, tak pridaj") – the game has no API; seen by the player only
     vip = models.PositiveSmallIntegerField(
         'VIP level',
@@ -112,7 +112,7 @@ class Player(models.Model):
     evaluation_settings = models.BooleanField(
         'nastavenia vyhodnocovania',
         default=False,
-        help_text='Hráč vidí na /vyhodnocovanie odhad acclaimu schválených hráčov, zapisuje im power a T4, mení '
+        help_text='Hráč vidí na /evaluation odhad acclaimu schválených hráčov, zapisuje im power a T4, mení '
         'premenné výpočtu, páry a formácie commanderov (platí pre všetkých) a zverejňuje požadovaný acclaim. '
         'Nastavuje superadmin.',
     )
@@ -302,7 +302,7 @@ MAX_ALARM_DAYS = 14
 
 
 class Alarm(models.Model):
-    """A one-off alarm the player sets on /pripomienky ("my shield ends in 7 h 30 min, remind me 15 min before"):
+    """A one-off alarm the player sets on /reminders ("my shield ends in 7 h 30 min, remind me 15 min before"):
     the bot sends a DM at remind_at. Deleted a day after it went out (prune_alarms)."""
 
     player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name='alarms', verbose_name='hráč')
@@ -391,7 +391,7 @@ VIOLATION_DEFAULTS = {
 
 class ViolationSettings(models.Model):
     """How strikes add up (Gether 18. 11. 2026: "1, 2 a tretí strike … po skončení priestupku sa to resetuje za X času",
-    "všetko dynamické a nastaviteľné"). One row, changed on the Správa tab of /priestupky. The strike of every violation
+    "všetko dynamické a nastaviteľné"). One row, changed on the Správa tab of /violations. The strike of every violation
     is counted from the violations and these rules each time (accounts/violations.py) – a change applies at once."""
 
     # a new violation before the penalty of the last one ended + reset_days is the next strike; later it is the 1st
@@ -448,7 +448,7 @@ class Violation(models.Model):
 
 
 class PlayerSettings(models.Model):
-    """How new players get in (one row) – the superadmin switches it in the Hráči list on /ucet (Gether 12. 10. 2026:
+    """How new players get in (one row) – the superadmin switches it in the Hráči list on /account (Gether 12. 10. 2026:
     "dočasne to chcem nechať otvorené a časom zavriem")."""
 
     auto_approve = models.BooleanField(
@@ -598,7 +598,7 @@ MAX_MARCHES = 10
 
 
 class March(ArmyFields):
-    """One of the player's marches on /marche ("Prehľad marchov"): its type, the army (ArmyFields) and the equipment and
+    """One of the player's marches on /marches ("Prehľad marchov"): its type, the army (ArmyFields) and the equipment and
     armaments clicked together (gear, formation, inscriptions; the screenshot of the equipment is gone, Gether
     12. 10. 2026). Seen by the player, the reviewers and the superuser – and every signed-in
     player when the player makes the marches public."""
@@ -662,7 +662,7 @@ class EvaluationChange(models.Model):
 
 
 class EvaluationSettings(models.Model):
-    """The variables of the KvK evaluation on /vyhodnocovanie (one row; Gether 13. 10. 2026: the "KVK Requirements"
+    """The variables of the KvK evaluation on /evaluation (one row; Gether 13. 10. 2026: the "KVK Requirements"
     spreadsheet on the web, every variable adjustable). `data` is the JSON the page edits – the page fills in its
     defaults (the spreadsheet's constants) for anything missing; the server only checks it is plain JSON of a sane
     size (evaluation_views.clean_settings)."""
@@ -697,7 +697,7 @@ CURRENT_ACCLAIM_MAX = 10**12
 
 class PlayerEvaluation(models.Model):
     """What is written down about a player for the KvK evaluation and the game has no API for: the power in millions
-    (the player on /ucet too, since 14. 10. 2026), T4 troops only, a correction of the recommended power and one of
+    (the player on /account too, since 14. 10. 2026), T4 troops only, a correction of the recommended power and one of
     the required acclaim. Seen by
     the superadmin and the players with the switch of the evaluation (approved players
     only), the power by the player too; gone with the account (the privacy page says so)."""
@@ -738,7 +738,7 @@ class PlayerEvaluation(models.Model):
 
 class MarchNotice(models.Model):
     """A Discord DM from the bot telling a player which of their marches the KvK evaluation does not like – a wrong
-    commander pair or formation, what /marche shows them in red (Gether 14. 10. 2026: "hromadné odoslanie discord
+    commander pair or formation, what /marches shows them in red (Gether 14. 10. 2026: "hromadné odoslanie discord
     správy"). The superadmin queues it from a preview, the worker sends it (accounts/notices.py). Kept 30 days, the
     privacy page says so; gone with the account."""
 
@@ -830,7 +830,7 @@ class ForumPost(models.Model):
 
 
 class HallEntry(models.Model):
-    """A place in the Hall of Fame on /sien-slavy (Gether 28. 10. 2026: "kde budú určití naši hráči vyznamenaní za
+    """A place in the Hall of Fame on /hall-of-fame (Gether 28. 10. 2026: "kde budú určití naši hráči vyznamenaní za
     určité kritériá"): a category, its place (one champion per category, 1–2 in the mascots' corner), a player of the website
     or just a name, a short reason in SK/CZ and a photo the superadmin uploads (accounts/hall.py, stored in
     PRIVATE_MEDIA_ROOT/hall – only approved players see it). Goes with the player's account, the photo with the row."""
@@ -908,7 +908,7 @@ class HallArchive(models.Model):
 
 
 class HallFortsWeek(models.Model):
-    """The week of the fort destroyers on /sien-slavy (one row, Gether 7. 11. 2026): its dates, and whether the
+    """The week of the fort destroyers on /hall-of-fame (one row, Gether 7. 11. 2026): its dates, and whether the
     ranking was posted to the Discord channel – then the category stays locked until it is archived."""
 
     week_from = models.DateField('týždeň od', null=True, blank=True)

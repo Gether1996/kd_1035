@@ -1,4 +1,4 @@
-"""The Hall of Fame on /sien-slavy (Gether 28. 10. 2026): players the kingdom is proud of, one on the pedestal of each
+"""The Hall of Fame on /hall-of-fame (Gether 28. 10. 2026): players the kingdom is proud of, one on the pedestal of each
 category, and the mascots' corner (two names under a painting of two clowns, for fun). Approved players see it; only the
 superadmin fills it in (a player of the website or just a name, a short reason in SK/CZ, a photo).
 
@@ -509,7 +509,7 @@ def forts_payload(entries: list[HallEntry], week: HallFortsWeek) -> dict:
         'embeds': [embed],
     }
     if settings.SITE_URL:
-        embed['url'] = f'{settings.SITE_URL}/sien-slavy'
+        embed['url'] = f'{settings.SITE_URL}/hall-of-fame'
         payload['avatar_url'] = f'{settings.SITE_URL}/icons/icon-192.png'
     return payload
 

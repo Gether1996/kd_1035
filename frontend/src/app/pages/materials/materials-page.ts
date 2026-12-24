@@ -5,6 +5,7 @@ import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { typedEarly } from '../../shared/typed-early';
 import { toolAddress } from '../tools/tool-address';
+import { ToolGate, toolsOpen } from '../tools/tool-gate';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
 import { ITEMS, Piece, ROMAN, SLOTS, Step, blueprints, parsePieces, pieceCost, stepsOf, tiersOf, writePieces } from './items';
@@ -19,14 +20,14 @@ const MAX_COUNT = 999_999;
 const MAX_ITEMS = 16;
 
 /**
- * /nastroje/materialy – what the materials in the bag make in legendary ones and whether that is enough for the
+ * /tools/materials – what the materials in the bag make in legendary ones and whether that is enough for the
  * equipment picked (autopilot, Gether 23. 12. 2026: new tools for players; the counting is the one of /mats-count).
  * Address: ?l=857.40.23.2.23&i=…&e=…&b=…&c=… (normal to legendary), ?g=hope-cloak.horn-of-fury~14 (~14 = Iconic I to IV),
  * ?x= own cost.
  */
 @Component({
   selector: 'app-materials-page',
-  imports: [RouterLink, Icon, PageHeader, ToolShare],
+  imports: [RouterLink, Icon, PageHeader, ToolShare, ToolGate],
   templateUrl: './materials-page.html',
   styleUrl: './materials-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,6 +46,7 @@ export class MaterialsPage {
 
   protected readonly texts = computed(() => MATERIAL_TEXTS[this.i18n.lang()]);
   protected readonly crumbs = toolPage('materials', this.texts);
+  protected readonly open = toolsOpen();
   protected readonly rows = ROWS;
   protected readonly tiers = TIERS;
   protected readonly types = TYPES;

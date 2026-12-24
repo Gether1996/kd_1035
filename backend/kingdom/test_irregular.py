@@ -26,7 +26,7 @@ def date_url(event):
 @mock.patch('django.utils.timezone.now', return_value=utc(2026, 10, 8, 12))
 @override_settings(DISCORD_WEBHOOK_URL='https://discord.test/hook')
 class IrregularDateTests(TestCase):
-    """Gether gives irregular events their next date straight in the calendar (/kalendar)."""
+    """Gether gives irregular events their next date straight in the calendar (/calendar)."""
 
     def setUp(self):
         self.silk = KingdomEvent.objects.create(

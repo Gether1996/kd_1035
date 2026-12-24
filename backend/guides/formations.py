@@ -1,4 +1,4 @@
-"""The formation each commander should lead with (CommanderFormation, Gether 14. 10. 2026) – read for /vyhodnocovanie,
+"""The formation each commander should lead with (CommanderFormation, Gether 14. 10. 2026) – read for /evaluation,
 saved from its Premenné tab and in the admin. Names written like the roster, formations as the ids of armory.json."""
 
 import hashlib

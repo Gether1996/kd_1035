@@ -6,6 +6,7 @@ import { Seo } from '../../core/seo';
 import { Icon, IconName } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { TOOL_TEXTS, ToolKey } from './texts';
+import { ToolGate, toolsOpen } from './tool-gate';
 
 interface Tool {
   key: ToolKey;
@@ -15,16 +16,19 @@ interface Tool {
 }
 
 /**
- * /nastroje – the tools of the website in one place (Gether 23. 12. 2026: "sprav na to nejakú sekciu tools, časom tam
- * môžeme pridávať toho viac"). A new tool: its page under /nastroje/…, a row in `tools` and its texts.
+ * /tools – the tools of the website in one place (Gether 23. 12. 2026: "sprav na to nejakú sekciu tools, časom tam
+ * môžeme pridávať toho viac"). A new tool: its page under /tools/…, a row in `tools` and its texts.
  */
 @Component({
   selector: 'app-tools-page',
-  imports: [RouterLink, Icon, PageHeader],
+  imports: [RouterLink, Icon, PageHeader, ToolGate],
   template: `
     @let t = x();
     <app-page-header [crumbs]="crumbs()" [eyebrow]="t.eyebrow" [title]="t.title" [intro]="t.intro" />
     <div class="container content">
+      @if (!open()) {
+        <app-tool-gate />
+      } @else {
       <ul class="tools">
         @for (tool of tools(); track tool.key) {
           <li>
@@ -42,6 +46,7 @@ interface Tool {
           </li>
         }
       </ul>
+      }
     </div>
   `,
   styleUrl: './tools-page.scss',
@@ -50,6 +55,7 @@ interface Tool {
 export class ToolsPage {
   private readonly i18n = inject(I18n);
   protected readonly x = computed(() => TOOL_TEXTS[this.i18n.lang()]);
+  protected readonly open = toolsOpen();
 
   protected readonly tools = computed<Tool[]>(() => [
     { key: 'skins', icon: 'castle', link: this.i18n.path('skins') },
@@ -72,7 +78,7 @@ export class ToolsPage {
     const seo = inject(Seo);
     effect(() => {
       const { title, description } = this.x().seo;
-      seo.set({ title: `${title} · ${INSTANCE.shortName}`, description, breadcrumbs: this.crumbs() });
+      seo.set({ title: `${title} · ${INSTANCE.shortName}`, description, breadcrumbs: this.crumbs(), noindex: true });
     });
     inject(DestroyRef).onDestroy(() => seo.set(null));
   }

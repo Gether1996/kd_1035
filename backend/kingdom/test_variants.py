@@ -392,7 +392,7 @@ class RunTypeInMessagesTests(TestCase):
                     'color': reminders.GOLD,
                     'footer': {'text': 'KD 1035 · pripomienku si nastavil na webe v časti Pripomienky eventov'},
                     'description': 'Začiatok: piatok 30. októbra 2026 o 01:00 (o 1 deň)\n'
-                    '[Zmeniť pripomienky](https://kd1035.test/pripomienky)',
+                    '[Zmeniť pripomienky](https://kd1035.test/reminders)',
                 }
             ]
         }

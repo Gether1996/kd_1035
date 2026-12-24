@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
+import { Auth } from '../../core/auth';
 import { Scroll } from '../../core/scroll';
 import { Seo } from '../../core/seo';
 import { SAVE_DELAY_MS } from '../tools/tool-address';
@@ -15,6 +16,8 @@ describe('MaterialsPage', () => {
         provideRouter(routes, withComponentInputBinding()),
         { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } },
         { provide: Seo, useValue: { set: () => undefined } },
+        // the tools are for approved players (tool-gate.ts)
+        { provide: Auth, useValue: { ready: () => true, failed: () => false, user: signal({ approved: true }) } },
       ],
     });
     const harness = await RouterTestingHarness.create();
@@ -40,23 +43,23 @@ describe('MaterialsPage', () => {
   const text = (el: HTMLElement, css: string) => el.querySelector(css)?.textContent!.replace(/\s+/g, ' ').trim();
 
   it('counts the bag of the address, chests filling up what is left', async () => {
-    const { el } = await render('/nastroje/materialy?l=857.40.23.2.23&i=99.40.18.4.34&e=122.34.20.7.25&c=300.405.153.67.27');
+    const { el } = await render('/tools/materials?l=857.40.23.2.23&i=99.40.18.4.34&e=122.34.20.7.25&c=300.405.153.67.27');
     expect(text(el, '.result__number')).toBe('155 zlatých materiálov');
     expect(text(el, '.result__text')).toContain('Z toho 1 navyše');
     expect(el.querySelector<HTMLInputElement>('#mat-leather-0')!.value).toBe('857');
   });
 
   it('typing counts right away and lands in the address', async () => {
-    const { el, type, router } = await render('/nastroje/materialy');
+    const { el, type, router } = await render('/tools/materials');
     expect(text(el, '.result__text')).toBe('Zadaj počty a hneď uvidíš výsledok.');
     expect(el.querySelector('.goal__result')).toBeNull();
     await type('mat-leather-3', '1 2x');
     expect(text(el, '.result__number')).toBe('3 zlaté materiály');
-    expect(router.url).toBe('/nastroje/materialy?l=...12');
+    expect(router.url).toBe('/tools/materials?l=...12');
   });
 
   it('adds pieces up and says what is missing, with the chests counted in', async () => {
-    const { el, type, settle, router } = await render('/nastroje/materialy?l=....8&i=....40&e=....10');
+    const { el, type, settle, router } = await render('/tools/materials?l=....8&i=....40&e=....10');
     await type('mat-item', 'hope-cloak', 'change');
     // arrows on a closed select fire `change` as well – only the button adds
     expect(el.querySelector('.picked')).toBeNull();
@@ -78,7 +81,7 @@ describe('MaterialsPage', () => {
   });
 
   it('keeps what is typed while the address of the previous field is being written', async () => {
-    const { el, settle, router } = await render('/nastroje/materialy');
+    const { el, settle, router } = await render('/tools/materials');
     const fill = (id: string, value: string, ...events: string[]) => {
       const field = el.querySelector<HTMLInputElement>(`#${id}`)!;
       field.value = value;
@@ -91,22 +94,22 @@ describe('MaterialsPage', () => {
     expect(text(el, '.result__number')).toBe('12 zlatých materiálov');
     fill('mat-chest-4', '2', 'change');
     await settle();
-    expect(router.url).toBe('/nastroje/materialy?l=...40&c=....2');
+    expect(router.url).toBe('/tools/materials?l=...40&c=....2');
     // a foreign address still changes the page
-    await router.navigateByUrl('/nastroje/materialy?l=....5');
+    await router.navigateByUrl('/tools/materials?l=....5');
     await settle();
     expect(text(el, '.result__number')).toBe('5 zlatých materiálov');
   });
 
   it('counts Iconic tiers and the blueprints they take', async () => {
-    const { el, settle, router } = await render('/nastroje/materialy?g=hope-cloak');
+    const { el, settle, router } = await render('/tools/materials?g=hope-cloak');
     const step = el.querySelector<HTMLSelectElement>('.picked select')!;
     expect(step.value).toBe('craft');
     expect(text(el, '.goal__result')).toContain('Výroba stojí aj 15 mil. zlata.');
     step.value = '15';
     step.dispatchEvent(new Event('change'));
     await settle();
-    expect(router.url).toBe('/nastroje/materialy?g=hope-cloak~15');
+    expect(router.url).toBe('/tools/materials?g=hope-cloak~15');
     // iron 15 + 10 + 25 + 40, leather and ebony 5 + 5 + 10
     expect(text(el, '.verdict')).toBe('Chýba ti ešte 130 zlatých materiálov.');
     expect(text(el, '.goal__result')).toContain('Blueprinty: 4 × Hope Cloak');
@@ -114,25 +117,25 @@ describe('MaterialsPage', () => {
   });
 
   it('says the chests are counted in even when they make no gold on their own', async () => {
-    const { el } = await render('/nastroje/materialy?i=...1&c=...3&x=.2');
+    const { el } = await render('/tools/materials?i=...1&c=...3&x=.2');
     expect(text(el, '.verdict')).toBe('Chýba ti ešte 1 zlatý materiál.');
     expect(text(el, '.goal__note')).toContain('Truhly na výber sú už započítané.');
   });
 
   it('takes a repeated parameter as a list', async () => {
-    const { el } = await render('/nastroje/materialy?g=hope-cloak&g=horn-of-fury');
+    const { el } = await render('/tools/materials?g=hope-cloak&g=horn-of-fury');
     expect(el.querySelectorAll('.picked li').length).toBe(2);
   });
 
   it('says when no more pieces fit', async () => {
-    const url = (n: number) => '/nastroje/materialy?g=' + Array(n).fill('horn-of-fury').join('.');
+    const url = (n: number) => '/tools/materials?g=' + Array(n).fill('horn-of-fury').join('.');
     const { el } = await render(url(16));
     expect(el.querySelectorAll('.picked li').length).toBe(16);
     expect(text(el, '.goal__form > [role=status]')).toBe('Naraz sa dá spočítať najviac 16 kusov.');
   });
 
   it('ignores nonsense in the address', async () => {
-    const { el } = await render('/nastroje/materialy?l=abc&i=-5&c=1e9&g=nothing.hope-cloak&x=a');
+    const { el } = await render('/tools/materials?l=abc&i=-5&c=1e9&g=nothing.hope-cloak&x=a');
     expect(text(el, '.result__number')).toContain('0');
     expect(el.querySelectorAll('.picked li').length).toBe(1);
   });

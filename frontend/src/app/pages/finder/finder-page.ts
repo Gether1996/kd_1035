@@ -24,6 +24,7 @@ import { CommanderEntry, CommanderRef, IndexedCommander, commanderKey } from '..
 import { shownCommander } from '../../core/hidden-commanders';
 import { pick } from '../../core/i18n/pick';
 import { TOOL_TEXTS } from '../tools/texts';
+import { ToolGate, toolsOpen } from '../tools/tool-gate';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
 import { FINDER_TEXTS } from './texts';
@@ -40,13 +41,13 @@ interface Card {
 const ROLES: Role[] = ['primary', 'secondary', 'solo'];
 
 /**
- * /nastroje/par (until 24. 12. 2026 on /navody): "Nájdi pár pre commandera" – a combobox of every commander of the
+ * /tools/pair-finder (until 24. 12. 2026 on /guides): "Nájdi pár pre commandera" – a combobox of every commander of the
  * commander guides and, for the chosen one, the pairs those guides recommend (as primary, as secondary, alone). The
- * choice is kept in ?commander=; the old address /navody?commander= leads here (moved.ts).
+ * choice is kept in ?commander=; the old address /guides?commander= leads here (moved.ts).
  */
 @Component({
   selector: 'app-finder-page',
-  imports: [RouterLink, Icon, PageHeader, ToolShare],
+  imports: [RouterLink, Icon, PageHeader, ToolShare, ToolGate],
   templateUrl: './finder-page.html',
   styleUrl: './finder-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -60,6 +61,7 @@ export class FinderPage {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   protected readonly t = computed(() => FINDER_TEXTS[this.i18n.lang()]);
   protected readonly crumbs = toolPage('finder', this.t);
+  protected readonly allowed = toolsOpen();
   protected readonly builder = computed(() => TOOL_TEXTS[this.i18n.lang()].items.builder.title);
   protected readonly roles = ROLES;
 

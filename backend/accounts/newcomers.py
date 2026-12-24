@@ -3,7 +3,7 @@ superadmin schváliť na pridávanie marchov, vždy keď sa prihlási úplne nov
 
 A player signing in for the first time is saved with approved=False and announced=False (views.save_player). Every
 tick the worker sends each superadmin in DISCORD_ADMIN_IDS a private message from the bot about such a player, with a
-link to the Hráči list on /hraci where the superadmin approves them, and with DISCORD_PUBLIC_KEY a "Schváliť" button
+link to the Hráči list on /players where the superadmin approves them, and with DISCORD_PUBLIC_KEY a "Schváliť" button
 that approves them right in Discord (discord_interactions.py). Players from before the approval count as announced and
 approved (migration accounts/0023).
 
@@ -30,8 +30,8 @@ from .reminders import GOLD, DiscordPaused, Round
 
 log = logging.getLogger(__name__)
 
-# the superadmin's list of players (a page of its own since 20. 10. 2026, before /ucet#hraci)
-PLAYERS_PAGE = '/hraci'
+# the superadmin's list of players (a page of its own since 20. 10. 2026, before /account#hraci)
+PLAYERS_PAGE = '/players'
 # the message once the player is approved (the button rewrote it)
 GREEN = 0x3BA55D
 # Discord components: an action row, a button; a green button

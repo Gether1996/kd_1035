@@ -84,7 +84,7 @@ def signup_data(signup: KvkSignup, with_player=False) -> dict:
         'slot': signup.slot,
         'kind': signup.kind,
         **army_data(signup),
-        # a bonus over its cap – red like on /marche (Gether 19. 10. 2026); the sign-up's own player, R4, the superuser
+        # a bonus over its cap – red like on /marches (Gether 19. 10. 2026); the sign-up's own player, R4, the superuser
         'stats_problem': over_caps(signup),
         # two gold or blue inscriptions on one armament, saved before v1.56.6 – the same people
         'inscription_problem': rare_excess(signup),
@@ -245,7 +245,7 @@ def signup(request):
         return Response({'slot': 'first'}, status=400)
     with transaction.atomic():
         name = data.pop('ingame_name')
-        # a player without Discord signs in with the in-game name (unique, local_auth.py) – it changes on /ucet only
+        # a player without Discord signs in with the in-game name (unique, local_auth.py) – it changes on /account only
         if not player.local:
             player.ingame_name = name
             player.save(update_fields=['ingame_name'])
@@ -319,7 +319,7 @@ def delete_signup(request, signup_id):
 def reviewers(request):
     """Every active player (with Discord or with an in-game name and a password): the reviewer flag (R4), the approval for marches and KvK sign-ups,
     when they first and last signed in, how many marches they have and which KvK sign-ups (Gether 13. 10. 2026: filters
-    like on /marche), and `issues` – how many of their marches are red on /marche (a wrong pair or formation, a bonus
+    like on /marches), and `issues` – how many of their marches are red on /marches (a wrong pair or formation, a bonus
     over its cap, march_checker; read once for the whole list, the queries do not grow with the players)."""
     check = march_checker()
     players = (
@@ -353,7 +353,7 @@ def reviewers(request):
                 'created_at': iso(p.created_at),
                 'last_login': iso(p.user.last_login) if p.user.last_login else None,
                 'marches': len(p.marches.all()),
-                # red on /marche (marchHasProblem in core/kvk-api.ts)
+                # red on /marches (marchHasProblem in core/kvk-api.ts)
                 'issues': sum(1 for march in p.marches.all() if any(map(check(march).get, PROBLEMS))),
                 # the roles signed up for, each once (two rally sign-ups are one "rally")
                 'kvk': sorted({signup.role for signup in p.kvk_signups.all()}),
@@ -388,7 +388,7 @@ def auto_approve(request):
 @permission_classes([IsSuperuser])
 @throttle_classes([WriteThrottle])
 def power_lock(request):
-    """PUT {power_locked: bool} – players cannot change their power on /ucet (Gether 18. 11. 2026: "aby sme to vedeli
+    """PUT {power_locked: bool} – players cannot change their power on /account (Gether 18. 11. 2026: "aby sme to vedeli
     zastaviť a ľudia si nevedia meniť power"); the evaluation keeps writing it."""
     value = request.data.get('power_locked') if isinstance(request.data, dict) else None
     if type(value) is not bool:
@@ -404,16 +404,16 @@ def power_lock(request):
 @throttle_classes([WriteThrottle])
 def reviewer(request, player_id):
     """PATCH {reviewer?: bool, approved?: bool, evaluation_settings?: bool, violations_manager?: bool, inactive?:
-    bool} – R4 (sees the sign-ups), approved (adds marches and sign-ups), /vyhodnocovanie (the estimate and the
+    bool} – R4 (sees the sign-ups), approved (adds marches and sign-ups), /evaluation (the estimate and the
     variables) and its published required acclaim only (Gether 14. 10. 2026), and "Neaktívny" – hidden in the
-    superadmin's list on /hraci, nothing else (Gether 20. 10. 2026)."""
+    superadmin's list on /players, nothing else (Gether 20. 10. 2026)."""
     player = get_object_or_404(Player, pk=player_id)
     body = request.data if isinstance(request.data, dict) else {}
     fields = {
         'reviewer': 'kvk_reviewer',
         'approved': 'approved',
         'evaluation_settings': 'evaluation_settings',
-        # the yellow cards on /priestupky (Gether 18. 11. 2026)
+        # the yellow cards on /violations (Gether 18. 11. 2026)
         'violations_manager': 'violations_manager',
         'inactive': 'inactive',
     }

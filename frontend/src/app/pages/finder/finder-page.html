@@ -2,6 +2,9 @@
 
 <app-page-header [compact]="true" [crumbs]="crumbs()" [title]="f.title" [intro]="f.intro" />
 
+@if (!allowed()) {
+  <div class="container content"><app-tool-gate /></div>
+} @else {
 <div class="container content">
   @if (data.error()) {
     <p class="state">{{ f.error }}</p>
@@ -123,3 +126,4 @@
     <a class="pill-btn pill-btn--quiet" [routerLink]="i18n.guidePath('commanderi')"><svg appIcon="scroll-text"></svg> {{ f.guides }}</a>
   </p>
 </div>
+}

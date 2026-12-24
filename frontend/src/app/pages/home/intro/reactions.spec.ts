@@ -22,7 +22,7 @@ describe('Reactions under "Múdrosť kráľovstva"', () => {
           useValue: {
             user: signal(user),
             enabled: signal(enabled),
-            accountLink: () => ({ path: '/ucet', query: { next: '/' } }),
+            accountLink: () => ({ path: '/account', query: { next: '/' } }),
           },
         },
       ],
@@ -85,7 +85,7 @@ describe('Reactions under "Múdrosť kráľovstva"', () => {
       ['a', 'Páči sa mi: 2 – prihlás sa a pridaj reakciu', '2'],
       ['a', 'Srdiečko: 0 – prihlás sa a pridaj reakciu', '0'],
     ]);
-    expect(items(el)[0].getAttribute('href')).toBe('/ucet?next=%2F');
+    expect(items(el)[0].getAttribute('href')).toBe('/account?next=%2F');
   });
 
   it('without sign-in on the site: the counts only', async () => {

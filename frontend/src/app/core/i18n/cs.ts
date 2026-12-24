@@ -113,9 +113,9 @@ export const cs: Dict = {
     reminders: 'Připomínky eventů',
     marches: 'Marche',
     kvk: 'KvK rally / garrison',
-    // the superadmin only (/vyhodnocovanie)
+    // the superadmin only (/evaluation)
     evaluation: 'Vyhodnocování',
-    // the superadmin's list of players (/hraci, Gether 20. 10. 2026)
+    // the superadmin's list of players (/players, Gether 20. 10. 2026)
     design: 'Vzhled webu',
     players: 'Hráči',
     violations: 'Přestupky',
@@ -287,7 +287,7 @@ export const cs: Dict = {
       copyFailed: 'Zkopíruj odkaz ručně:',
     },
   },
-  // "S kým spárovat commandera" on /navody (pages/guides/commander-finder.ts)
+  // "S kým spárovat commandera" on /guides (pages/guides/commander-finder.ts)
   kvk: {
     eyebrow: 'KvK',
     title: 'KvK rally / garrison',
@@ -394,7 +394,7 @@ export const cs: Dict = {
     queued: 'Zařazeno: {n}. Bot je pošle v nejbližších minutách.',
     failed: 'Nepodařilo se odeslat. Zkus to znovu.',
   },
-  // the commander filter of /marche and the KvK sign-ups (shared/commander-filter.ts)
+  // the commander filter of /marches and the KvK sign-ups (shared/commander-filter.ts)
   marchFilters: { commander: 'Commander', any: 'Všichni commandeři' },
   forum: {
     eyebrow: 'Komunita',
@@ -636,10 +636,10 @@ export const cs: Dict = {
     title: 'Moje marche',
     pending: {
       title: 'Čekáš na schválení',
-      text: 'Superadmin tě ještě neschválil. Až tě schválí, přidáš marche i přihlášku na KvK a uvidíš marche ostatních. Po schválení ti napíše bot na Discordu, pokud máš povolené soukromé zprávy.',
+      text: 'Superadmin tě ještě neschválil. Až tě schválí, přidáš marche i přihlášku na KvK, uvidíš marche ostatních a otevřou se ti nástroje. Po schválení ti napíše bot na Discordu, pokud máš povolené soukromé zprávy.',
       // without Discord no bot writes (Gether 17. 10. 2026)
       textLocal:
-        'Superadmin tě ještě neschválil. Až tě schválí, přidáš marche i přihlášku na KvK – tato stránka se otevře sama, až se na ni vrátíš.',
+        'Superadmin tě ještě neschválil. Až tě schválí, přidáš marche i přihlášku na KvK a otevřou se ti nástroje – tato stránka se otevře sama, až se na ni vrátíš.',
     },
     loadError: 'Marche se nepodařilo načíst.',
     march: '{n}. march',
@@ -730,7 +730,7 @@ export const cs: Dict = {
       r4: 'Jen R4',
       all: 'Všichni hráči',
     },
-    // the build clicked together on /marche (core/armory.ts; Gether 12. 10. 2026); game terms stay English
+    // the build clicked together on /marches (core/armory.ts; Gether 12. 10. 2026); game terms stay English
     build: {
       // the bonuses in % and set bonuses of a march card (Gether 13. 10. 2026)
       detail: 'Detail',
@@ -1284,7 +1284,7 @@ export const cs: Dict = {
       saved: 'Uloženo.',
       failed: 'Nepodařilo se uložit. Zkus to znovu.',
     },
-    // the game's numbers for the account overview on /marche (Gether 10. 11. 2026)
+    // the game's numbers for the account overview on /marches (Gether 10. 11. 2026)
     stats: {
       title: 'Údaje ze hry',
       hint: 'Power vidí vedení a po zveřejnění požadovaného acclaimu všichni schválení hráči. Ostatní čísla jen ty.',
@@ -1361,7 +1361,7 @@ export const cs: Dict = {
       current: 'Současné heslo',
       save: 'Uložit heslo',
       changed: 'Heslo je změněné.',
-      // under the Discord button on /kvk and /marche
+      // under the Discord button on /kvk and /marches
       other: 'Přihlásit bez Discordu',
       // the same account linked to Discord
       link: 'Propojit s Discordem',

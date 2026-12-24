@@ -47,7 +47,7 @@ for (const path of MISSING) {
     guard.allow(/status of 404/);
     const response = await open(page, path);
     // the dev server answers 200 and lets Angular show the page; nginx answers 404
-    if (PROD && !path.startsWith('/navody/')) expect(response?.status()).toBe(404);
+    if (PROD && !path.startsWith('/guides/')) expect(response?.status()).toBe(404);
     await expect(page.locator('html')).toHaveAttribute('lang', path.startsWith('/cz') ? 'cs' : 'sk');
     // a Not Found page must not end up in Google
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);

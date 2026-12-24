@@ -143,7 +143,7 @@ export class KvkForm {
   private readonly stateName = computed(() => this.state().ingame_name);
   protected readonly savedName = linkedSignal(this.stateName);
   protected readonly ingameName = linkedSignal(this.savedName);
-  /** a player without Discord signs in with the name – the server changes it on /ucet only */
+  /** a player without Discord signs in with the name – the server changes it on /account only */
   protected readonly nameLocked = computed(() => !!this.auth.user()?.local);
   protected readonly notes = this.perForm((key, saved) => saved[key]?.note ?? '');
   protected readonly armies = this.perForm((key, saved) => armyDraft(saved[key]));

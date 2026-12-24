@@ -36,7 +36,7 @@ export const test = base.extend<{ guard: Guard }>({
       });
       const { host: address, hostname: host } = new URL(testInfo.project.use.baseURL ?? 'http://localhost');
       // the same in WebKit: a fetch of our own cut short by the next navigation is a page error there ("/<host>/api/… due
-      // to access control checks.") – e.g. a player with an SK profile opening /cz/marche is moved to SK (app.ts). Only
+      // to access control checks.") – e.g. a player with an SK profile opening /cz/marches is moved to SK (app.ts). Only
       // our own address: a request to another origin blocked by CORS stays a problem.
       allowed.push(new RegExp(`^page error: (https?:/)?/${address.replaceAll('.', '\\.')}/\\S* due to access control checks\\.$`));
       if (PROD && /^(localhost|127\.|host\.docker\.internal$)/.test(host)) {

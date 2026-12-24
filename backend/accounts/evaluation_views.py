@@ -1,4 +1,4 @@
-"""/vyhodnocovanie – the KvK evaluation of the superadmin (Gether 13. 10. 2026: the "KVK Requirements" spreadsheet on
+"""/evaluation – the KvK evaluation of the superadmin (Gether 13. 10. 2026: the "KVK Requirements" spreadsheet on
 the web). The page computes everything itself from the marches the players clicked together and the variables saved
 here, so a changed variable shows at once; the server keeps the variables and what the superadmin writes down about
 a player (power, T4, a correction of the recommended power). The superuser and the players the superuser lets in
@@ -71,7 +71,7 @@ def clean_settings(value, depth=0):
 
 
 def allowed(request, *flags: str) -> bool:
-    """The superuser, or an approved player the superuser gave one of these switches (Hráči on /ucet) – taking the
+    """The superuser, or an approved player the superuser gave one of these switches (Hráči on /account) – taking the
     approval back cuts the evaluation off too, the switches stay for a new approval"""
     user = request.user
     if not user.is_authenticated:

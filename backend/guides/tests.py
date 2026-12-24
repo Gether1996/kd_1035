@@ -752,15 +752,15 @@ class GuideApiTests(TestCase):
     def test_sitemap_lists_guides_in_both_languages(self):
         xml = self.client.get('/sitemap.xml').content.decode()
         self.assertIn('<loc>https://kd1035.test/</loc>', xml)
-        self.assertIn('<loc>https://kd1035.test/cz/navody/vybava/najlepsia-vybava</loc>', xml)
-        self.assertIn('hreflang="cs" href="https://kd1035.test/cz/o-nas"', xml)
-        self.assertIn('<loc>https://kd1035.test/cz/podmienky</loc>', xml)
-        self.assertIn('<loc>https://kd1035.test/ochrana-udajov</loc>', xml)
-        self.assertIn('<loc>https://kd1035.test/cz/ochrana-udajov</loc>', xml)
+        self.assertIn('<loc>https://kd1035.test/cz/guides/equipment/najlepsia-vybava</loc>', xml)
+        self.assertIn('hreflang="cs" href="https://kd1035.test/cz/about"', xml)
+        self.assertIn('<loc>https://kd1035.test/cz/terms</loc>', xml)
+        self.assertIn('<loc>https://kd1035.test/privacy</loc>', xml)
+        self.assertIn('<loc>https://kd1035.test/cz/privacy</loc>', xml)
         # the guides hub
-        self.assertIn('<loc>https://kd1035.test/navody</loc>', xml)
-        self.assertIn('<loc>https://kd1035.test/cz/navody</loc>', xml)
-        self.assertIn('hreflang="cs" href="https://kd1035.test/cz/navody"', xml)
+        self.assertIn('<loc>https://kd1035.test/guides</loc>', xml)
+        self.assertIn('<loc>https://kd1035.test/cz/guides</loc>', xml)
+        self.assertIn('hreflang="cs" href="https://kd1035.test/cz/guides"', xml)
         self.assertNotIn('skryty', xml)
 
 
@@ -846,7 +846,7 @@ class GuideEventsTests(TestCase):
         )  # fmt: skip
 
 class LinkPreviewTests(TestCase):
-    """Guide pages for link-preview bots (nginx rewrites /[cz/]navody/<category>/<slug> to /api/link-preview/…)."""
+    """Guide pages for link-preview bots (nginx rewrites /[cz/]guides/<category>/<slug> to /api/link-preview/…)."""
 
     def setUp(self):
         Guide.objects.all().delete()  # drop the seeded guides
@@ -864,14 +864,14 @@ class LinkPreviewTests(TestCase):
         return response, response.content.decode()
 
     def test_slovak_guide(self):
-        response, html = self.preview('navody/commanderi/pary-pre-jazdu')
+        response, html = self.preview('guides/commanders/pary-pre-jazdu')
         self.assertEqual(response.status_code, 200)
         self.assertIn('<html lang="sk">', html)
         self.assertIn('<title>Páry pre jazdu | KD 1035</title>', html)
         self.assertIn('<meta property="og:title" content="Páry pre jazdu">', html)
         self.assertIn('<meta property="og:description" content="Najlepšie páry pre jazdu.">', html)
         self.assertIn('<meta name="description" content="Najlepšie páry pre jazdu.">', html)
-        self.assertIn('<meta property="og:url" content="http://testserver/navody/commanderi/pary-pre-jazdu">', html)
+        self.assertIn('<meta property="og:url" content="http://testserver/guides/commanders/pary-pre-jazdu">', html)
         self.assertIn('<meta property="og:image" content="http://testserver/og-image.jpg">', html)
         self.assertIn('<meta property="og:type" content="article">', html)
         self.assertIn('<meta property="og:locale" content="sk_SK">', html)
@@ -882,31 +882,31 @@ class LinkPreviewTests(TestCase):
         self.assertIn('User-Agent', response['Vary'])
 
     def test_czech_guide(self):
-        response, html = self.preview('cz/navody/commanderi/pary-pre-jazdu/')
+        response, html = self.preview('cz/guides/commanders/pary-pre-jazdu/')
         self.assertEqual(response.status_code, 200)
         self.assertIn('<html lang="cs">', html)
         self.assertIn('<meta property="og:title" content="Páry pro jízdu">', html)
         self.assertIn('<meta property="og:description" content="Nejlepší páry pro jízdu.">', html)
         self.assertIn('<meta property="og:locale" content="cs_CZ">', html)
-        self.assertIn('<link rel="canonical" href="http://testserver/cz/navody/commanderi/pary-pre-jazdu">', html)
+        self.assertIn('<link rel="canonical" href="http://testserver/cz/guides/commanders/pary-pre-jazdu">', html)
 
     def test_czech_falls_back_to_slovak_title_and_excerpt(self):
         Guide.objects.filter(pk=self.guide.pk).update(title_cs='', html_cs='')
-        response, html = self.preview('cz/navody/commanderi/pary-pre-jazdu')
+        response, html = self.preview('cz/guides/commanders/pary-pre-jazdu')
         self.assertEqual(response.status_code, 200)
         self.assertIn('<meta property="og:title" content="Páry pre jazdu">', html)
         self.assertIn('<meta property="og:description" content="Najlepšie páry pre jazdu.">', html)
         self.assertIn('<meta property="og:locale" content="cs_CZ">', html)
 
     def test_moved_guide_points_to_its_current_category(self):
-        _, html = self.preview('navody/vybava/pary-pre-jazdu')
-        self.assertIn('<link rel="canonical" href="http://testserver/navody/commanderi/pary-pre-jazdu">', html)
+        _, html = self.preview('guides/equipment/pary-pre-jazdu')
+        self.assertIn('<link rel="canonical" href="http://testserver/guides/commanders/pary-pre-jazdu">', html)
 
     def test_title_and_excerpt_are_escaped(self):
         Guide.objects.filter(pk=self.guide.pk).update(
             title_sk='<script>alert(1)</script> "páry"', html_sk='<p>A &lt;b&gt; &amp; "B"</p>'
         )
-        _, html = self.preview('navody/commanderi/pary-pre-jazdu')
+        _, html = self.preview('guides/commanders/pary-pre-jazdu')
         self.assertNotIn('<script>', html)
         self.assertNotIn('<b>', html)
         self.assertIn('content="&lt;script&gt;alert(1)&lt;/script&gt; &quot;páry&quot;"', html)
@@ -915,7 +915,7 @@ class LinkPreviewTests(TestCase):
 
     def test_unpublished_or_unknown_guide_is_a_generic_404(self):
         Guide.objects.filter(pk=self.guide.pk).update(is_published=False)
-        for path in ('navody/commanderi/pary-pre-jazdu', 'navody/commanderi/neexistuje'):
+        for path in ('guides/commanders/pary-pre-jazdu', 'guides/commanders/neexistuje'):
             with self.subTest(path):
                 response, html = self.preview(path)
                 self.assertEqual(response.status_code, 404)
@@ -928,28 +928,28 @@ class LinkPreviewTests(TestCase):
                     self.assertNotIn(leak, html)
 
     def test_unparsable_path_is_a_generic_404_in_the_language_of_the_prefix(self):
-        response, html = self.preview('cz/navody/commanderi')
+        response, html = self.preview('cz/guides/commanders')
         self.assertEqual(response.status_code, 404)
         self.assertIn('<html lang="cs">', html)
         self.assertIn('<title>KD 1035 · České a slovenské království v Rise of Kingdoms</title>', html)
         self.assertIn('<meta property="og:url" content="http://testserver/cz">', html)
         self.assertIn('<meta property="og:locale" content="cs_CZ">', html)
 
-        response, html = self.preview('o-nas')
+        response, html = self.preview('about')
         self.assertEqual(response.status_code, 404)
         self.assertIn('<html lang="sk">', html)
         self.assertIn('<title>KD 1035 · Slovenské a české kráľovstvo v Rise of Kingdoms</title>', html)
 
     @override_settings(SITE_URL='https://kd1035.test')
     def test_urls_use_site_url(self):
-        _, html = self.preview('cz/navody/commanderi/pary-pre-jazdu')
-        self.assertIn('<link rel="canonical" href="https://kd1035.test/cz/navody/commanderi/pary-pre-jazdu">', html)
-        self.assertIn('<meta property="og:url" content="https://kd1035.test/cz/navody/commanderi/pary-pre-jazdu">', html)
+        _, html = self.preview('cz/guides/commanders/pary-pre-jazdu')
+        self.assertIn('<link rel="canonical" href="https://kd1035.test/cz/guides/commanders/pary-pre-jazdu">', html)
+        self.assertIn('<meta property="og:url" content="https://kd1035.test/cz/guides/commanders/pary-pre-jazdu">', html)
         self.assertIn('<meta property="og:image" content="https://kd1035.test/og-image.jpg">', html)
 
 
 class GuidePageTests(TestCase):
-    """The first HTML of a guide page (nginx proxies /[cz/]navody/<category>/<slug> to /api/guide-page/… with SSI)."""
+    """The first HTML of a guide page (nginx proxies /[cz/]guides/<category>/<slug> to /api/guide-page/… with SSI)."""
 
     def setUp(self):
         Guide.objects.all().delete()  # drop the seeded guides
@@ -970,7 +970,7 @@ class GuidePageTests(TestCase):
         return json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html)[1])
 
     def test_slovak_guide(self):
-        response, html = self.page('navody/commanderi/pary-pre-jazdu')
+        response, html = self.page('guides/commanders/pary-pre-jazdu')
         self.assertEqual(response.status_code, 200)
         # the deployed shell around the guide's tags, in the language of the address
         self.assertTrue(html.startswith('<!--# include virtual="/guide-shell/sk.head.html" -->'))
@@ -979,14 +979,14 @@ class GuidePageTests(TestCase):
         self.assertIn('<meta name="description" content="Najlepšie páry pre jazdu.">', html)
         self.assertIn('<meta property="og:title" content="Páry pre jazdu | KD 1035">', html)
         self.assertIn('<meta property="og:description" content="Najlepšie páry pre jazdu.">', html)
-        self.assertIn('<meta property="og:url" content="http://testserver/navody/commanderi/pary-pre-jazdu">', html)
+        self.assertIn('<meta property="og:url" content="http://testserver/guides/commanders/pary-pre-jazdu">', html)
         self.assertIn('<meta property="og:image" content="http://testserver/og-image.jpg">', html)
         self.assertIn('<meta property="og:locale" content="sk_SK">', html)
-        self.assertIn('<link rel="canonical" href="http://testserver/navody/commanderi/pary-pre-jazdu">', html)
-        self.assertIn('<link rel="alternate" hreflang="sk" href="http://testserver/navody/commanderi/pary-pre-jazdu">', html)
-        self.assertIn('<link rel="alternate" hreflang="cs" href="http://testserver/cz/navody/commanderi/pary-pre-jazdu">', html)
+        self.assertIn('<link rel="canonical" href="http://testserver/guides/commanders/pary-pre-jazdu">', html)
+        self.assertIn('<link rel="alternate" hreflang="sk" href="http://testserver/guides/commanders/pary-pre-jazdu">', html)
+        self.assertIn('<link rel="alternate" hreflang="cs" href="http://testserver/cz/guides/commanders/pary-pre-jazdu">', html)
         self.assertIn(
-            '<link rel="alternate" hreflang="x-default" href="http://testserver/navody/commanderi/pary-pre-jazdu">', html
+            '<link rel="alternate" hreflang="x-default" href="http://testserver/guides/commanders/pary-pre-jazdu">', html
         )
         self.assertNotIn('robots', html)
         crumbs = next(n for n in self.json_ld(html)['@graph'] if n['@type'] == 'BreadcrumbList')['itemListElement']
@@ -994,9 +994,9 @@ class GuidePageTests(TestCase):
             [(c['name'], c['item']) for c in crumbs],
             [
                 ('Domov', 'http://testserver/'),
-                ('Návody', 'http://testserver/navody'),
-                ('Commanderi', 'http://testserver/navody/commanderi'),
-                ('Páry pre jazdu', 'http://testserver/navody/commanderi/pary-pre-jazdu'),
+                ('Návody', 'http://testserver/guides'),
+                ('Commanderi', 'http://testserver/guides/commanders'),
+                ('Páry pre jazdu', 'http://testserver/guides/commanders/pary-pre-jazdu'),
             ],
         )
         self.assertEqual(response['Cache-Control'], 'no-cache')
@@ -1005,7 +1005,7 @@ class GuidePageTests(TestCase):
         self.assertFalse(response.has_header('X-Robots-Tag'))
 
     def test_czech_guide(self):
-        response, html = self.page('cz/navody/commanderi/pary-pre-jazdu/')
+        response, html = self.page('cz/guides/commanders/pary-pre-jazdu/')
         self.assertEqual(response.status_code, 200)
         self.assertTrue(html.startswith('<!--# include virtual="/guide-shell/cs.head.html" -->'))
         self.assertIn('<!--# include virtual="/guide-shell/cs.tail.html" -->', html)
@@ -1013,8 +1013,8 @@ class GuidePageTests(TestCase):
         self.assertIn('<meta name="description" content="Nejlepší páry pro jízdu.">', html)
         self.assertIn('<meta property="og:locale" content="cs_CZ">', html)
         self.assertIn('<meta property="og:locale:alternate" content="sk_SK">', html)
-        self.assertIn('<link rel="canonical" href="http://testserver/cz/navody/commanderi/pary-pre-jazdu">', html)
-        self.assertIn('<link rel="alternate" hreflang="sk" href="http://testserver/navody/commanderi/pary-pre-jazdu">', html)
+        self.assertIn('<link rel="canonical" href="http://testserver/cz/guides/commanders/pary-pre-jazdu">', html)
+        self.assertIn('<link rel="alternate" hreflang="sk" href="http://testserver/guides/commanders/pary-pre-jazdu">', html)
         crumbs = next(n for n in self.json_ld(html)['@graph'] if n['@type'] == 'BreadcrumbList')['itemListElement']
         self.assertEqual(
             [c['name'] for c in crumbs], ['Domů', 'Návody', 'Commandeři', 'Páry pro jízdu']
@@ -1023,23 +1023,23 @@ class GuidePageTests(TestCase):
 
     def test_czech_falls_back_to_slovak_title_and_excerpt(self):
         Guide.objects.filter(pk=self.guide.pk).update(title_cs='', html_cs='')
-        _, html = self.page('cz/navody/commanderi/pary-pre-jazdu')
+        _, html = self.page('cz/guides/commanders/pary-pre-jazdu')
         self.assertIn('<title>Páry pre jazdu | KD 1035</title>', html)
         self.assertIn('<meta name="description" content="Najlepšie páry pre jazdu.">', html)
 
     def test_moved_guide_redirects_to_its_current_category(self):
-        response = self.client.get('/api/guide-page/cz/navody/vybava/pary-pre-jazdu')
+        response = self.client.get('/api/guide-page/cz/guides/equipment/pary-pre-jazdu')
         self.assertEqual(response.status_code, 301)
-        self.assertEqual(response['Location'], '/cz/navody/commanderi/pary-pre-jazdu')
+        self.assertEqual(response['Location'], '/cz/guides/commanders/pary-pre-jazdu')
         self.assertEqual(response['Cache-Control'], 'no-cache')  # it may move back
 
     def test_unpublished_or_unknown_guide_is_a_404_with_noindex(self):
         Guide.objects.filter(pk=self.guide.pk).update(is_published=False)
         for path, lang, title in (
-            ('navody/commanderi/pary-pre-jazdu', 'sk', 'Táto stránka neexistuje | KD 1035'),
-            ('navody/commanderi/neexistuje', 'sk', 'Táto stránka neexistuje | KD 1035'),
-            ('cz/navody/tipy/neexistuje', 'cs', 'Tato stránka neexistuje | KD 1035'),
-            ('cz/navody/commanderi', 'cs', 'Tato stránka neexistuje | KD 1035'),
+            ('guides/commanders/pary-pre-jazdu', 'sk', 'Táto stránka neexistuje | KD 1035'),
+            ('guides/commanders/neexistuje', 'sk', 'Táto stránka neexistuje | KD 1035'),
+            ('cz/guides/tips/neexistuje', 'cs', 'Tato stránka neexistuje | KD 1035'),
+            ('cz/guides/commanders', 'cs', 'Tato stránka neexistuje | KD 1035'),
         ):
             with self.subTest(path):
                 response, html = self.page(path)
@@ -1057,7 +1057,7 @@ class GuidePageTests(TestCase):
         Guide.objects.filter(pk=self.guide.pk).update(
             title_sk='</script><!--# include virtual="/x" --> "páry"', html_sk='<p>A &lt;b&gt; &amp; "B"</p>'
         )
-        _, html = self.page('navody/commanderi/pary-pre-jazdu')
+        _, html = self.page('guides/commanders/pary-pre-jazdu')
         # only the two includes of the template reach nginx's SSI, and nothing closes the JSON-LD script early
         self.assertEqual(html.count('<!--#'), 2)
         self.assertEqual(html.count('</script>'), 1)
@@ -1068,8 +1068,8 @@ class GuidePageTests(TestCase):
 
     @override_settings(SITE_URL='https://kd1035.test')
     def test_urls_use_site_url(self):
-        _, html = self.page('cz/navody/commanderi/pary-pre-jazdu')
-        self.assertIn('<link rel="canonical" href="https://kd1035.test/cz/navody/commanderi/pary-pre-jazdu">', html)
+        _, html = self.page('cz/guides/commanders/pary-pre-jazdu')
+        self.assertIn('<link rel="canonical" href="https://kd1035.test/cz/guides/commanders/pary-pre-jazdu">', html)
         self.assertIn('<meta property="og:image" content="https://kd1035.test/og-image.jpg">', html)
         self.assertEqual(self.json_ld(html)['@graph'][0]['url'], 'https://kd1035.test/')
 

@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { Auth } from '../../core/auth';
 import { I18n, Page } from '../../core/i18n/i18n';
 import { INSTANCE } from '../../core/instance';
 import { Icon } from '../icon';
@@ -80,6 +81,7 @@ export class SiteSearch {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   protected readonly i18n = inject(I18n);
+  private readonly auth = inject(Auth);
   protected readonly t = computed(() => SEARCH_TEXTS[this.i18n.lang()]);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly results = viewChild<ElementRef<HTMLElement>>('results');
@@ -117,7 +119,10 @@ export class SiteSearch {
     const lang = this.i18n.lang();
     const cs = lang === 'cs';
     const t = this.i18n.t();
-    const pages: Source[] = PAGES.filter((page) => page !== 'changelog' || INSTANCE.news).map((page) => ({
+    // the tools are for approved players only (Gether 24. 12. 2026): nobody else finds them here
+    const user = this.auth.user();
+    const tools = !!user?.approved || !!user?.is_superuser;
+    const pages: Source[] = PAGES.filter((page) => (page !== 'changelog' || INSTANCE.news) && (page !== 'tools' || tools)).map((page) => ({
       title: this.pageTitle(page),
       detail: '',
       link: this.i18n.path(page),
@@ -128,16 +133,21 @@ export class SiteSearch {
       { title: t.aboutPage.migration.title, extra: words.migration, detail: '', link: `${this.i18n.path('about')}#migracia` },
       { title: t.nav.alliance, extra: words.alliance, detail: '', link: `${this.i18n.path('home')}#alliance` },
       { title: t.nav.community, extra: words.community, detail: '', link: `${this.i18n.path('home')}#community` },
-      { title: t.guides.featured.skins.title, extra: words.skins, detail: '', link: this.i18n.path('skins') },
-      { title: TOOL_TEXTS[lang].items.heads.title, extra: words.heads, detail: '', link: this.i18n.path('heads') },
-      { title: TOOL_TEXTS[lang].items.materials.title, extra: words.materials, detail: '', link: this.i18n.path('materials') },
-      { title: TOOL_TEXTS[lang].items.armaments.title, extra: words.armaments, detail: '', link: this.i18n.path('armaments') },
-      { title: TOOL_TEXTS[lang].items.ap.title, extra: words.ap, detail: '', link: this.i18n.path('ap') },
-      { title: TOOL_TEXTS[lang].items.crystal.title, extra: words.crystal, detail: '', link: this.i18n.path('crystal') },
-      { title: TOOL_TEXTS[lang].items.finder.title, extra: words.finder, detail: '', link: this.i18n.path('finder') },
-      { title: TOOL_TEXTS[lang].items.builder.title, extra: words.builder, detail: '', link: this.i18n.path('builder') },
+      // the one tool open to everyone: for players who are not in the kingdom yet
       { title: TOOL_TEXTS[lang].items.passports.title, extra: words.passports, detail: '', link: this.i18n.path('passports') },
     );
+    if (tools) {
+      pages.push(
+        { title: t.guides.featured.skins.title, extra: words.skins, detail: '', link: this.i18n.path('skins') },
+        { title: TOOL_TEXTS[lang].items.heads.title, extra: words.heads, detail: '', link: this.i18n.path('heads') },
+        { title: TOOL_TEXTS[lang].items.materials.title, extra: words.materials, detail: '', link: this.i18n.path('materials') },
+        { title: TOOL_TEXTS[lang].items.armaments.title, extra: words.armaments, detail: '', link: this.i18n.path('armaments') },
+        { title: TOOL_TEXTS[lang].items.ap.title, extra: words.ap, detail: '', link: this.i18n.path('ap') },
+        { title: TOOL_TEXTS[lang].items.crystal.title, extra: words.crystal, detail: '', link: this.i18n.path('crystal') },
+        { title: TOOL_TEXTS[lang].items.finder.title, extra: words.finder, detail: '', link: this.i18n.path('finder') },
+        { title: TOOL_TEXTS[lang].items.builder.title, extra: words.builder, detail: '', link: this.i18n.path('builder') },
+      );
+    }
     this.sources.update((s) => ({ ...s, pages }));
     const tasks: Promise<void>[] = [
       firstValueFrom(this.http.get<GuideRow[]>('/api/guides/')).then((rows) =>
@@ -171,7 +181,8 @@ export class SiteSearch {
         this.set(
           'commanders',
           rows
-            .filter((c) => shownCommander(c.name))
+            // they lead to the pair finder, a tool: only for who may open it
+            .filter((c) => tools && shownCommander(c.name))
             .map((c) => ({
               title: c.name,
               detail: this.t().commanderDetail,

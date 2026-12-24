@@ -17,14 +17,14 @@ Stav: **postavené** (plán schválený 19. 12. 2026, čo je hotové, je v sekci
 9. Superadmin oboch webov je Gether, spravuje všetko sám. Všetky funkcie zapnuté, žiadne prepínače funkcií.
 10. Django admin ostáva po slovensky.
 
-Rozhodnuté Claudom (bypass, Gether skontroluje): adresy ostávajú slovenské aj na anglickom webe (`/navody`, `/kalendar`) – najjednoduchšie, preklad slugov je voliteľná neskoršia etapa. Nové KD má vlastnú Discord aplikáciu (tlačidlo Schváliť potrebuje vlastnú interactions URL). Vlajky na vežiach hradu nového KD: červené praporce, kým Gether nepovie inak.
+Rozhodnuté Claudom (bypass, Gether skontroluje): adresy ostávajú slovenské aj na anglickom webe (`/guides`, `/calendar`) – najjednoduchšie, preklad slugov je voliteľná neskoršia etapa. Nové KD má vlastnú Discord aplikáciu (tlačidlo Schváliť potrebuje vlastnú interactions URL). Vlajky na vežiach hradu nového KD: červené praporce, kým Gether nepovie inak.
 
 ## Stav (19. 12. 2026): postavené, KD 2492 pripravené na nasadenie
 
 Oproti plánu nižšie (sekcia 3) je jednoduchšie: **v `.env` je len `KD_INSTANCE`** (+ `COMPOSE_PROJECT_NAME`, `WEB_PORT`, doména a tajomstvá). Všetko o KD – číslo, jazyky, predvolený jazyk, časové pásmo, začiatok KvK, názvy, marquee, SEO texty servera, grafika a seed – je v balíku `instances/<id>/site.json` (+ `public/`, `discord/`).
 - **Frontend:** `frontend/scripts/instance.mjs <balík>` zapíše `core/instance.ts`, `index.html`, manifest a skopíruje `public/` balíka (Docker build podľa `KD_INSTANCE`; súbory 1035 sú v gite, CI ich kontroluje `--check` a buildí aj KD 2492). Slovník sa načíta len pre jazyk stránky (úvodný bundle 619 → 562 kB), `{kd}` v `en.ts` doplní číslo KD, texty z DB cez `pick()` (jazyk → predvolený → sk → cs → en).
 - **Backend:** `config/site.py` (číta ten istý `site.json`, `INSTANCES_DIR=/instances` v compose) – sitemap, stránky a náhľady návodov a eventov, iCal, správy bota (EN texty), jazyk pri prihlásení, `Player.lang`. Kanál Discordu hovorí predvoleným jazykom KD.
-- **Vzhľad** (22. 12. 2026): `design` v `site.json` = predvolený dizajn, superadmin ho mení na `/dizajn` (`docs/dizajny.md`).
+- **Vzhľad** (22. 12. 2026): `design` v `site.json` = predvolený dizajn, superadmin ho mení na `/design` (`docs/dizajny.md`).
 - **Čo je len 1035, ostáva v 1035** (Gether 22. 12. 2026): nový web začína všeobecne – návody, kalendár, prázdna databáza.
   - Texty: `sk.ts`, `cs.ts` a `en.ts` platia pre každé KD (stráži `i18n.spec.ts`). Vety o jedinom CZ/SK kráľovstve, SEO, O nás a prevádzkovateľ sú v `instances/kd1035/texts.json`; `instance.mjs` z neho zapíše `core/i18n/pack/<jazyk>.ts` (položku zoznamu prepíše aj index: `"sections": {"0": {"text": "…"}}`, neznámy kľúč zhodí build). Po zmene spusti `node scripts/instance.mjs ../instances/kd1035` vo `frontend/`.
   - Obrázky: `ownFiles` v `instances/kd1035/site.json` (hrad s vlajkami, og-image, vtip, náhľad dizajnu dusk) sa z iného webu zmažú, neutrálne sú v `instances/_general/public`, balík môže mať vlastné. Vtip na úvode (`joke`) má len 1035.

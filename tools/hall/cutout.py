@@ -1,4 +1,4 @@
-"""The two clowns of the Hall of Fame's mascots' corner (/sien-slavy, Gether 28. 10. 2026: "len png klaunov bez
+"""The two clowns of the Hall of Fame's mascots' corner (/hall-of-fame, Gether 28. 10. 2026: "len png klaunov bez
 pozadia a bez menoviek, tie budú dynamické"): cut out of Gether's picture (clowns-source.png, not in git) – inside the
 gold frame and above its name plates – without the background, saved as a WebP with transparency.
 Run in Docker: see the Dockerfile next to this file."""

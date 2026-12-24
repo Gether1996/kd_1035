@@ -21,7 +21,7 @@ SAMPLE_MARCHES = [
     ('garrison', "K'inich Janaab' Pakal", 'Nebuchadnezzar II'),
     ('engineering', 'Gonzalo de Cordoba', ''),
 ]
-# the equipment and armaments clicked together on the first two marches (/marche)
+# the equipment and armaments clicked together on the first two marches (/marches)
 SAMPLE_BUILDS = [
     {
         'gear': {
@@ -53,7 +53,7 @@ SAMPLE_BUILDS = [
 
 class Command(BaseCommand):
     help = (
-        'Local development only: a test player signed in with Discord for screenshots of /ucet, /pripomienky or '
+        'Local development only: a test player signed in with Discord for screenshots of /account, /reminders or '
         'the calendar. Prints only the session key – SESSION=$(… test_session) – and --delete removes it again.'
     )
 
@@ -61,7 +61,7 @@ class Command(BaseCommand):
         parser.add_argument('--superuser', action='store_true', help='Staff + superuser (manages events).')
         parser.add_argument('--delete', action='store_true', help='Delete the test player and its sessions.')
         parser.add_argument(
-            '--marches', action='store_true', help='Seven public marches and two KvK sign-ups (/marche, /kvk).'
+            '--marches', action='store_true', help='Seven public marches and two KvK sign-ups (/marches, /kvk).'
         )
         parser.add_argument(
             '--new', action='store_true', help='A new player: not approved yet and not agreed to the terms of use.'

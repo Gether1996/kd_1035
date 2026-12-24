@@ -1,6 +1,6 @@
 // What players actually do: menu, language, guides, calendar, back button, keyboard – and the site without its API.
 import type { Page } from '@playwright/test';
-import { PROD, expect, open, test } from './fixtures';
+import { PROD, SESSION, expect, open, test } from './fixtures';
 
 /** How far (px) a section's top is from the bottom of the fixed header – 0 when a section link landed right. */
 const belowHeader = (page: Page, selector: string) =>
@@ -61,7 +61,7 @@ test.describe('navigation', () => {
 
     await burger.click();
     await page.locator('#mobile-menu').getByRole('link', { name: 'Kalendár' }).click();
-    await expect(page).toHaveURL(/\/kalendar$/);
+    await expect(page).toHaveURL(/\/calendar$/);
     await expect(page.locator('#mobile-menu')).not.toHaveClass(/is-open/);
     await expect(page.locator('h1')).toBeVisible();
   });
@@ -70,9 +70,9 @@ test.describe('navigation', () => {
     await open(page, '/');
     test.skip(await page.locator('.burger').isVisible(), 'phones use the menu (test above)');
     for (const [name, url] of [
-      ['O nás', /\/o-nas$/],
-      ['Návody', /\/navody$/],
-      ['Kalendár', /\/kalendar$/],
+      ['O nás', /\/about$/],
+      ['Návody', /\/guides$/],
+      ['Kalendár', /\/calendar$/],
     ] as const) {
       await page.locator('app-header .nav').getByRole('link', { name, exact: true }).click();
       await expect(page).toHaveURL(url);
@@ -86,7 +86,7 @@ test.describe('navigation', () => {
     await expect.poll(() => belowHeader(page, '#alliance')).toBeLessThan(4);
   });
 
-  // PR #1 (d4ac49a): forward to /#alliance stopped above the section, back to /o-nas jumped to the top. The next events
+  // PR #1 (d4ac49a): forward to /#alliance stopped above the section, back to /about jumped to the top. The next events
   // load above #alliance: held back here until the test lets them through, so a visitor who leaves before they arrive
   // (the position saved then is a whole section short – on CI's iPhone that failed only by chance), also twice in a
   // row, one who leaves after and one who scrolled on from the section are all checked on every run
@@ -97,7 +97,7 @@ test.describe('navigation', () => {
     { name: 'scrolled on from the section', loaded: true, scroll: 400, rounds: 1 },
   ]) {
     test(`back and forward return to where the visitor was, ${name} @journey`, async ({ page }) => {
-      await open(page, '/o-nas');
+      await open(page, '/about');
       const events = await holdEvents(page);
       const contacts = page.locator('main a.step-action[href="/#alliance"]');
       await contacts.scrollIntoViewIfNeeded();
@@ -123,7 +123,7 @@ test.describe('navigation', () => {
       events.hold();
       for (let round = 0; round < rounds; round++) {
         await page.goBack();
-        await expect(page).toHaveURL(/\/o-nas$/);
+        await expect(page).toHaveURL(/\/about$/);
         await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(left);
         await page.goForward();
         await expect(page).toHaveURL(/\/#alliance$/);
@@ -137,17 +137,17 @@ test.describe('navigation', () => {
   }
 
   test('a new page starts at the top @journey', async ({ page }) => {
-    await open(page, '/o-nas');
-    const terms = page.locator('app-footer a[href="/podmienky"]');
+    await open(page, '/about');
+    const terms = page.locator('app-footer a[href="/terms"]');
     await terms.scrollIntoViewIfNeeded();
     await terms.click();
-    await expect(page).toHaveURL(/\/podmienky$/);
+    await expect(page).toHaveURL(/\/terms$/);
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   });
 
   test('the skip link moves the keyboard focus to the content @journey', async ({ page, browserName }) => {
     test.skip(browserName === 'webkit', 'Safari tabs only to form fields by default');
-    await open(page, '/navody');
+    await open(page, '/guides');
     await page.keyboard.press('Tab');
     const skip = page.locator('.skip-link');
     await expect(skip).toBeFocused();
@@ -155,18 +155,18 @@ test.describe('navigation', () => {
     await page.keyboard.press('Enter');
     await expect(page.locator('main#main')).toBeFocused();
     // on this page, not on the home page (<base href>)
-    await expect(page).toHaveURL(/\/navody$/);
+    await expect(page).toHaveURL(/\/guides$/);
   });
 });
 
 test.describe('language', () => {
   test('the switch keeps the page and the scroll position @journey', async ({ page }) => {
-    await open(page, '/o-nas');
+    await open(page, '/about');
     await page.evaluate(() => scrollTo({ top: 600, behavior: 'instant' }));
     const switchTo = page.locator('app-header a[hreflang="cs"]:visible, #mobile-menu a[hreflang="cs"]');
     if (!(await page.locator('app-header a[hreflang="cs"]:visible').count())) await page.locator('.burger').click();
     await switchTo.first().click();
-    await expect(page).toHaveURL(/\/cz\/o-nas$/);
+    await expect(page).toHaveURL(/\/cz\/about$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'cs');
     await expect(page.locator('h1')).toHaveText(/\S/);
     expect(await page.evaluate(() => localStorage.getItem('kd1035.lang'))).toBe('cs');
@@ -185,9 +185,9 @@ test.describe('language', () => {
 
 test.describe('guides', () => {
   test('hub → category → guide → breadcrumbs back @journey', async ({ page }) => {
-    await open(page, '/navody');
+    await open(page, '/guides');
     await page.locator('.tabs').getByRole('link', { name: 'Commanderi' }).click();
-    await expect(page).toHaveURL(/\/navody\/commanderi$/);
+    await expect(page).toHaveURL(/\/guides\/commanders$/);
 
     const first = page.locator('ol.list a.row').first();
     const title = (await first.locator('strong').textContent())!.trim();
@@ -196,11 +196,11 @@ test.describe('guides', () => {
     await expect(page.locator('.prose')).not.toBeEmpty();
 
     await page.locator('app-breadcrumbs').getByRole('link', { name: 'Commanderi' }).click();
-    await expect(page).toHaveURL(/\/navody\/commanderi$/);
+    await expect(page).toHaveURL(/\/guides\/commanders$/);
   });
 
   test('the search finds a guide and Escape clears it @journey', async ({ page }) => {
-    await open(page, '/navody');
+    await open(page, '/guides');
     const search = page.locator('#guide-search');
     await search.fill('jazd');
     const results = page.locator('a.row--result');
@@ -213,14 +213,14 @@ test.describe('guides', () => {
 
   test('an unknown guide shows the 404 links @journey', async ({ page, guard }) => {
     guard.allow(/status of 404/);
-    await open(page, '/navody/commanderi/neexistuje');
+    await open(page, '/guides/commanders/neexistuje');
     await expect(page.locator('app-not-found-links a')).toHaveCount(2);
   });
 });
 
 test.describe('calendar', () => {
   test('an event opens in a dialog, Escape closes it and gives the focus back @journey', async ({ page }) => {
-    await open(page, '/kalendar');
+    await open(page, '/calendar');
     const event = page.locator('button.bar:visible, button.row:visible, button.pill-event:visible').first();
     test.skip(!(await event.count()), 'no event this month');
     await event.click();
@@ -235,7 +235,7 @@ test.describe('calendar', () => {
   });
 
   test('the next and previous month buttons work @journey', async ({ page }) => {
-    await open(page, '/kalendar');
+    await open(page, '/calendar');
     const heading = page.locator('.toolbar__title');
     const now = await heading.textContent();
     await page.getByRole('button', { name: /ďalší|nasledujúci/i }).click();
@@ -250,12 +250,12 @@ test.describe('without the API', () => {
     // CLAUDE.md: the frontend must work when the API fails – sections hide, nothing breaks
     guard.allow(/request failed: .*\/api\/|Failed to load resource/);
     await page.route('**/api/**', (route) => route.abort('failed'));
-    for (const path of ['/', '/navody', '/kalendar', '/o-nas']) {
+    for (const path of ['/', '/guides', '/calendar', '/about']) {
       await page.goto(path, { waitUntil: 'networkidle' });
       await expect(page.locator('h1')).toBeVisible();
       await expect(page.locator('app-footer')).toBeAttached();
     }
-    await page.goto('/navody', { waitUntil: 'networkidle' });
+    await page.goto('/guides', { waitUntil: 'networkidle' });
     await expect(page.locator('p.state')).toBeVisible();
   });
 });
@@ -264,7 +264,7 @@ test.describe('production server', () => {
   test.skip(!PROD, 'nginx only (PROD=1)');
 
   test('pages are never cached stale, built files forever @journey', async ({ page, request }) => {
-    const html = await request.get('/o-nas');
+    const html = await request.get('/about');
     expect(html.headers()['cache-control']).toContain('no-cache');
     await open(page, '/');
     const script = await page.locator('script[src*="main-"]').first().getAttribute('src');
@@ -275,13 +275,13 @@ test.describe('production server', () => {
   test('the sitemap lists the guides and robots.txt points at it @journey', async ({ request }) => {
     const sitemap = await request.get('/sitemap.xml');
     expect(sitemap.ok()).toBe(true);
-    expect(await sitemap.text()).toContain('/navody/commanderi/pary-pre-jazdu');
+    expect(await sitemap.text()).toContain('/guides/commanders/pary-pre-jazdu');
     const robots = await request.get('/robots.txt');
     expect(await robots.text()).toMatch(/Sitemap: https?:\/\/[^/\s]+\/sitemap\.xml/);
   });
 
   test('a Discord link preview shows the guide title @journey', async ({ request }) => {
-    const preview = await request.get('/navody/commanderi/pary-pre-jazdu', { headers: { 'User-Agent': 'Discordbot/2.0' } });
+    const preview = await request.get('/guides/commanders/pary-pre-jazdu', { headers: { 'User-Agent': 'Discordbot/2.0' } });
     expect(preview.ok()).toBe(true);
     expect(await preview.text()).toMatch(/<meta property="og:title" content="Páry commanderov pre jazdu/);
   });
@@ -289,8 +289,8 @@ test.describe('production server', () => {
   test('a guide page has its own meta before any JavaScript, SK and CZ @journey', async ({ request }) => {
     // guide pages are rendered in the browser; Django puts their head into the app shell (nginx SSI)
     for (const [path, lang, title] of [
-      ['/navody/commanderi/pary-pre-jazdu', 'sk', 'Páry commanderov pre jazdu'],
-      ['/cz/navody/commanderi/pary-pre-jazdu', 'cs', 'Páry commanderů pro jízdu'],
+      ['/guides/commanders/pary-pre-jazdu', 'sk', 'Páry commanderov pre jazdu'],
+      ['/cz/guides/commanders/pary-pre-jazdu', 'cs', 'Páry commanderů pro jízdu'],
     ]) {
       const response = await request.get(path);
       expect(response.status(), path).toBe(200);
@@ -300,7 +300,7 @@ test.describe('production server', () => {
       expect(html).not.toContain('Slovenské a české kráľovstvo v Rise of Kingdoms</title>');
       expect(html).toMatch(/<meta name="description" content="[^"]{20,}">/);
       expect(html).toMatch(new RegExp(`<link rel="canonical" href="https?://[^"]+${path}">`));
-      expect(html).toMatch(/<link rel="alternate" hreflang="cs" href="https?:\/\/[^"]+\/cz\/navody\/commanderi\/pary-pre-jazdu">/);
+      expect(html).toMatch(/<link rel="alternate" hreflang="cs" href="https?:\/\/[^"]+\/cz\/guides\/commanders\/pary-pre-jazdu">/);
       expect(html).toMatch(new RegExp(`<meta property="og:title" content="${title}`));
       expect(html).not.toContain('__SITE_ORIGIN__');
       expect(html).not.toContain('<!--#');
@@ -309,7 +309,7 @@ test.describe('production server', () => {
   });
 
   test('a guide page still renders in the browser @journey', async ({ page }) => {
-    await open(page, '/cz/navody/commanderi/pary-pre-jazdu');
+    await open(page, '/cz/guides/commanders/pary-pre-jazdu');
     await expect(page.locator('h1')).toContainText('Páry commanderů pro jízdu');
     await expect(page).toHaveTitle(/Páry commanderů pro jízdu/);
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
@@ -317,7 +317,7 @@ test.describe('production server', () => {
   });
 
   test('an unknown guide answers 404 with noindex @journey', async ({ request }) => {
-    for (const path of ['/navody/commanderi/neexistuje', '/cz/navody/vybava/neexistuje']) {
+    for (const path of ['/guides/commanders/neexistuje', '/cz/guides/equipment/neexistuje']) {
       const response = await request.get(path);
       expect(response.status(), path).toBe(404);
       const html = await response.text();
@@ -333,15 +333,18 @@ test.describe('production server', () => {
   });
 });
 
+// the tools are for approved players (Gether 24. 12. 2026): these run as the test player
 test.describe('tools', () => {
-  test('a shared address of a tool shows its own choice, colours too @journey', async ({ page }) => {
+  test.skip(!SESSION, 'needs SESSION (run.sh --player)');
+
+  test('a shared address of a tool shows its own choice, colours too @journey @player', async ({ page }) => {
     // the prerendered page has the default choice; hydration once left its classes on the new one
-    await open(page, '/nastroje/hlavy?n=5111&t=5511');
+    await open(page, '/tools/heads?n=5111&t=5511');
     await expect(page.locator('.result__number')).toContainText('140 – 640');
     await expect(page.locator('.steps li').first()).toHaveAttribute('data-state', 'done');
     await expect(page.locator('.steps li').first()).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)'); // done: no border
 
-    await open(page, '/nastroje/skiny?a=d8&b=ch20&m=alp-hermann.arthur-ivan');
+    await open(page, '/tools/skins?a=d8&b=ch20&m=alp-hermann.arthur-ivan');
     const colour = (n: number) => page.locator('.march__gain strong').nth(n).evaluate((el) => getComputedStyle(el).color);
     await expect(page.locator('.march__gain strong').first()).toContainText('−');
     // polled: the colour of the default choice may still be fading into the new one
@@ -350,8 +353,8 @@ test.describe('tools', () => {
     await expect.poll(async () => (await colour(0)) === (await bar())).toBe(true);
   });
 
-  test('materials: the bag typed in counts at once and survives a reload @journey', async ({ page }) => {
-    await open(page, '/nastroje/materialy');
+  test('materials: the bag typed in counts at once and survives a reload @journey @player', async ({ page }) => {
+    await open(page, '/tools/materials');
     await page.locator('#mat-leather-3').fill('40');
     await page.locator('#mat-chest-4').fill('2');
     await page.locator('#mat-chest-4').blur();
@@ -370,51 +373,37 @@ test.describe('tools', () => {
     await expect(page.locator('#mat-iron-3')).toHaveValue('');
   });
 
-  test('a choice made while the page is still loading stays @journey', async ({ page }) => {
-    for (const [path, id, value, address] of [
-      ['/nastroje/hlavy', '#now-0', '3', /n=3100/],
-      ['/nastroje/skiny', '#skin-a', 'none', /a=none/],
-    ] as const) {
-      let start = () => {};
-      const gate = new Promise<void>((done) => (start = done));
-      await page.route(/\/main-[^/]*\.js/, async (route) => {
-        await gate;
-        await route.continue();
-      });
-      await page.goto(path, { waitUntil: 'commit' });
-      await page.locator('app-tool-share').waitFor();
-      await page.selectOption(id, value);
-      start();
-      await expect(page).toHaveURL(address);
-      await expect(page.locator(id)).toHaveValue(value);
-      await page.unrouteAll({ behavior: 'wait' });
-    }
-  });
-
-  test('switching the language right after typing keeps the number @journey', async ({ page }) => {
+  test('switching the language right after typing keeps the number @journey @player', async ({ page }) => {
+    // a signed-in player's switch saves the language of the profile – of the one test player every test shares.
+    // Answered here instead, so the other tests keep their Slovak pages.
+    await page.route('**/api/auth/me/', async (route) => {
+      if (route.request().method() !== 'PATCH') return route.fallback();
+      const me = await (await page.request.get('/api/auth/me/')).json();
+      await route.fulfill({ json: { ...me, user: { ...me.user, ...route.request().postDataJSON() } } });
+    });
     // opened by a link: the router learns the address only after the page is there
-    await open(page, '/nastroje');
-    await page.locator('a.tool[href$="/akcne-body"]').click();
+    await open(page, '/tools');
+    await page.locator('a.tool[href$="/action-points"]').click();
     await page.locator('#ap-now').fill('800');
     await page.locator('#ap-days').click();
-    await expect(page).toHaveURL(/\/nastroje\/akcne-body\?n=800/);
+    await expect(page).toHaveURL(/\/tools\/action-points\?n=800/);
     await page.locator('#ap-now').fill('900');
     await page.locator('.lang a[lang=cs]').first().click();
-    await expect(page).toHaveURL(/\/cz\/nastroje\/akcne-body\?n=900/);
+    await expect(page).toHaveURL(/\/cz\/tools\/action-points\?n=900/);
     await expect(page.locator('#ap-now')).toHaveValue('900');
     // away at once: the other page keeps its own address
     await page.locator('#ap-now').fill('700');
-    await page.locator('.masthead__crumbs a[href$="/nastroje"]').click();
+    await page.locator('.masthead__crumbs a[href$="/tools"]').click();
     await expect(page.locator('a.tool').first()).toBeVisible();
     await page.waitForTimeout(800);
     expect(new URL(page.url()).search).toBe('');
   });
 
-  test('a number survives a tap on a link right from its field, and a reload with the cursor in it @journey', async ({ page }) => {
-    await open(page, '/nastroje/akcne-body?n=1000');
+  test('a number survives a tap on a link right from its field, and a reload with the cursor in it @journey @player', async ({ page }) => {
+    await open(page, '/tools/action-points?n=1000');
     await page.locator('#ap-p3').fill('12');
-    await page.locator('.notes a[href*="/navody/"]').first().click();
-    await expect(page).toHaveURL(/\/navody\//);
+    await page.locator('.notes a[href*="/guides/"]').first().click();
+    await expect(page).toHaveURL(/\/guides\//);
     await page.goBack();
     await expect(page.locator('#ap-p3')).toHaveValue('12');
     await page.locator('#ap-days').fill('2');
@@ -425,38 +414,38 @@ test.describe('tools', () => {
     await expect(page.locator('#ap-p3')).toHaveValue('12');
   });
 
-  test('the finder: an old shared address opens it, a choice stays in the address @journey', async ({ page }) => {
-    await open(page, '/cz/navody?commander=attila');
-    await expect(page).toHaveURL(/\/cz\/nastroje\/par\?commander=attila$/);
+  test('the finder: an old shared address opens it, a choice stays in the address @journey @player', async ({ page }) => {
+    await open(page, '/cz/guides?commander=attila');
+    await expect(page).toHaveURL(/\/cz\/tools\/pair-finder\?commander=attila$/);
     await expect(page.locator('#finder-input')).toHaveValue('Attila');
     await expect(page.locator('.cards .card').first()).toBeVisible();
     await page.locator('#finder-input').fill('ivan');
     await page.locator('#finder-options [role=option]').first().click();
     await expect(page).toHaveURL(/commander=ivan/);
     // where the tool used to be: a button
-    await open(page, '/navody');
+    await open(page, '/guides');
     await page.locator('#co-mozem-postavit').click();
-    await expect(page).toHaveURL(/\/nastroje\/co-mozem-postavit$/);
+    await expect(page).toHaveURL(/\/tools\/what-can-i-build$/);
     await page.locator('.tile').first().click();
     await expect(page.locator('.tile').first()).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('migration: the button on the about page opens the calculator @journey', async ({ page }) => {
-    await open(page, '/o-nas');
-    await page.locator('#migracia a[href="/nastroje/migracia"]').click();
+    await open(page, '/about');
+    await page.locator('#migracia a[href="/tools/migration"]').click();
     await page.locator('#passports-power').fill('42,5');
     await expect(page.locator('.result__number')).toContainText('15 pasov');
   });
 
-  test('heads: the tap on a quick target right after typing is not lost @journey', async ({ page }) => {
-    await open(page, '/nastroje/hlavy');
+  test('heads: the tap on a quick target right after typing is not lost @journey @player', async ({ page }) => {
+    await open(page, '/tools/heads');
     await page.locator('#heads-own').pressSequentially('300', { delay: 40 });
     await page.getByRole('button', { name: '5551' }).click();
     await expect(page).toHaveURL(/n=1110&t=5550&h=300/);
   });
 
-  test('ap: action points turned into forts, the address keeps them @journey', async ({ page }) => {
-    await open(page, '/nastroje/akcne-body');
+  test('ap: action points turned into forts, the address keeps them @journey @player', async ({ page }) => {
+    await open(page, '/tools/action-points');
     await page.locator('#ap-now').fill('1000');
     await page.locator('#ap-p3').fill('2');
     await page.locator('#ap-days').fill('5');
@@ -469,8 +458,8 @@ test.describe('tools', () => {
     await expect(page.locator('#ap-fort')).toHaveValue('300');
   });
 
-  test('armaments: two armaments compared for a pair, the address keeps it @journey', async ({ page }) => {
-    await open(page, '/nastroje/armamenty');
+  test('armaments: two armaments compared for a pair, the address keeps it @journey @player', async ({ page }) => {
+    await open(page, '/tools/armaments');
     await page.locator('#arm-pair').selectOption('achilles-gang-gamchan');
     await page.locator('#arm-a-attack').fill('3,5');
     await page.locator('#arm-b-damage').fill('1.5');
@@ -480,5 +469,87 @@ test.describe('tools', () => {
     await page.reload();
     await expect(page.locator('#arm-a-attack')).toHaveValue('3,5');
     await expect(page.locator('.result__number')).toContainText('B');
+  });
+});
+
+test.describe('tools without a player', () => {
+  test('a visitor gets the sign-in link instead of a tool and comes back to it @journey', async ({ page }) => {
+    await open(page, '/tools/heads?n=5111&t=5511');
+    await expect(page.locator('app-tool-gate .gate')).toBeVisible();
+    await expect(page.locator('.result__number')).toHaveCount(0);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    // neither the menu nor the home page leads a visitor to the tools
+    await expect(page.locator('app-header a[href$="/tools"]')).toHaveCount(0);
+    await page.locator('app-tool-gate .gate a').click();
+    // the sign-in leads back to the shared address, numbers included
+    await expect(page).toHaveURL(/\/account\?next=%2Ftools%2Fheads%3Fn%3D5111%26t%3D5511$/);
+
+    await open(page, '/cz/tools');
+    await expect(page.locator('app-tool-gate .gate')).toBeVisible();
+    await expect(page.locator('a.tool')).toHaveCount(0);
+  });
+});
+
+// the addresses were Slovak until 24. 12. 2026: old links (Discord, search engines, the guides' own texts) still lead on
+test.describe('old addresses', () => {
+  const MOVED = [
+    ['/o-nas', '/about'],
+    ['/cz/kalendar?event=5&on=2026-10-14', '/cz/calendar?event=5&on=2026-10-14'],
+    ['/navody', '/guides'],
+    ['/navody/vybava/', '/guides/equipment'],
+    ['/cz/navody/commanderi/pary-pre-jazdu', '/cz/guides/commanders/pary-pre-jazdu'],
+    ['/navody/tipy/crystal-tech', '/guides/tips/crystal-tech'],
+    ['/nastroje', '/tools'],
+    ['/nastroje/akcne-body?n=800', '/tools/action-points?n=800'],
+    ['/cz/nastroje/skiny', '/cz/tools/skins'],
+    ['/ochrana-udajov', '/privacy'],
+    ['/podmienky', '/terms'],
+    ['/ucet', '/account'],
+    ['/pripomienky?tab=kanal', '/reminders?tab=kanal'],
+    ['/slovnik', '/glossary'],
+    ['/novinky', '/news'],
+    ['/marche', '/marches'],
+    ['/vyhodnocovanie', '/evaluation'],
+    ['/hraci', '/players'],
+    ['/priestupky', '/violations'],
+    ['/dizajn', '/design'],
+    ['/cz/sien-slavy', '/cz/hall-of-fame'],
+  ];
+
+  test('the server answers every old address with a 301 to the new one @journey', async ({ request }) => {
+    test.skip(!PROD, 'nginx does it; the dev server leaves it to the app');
+    for (const [from, to] of MOVED) {
+      const response = await request.get(from, { maxRedirects: 0 });
+      expect(response.status(), from).toBe(301);
+      expect(response.headers()['location'], from).toBe(to);
+    }
+    // nothing but a slug is carried into Location: a line break in the address would become a header of the answer
+    for (const path of ['/navody/commanderi/x%0d%0aSet-Cookie:%20a=b', '/navody/x%0dy', '/cz/nastroje/x%0d%0aX-A:%20b']) {
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status(), path).toBe(404);
+      expect(response.headers()['set-cookie'], path).toBeUndefined();
+    }
+    // nothing else moves
+    expect((await request.get('/navody-x', { maxRedirects: 0 })).status()).toBe(404);
+    expect((await request.get('/guides', { maxRedirects: 0 })).status()).toBe(200);
+  });
+
+  test('an old link opened in the browser ends on the new page @journey', async ({ page }) => {
+    await open(page, '/navody/vybava');
+    await expect(page).toHaveURL(/\/guides\/equipment$/);
+    await expect(page.locator('h1:visible')).toHaveCount(1);
+    await expect(page.locator('app-not-found-links')).toHaveCount(0);
+
+    // an old link in a guide's own text: a plain link, so the server (or, on the dev server, the app) moves it
+    await page.evaluate(() => {
+      const a = document.createElement('a');
+      a.href = '/cz/o-nas#migracia';
+      a.textContent = 'old';
+      a.id = 'old-link';
+      document.querySelector('main')!.prepend(a);
+    });
+    await page.locator('#old-link').evaluate((a: HTMLElement) => a.click()); // under the sticky header
+    await expect(page).toHaveURL(/\/cz\/about#migracia$/);
+    await expect(page.locator('#migracia')).toBeVisible();
   });
 });

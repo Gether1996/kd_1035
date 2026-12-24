@@ -78,7 +78,7 @@ export class App {
 
     // new page → top; same page in the other language → keep the scroll position;
     // back/forward → where the visitor left that page. The browser's own restoration would run while the previous
-    // page is still rendered and stop at its height (forward from /o-nas to /#alliance landed above the section).
+    // page is still rendered and stop at its height (forward from /about to /#alliance landed above the section).
     scroller.setHistoryScrollRestoration('manual');
     let previous = parseUrl(router.url).rest;
     let changed = false;
@@ -154,7 +154,7 @@ export class App {
 
     afterNextRender(() => {
       // returning visitors get the language they chose last time (Czech browsers default to CZ);
-      // a shared link keeps its query (/kalendar?event=12&on=… opens the event in CZ too)
+      // a shared link keeps its query (/calendar?event=12&on=… opens the event in CZ too)
       const preferred = this.i18n.preferred();
       if (preferred && preferred !== this.i18n.lang()) {
         const url = this.i18n.switchPath(preferred) + location.search + location.hash;
@@ -162,7 +162,7 @@ export class App {
       }
     });
 
-    // a signed-in player gets the language picked on /ucet (Gether 17. 10. 2026), once per visit (the language switch
+    // a signed-in player gets the language picked on /account (Gether 17. 10. 2026), once per visit (the language switch
     // saves the profile too – Auth.followLang – so they only disagree when that failed). The browser remembers it like the switch, so the next visit starts in it at once
     // (above); this first time the page loads again in that language – a router navigation started while the page
     // still hydrates never finished

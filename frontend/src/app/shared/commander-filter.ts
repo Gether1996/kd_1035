@@ -8,7 +8,7 @@ export function marchCommanders(marches: readonly { primary: string; secondary: 
 }
 
 /**
- * "Všetci commanderi" / one commander – the filter of /marche and the KvK sign-ups (12. 10. 2026: "who has Attila for
+ * "Všetci commanderi" / one commander – the filter of /marches and the KvK sign-ups (12. 10. 2026: "who has Attila for
  * rally?"). A native select of the commanders in the loaded data: the keyboard, the phone picker and screen readers
  * come with it.
  */

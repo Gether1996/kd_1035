@@ -1,4 +1,4 @@
-"""Violations of the kingdom's rules – strikes on /priestupky (Gether 18. 11. 2026, after the talk on Discord: "pridáš hráčovi
+"""Violations of the kingdom's rules – strikes on /violations (Gether 18. 11. 2026, after the talk on Discord: "pridáš hráčovi
 prvú žltú kartu … zvýši sa mu trest, ak po čase, tak znova reset", "všetko dynamické a nastaviteľné, nové špeciálne
 oprávnenie … len niektorým"; the same day: "1, 2 a tretí strike … prvý priestupok 1 týždeň kick z Ali, druhý kumulatívny
 2 týždne, tretí zero, ale po skončení priestupku sa to resetuje za X času", a board every player sees).

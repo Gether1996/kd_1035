@@ -49,7 +49,7 @@ class NamelessHistory:
 
 class PlayerForm(forms.ModelForm):
     def clean_ingame_name(self):
-        """A player without Discord signs in with it – the same rules as on /ucet (ProfileSerializer). Checked only when
+        """A player without Discord signs in with it – the same rules as on /account (ProfileSerializer). Checked only when
         it changes: a Discord player may have taken the same name later, the other switches still save."""
         name = self.cleaned_data['ingame_name']
         if not self.instance.local:
@@ -128,7 +128,7 @@ class PlayerAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
         return obj.user.last_login
 
     def save_model(self, request, obj, form, change):
-        # approved here like in the Hráči list on /ucet: the player gets the bot DM (newcomers.send_welcomes)
+        # approved here like in the Hráči list on /account: the player gets the bot DM (newcomers.send_welcomes)
         was_approved = Player.objects.filter(pk=obj.pk).values_list('approved', flat=True).first()
         if was_approved is not None:
             obj.approval_changed(was_approved)
@@ -169,7 +169,7 @@ class SentReminderAdmin(NamelessHistory, SuperuserOnlyAdmin, admin.ModelAdmin):
 
 @admin.register(MarchNotice)
 class MarchNoticeAdmin(NamelessHistory, SuperuserOnlyAdmin, admin.ModelAdmin):
-    """The notices about wrong pairs and formations sent from the preview on /ucet or /marche (30 days)."""
+    """The notices about wrong pairs and formations sent from the preview on /account or /marches (30 days)."""
 
     list_display = ['created_at', 'player_name', 'state', 'sent_at', 'error']
     list_filter = ['state']
@@ -193,7 +193,7 @@ admin.site.unregister(User)
 
 @admin.register(User)
 class PlayerUserAdmin(UserAdmin):
-    """Django's users with the in-game name the player typed on /ucet (Discord accounts are discord_<id>)."""
+    """Django's users with the in-game name the player typed on /account (Discord accounts are discord_<id>)."""
 
     list_display = ['username', 'first_name', 'ingame_name', 'email', 'is_staff']
     list_select_related = ['player']
@@ -219,7 +219,7 @@ class PlayerUserAdmin(UserAdmin):
 
 @admin.register(EventReminder)
 class EventReminderAdmin(NamelessHistory, SuperuserOnlyAdmin, admin.ModelAdmin):
-    """Who picked which event on the website – read only, players change it themselves on /pripomienky."""
+    """Who picked which event on the website – read only, players change it themselves on /reminders."""
 
     list_display = ['player_name', 'ingame_name', 'event', 'times', 'updated_at']
     list_filter = ['event']
@@ -251,7 +251,7 @@ class EventReminderAdmin(NamelessHistory, SuperuserOnlyAdmin, admin.ModelAdmin):
 
 @admin.register(Violation)
 class ViolationAdmin(NamelessHistory, SuperuserOnlyAdmin, admin.ModelAdmin):
-    """Yellow cards (/priestupky) – the page counts their levels; here only to look them up or delete one."""
+    """Yellow cards (/violations) – the page counts their levels; here only to look them up or delete one."""
 
     list_display = ['day', 'player', 'reason', 'added_by', 'created_at']
     list_select_related = ['player', 'added_by']
@@ -267,7 +267,7 @@ class ViolationSettingsForm(forms.ModelForm):
     levels = PrettyJSONField(
         label='striky (JSON)',
         widget=forms.Textarea(attrs={'rows': 20, 'cols': 80, 'style': 'font-family: monospace'}),
-        help_text='Pohodlnejšie na /priestupky → Správa. [{"name": "Strike 1", "penalty": "text", "days": 7}, …]',
+        help_text='Pohodlnejšie na /violations → Správa. [{"name": "Strike 1", "penalty": "text", "days": 7}, …]',
     )
 
     class Meta:
@@ -347,7 +347,7 @@ class AlarmAdmin(NamelessHistory, SuperuserOnlyAdmin, admin.ModelAdmin):
 
 @admin.register(PlayerSettings)
 class PlayerSettingsAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
-    """Auto-approve of new players – normally switched in the Hráči list on /ucet; one row."""
+    """Auto-approve of new players – normally switched in the Hráči list on /account; one row."""
 
     fields = ['auto_approve']
 
@@ -397,13 +397,13 @@ class KvkSignupAdmin(NamelessHistory, SuperuserOnlyAdmin, admin.ModelAdmin):
         return obj.player.ingame_name or obj.player.name
 
 
-# the variables of /vyhodnocovanie (registered there)
+# the variables of /evaluation (registered there)
 from . import evaluation_admin  # noqa: E402, F401
 
 
 @admin.register(EvaluationChange)
 class EvaluationChangeAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
-    """The history of the KvK evaluation, read only (Gether 24. 10. 2026) – the same list as on /vyhodnocovanie."""
+    """The history of the KvK evaluation, read only (Gether 24. 10. 2026) – the same list as on /evaluation."""
 
     list_display = ['created_at', 'author', 'kind', 'player']
     list_filter = ['kind']
@@ -426,7 +426,7 @@ class HallArchiveEntryInline(admin.TabularInline):
 
 @admin.register(HallArchive)
 class HallArchiveAdmin(NamelessHistory, SuperuserOnlyAdmin, admin.ModelAdmin):
-    """Sieň legiend – the archived halls (made on /sien-slavy?tab=upravit); names can be fixed here."""
+    """Sieň legiend – the archived halls (made on /hall-of-fame?tab=upravit); names can be fixed here."""
 
     list_display = ['label', 'created_at']
     inlines = [HallArchiveEntryInline]

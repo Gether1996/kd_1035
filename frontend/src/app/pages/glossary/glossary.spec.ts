@@ -35,7 +35,7 @@ describe('Glossary', () => {
     const early = Object.assign(document.createElement('input'), { id: 'glossary-search', value: 'tazko' });
     document.body.prepend(early);
     try {
-      const { el } = await render('/slovnik');
+      const { el } = await render('/glossary');
       expect(el.querySelector<HTMLInputElement>('#glossary-search')!.value).toBe('tazko');
       expect(Array.from(el.querySelectorAll('.term'), (t) => t.id)).toEqual(['deads']);
     } finally {
@@ -44,13 +44,13 @@ describe('Glossary', () => {
   });
 
   it('the filter is in the address: it comes with the language switch and goes with a link to a term', async () => {
-    const { fixture, el } = await render('/slovnik');
+    const { fixture, el } = await render('/glossary');
     const router = TestBed.inject(Router);
     const input = el.querySelector<HTMLInputElement>('#glossary-search')!;
     input.value = 'teleport';
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
-    expect(router.url).toBe('/slovnik?q=teleport');
+    expect(router.url).toBe('/glossary?q=teleport');
     expect(el.querySelector('#kvk')).toBeNull();
     fixture.componentRef.setInput('q', 'deads');
     await fixture.whenStable();
@@ -61,7 +61,7 @@ describe('Glossary', () => {
   });
 
   it('lists the terms by group and filters them without diacritics', async () => {
-    const { fixture, el } = await render('/slovnik');
+    const { fixture, el } = await render('/glossary');
     expect(el.querySelectorAll('.term').length).toBe(TERMS.length);
     expect(el.querySelector('#kvk dt')?.textContent).toContain('Kingdom versus Kingdom');
 
@@ -82,7 +82,7 @@ describe('Glossary', () => {
       TestBed.configureTestingModule({
         providers: [provideRouter(routes), { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } }],
       });
-      return RouterTestingHarness.create('/slovnik');
+      return RouterTestingHarness.create('/glossary');
     })();
     const el = harness.routeNativeElement as HTMLElement;
     const input = el.querySelector<HTMLInputElement>('#glossary-search')!;
@@ -93,19 +93,19 @@ describe('Glossary', () => {
     };
     await filter('tazko');
     expect(el.querySelector('#mge')).toBeNull();
-    await harness.navigateByUrl('/slovnik#mge');
+    await harness.navigateByUrl('/glossary#mge');
     await harness.fixture.whenStable();
     expect(el.querySelector('#mge')).not.toBeNull();
     expect(input.value).toBe('');
     // a term the filter shows leaves it alone
     await filter('tazko');
-    await harness.navigateByUrl('/slovnik#deads');
+    await harness.navigateByUrl('/glossary#deads');
     await harness.fixture.whenStable();
     expect(input.value).toBe('tazko');
   });
 
   it('speaks Czech under /cz', async () => {
-    const { fixture, el } = await render('/cz/slovnik');
+    const { fixture, el } = await render('/cz/glossary');
     const input = el.querySelector<HTMLInputElement>('#glossary-search')!;
     input.value = 'těžce';
     input.dispatchEvent(new Event('input'));

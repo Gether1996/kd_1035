@@ -22,8 +22,17 @@ def fold(name: str) -> str:
     return unicodedata.normalize('NFD', name).encode('ascii', 'ignore').decode().casefold().strip()
 
 
+# A category in the address – English, whatever its value in the database is (Gether 24. 12. 2026); the app has the same
+# table (frontend core/i18n/i18n.ts, CATEGORY_SEGMENTS)
+CATEGORY_SEGMENTS = {'commanderi': 'commanders', 'vybava': 'equipment', 'eventy': 'events', 'tipy': 'tips'}
+
+
+def category_segment(category: str) -> str:
+    return CATEGORY_SEGMENTS.get(category, category)
+
+
 class Guide(models.Model):
-    """A guide page. The category value is also its URL part: /navody/<category>/<slug>."""
+    """A guide page. Its address is /guides/<category_segment(category)>/<slug>."""
 
     class Category(models.TextChoices):
         COMMANDERS = 'commanderi', 'Commanderi (páry)'
@@ -103,7 +112,7 @@ class Guide(models.Model):
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):
-        return f'/navody/{self.category}/{self.slug}'
+        return f'/guides/{category_segment(self.category)}/{self.slug}'
 
     def excerpt(self, lang: str = 'sk') -> str:
         """Plain-text start of the guide (list preview + meta description)."""
@@ -144,7 +153,7 @@ def _delete_image_file(sender, instance, **kwargs):
 
 
 class CommanderPair(models.Model):
-    """A commander pair of the KvK evaluation (/vyhodnocovanie) and its points, 100 = a full meta pair. A table in the
+    """A commander pair of the KvK evaluation (/evaluation) and its points, 100 = a full meta pair. A table in the
     database, not a file (Gether 13. 10. 2026: "json na commanderov nie je dobré riešenie, … databázovo") – edited in
     the admin or in Premenné on the page, live without a deploy. Each order of a pair is its own row (Slim: "achilles
     ivan je lepší ivan achilles" – Ivan IV first is the better one); a pair not here, or with 0 points, is not evaluated.
@@ -173,7 +182,7 @@ class CommanderPair(models.Model):
 
 
 class CommanderFormation(models.Model):
-    """The formations a commander leading a march should use – for the KvK evaluation (/vyhodnocovanie, Gether 14. 10.
+    """The formations a commander leading a march should use – for the KvK evaluation (/evaluation, Gether 14. 10.
     2026; Slim: "nastaviť každého commandera, akú má mať formáciu"). A table in the database like the pairs: edited in
     the admin or in Premenné on the page. A march whose primary commander is here and that uses another formation scores
     its armaments × the variable "iná formácia"; a commander not here (or with no formation) takes any. The first values

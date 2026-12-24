@@ -2,7 +2,7 @@
 
 Outputs (into frontend/public/img/designs/<id>/):
   hero/{sky,clouds,far,mid,castle,near}.svg   parallax layers, 2560x1440 viewBox
-  preview.jpg                                 the card on /dizajn (for the default design too)
+  preview.jpg                                 the card on /design (for the default design too)
   scenery/{far,near}.svg                      quiet landscape behind every page, 2560x720 viewBox
 
 The designs from throne on are drawn in medieval.py. The default design (dusk) stays in generate.py → img/hero, img/scenery. The page colours of a design live in
@@ -922,7 +922,7 @@ def merge(docs):
 
 
 def write_card(name, hero):
-    """preview.jpg of the design on /dizajn, 960x540."""
+    """preview.jpg of the design on /design, 960x540."""
     import io
 
     import cairosvg

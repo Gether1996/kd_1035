@@ -12,13 +12,13 @@ import { SkinsPage } from './skins-page';
 
 describe('SkinsPage', () => {
   /** `marches` = the own marches of a signed-in player */
-  async function render(url = '/nastroje/skiny', marches: object[] | null = null) {
+  async function render(url = '/tools/skins', marches: object[] | null = null) {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),
         { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } },
         { provide: Seo, useValue: { set: () => undefined } },
-        { provide: Auth, useValue: { user: signal(marches && {}) } },
+        { provide: Auth, useValue: { ready: () => true, failed: () => false, user: signal({ approved: true }) } },
         { provide: MarchesApi, useValue: { list: () => ({ hasValue: () => !!marches, value: () => ({ marches }) }) } },
       ],
     });
@@ -50,24 +50,24 @@ describe('SkinsPage', () => {
   });
 
   it('counts the marches by what the change does to them, not by the troops of the skin', async () => {
-    const { el, pick } = await render('/nastroje/skiny?a=ca20&b=cd10');
+    const { el, pick } = await render('/tools/skins?a=ca20&b=cd10');
     expect(el.querySelector('.result__text')!.textContent).toBe('Nový skin je citeľne horší. Marche: slabšie 2, bez zmeny 4.');
     await pick(el.querySelector('#skin-a')!, 'cd10');
     expect(el.querySelector('.result__text')!.textContent!.trim()).toBe('Vybral si dvakrát to isté.');
   });
 
   it('takes the choice from the address, drops what it does not know, and writes changes back', async () => {
-    const { el, pick, router } = await render('/nastroje/skiny?a=a12&b=xx&m=qin-yiss.nobody.arthur-ivan');
+    const { el, pick, router } = await render('/tools/skins?a=a12&b=xx&m=qin-yiss.nobody.arthur-ivan');
     expect(el.querySelector<HTMLSelectElement>('#skin-a')!.value).toBe('a12');
     expect(el.querySelector<HTMLSelectElement>('#skin-b')!.value).toBe('ch20');
     expect(gains(el)).toEqual(['−9,9 %', '+5,7 %']);
     await pick(el.querySelector('#skin-b')!, 'd16');
-    expect(router.url).toBe('/nastroje/skiny?a=a12&b=d16&m=qin-yiss.arthur-ivan');
+    expect(router.url).toBe('/tools/skins?a=a12&b=d16&m=qin-yiss.arthur-ivan');
     expect(gains(el)).toEqual(['+2,7 %', '+2,6 %']);
   });
 
   it('swaps the skins and compares with no skin at all', async () => {
-    const { el, settle } = await render('/nastroje/skiny?a=none&b=a16&m=arthur-ivan');
+    const { el, settle } = await render('/tools/skins?a=none&b=a16&m=arthur-ivan');
     expect(gains(el)).toEqual(['+11,1 %']);
     el.querySelector<HTMLButtonElement>('.versus__swap')!.click();
     await settle();
@@ -75,7 +75,7 @@ describe('SkinsPage', () => {
   });
 
   it('adds marches up to the limit and keeps the last one', async () => {
-    const { el, settle } = await render('/nastroje/skiny?m=arthur-ivan');
+    const { el, settle } = await render('/tools/skins?m=arthur-ivan');
     expect(el.querySelector<HTMLButtonElement>('.march__remove')!.disabled).toBe(true);
     const add = () => Array.from(el.querySelectorAll('button')).find((b) => b.textContent!.includes('Pridať march'));
     for (let i = 1; i < MAX_MARCHES; i++) {
@@ -90,7 +90,7 @@ describe('SkinsPage', () => {
   });
 
   it('ranks the skins for the lineup; a click compares that one', async () => {
-    const { el, settle } = await render('/nastroje/skiny?a=d8&b=d12&m=arthur-ivan.achilles-gang');
+    const { el, settle } = await render('/tools/skins?a=d8&b=d12&m=arthur-ivan.achilles-gang');
     const first = el.querySelector<HTMLButtonElement>('.rank')!;
     expect(first.textContent).toContain('zdravie jazdy');
     first.click();
@@ -100,7 +100,7 @@ describe('SkinsPage', () => {
   });
 
   it('fills in the own marches of a signed-in player', async () => {
-    const { el, settle } = await render('/nastroje/skiny', [
+    const { el, settle } = await render('/tools/skins', [
       { id: 1, position: 0, kind: 'cavalry', primary: 'Ivan IV', secondary: 'Arthur Pendragon' },
       { id: 2, position: 1, kind: 'engineering', primary: 'Gajah Mada', secondary: '' },
       { id: 3, position: 2, kind: 'archer', primary: 'Artemisia I', secondary: '' },
@@ -113,7 +113,7 @@ describe('SkinsPage', () => {
   it('fills in every march, whatever its type', async () => {
     const kinds = ['cavalry', 'leadership', 'garrison', 'conquering', 'engineering', 'infantry', '', 'archer'];
     const { el, settle } = await render(
-      '/nastroje/skiny',
+      '/tools/skins',
       kinds.map((kind, i) => ({ id: i, position: i, kind, primary: i === 5 ? '' : 'Hector', secondary: i > 5 ? 'Brand New' : '' })),
     );
     el.querySelector<HTMLButtonElement>('.own')!.click();
@@ -123,7 +123,7 @@ describe('SkinsPage', () => {
   });
 
   it('shows own marches with Caesar and rare pairs by name, a mixed one by its commanders', async () => {
-    const { el, settle, pick, router } = await render('/nastroje/skiny', [
+    const { el, settle, pick, router } = await render('/tools/skins', [
       { id: 1, position: 0, kind: 'cavalry', primary: 'William Marshal', secondary: 'Julius Caesar Prime' },
       { id: 2, position: 1, kind: 'leadership', primary: 'Selim I', secondary: 'Julius Caesar Prime' },
     ]);

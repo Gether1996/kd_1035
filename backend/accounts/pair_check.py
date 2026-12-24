@@ -80,7 +80,7 @@ def counted_kinds(marches: dict | None = None) -> set[str]:
 
 
 def counting(marches: dict | None = None) -> dict:
-    """Which marches the evaluation counts, told to the player on /marche: the best `count` of the `kinds` by score
+    """Which marches the evaluation counts, told to the player on /marches: the best `count` of the `kinds` by score
     (Gether 16. 10. 2026) – read as parseSettings in settings.ts does (a number is rounded into 1 … MAX_MARCHES,
     anything else is the default) so the sentence says what scoring.ts does."""
     marches = evaluation_marches() if marches is None else marches

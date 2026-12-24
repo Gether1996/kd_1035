@@ -3,7 +3,7 @@ import { MARCH_KINDS, MarchKind } from '../../core/kvk-api';
 import { fold } from '../../shared/search';
 
 /**
- * The variables of the KvK evaluation (/vyhodnocovanie, Gether 13. 10. 2026). The defaults are the constants of the
+ * The variables of the KvK evaluation (/evaluation, Gether 13. 10. 2026). The defaults are the constants of the
  * spreadsheet "KVK Requirements Troy 2026" (sheets Constants, Commander Pair Scoring, Fond Bojovej Podpory); what the
  * spreadsheet judged by eye from a screenshot (the equipment tier, unfinished commanders) is computed here from what
  * the players clicked together, and power counts more (Gether: "najdôležitejšia je power").

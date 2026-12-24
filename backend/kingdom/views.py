@@ -127,7 +127,7 @@ def run_variants(visible, start: datetime, end: datetime) -> dict:
 
 
 class EventCalendar(APIView):
-    """Public calendar (/kalendar): occurrences of active events shown on the web that overlap the days asked for
+    """Public calendar (/calendar): occurrences of active events shown on the web that overlap the days asked for
     (Europe/Bratislava), a running multi-day event included, plus every irregular event with its next (or running)
     date – null while leadership has not announced one."""
 
@@ -202,7 +202,7 @@ def run_data(event: KingdomEvent, begin: datetime, day: date, origin: str, lang:
     kingdom's time zone) in our calendar. The UID stays the same for the run, so a calendar updates it instead of
     adding a copy."""
     name = site.localized(event, 'name', lang)
-    url = f'{origin}{site.prefix(lang)}/kalendar?event={event.pk}&on={day.isoformat()}'
+    url = f'{origin}{site.prefix(lang)}/calendar?event={event.pk}&on={day.isoformat()}'
     length = timedelta(minutes=event.duration_minutes)
     return {
         'uid': f'{event.pk}-{ical.stamp(begin)}@{settings.INSTANCE["id"]}',

@@ -26,8 +26,10 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-24',
-    version: '1.85.0',
+    version: '1.86.0',
     sk: [
+      'Adresy stránok sú po anglicky (napr. /guides, /calendar, /tools). Staré odkazy fungujú ďalej, presmerujú sa samy.',
+      'Nástroje sú odteraz len pre prihlásených hráčov, ktorých schválilo vedenie. Kalkulačka migrácie ostáva pre všetkých.',
       'Všetky nástroje sú na jednom mieste: kalkulačka migrácie, Nájdi pár, Čo môžem postaviť aj strom Crystal Tech majú v Nástrojoch vlastnú stránku. Tam, kde boli predtým, nájdeš tlačidlo.',
       'Porovnanie skinov pozná Caesara Prime za kýmkoľvek a „Vyplniť z mojich marchov“ načíta všetky tvoje marche: aj menej bežné páry, mix, siege, rally a garrison.',
       'V Nástrojoch pribudol prepočet AP na barbarské forty: na koľko ti vystačia AP, flašky a dopĺňanie do konca týždňa.',
@@ -45,6 +47,8 @@ export const CHANGES: Change[] = [
       'Požadovaný acclaim sa obnoví, keď sa vrátiš na otvorenú stránku.',
     ],
     cs: [
+      'Adresy stránek jsou anglicky (např. /guides, /calendar, /tools). Staré odkazy fungují dál, přesměrují se samy.',
+      'Nástroje jsou odteď jen pro přihlášené hráče, které schválilo vedení. Kalkulačka migrace zůstává pro všechny.',
       'Všechny nástroje jsou na jednom místě: kalkulačka migrace, Najdi pár, Co můžu postavit i strom Crystal Tech mají v Nástrojích vlastní stránku. Tam, kde byly dřív, najdeš tlačítko.',
       'Porovnání skinů zná Caesara Prime za kýmkoli a „Vyplnit z mých marchů“ načte všechny tvé marche: i méně běžné páry, mix, siege, rally a garrison.',
       'V Nástrojích přibyl přepočet AP na barbarské forty: na kolik ti vystačí AP, flašky a doplňování do konce týdne.',
@@ -62,6 +66,8 @@ export const CHANGES: Change[] = [
       'Požadovaný acclaim se obnoví, když se vrátíš na otevřenou stránku.',
     ],
     en: [
+      'The addresses of the pages are in English (e.g. /guides, /calendar, /tools). Old links keep working, they redirect on their own.',
+      'The tools are now only for signed-in players approved by the leadership. The migration calculator stays open to everyone.',
       'All the tools are in one place: the migration calculator, the pair finder, What can I build and the Crystal Tech tree each have their own page in Tools. Where they used to be, there is a button.',
       'The skin comparison knows Caesar Prime behind anyone, and filling in your own marches now takes all of them: less common pairs, mixed, siege, rally and garrison marches too.',
       'Tools now turn your action points into barbarian forts: how many your AP, potions and the refill until the week ends cover.',

@@ -91,7 +91,7 @@ MATRIX = [
     ('DELETE', '/api/kvk/signup/?role=rally',               None,    '403 403 204 204 403 204 204 204 403 204 204'),
     ('GET',    '/api/kvk/signups/',                         None,    '403 403 403 403 403 403 200 403 403 403 200'),
     ('DELETE', '/api/kvk/signups/{signup}/',                None,    '403 403 403 403 403 403 403 403 403 403 204'),
-    # -------- players (/hraci): the superadmin only
+    # -------- players (/players): the superadmin only
     ('GET',    '/api/kvk/reviewers/',                       None,    '403 403 403 403 403 403 403 403 403 403 200'),
     ('PATCH',  '/api/kvk/reviewers/{player}/',              {},      '403 403 403 403 403 403 403 403 403 403 400'),
     ('PUT',    '/api/kvk/reviewers/auto-approve/',          {},      '403 403 403 403 403 403 403 403 403 403 400'),
@@ -111,7 +111,7 @@ MATRIX = [
     ('GET',    '/api/marches/',                             None,    '403 403 200 200 403 200 200 200 403 200 200'),
     ('GET',    '/api/marches/notices/',                     None,    '403 403 403 403 403 403 403 403 403 403 200'),
     ('POST',   '/api/marches/notices/',                     {},      '403 403 403 403 403 403 403 403 403 403 400'),
-    # -------- KvK evaluation (/vyhodnocovanie)
+    # -------- KvK evaluation (/evaluation)
     ('GET',    '/api/evaluation/',                          None,    '403 403 403 403 403 403 403 200 403 403 200'),
     # {} would put the defaults back – a wrong type is enough
     ('PUT',    '/api/evaluation/settings/',                 {'settings': 'x'},
@@ -191,7 +191,7 @@ PUBLIC = {
     'api/commanders/': 'content',
     'api/commanders/marches/': 'content',
     'api/armory/': 'content',
-    'api/link-preview/(?:(?P<segment>[a-z]{2})/)?kalendar/?$': 'preview',
+    'api/link-preview/(?:(?P<segment>[a-z]{2})/)?calendar/?$': 'preview',
     'api/link-preview/<path:path>': 'preview',
     'api/guide-page/<path:path>': 'seo',
     'api/auth/discord/login/': 'sign-in',

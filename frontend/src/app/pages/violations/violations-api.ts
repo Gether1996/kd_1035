@@ -71,7 +71,7 @@ export interface ViolationBoard {
 
 const URL = '/api/violations/';
 
-/** Strikes for rule violations on /priestupky (Gether 18. 11. 2026). Session + CSRF, only in the browser. */
+/** Strikes for rule violations on /violations (Gether 18. 11. 2026). Session + CSRF, only in the browser. */
 @Injectable({ providedIn: 'root' })
 export class ViolationsApi {
   private readonly http = inject(HttpClient);

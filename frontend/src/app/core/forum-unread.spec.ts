@@ -21,12 +21,12 @@ describe('ForumUnreadCount', () => {
     TestBed.inject(ForumUnreadCount);
     const http = TestBed.inject(HttpTestingController);
     TestBed.tick();
-    await TestBed.inject(Router).navigateByUrl('/kalendar');
+    await TestBed.inject(Router).navigateByUrl('/calendar');
     http.expectNone((r) => r.url === '/api/forum/');
 
     user.set({});
     TestBed.tick();
-    await TestBed.inject(Router).navigateByUrl('/navody');
+    await TestBed.inject(Router).navigateByUrl('/guides');
     http.expectOne((r) => r.url === '/api/forum/').flush({ threads: [] });
   });
 });

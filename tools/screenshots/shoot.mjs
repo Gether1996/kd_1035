@@ -1,6 +1,6 @@
 // Screenshots of the running site at several viewport sizes (responsive QA).
 // Run it through tools/screenshots/shoot.sh (dev server must be up), which passes these variables to the container:
-//   PAGES=/,/cz/o-nas           paths, comma separated
+//   PAGES=/,/cz/about           paths, comma separated
 //   SIZES=360x780,1280x800      viewports (default 360, 768, 1280, 1920, 2560)
 //   FULL=0                      only the viewport instead of the full page
 //   SELECTOR=.footer            screenshot only the first element matching this CSS selector
@@ -19,7 +19,7 @@ import { mkdirSync } from 'node:fs';
 import { chromium, webkit } from 'playwright';
 
 const BASE = process.env.BASE_URL ?? 'http://host.docker.internal:4200';
-const PAGES = (process.env.PAGES ?? '/,/cz/o-nas').split(',');
+const PAGES = (process.env.PAGES ?? '/,/cz/about').split(',');
 const SIZES = (process.env.SIZES ?? '360x780,768x1024,1280x800,1920x1080,2560x1080')
   .split(',')
   .map((s) => s.split('x').map(Number));

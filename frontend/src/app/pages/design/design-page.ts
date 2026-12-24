@@ -10,7 +10,7 @@ import { PageHeader } from '../../shared/page-header';
 import { DESIGN_TEXTS } from './texts';
 
 /**
- * /dizajn – the superadmin picks the look of the website (Gether 21. 12. 2026: "nech mám prepínanie na iný dizajn").
+ * /design – the superadmin picks the look of the website (Gether 21. 12. 2026: "nech mám prepínanie na iný dizajn").
  * Trying is only for their own browser, publishing is for everyone (core/design.ts). Not indexed, not in the sitemap.
  */
 @Component({

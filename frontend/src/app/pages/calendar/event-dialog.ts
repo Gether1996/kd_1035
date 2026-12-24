@@ -39,7 +39,7 @@ import { INSTANCE } from '../../core/instance';
 /** The reminders part of the dialog: nothing (login off), a login button, a link-to-Discord button (a player
  *  without Discord, 'local'), or the player's own choice. */
 export interface RemindState {
-  /** 'channel' = the superadmin's messages in the kingdom's Discord channel (/pripomienky → Kanál) */
+  /** 'channel' = the superadmin's messages in the kingdom's Discord channel (/reminders → Kanál) */
   kind: 'none' | 'login' | 'local' | 'loading' | 'error' | 'player' | 'channel';
   loginUrl?: string;
   /** a player without Discord: links the account to Discord, null = Discord sign-in is not set up */
@@ -54,7 +54,7 @@ export interface RemindState {
 
 /**
  * Details of one event from the calendar in a modal <dialog> (a bottom sheet on phones): when it runs in the visitor's
- * time and in UTC, its guide and – for a signed-in player – the same reminder controls as on /ucet.
+ * time and in UTC, its guide and – for a signed-in player – the same reminder controls as on /account.
  * Esc, the close button and a click outside close it; the page puts the focus back on the event.
  */
 @Component({
@@ -69,7 +69,7 @@ export class EventDialog {
   readonly item = input.required<PublicEvent>();
   readonly now = input.required<Date>();
   readonly remind = input.required<RemindState>();
-  /** opened on /pripomienky: the note pointing to that page is left out */
+  /** opened on /reminders: the note pointing to that page is left out */
   readonly onAccount = input(false);
   /** a superuser: buttons to edit the event and to set the date of an irregular one */
   readonly admin = input(false);

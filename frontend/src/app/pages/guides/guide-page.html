@@ -34,7 +34,7 @@
           <app-guide-events [events]="events()" />
         }
       }
-      @if (tool(); as tool) {
+      @if (toolsOpen() && tool(); as tool) {
         <div class="guide-tool">
           <a class="pill-btn" [routerLink]="tool.link"><svg [appIcon]="tool.icon"></svg> {{ tool.label }}</a>
         </div>

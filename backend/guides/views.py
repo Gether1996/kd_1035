@@ -19,22 +19,26 @@ from config import site
 
 from . import armory, meta
 from .commander_index import commander_index
-from .models import Guide
+from .models import Guide, category_segment
 from .roster import march_commanders
 from .serializers import GuideDetailSerializer, GuideListSerializer
 
-# Pages of the Angular app (Slovak paths in every language; the default language at the root, the others under their
+# Pages of the Angular app (the same English paths in every language; the default language at the root, the others under their
 # prefix – /cz on KD 1035, config/site.py)
-STATIC_PAGES = ['', '/o-nas', '/kalendar', '/podmienky', '/ochrana-udajov', '/navody', '/nastroje', '/nastroje/skiny', '/nastroje/hlavy', '/nastroje/materialy', '/nastroje/armamenty', '/nastroje/akcne-body', '/nastroje/crystal-tech', '/nastroje/par', '/nastroje/co-mozem-postavit', '/nastroje/migracia', '/slovnik', '/novinky'] + [f'/navody/{c}' for c in Guide.Category.values]
+# the tools (/tools/…) are for signed-in, approved players since 24. 12. 2026 – not for search engines; the migration
+# calculator is open to everyone (for players who are not in the kingdom yet)
+STATIC_PAGES = ['', '/about', '/calendar', '/terms', '/privacy', '/guides', '/tools/migration', '/glossary', '/news'] + [
+    f'/guides/{category_segment(c)}' for c in Guide.Category.values
+]
 
 
 def static_pages():
-    """Another kingdom's /novinky is empty until the first news after its start (`launched` of the pack) – not for Google."""
-    return [page for page in STATIC_PAGES if page != '/novinky' or not site.instance().get('launched')]
+    """Another kingdom's /news is empty until the first news after its start (`launched` of the pack) – not for Google."""
+    return [page for page in STATIC_PAGES if page != '/news' or not site.instance().get('launched')]
 
 
-# Guide address without the language prefix (config.site.split_path): navody/<category>/<slug>
-GUIDE_PATH = re.compile(r'^navody/([a-z]+)/([-\w]+)/?$')
+# Guide address without the language prefix (config.site.split_path): guides/<category segment>/<slug>
+GUIDE_PATH = re.compile(r'^guides/([a-z]+)/([-\w]+)/?$')
 
 
 def site_meta(lang):
@@ -106,7 +110,7 @@ class SiteStatus(APIView):
 
 
 class CommanderIndex(APIView):
-    """Commander finder on /navody: every commander of the commander guides with the pairs recommended for them."""
+    """Commander finder on /guides: every commander of the commander guides with the pairs recommended for them."""
 
     def get(self, request):
         response = Response(commander_index())
@@ -208,7 +212,7 @@ def guide_page(request, path):
     The head of a guide page for everyone – search engines get the guide's meta without running JavaScript.
 
     Guide pages are rendered in the browser, so the app shell alone would carry the home page's title. nginx proxies
-    /[cz/]navody/<category>/<slug> here with SSI on (frontend/nginx/default.conf.template): the template includes the
+    /[cz/]guides/<category>/<slug> here with SSI on (frontend/nginx/default.conf.template): the template includes the
     deployed shell (guide-shell/<lang>.head.html and .tail.html, frontend/scripts/guide-shell.mjs) around the
     title, description, canonical, hreflang, Open Graph and JSON-LD that the app's Seo service sets in the browser.
     An unknown or hidden guide is a real 404 with noindex; a guide moved to another category redirects (301).
@@ -247,7 +251,7 @@ def guide_page(request, path):
         )
         status = 404
     else:
-        if match[1] != guide.category:
+        if match[1] != category_segment(guide.category):
             moved = HttpResponsePermanentRedirect(prefix + guide.get_absolute_url())
             # browsers keep a 301 for good – a guide moved back would then redirect in a circle
             moved['Cache-Control'] = 'no-cache'
@@ -256,8 +260,8 @@ def guide_page(request, path):
         guide_path = guide.get_absolute_url()
         crumbs = [
             (text['home'], prefix or '/'),
-            (text['guides'], f'{prefix}/navody'),
-            (text['categories'].get(guide.category, guide.get_category_display()), f'{prefix}/navody/{guide.category}'),
+            (text['guides'], f'{prefix}/guides'),
+            (text['categories'].get(guide.category, guide.get_category_display()), f'{prefix}/guides/{category_segment(guide.category)}'),
             (title, prefix + guide_path),
         ]
         graph.append(

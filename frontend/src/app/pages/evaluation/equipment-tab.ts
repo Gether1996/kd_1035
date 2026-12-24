@@ -26,7 +26,7 @@ import { EvalTexts } from './texts';
 const TOP = 5;
 
 /**
- * "Top 5 equip" of /vyhodnocovanie (Gether 19. 10. 2026, R4 only): the players with the best equipment for infantry,
+ * "Top 5 equip" of /evaluation (Gether 19. 10. 2026, R4 only): the players with the best equipment for infantry,
  * cavalry and archers – the best piece of each slot of all marches and KvK sign-ups of the type put together (a player
  * may wear the best pieces on two commanders of the same type) and the strongest formation, in points: who fits a
  * rally or a garrison best. The top five, all on request; a card opens to the gear put together with its set bonuses,

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { CopyLinkStatus, copyLink, copyText } from './copy-link';
 
 describe('copyLink', () => {
-  const url = 'https://kd1035.eu/navody/commanderi/pary-pre-jazdu';
+  const url = 'https://kd1035.eu/guides/commanders/pary-pre-jazdu';
 
   function stubNavigator(clipboard?: { writeText: (text: string) => Promise<void> }, share?: (data: ShareData) => Promise<void>) {
     vi.stubGlobal('navigator', { ...(clipboard ? { clipboard } : {}), ...(share ? { share } : {}) });
@@ -100,7 +100,7 @@ describe('copyText', () => {
 });
 
 describe('CopyLinkStatus', () => {
-  const url = 'https://kd1035.eu/kalendar?event=5&on=2026-10-14';
+  const url = 'https://kd1035.eu/calendar?event=5&on=2026-10-14';
   const answered = () => new Promise((resolve) => setTimeout(resolve)); // the clipboard's promise chain is done
   let frames: FrameRequestCallback[];
   const nextFrame = () => frames.splice(0).forEach((callback) => callback(0));

@@ -1,10 +1,10 @@
-"""Personal event reminders: players pick kingdom events and times on /pripomienky, the worker sends them a private
+"""Personal event reminders: players pick kingdom events and times on /reminders, the worker sends them a private
 Discord message from the bot – the only channel (web push was dropped on 9. 10. 2026).
 
 Every tick the worker looks for reminders whose send time (start − offset) lies in (now − WINDOW, now]. Each one is
 logged in SentReminder before it goes out, so it is never sent twice – also after a failure (no retry storms) or with
 a second worker running. A reminder whose window passed without a row (Discord down the whole time, worker stopped)
-gets a failed row (MISSED_MESSAGE), so the overview and /pripomienky show it instead of nothing.
+gets a failed row (MISSED_MESSAGE), so the overview and /reminders show it instead of nothing.
 """
 
 import logging
@@ -32,7 +32,7 @@ MISSED_MESSAGE = 'Neposlaná – Discord bol nedostupný alebo worker nebežal.'
 KEEP_SENT = timedelta(days=30)
 GOLD = 0xF5C451
 # where players pick their events and times (SK path, /cz prefix for Czech)
-REMINDERS_PAGE = '/pripomienky'
+REMINDERS_PAGE = '/reminders'
 
 TEXTS = {
     'sk': {
@@ -43,7 +43,7 @@ TEXTS = {
         'manage': 'Zmeniť pripomienky',
         'footer': '{site} · pripomienku si nastavil na webe v časti Pripomienky eventov',
         'days': ('deň', 'dni', 'dní'),
-        # "Poslať skúšobnú správu" on /pripomienky
+        # "Poslať skúšobnú správu" on /reminders
         'test_title': 'Skúšobná správa',
         'test_text': 'Pripomienky ti budú chodiť sem.',
     },
@@ -149,7 +149,7 @@ def discord_message(event: KingdomEvent, start, lang: str) -> dict:
 
 
 def test_message(lang: str) -> dict:
-    """The test DM from /pripomienky: proves the bot can reach the player, looks like a real reminder."""
+    """The test DM from /reminders: proves the bot can reach the player, looks like a real reminder."""
     t = texts(lang)
     lines = [t['test_text']]
     if settings.SITE_URL:

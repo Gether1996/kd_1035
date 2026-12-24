@@ -70,19 +70,19 @@ describe('MarchBuild – the link to our guides', () => {
   it('links the pair to its guide, a known primary to the finder, nothing for a hidden or unknown one', async () => {
     const links = await render((http) => http.expectOne('/api/commanders/').flush(INDEX));
     expect(links).toEqual([
-      ['Návod k páru', '/navody/commanderi/pary-pre-jazdu'],
-      ['Páry pre Attila', '/nastroje/par?commander=attila'],
+      ['Návod k páru', '/guides/commanders/pary-pre-jazdu'],
+      ['Páry pre Attila', '/tools/pair-finder?commander=attila'],
       null,
       null,
     ]);
   });
 
   it('links in the language of the page', async () => {
-    await TestBed.inject(Router).navigateByUrl('/cz/marche');
+    await TestBed.inject(Router).navigateByUrl('/cz/marches');
     const links = await render((http) => http.expectOne('/api/commanders/').flush(INDEX));
     expect(links.slice(0, 2)).toEqual([
-      ['Návod k páru', '/cz/navody/commanderi/pary-pre-jazdu'],
-      ['Páry pro Attila', '/cz/nastroje/par?commander=attila'],
+      ['Návod k páru', '/cz/guides/commanders/pary-pre-jazdu'],
+      ['Páry pro Attila', '/cz/tools/pair-finder?commander=attila'],
     ]);
   });
 

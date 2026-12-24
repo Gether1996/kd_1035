@@ -44,6 +44,12 @@ export type Page =
 export type GuideCategory = 'commanderi' | 'vybava' | 'eventy' | 'tipy';
 
 export const GUIDE_CATEGORIES: GuideCategory[] = ['commanderi', 'vybava', 'eventy', 'tipy'];
+/** A category in the address – English, whatever it is called in the database (Gether 24. 12. 2026); the backend has
+ * the same table (guides/models.py). */
+const CATEGORY_SEGMENTS: Record<GuideCategory, string> = { commanderi: 'commanders', vybava: 'equipment', eventy: 'events', tipy: 'tips' };
+export const categorySegment = (category: string): string => CATEGORY_SEGMENTS[category as GuideCategory] ?? category;
+export const categoryOfSegment = (segment: string): GuideCategory | null =>
+  GUIDE_CATEGORIES.find((category) => CATEGORY_SEGMENTS[category] === segment) ?? null;
 
 /** The languages of this website (instances/<id>/site.json): the default one at the root, the others under a prefix. */
 export const ENABLED_LANGS: readonly Lang[] = INSTANCE.langs;
@@ -63,40 +69,40 @@ const STORAGE_KEY = storageKey('lang');
 /** Pages with one fixed address (without the language prefix) – parseUrl() and path() both read it. */
 const FIXED_PATHS = {
   home: '',
-  about: '/o-nas',
-  calendar: '/kalendar',
-  terms: '/podmienky',
-  privacy: '/ochrana-udajov',
-  account: '/ucet',
-  reminders: '/pripomienky',
-  guideHub: '/navody',
-  glossary: '/slovnik',
-  changelog: '/novinky',
-  tools: '/nastroje',
-  skins: '/nastroje/skiny',
-  heads: '/nastroje/hlavy',
-  materials: '/nastroje/materialy',
-  armaments: '/nastroje/armamenty',
-  ap: '/nastroje/akcne-body',
-  crystal: '/nastroje/crystal-tech',
-  finder: '/nastroje/par',
-  builder: '/nastroje/co-mozem-postavit',
-  passports: '/nastroje/migracia',
+  about: '/about',
+  calendar: '/calendar',
+  terms: '/terms',
+  privacy: '/privacy',
+  account: '/account',
+  reminders: '/reminders',
+  guideHub: '/guides',
+  glossary: '/glossary',
+  changelog: '/news',
+  tools: '/tools',
+  skins: '/tools/skins',
+  heads: '/tools/heads',
+  materials: '/tools/materials',
+  armaments: '/tools/armaments',
+  ap: '/tools/action-points',
+  crystal: '/tools/crystal-tech',
+  finder: '/tools/pair-finder',
+  builder: '/tools/what-can-i-build',
+  passports: '/tools/migration',
   kvk: '/kvk',
-  playersMarches: '/marche',
-  evaluation: '/vyhodnocovanie',
-  players: '/hraci',
-  violations: '/priestupky',
-  design: '/dizajn',
+  playersMarches: '/marches',
+  evaluation: '/evaluation',
+  players: '/players',
+  violations: '/violations',
+  design: '/design',
   forum: '/forum',
-  hall: '/sien-slavy',
+  hall: '/hall-of-fame',
 } satisfies Partial<Record<Page, string>>;
 type FixedPage = keyof typeof FIXED_PATHS;
 
 export interface ParsedUrl {
   lang: Lang;
   page: Page;
-  /** path without the language prefix, e.g. "/navody/vybava" ("" for home) */
+  /** path without the language prefix, e.g. "/guides/equipment" ("" for home) */
   rest: string;
 }
 
@@ -107,7 +113,7 @@ export function parseUrl(url: string): ParsedUrl {
   const rest = path.slice(prefixOf(lang).length);
   const fixed = (Object.keys(FIXED_PATHS) as FixedPage[]).find((page) => FIXED_PATHS[page] === rest);
   const page: Page =
-    fixed ?? (/^\/navody\/[^/]+$/.test(rest) ? 'guides' : /^\/navody\/[^/]+\/[^/]+$/.test(rest) ? 'guide' : 'home');
+    fixed ?? (/^\/guides\/[^/]+$/.test(rest) ? 'guides' : /^\/guides\/[^/]+\/[^/]+$/.test(rest) ? 'guide' : 'home');
   return { lang, page, rest };
 }
 
@@ -220,9 +226,9 @@ export class I18n {
     return prefixOf(lang) + FIXED_PATHS[page] || '/';
   }
 
-  /** URL of a guide category list, or of one guide when `slug` is given. */
+  /** URL of a guide category list (`category` as the database has it), or of one guide when `slug` is given. */
   guidePath(category: string, slug?: string, lang: Lang = this.lang()): string {
-    return `${prefixOf(lang)}/navody/${category}${slug ? `/${slug}` : ''}`;
+    return `${prefixOf(lang)}/guides/${categorySegment(category)}${slug ? `/${slug}` : ''}`;
   }
 
   /**

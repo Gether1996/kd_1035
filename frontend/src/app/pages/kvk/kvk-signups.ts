@@ -87,7 +87,7 @@ export class KvkSignups {
   readonly focus = input<number | null>(null);
   /** false when the page came back from the history – App puts it where the visitor left it, no scroll to ?hrac= */
   readonly scrollToFocus = input(true);
-  /** the visitor opens /vyhodnocovanie (Auth.canEvaluate, as the account menu) – an open card links to "Top 5 equip" */
+  /** the visitor opens /evaluation (Auth.canEvaluate, as the account menu) – an open card links to "Top 5 equip" */
   readonly canEvaluate = input(false);
   readonly changed = output<void>();
 
@@ -226,7 +226,7 @@ export class KvkSignups {
     return counts;
   });
 
-  /** the players whose sign-ups are open – closed at first, like the players on /marche (Gether 20. 10. 2026) */
+  /** the players whose sign-ups are open – closed at first, like the players on /marches (Gether 20. 10. 2026) */
   protected readonly opened = signal<ReadonlySet<number>>(new Set());
   protected readonly allOpen = computed(() => {
     const opened = this.opened();
@@ -284,7 +284,7 @@ export class KvkSignups {
   constructor() {
     // the "Top 5" and the formations of the copied roster – the cards, which load it too, start closed
     this.armory.load();
-    // "who can garrison with Gorgo?": a picked commander opens the players it leaves, as on /marche
+    // "who can garrison with Gorgo?": a picked commander opens the players it leaves, as on /marches
     effect(() => {
       if (this.commander()) this.opened.set(new Set(untracked(this.players).map((g) => g.key)));
     });

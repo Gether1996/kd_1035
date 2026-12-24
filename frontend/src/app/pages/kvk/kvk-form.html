@@ -25,7 +25,7 @@
         (input)="ingameName.set(nameInput.value)"
       />
       @if (nameLocked()) {
-        <!-- the name is the login of a player without Discord: it changes on /ucet -->
+        <!-- the name is the login of a player without Discord: it changes on /account -->
         <p class="field__hint" id="kvk-name-hint">
           {{ i18n.t().account.local.loginName }} <a [routerLink]="i18n.path('account')">{{ i18n.t().account.title }}</a>
         </p>

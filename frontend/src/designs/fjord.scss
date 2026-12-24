@@ -1,7 +1,7 @@
 @use 'mixins' as m;
 
 html[data-design='fjord'],
-[data-design='fjord'] { // the second one: its card on /dizajn
+[data-design='fjord'] { // the second one: its card on /design
   --bg-rgb: 10, 20, 28;
   --ink-rgb: 5, 12, 17;
   --panel-rgb: 24, 47, 60;

@@ -1,7 +1,7 @@
 """Discord DMs about the marches the KvK evaluation does not like (Gether 14. 10. 2026: "button na hromadné
 odoslanie discord správy pre užívateľa, ktorý má nejakú chybu … kde je chyba a čo by asi mal zmeniť, s linkom").
 
-Only what /marche shows the player in red (pair_check.march_checker): a pair without a secondary commander, a pair the
+Only what /marches shows the player in red (pair_check.march_checker): a pair without a secondary commander, a pair the
 evaluation does not score (and, when it does, the other order – never the points or other partners, Gether: "nie,
 len čo je zlé"), a formation the primary commander should not lead with and an armament bonus over its cap (Gether
 19. 10. 2026, pair_check.ARMAMENT_CAPS), equipment or armaments not filled in (30. 10. 2026) and an armament with two
@@ -42,7 +42,7 @@ KEEP = timedelta(days=30)
 # a claimed message the worker never finished (it stopped mid-send) – marked failed, never sent twice
 STUCK = timedelta(minutes=10)
 # the overview of the own marches, where the player fixes them
-MARCHES_PAGE = '/marche'
+MARCHES_PAGE = '/marches'
 # one preview or one queue: more than the kingdom has players
 MAX_PLAYERS = 500
 # the armament bonuses as the game and the web name them (the same in both languages)
@@ -168,7 +168,7 @@ def over_cap_text(p: dict, lang: str = 'sk') -> str:
 
 
 def problems_of(player: Player, check) -> list[dict]:
-    """The player's marches with a red border on /marche (marchHasProblem in core/kvk-api.ts), in their order"""
+    """The player's marches with a red border on /marches (marchHasProblem in core/kvk-api.ts), in their order"""
     found = []
     for march in sorted(player.marches.all(), key=lambda m: (m.position, m.pk)):
         result = check(march)
@@ -303,7 +303,7 @@ def preview() -> list[dict]:
                 'text': '\n'.join(lines(player, problems, markdown=False)),
                 # the player switched the bot's messages off
                 'muted': not player.remind_discord,
-                # without Discord: the bot cannot write, the player sees the red marches on /marche
+                # without Discord: the bot cannot write, the player sees the red marches on /marches
                 'local': player.local,
                 'told_at': told.sent_at.isoformat() if told else None,
                 'last': (
@@ -363,7 +363,7 @@ def send_march_notices(now: datetime | None = None) -> int:
             continue  # another worker took it
         player = notice.player
         problems = problems_of(player, check)
-        # un-approved or blocked since it was queued: /marche would not let them in
+        # un-approved or blocked since it was queued: /marches would not let them in
         allowed = player.may_post and player.user.is_active
         if not problems or not player.remind_discord or not allowed:
             notice.state = MarchNotice.State.SKIPPED

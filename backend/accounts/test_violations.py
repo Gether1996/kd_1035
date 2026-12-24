@@ -1,4 +1,4 @@
-"""Strikes for rule violations on /priestupky (Gether 18. 11. 2026)."""
+"""Strikes for rule violations on /violations (Gether 18. 11. 2026)."""
 
 import json
 from datetime import date

@@ -39,7 +39,7 @@ test('mobile menu layout @layout', async ({ page }, testInfo) => {
 });
 
 test('calendar event dialog layout @layout', async ({ page }, testInfo) => {
-  await open(page, '/cz/kalendar');
+  await open(page, '/cz/calendar');
   const event = page.locator('button.bar:visible, button.row:visible, button.pill-event:visible').first();
   test.skip(!(await event.count()), 'no event in this month');
   await event.click();
@@ -48,7 +48,7 @@ test('calendar event dialog layout @layout', async ({ page }, testInfo) => {
 });
 
 test('guide search results layout @layout', async ({ page }, testInfo) => {
-  await open(page, '/cz/navody');
+  await open(page, '/cz/guides');
   await page.locator('#guide-search').fill('jízd');
   await expect(page.locator('a.row--result').first()).toBeVisible();
   await check(page, testInfo);

@@ -226,7 +226,7 @@ class EventVariantForm(forms.ModelForm):
 
 
 class EventVariantInline(admin.TabularInline):
-    """Types of the event's runs (20 GH: Training Day…); which run is which is set in the calendar (/kalendar)."""
+    """Types of the event's runs (20 GH: Training Day…); which run is which is set in the calendar (/calendar)."""
 
     model = EventVariant
     form = EventVariantForm

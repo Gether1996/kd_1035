@@ -51,7 +51,7 @@ const asQuick = (query: string | undefined): QuickFilter =>
   QUICK_FILTERS.includes(query as QuickFilter) ? (query as QuickFilter) : 'all';
 
 /**
- * "Odhad acclaimu" of /vyhodnocovanie: one row per player – the counted marches, the acclaim they should
+ * "Odhad acclaimu" of /evaluation: one row per player – the counted marches, the acclaim they should
  * reach, what the superadmin wrote down (power, T4); a row opens the computation march by march. CSV for a
  * spreadsheet or Discord; "Zverejniť" publishes the required acclaim for the players with the overview switch.
  * The acclaim reached is not a column any more, nor the progress and the fund counted from it (Gether 14. 10. 2026:
@@ -175,7 +175,7 @@ export class EvalResultsTab {
     });
   }
 
-  /** a quick filter, kept in ?f= next to ?tab= (no new history entry, like ?cmd= on /marche) */
+  /** a quick filter, kept in ?f= next to ?tab= (no new history entry, like ?cmd= on /marches) */
   protected setQuick(filter: QuickFilter): void {
     this.quick.set(filter);
     this.setFilterQuery(filter === 'all' ? null : filter);

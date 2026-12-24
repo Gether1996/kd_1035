@@ -96,7 +96,7 @@ export function addDays(day: string, days: number): string {
 }
 
 /**
- * The superadmin's editor of the Hall of Fame (the "Upraviť" tab of /sien-slavy, Gether 28. 10. 2026: "kde si to
+ * The superadmin's editor of the Hall of Fame (the "Upraviť" tab of /hall-of-fame, Gether 28. 10. 2026: "kde si to
  * budem vedieť editovať a nastavovať, kto kde bude, meniť tú fotku"): a form per place – a player of the website or a
  * name, the reason in SK/CZ, a photo (once the place is saved) – each saved on its own.
  */

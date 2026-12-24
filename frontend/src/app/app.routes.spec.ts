@@ -46,7 +46,7 @@ describe('routes', () => {
     expect(TestBed.inject(I18n).lang()).toBe('sk');
     expect(el().querySelector('h1')?.textContent).toContain('Táto stránka neexistuje');
     const links = Array.from(el().querySelectorAll('app-not-found-links a'), (a) => a.getAttribute('href'));
-    expect(links).toEqual(['/', '/navody']);
+    expect(links).toEqual(['/', '/guides']);
   });
 
   it('shows the Czech 404 page under /cz', async () => {
@@ -55,7 +55,7 @@ describe('routes', () => {
     expect(TestBed.inject(I18n).lang()).toBe('cs');
     expect(el().querySelector('h1')?.textContent).toContain('Tato stránka neexistuje');
     const links = Array.from(el().querySelectorAll('app-not-found-links a'), (a) => a.getAttribute('href'));
-    expect(links).toEqual(['/cz', '/cz/navody']);
+    expect(links).toEqual(['/cz', '/cz/guides']);
   });
 
   it('keeps the 404 page out of search results until a real page opens', async () => {
@@ -65,24 +65,24 @@ describe('routes', () => {
     expect(head().querySelector('link[rel="canonical"]')).toBeNull();
     expect(TestBed.inject(DOCUMENT).title).toBe('Táto stránka neexistuje | KD 1035');
 
-    await harness.navigateByUrl('/cz/o-nas', About);
+    await harness.navigateByUrl('/cz/about', About);
     TestBed.tick();
     expect(head().querySelector('meta[name="robots"]')).toBeNull();
-    expect(head().querySelector('link[rel="canonical"]')?.getAttribute('href')).toMatch(/\/cz\/o-nas$/);
+    expect(head().querySelector('link[rel="canonical"]')?.getAttribute('href')).toMatch(/\/cz\/about$/);
   });
 
   const real: [string, Type<unknown>][] = [
-    ['/o-nas', About],
-    ['/cz/o-nas', About],
-    ['/cz/podmienky', Terms],
-    ['/cz/ochrana-udajov', Privacy],
-    ['/navody', GuideHub],
-    ['/cz/navody', GuideHub],
-    ['/navody/vybava', GuideList],
-    ['/cz/navody/vybava', GuideList],
-    ['/cz/navody/vybava/mge', GuidePage],
+    ['/about', About],
+    ['/cz/about', About],
+    ['/cz/terms', Terms],
+    ['/cz/privacy', Privacy],
+    ['/guides', GuideHub],
+    ['/cz/guides', GuideHub],
+    ['/guides/equipment', GuideList],
+    ['/cz/guides/equipment', GuideList],
+    ['/cz/guides/equipment/mge', GuidePage],
     // deeper than any page → 404, not a guide
-    ['/cz/navody/vybava/mge/navyse', NotFound],
+    ['/cz/guides/equipment/mge/navyse', NotFound],
   ];
   for (const [url, page] of real) {
     it(`routes ${url} to its page`, async () => {

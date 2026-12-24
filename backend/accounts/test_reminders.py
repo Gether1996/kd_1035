@@ -319,7 +319,7 @@ class TestDmApiTests(ApiTestCase):
             self.send('post', self.url)
         embed = json.loads(urlopen.call_args_list[1].args[0].data)['embeds'][0]
         self.assertEqual(embed['title'], 'Zkušební zpráva')
-        self.assertIn('[Změnit připomínky](https://kd1035.test/cz/pripomienky)', embed['description'])
+        self.assertIn('[Změnit připomínky](https://kd1035.test/cz/reminders)', embed['description'])
 
     def test_blocked_and_unavailable(self):
         cases = [
@@ -356,7 +356,7 @@ class TestDmApiTests(ApiTestCase):
             for _ in range(3):
                 self.assertEqual(self.send('post', self.url).status_code, 200)
             self.assertEqual(self.send('post', self.url).status_code, 429)
-        # other changes on /pripomienky still work
+        # other changes on /reminders still work
         self.assertEqual(self.send('patch', '/api/me/reminders/', {'discord': True}).status_code, 200)
 
     def test_needs_post_csrf_and_a_player(self):
@@ -460,7 +460,7 @@ class MessageTests(TestCase):
         self.assertIn('Začiatok: sobota 10. októbra 2026 o 20:00 (o 1 h)', embed['description'])
         self.assertIn('Začátek: sobota 10. října 2026 ve 20:00 (za 1 h)', czech['description'])
         self.assertNotIn('<t:', embed['description'] + czech['description'])
-        self.assertIn('[Zmeniť pripomienky](https://kd1035.test/pripomienky)', embed['description'])
+        self.assertIn('[Zmeniť pripomienky](https://kd1035.test/reminders)', embed['description'])
         self.assertEqual(
             embed['footer']['text'], 'KD 1035 · pripomienku si nastavil na webe v časti Pripomienky eventov'
         )
@@ -471,22 +471,22 @@ class MessageTests(TestCase):
         )
         embed = reminders.discord_message(self.event, start, 'cs')['embeds'][0]
         self.assertEqual(embed['title'], 'Ruiny CZ')
-        self.assertEqual(embed['url'], 'https://kd1035.test/cz/navody/eventy/ruiny-x')
+        self.assertEqual(embed['url'], 'https://kd1035.test/cz/guides/events/ruiny-x')
         self.assertIn('Začátek:', embed['description'])
-        self.assertIn('[Změnit připomínky](https://kd1035.test/cz/pripomienky)', embed['description'])
+        self.assertIn('[Změnit připomínky](https://kd1035.test/cz/reminders)', embed['description'])
         self.assertEqual(
             embed['footer']['text'], 'KD 1035 · připomínku sis nastavil na webu v části Připomínky eventů'
         )
 
     def test_page_path(self):
-        self.assertEqual(reminders.page_path(self.event, 'sk'), '/pripomienky')
-        self.assertEqual(reminders.page_path(self.event, 'cs'), '/cz/pripomienky')
+        self.assertEqual(reminders.page_path(self.event, 'sk'), '/reminders')
+        self.assertEqual(reminders.page_path(self.event, 'cs'), '/cz/reminders')
         self.event.guide = Guide.objects.create(
             category='eventy', title_sk='Ruiny', slug='ruiny-y', html_sk='<p>x</p>', is_published=False
         )
-        self.assertEqual(reminders.page_path(self.event, 'sk'), '/pripomienky')
+        self.assertEqual(reminders.page_path(self.event, 'sk'), '/reminders')
         self.event.guide.is_published = True
-        self.assertEqual(reminders.page_path(self.event, 'cs'), '/cz/navody/eventy/ruiny-y')
+        self.assertEqual(reminders.page_path(self.event, 'cs'), '/cz/guides/events/ruiny-y')
 
     @override_settings(SITE_URL='https://kd1035.test')
     def test_test_message_looks_like_a_reminder(self):
@@ -495,13 +495,13 @@ class MessageTests(TestCase):
         self.assertEqual(embed['title'], 'Skúšobná správa')
         self.assertEqual(
             embed['description'],
-            'Pripomienky ti budú chodiť sem.\n[Zmeniť pripomienky](https://kd1035.test/pripomienky)',
+            'Pripomienky ti budú chodiť sem.\n[Zmeniť pripomienky](https://kd1035.test/reminders)',
         )
         self.assertEqual((embed['color'], embed['footer']), (reminder['color'], reminder['footer']))
         embed = reminders.test_message('cs')['embeds'][0]
         self.assertEqual(embed['title'], 'Zkušební zpráva')
         self.assertIn('Připomínky ti budou chodit sem.', embed['description'])
-        self.assertIn('(https://kd1035.test/cz/pripomienky)', embed['description'])
+        self.assertIn('(https://kd1035.test/cz/reminders)', embed['description'])
 
 
 @override_settings(**BOT)
@@ -547,7 +547,7 @@ class SendRemindersTests(TestCase):
     def test_reminder_more_than_ten_minutes_late_is_skipped(self):
         self.assertEqual(self.run_at(2026, 10, 10, 17, 10, 1), 0)  # the 60-min one is 10 min 1 s late
         self.assertEqual(self.run_at(2026, 10, 10, 17, 59, 59), 1)  # the 10-min one is 9 min 59 s late
-        # the late one is never sent, but logged as not delivered (the overview and /pripomienky show it)
+        # the late one is never sent, but logged as not delivered (the overview and /reminders show it)
         self.assertEqual(self.sent(), [(10, Channel.DISCORD, True), (60, Channel.DISCORD, False)])
         self.assertEqual(SentReminder.objects.get(offset=60).error, reminders.MISSED_MESSAGE)
         self.assertEqual(self.dm.call_count, 1)
@@ -751,7 +751,7 @@ class DiscordBotTests(SimpleTestCase):
                     discord_bot.send_dm('80351110224678912', {'content': 'x'})
                 self.assertIn(text, str(ctx.exception))
                 self.assertEqual(ctx.exception.temporary, text in temporary)
-                # only 50007 means the bot cannot reach the player, with exactly the text /pripomienky recognises
+                # only 50007 means the bot cannot reach the player, with exactly the text /reminders recognises
                 self.assertEqual(ctx.exception.blocked, text == 'súkromné správy')
                 if ctx.exception.blocked:
                     self.assertEqual(str(ctx.exception), discord_bot.BLOCKED_MESSAGE)

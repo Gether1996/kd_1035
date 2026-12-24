@@ -64,7 +64,7 @@ const USER = {
   stats_updated_at: '2026-11-06T10:00:00Z',
 };
 
-describe('AccountOverview – "Prehľad účtu" on /marche (Gether 10. 11. 2026)', () => {
+describe('AccountOverview – "Prehľad účtu" on /marches (Gether 10. 11. 2026)', () => {
   it('the account on top: name, VIP, power, kill points, the highest acclaim and the day they were written down', async () => {
     const setup = render(USER, []);
     await load(setup);

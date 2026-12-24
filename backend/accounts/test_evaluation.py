@@ -18,7 +18,7 @@ from .test_reminders import PLAIN_STATIC, make_player
 
 
 class EvaluationApiTests(TestCase):
-    """/vyhodnocovanie (Gether 13. 10. 2026): the variables and the superadmin's notes about players, superuser only."""
+    """/evaluation (Gether 13. 10. 2026): the variables and the superadmin's notes about players, superuser only."""
 
     def setUp(self):
         cache.clear()
@@ -94,8 +94,8 @@ class EvaluationApiTests(TestCase):
         self.assertFalse(EvaluationChange.objects.exists())
 
     def test_the_players_own_power_on_the_account_page_is_in_the_history(self):
-        """Since v1.42 the power multiplies the required acclaim: the player's own change on /ucet is written down like
-        one on /vyhodnocovanie (the privacy page promises every change of the power)"""
+        """Since v1.42 the power multiplies the required acclaim: the player's own change on /account is written down like
+        one on /evaluation (the privacy page promises every change of the power)"""
         from decimal import Decimal
         from unittest import mock
 
@@ -245,7 +245,7 @@ class EvaluationApiTests(TestCase):
         self.assertEqual(self.call('patch', url, {'players': [{'id': self.player.pk, 'power': 1}]}, self.nelly).status_code, 403)
 
     def test_the_superuser_lets_players_in(self):
-        # the switch next to R4 in Hráči on /ucet – one for the estimate and the variables (Gether 14. 10. 2026)
+        # the switch next to R4 in Hráči on /account – one for the estimate and the variables (Gether 14. 10. 2026)
         url = f'/api/kvk/reviewers/{self.player.pk}/'
         self.assertEqual(self.call('patch', url, {'evaluation_settings': 'yes'}).status_code, 400)
         self.assertEqual(self.call('patch', url, {'evaluation_settings': True}, self.nelly).status_code, 403)

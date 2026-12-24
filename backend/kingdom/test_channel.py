@@ -27,7 +27,7 @@ NOW = utc(2026, 10, 29, 12)
 @override_settings(DISCORD_WEBHOOK_URL='https://discord.test/hook')
 @mock.patch('django.utils.timezone.now', return_value=NOW)
 class ChannelApiTests(TestCase):
-    """The superadmin's channel reminders on /pripomienky (Gether 29. 10. 2026): any times like a player's own,
+    """The superadmin's channel reminders on /reminders (Gether 29. 10. 2026): any times like a player's own,
     @everyone, the same rows the worker sends."""
 
     def setUp(self):

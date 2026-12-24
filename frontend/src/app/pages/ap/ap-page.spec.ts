@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
+import { Auth } from '../../core/auth';
 import { Scroll } from '../../core/scroll';
 import { Seo } from '../../core/seo';
 import { SAVE_DELAY_MS } from '../tools/tool-address';
@@ -15,6 +16,8 @@ describe('ApPage', () => {
         provideRouter(routes, withComponentInputBinding()),
         { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } },
         { provide: Seo, useValue: { set: () => undefined } },
+        // the tools are for approved players (tool-gate.ts)
+        { provide: Auth, useValue: { ready: () => true, failed: () => false, user: signal({ approved: true }) } },
       ],
     });
     const harness = await RouterTestingHarness.create();
@@ -40,7 +43,7 @@ describe('ApPage', () => {
   const text = (el: HTMLElement, css: string) => el.querySelector(css)?.textContent!.replace(/\s+/g, ' ').trim();
 
   it('adds up what the player has and keeps it in the address', async () => {
-    const { el, type, settle, router } = await render('/nastroje/akcne-body');
+    const { el, type, settle, router } = await render('/tools/action-points');
     expect(text(el, '.result__text')).toBe('Zadaj svoje AP a hneď uvidíš výsledok.');
     expect((await type('ap-now', '1 000x', 'input', 'change')).value).toBe('1000');
     expect(text(el, '.result__number')).toBe('6 fortov');
@@ -51,21 +54,21 @@ describe('ApPage', () => {
     // 1000 + 200 + 2,5 × 1920 = 6000
     expect(text(el, '.result__number')).toBe('40 fortov');
     expect(text(el, '.result__text')).toBe('To je asi 16 denne.');
-    expect(router.url).toBe('/nastroje/akcne-body?n=1000&p=.2&d=2.5');
+    expect(router.url).toBe('/tools/action-points?n=1000&p=.2&d=2.5');
     Array.from(el.querySelectorAll('button')).find((b) => b.textContent!.trim() === 'KvK 300')!.click();
     await settle();
     expect(text(el, '.result__number')).toBe('20 fortov');
-    expect(router.url).toBe('/nastroje/akcne-body?n=1000&p=.2&d=2.5&f=300');
+    expect(router.url).toBe('/tools/action-points?n=1000&p=.2&d=2.5&f=300');
   });
 
   it('answers a target alone: all of its AP is missing', async () => {
-    const { el } = await render('/nastroje/akcne-body?t=40&f=300');
+    const { el } = await render('/tools/action-points?t=40&f=300');
     expect(text(el, '.result__number')).toBe('0 fortov');
     expect(text(el, '.verdict')).toBe('Na cieľ ti chýba 12 000 AP. To je 120 flašiek po 100 AP.');
   });
 
   it('opens a shared plan and says what the target still needs', async () => {
-    const { el, type } = await render('/nastroje/akcne-body?n=500&p=...1&f=290&t=14&d=0.5');
+    const { el, type } = await render('/tools/action-points?n=500&p=...1&f=290&t=14&d=0.5');
     expect(text(el, '.result__number')).toBe('8 fortov');
     // 14 × 290 − 500 − 1000 − 960
     expect(text(el, '.verdict')).toBe('Na cieľ ti chýba 1 600 AP. To je 16 flašiek po 100 AP.');

@@ -48,8 +48,8 @@ describe('TermsGate', () => {
     expect(dialog.open).toBe(true);
     expect(el.querySelector('.modal__title')?.textContent).toBe('Podmienky používania');
     expect(Array.from(el.querySelectorAll('.gate__links a'), (a) => a.getAttribute('href'))).toEqual([
-      '/podmienky',
-      '/ochrana-udajov',
+      '/terms',
+      '/privacy',
     ]);
     // Esc does not close it
     const cancel = new Event('cancel', { cancelable: true });

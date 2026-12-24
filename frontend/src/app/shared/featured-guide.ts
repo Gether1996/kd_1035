@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Auth } from '../core/auth';
 import { I18n } from '../core/i18n/i18n';
 import { Icon } from './icon';
 
@@ -11,7 +12,7 @@ const CARDS = [
 ] as const;
 
 /**
- * Big new guides put forward on the home page (Návody) and on top of /navody (Gether 2. 12. 2026: "zvýrazni ho medzi
+ * Big new guides put forward on the home page (Návody) and on top of /guides (Gether 2. 12. 2026: "zvýrazni ho medzi
  * návodmi ako veľmi dôležitý a veľký návod, spomeň ho aj na hlavnej stránke ako novinku"). Static – no API, so they are
  * in the prerendered HTML. Another guide later: a row in CARDS, its texts and image; an old one leaves the same way.
  */
@@ -20,7 +21,9 @@ const CARDS = [
   imports: [RouterLink, Icon],
   template: `
     @let f = i18n.t().guides.featured;
-    <!-- a tool, not a guide: it stands first until the Zenith of Power is over (Gether 23. 12. 2026) -->
+    <!-- a tool, not a guide: it stands first until the Zenith of Power is over (Gether 23. 12. 2026); the tools are for
+         approved players only (24. 12. 2026) -->
+    @if (auth.user()?.approved || auth.user()?.is_superuser) {
     <a class="featured" [routerLink]="i18n.path('skins')">
       <svg class="featured__img featured__icon" appIcon="castle"></svg>
       <span class="featured__body">
@@ -30,6 +33,7 @@ const CARDS = [
       </span>
       <span class="featured__cta">{{ f.skins.cta }}<svg appIcon="arrow-right"></svg></span>
     </a>
+    }
     @for (c of cards; track c.key) {
       <a class="featured" [routerLink]="i18n.guidePath('tipy', c.slug)">
         <img class="featured__img" [class.is-portrait]="c.portrait" [src]="c.img" alt="" [width]="c.width" [height]="c.height" />
@@ -170,5 +174,6 @@ const CARDS = [
 })
 export class FeaturedGuide {
   protected readonly i18n = inject(I18n);
+  protected readonly auth = inject(Auth);
   protected readonly cards = CARDS;
 }

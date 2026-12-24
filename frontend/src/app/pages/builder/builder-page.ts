@@ -21,6 +21,7 @@ import { CommanderRef, IndexedCommander, Pair, commanderKey, pairsOf } from '../
 import { shownCommander } from '../../core/hidden-commanders';
 import { pick } from '../../core/i18n/pick';
 import { TOOL_TEXTS } from '../tools/texts';
+import { ToolGate, toolsOpen } from '../tools/tool-gate';
 import { toolPage } from '../tools/tool-page';
 import { BUILDER_TEXTS } from './texts';
 
@@ -57,13 +58,13 @@ export function plan(pairs: Pair[], owned: ReadonlySet<string>): { ready: Pair[]
 }
 
 /**
- * /nastroje/co-mozem-postavit (until 24. 12. 2026 on /navody) – the player ticks the commanders they own and sees the pairs of our guides they can
+ * /tools/what-can-i-build (until 24. 12. 2026 on /guides) – the player ticks the commanders they own and sees the pairs of our guides they can
  * field right away, plus the commanders that would open the most new pairs. No advice of our own: only the guides'
  * pairs. The choice stays in this browser (localStorage), so the page has no address of it to share.
  */
 @Component({
   selector: 'app-builder-page',
-  imports: [RouterLink, Icon, PageHeader],
+  imports: [RouterLink, Icon, PageHeader, ToolGate],
   templateUrl: './builder-page.html',
   styleUrls: ['../finder/finder-page.scss', './builder-page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -73,6 +74,7 @@ export class BuilderPage {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   protected readonly t = computed(() => BUILDER_TEXTS[this.i18n.lang()]);
   protected readonly crumbs = toolPage('builder', this.t);
+  protected readonly open = toolsOpen();
   protected readonly finder = computed(() => TOOL_TEXTS[this.i18n.lang()].items.finder.title);
 
   protected readonly data = httpResource<IndexedCommander[]>(() => (this.isBrowser ? '/api/commanders/' : undefined));

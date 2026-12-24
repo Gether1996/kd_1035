@@ -69,7 +69,7 @@ def prefix(lang: str) -> str:
 
 
 def split_path(path: str) -> tuple[str, str]:
-    """'cz/navody/x' or '/cz/navody/x' → ('cs', 'navody/x'); a path without a prefix is the default language."""
+    """'cz/guides/x' or '/cz/guides/x' → ('cs', 'guides/x'); a path without a prefix is the default language."""
     clean = path.lstrip('/')
     for lang in langs():
         segment = SEGMENTS[lang]

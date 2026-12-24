@@ -2,8 +2,8 @@
 # Accessibility audit (axe, WCAG 2.1 A/AA) of the running dev site (docker compose -f docker-compose.dev.yml up)
 #   tools/a11y/audit.sh [--player | --superuser] [NAME=value …]
 #   e.g. tools/a11y/audit.sh                                   every public page at 360 and 1280 + dialog, finder, menu
-#        tools/a11y/audit.sh --player                          also /ucet and /pripomienky
-#        tools/a11y/audit.sh PAGES=/kalendar SIZES=360x780
+#        tools/a11y/audit.sh --player                          also /account and /reminders
+#        tools/a11y/audit.sh PAGES=/calendar SIZES=360x780
 # NAME=value pairs are the variables described in audit.mjs (PAGES, SIZES, STATES, SESSION…).
 # Exits 1 when any critical or serious violation exists. Full JSON results → tools/a11y/out/ (git-ignored).
 # --player / --superuser: signed in as a temporary test player (manage.py test_session), deleted again at the end.
@@ -20,7 +20,7 @@ for arg in "$@"; do
   case "$arg" in
     --player) role=player ;;
     --superuser) role=superuser ;;
-    --marches) seed="$seed --marches" ;;  # the test player gets seven sample marches (/marche)
+    --marches) seed="$seed --marches" ;;  # the test player gets seven sample marches (/marches)
     --new) seed="$seed --new" ;;  # not approved yet, terms of use not agreed to
     --local) seed="$seed --local" ;;  # signed up without Discord
     *=*) envs+=(-e "$arg") ;;

@@ -20,7 +20,7 @@ from .discord_oauth import API, DISCORD_ID
 CANNOT_MESSAGE_USER = {50007, 50278}
 # Discord did not answer the post of the message: it may or may not have arrived (never sent again)
 UNCERTAIN_MESSAGE = 'Discord neodpovedal – správa mohla, ale nemusela prísť.'
-# the exact error text for CANNOT_MESSAGE_USER – SentReminder.error equals it, so /pripomienky can tell the player why
+# the exact error text for CANNOT_MESSAGE_USER – SentReminder.error equals it, so /reminders can tell the player why
 BLOCKED_MESSAGE = 'Hráč nemá povolené súkromné správy alebo nie je na Discord serveri s botom.'
 
 
@@ -72,7 +72,7 @@ def _post(path: str, payload: dict) -> dict:
         method='POST',
     )
     try:
-        # short: the test message on /pripomienky waits for two calls inside a gunicorn request (30 s timeout)
+        # short: the test message on /reminders waits for two calls inside a gunicorn request (30 s timeout)
         with urllib.request.urlopen(request, timeout=8) as response:
             data = json.load(response)
     except urllib.error.HTTPError as exc:

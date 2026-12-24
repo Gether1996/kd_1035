@@ -10,8 +10,8 @@ urlpatterns = [
     path('commanders/marches/', views.MarchCommanders.as_view()),
     path('armory/', views.Armory.as_view()),
     path('guides/<slug:slug>/', views.GuideDetail.as_view()),
-    # nginx rewrites guide pages here for link-preview bots: /api/link-preview/[cz/]navody/<category>/<slug>
+    # nginx rewrites guide pages here for link-preview bots: /api/link-preview/[cz/]guides/<category>/<slug>
     path('link-preview/<path:path>', views.link_preview),
-    # nginx proxies guide pages here for everyone else (SSI around the app shell): /api/guide-page/[cz/]navody/…
+    # nginx proxies guide pages here for everyone else (SSI around the app shell): /api/guide-page/[cz/]guides/…
     path('guide-page/<path:path>', views.guide_page),
 ]

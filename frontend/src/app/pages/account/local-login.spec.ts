@@ -152,8 +152,8 @@ describe('Signing in without Discord', () => {
     const { el } = await render({ login_enabled: true, discord_login: true, signup_open: true, user: LOCAL });
     expect(el.querySelector('.card__meta')?.textContent).toContain('Účet bez Discordu');
     expect(el.querySelector('.password__toggle')?.textContent).toContain('Zmeniť heslo');
-    expect(el.querySelector('.link-discord a')?.getAttribute('href')).toBe('/api/auth/discord/login/?link=1&next=%2Fucet');
-    expect(el.querySelector('a[href="/pripomienky"]')).toBeNull();
+    expect(el.querySelector('.link-discord a')?.getAttribute('href')).toBe('/api/auth/discord/login/?link=1&next=%2Faccount');
+    expect(el.querySelector('a[href="/reminders"]')).toBeNull();
   });
 
   it('the language of the website and the messages: saved, the page goes on in it', async () => {
@@ -170,7 +170,7 @@ describe('Signing in without Discord', () => {
     await settle();
     fixture.detectChanges();
     expect(pressed()).toBe('Čeština');
-    expect(go).toHaveBeenCalledWith('/cz/ucet', { replaceUrl: true });
+    expect(go).toHaveBeenCalledWith('/cz/account', { replaceUrl: true });
     expect(localStorage.getItem('kd1035.lang')).toBe('cs');
     localStorage.removeItem('kd1035.lang');
   });

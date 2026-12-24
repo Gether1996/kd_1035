@@ -1,5 +1,5 @@
 /**
- * The texts of the Crystal Tech tree (Gether 2. 12. 2026; /nastroje/crystal-tech) – in the page's own chunk, not in sk.ts/cs.ts,
+ * The texts of the Crystal Tech tree (Gether 2. 12. 2026; /tools/crystal-tech) – in the page's own chunk, not in sk.ts/cs.ts,
  * so the initial bundle does not carry them (like the glossary). Tech names stay in English as in the game.
  */
 const sk = {

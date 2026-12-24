@@ -83,7 +83,7 @@ class MarchNoticeTests(RedMarches):
         self.assertIn('Chýba sekundárny commander', text)
         self.assertIn('prehoď commanderov: Attila + Takeda Shingen', text)
         self.assertIn('Formácia Wedge: Attila má viesť Arch alebo Delta', text)
-        self.assertIn('(https://kd1035.eu/marche)', text)
+        self.assertIn('(https://kd1035.eu/marches)', text)
         # never the points
         self.assertNotIn('100', text)
         # Czech for a Czech player; a pair with no other order to suggest
@@ -92,7 +92,7 @@ class MarchNoticeTests(RedMarches):
         problems = notices.problems_of(self.nelly, notices.march_checker())
         text = notices.message(self.nelly, problems)['embeds'][0]['description']
         self.assertIn('Tento pár se ve vyhodnocování KvK nehodnotí', text)
-        self.assertIn('/cz/marche', text)
+        self.assertIn('/cz/marches', text)
 
     def test_the_fingerprint_follows_the_problem_itself(self):
         check = notices.march_checker()
@@ -271,7 +271,7 @@ class MarchNoticeTests(RedMarches):
         self.assertEqual(self.post({'players': [self.nelly.pk]}).json(), {'queued': 0})
 
     def test_an_unapproved_or_blocked_player_is_neither_listed_nor_told(self):
-        """nobody sees an un-approved player's marches, and /marche would not let them in to fix them"""
+        """nobody sees an un-approved player's marches, and /marches would not let them in to fix them"""
         for off, on in (
             (lambda: Player.objects.filter(pk=self.nelly.pk).update(approved=False),
              lambda: Player.objects.filter(pk=self.nelly.pk).update(approved=True)),
@@ -299,7 +299,7 @@ class MarchNoticeTests(RedMarches):
         self.assertLessEqual(len(short), 700)
         self.assertLess(len(short), len(whole))
         link = short.split('\n')[-1]
-        self.assertIn('/marche)', link)
+        self.assertIn('/marches)', link)
         self.assertTrue(whole.startswith(short.removesuffix('\n\n' + link) + '\n\n'))
 
     def test_blocked_dms_fail_discord_down_waits(self):
@@ -346,7 +346,7 @@ class MarchNoticeTests(RedMarches):
 
 
 class ReviewerIssuesTests(RedMarches):
-    """The Hráči list on /ucet counts the red marches of each player (`issues`) in the same number of queries for any
+    """The Hráči list on /account counts the red marches of each player (`issues`) in the same number of queries for any
     number of players."""
 
     def rows(self):

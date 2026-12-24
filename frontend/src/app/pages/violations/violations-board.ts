@@ -18,7 +18,7 @@ import { VIOLATION_TEXTS } from './texts';
 import { BoardPlayer, ViolationsApi, addDays, levelOf } from './violations-api';
 
 /**
- * The Prehľad tab of /priestupky – every approved player (Gether 18. 11. 2026: "druhý tab, ktorý budú vidieť všetci, kde
+ * The Prehľad tab of /violations – every approved player (Gether 18. 11. 2026: "druhý tab, ktorý budú vidieť všetci, kde
  * už bude zverejnená tabuľa ľudí s priestupkami a ich timerom, resp. do kedy majú priestupok aktívny, aj nejaký popis"):
  * leadership's description, the strikes, and who has one now – the penalty counting down to the minute, or until when
  * the strike holds after it. Names and strikes only, never the reasons.

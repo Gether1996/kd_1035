@@ -13,7 +13,7 @@ import { EvalTexts } from './texts';
 type SortKey = 'name' | 'marches' | 'power' | 'required' | 'acclaim' | 'done';
 
 /**
- * "Požadovaný acclaim" of /vyhodnocovanie (Gether 14. 10. 2026: "čisto výsledná tabuľka na prehľad pre hráčov, nič
+ * "Požadovaný acclaim" of /evaluation (Gether 14. 10. 2026: "čisto výsledná tabuľka na prehľad pre hráčov, nič
  * editovateľné"): what an evaluator published – each approved player's counted marches (+ the ones the power asks
  * for), the power with the power the marches carry, and the required acclaim; the reader's own on top. A click on a
  * column header sorts by it (again = the other way). The players with the overview switch see only this tab; the

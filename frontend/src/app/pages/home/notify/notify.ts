@@ -6,7 +6,7 @@ import { Logo } from '../../../shared/logo';
 import { Reveal } from '../../../shared/reveal';
 import { INSTANCE } from '../../../core/instance';
 
-/** Home: event reminders as a private Discord message – a sample of the bot's message and the way to /pripomienky. */
+/** Home: event reminders as a private Discord message – a sample of the bot's message and the way to /reminders. */
 @Component({
   selector: 'app-notify',
   imports: [RouterLink, Icon, Logo, Reveal],

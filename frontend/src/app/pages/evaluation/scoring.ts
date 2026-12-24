@@ -511,7 +511,7 @@ export function evaluate(settings: EvalSettings, players: EvalPlayer[], index: A
   return { rows, benchmark };
 }
 
-/** in the player's order, as on /marche */
+/** in the player's order, as on /marches */
 function sortMarches(marches: MarchEval[]): void {
   marches.sort((a, b) => a.march.position - b.march.position || a.march.id - b.march.id);
 }
@@ -601,12 +601,12 @@ export const POWER_FILTERS: ReadonlySet<string> = new Set<QuickFilter>(['nopower
 
 /**
  * A march the player should change: a pair not evaluated (solo or not in the table – both skipped as 'pair'), a
- * formation its primary commander should not lead with, an armament bonus over its cap (any type, like /marche) or
+ * formation its primary commander should not lead with, an armament bonus over its cap (any type, like /marches) or
  * two gold or blue inscriptions on one armament, saved before the rule (Gether 3. 11. 2026).
  * Counted from the evaluation, not from marchHasProblem() of the server: the table counts with the Premenné being
  * edited, unsaved ones too, and the filter has to agree with it. Not a type that does not count ('kind'), nor a march
  * over the max ('limit') by itself – the player cannot fix either by changing commanders; a march over the max in a
- * wrong formation is one (/marche says so as well).
+ * wrong formation is one (/marches says so as well).
  */
 export function marchToFix(m: MarchEval): boolean {
   return (

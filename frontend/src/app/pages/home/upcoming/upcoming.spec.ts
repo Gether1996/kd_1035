@@ -98,11 +98,11 @@ describe('Upcoming (home)', () => {
   it('links each card to its dialog in the calendar, on the day of the run', async () => {
     await render(DATA);
     expect(cards().map((c) => c.getAttribute('href'))).toEqual([
-      '/kalendar?event=2&on=2026-10-30',
-      '/kalendar?event=11&on=2026-10-31',
-      '/kalendar?event=5&on=2026-11-02',
+      '/calendar?event=2&on=2026-10-30',
+      '/calendar?event=11&on=2026-10-31',
+      '/calendar?event=5&on=2026-11-02',
     ]);
-    expect(el().querySelector('.more a')?.getAttribute('href')).toBe('/kalendar');
+    expect(el().querySelector('.more a')?.getAttribute('href')).toBe('/calendar');
   });
 
   it('is not there with nothing coming up', async () => {

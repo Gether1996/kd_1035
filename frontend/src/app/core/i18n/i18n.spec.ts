@@ -12,24 +12,24 @@ describe('parseUrl', () => {
   it('maps addresses to language, page and language-free path', () => {
     expect(parseUrl('/')).toEqual({ lang: 'sk', page: 'home', rest: '' });
     expect(parseUrl('/#guides')).toEqual({ lang: 'sk', page: 'home', rest: '' });
-    expect(parseUrl('/o-nas')).toEqual({ lang: 'sk', page: 'about', rest: '/o-nas' });
+    expect(parseUrl('/about')).toEqual({ lang: 'sk', page: 'about', rest: '/about' });
     expect(parseUrl('/cz')).toEqual({ lang: 'cs', page: 'home', rest: '' });
     expect(parseUrl('/cz/')).toEqual({ lang: 'cs', page: 'home', rest: '' });
-    expect(parseUrl('/cz/o-nas?ref=fb')).toEqual({ lang: 'cs', page: 'about', rest: '/o-nas' });
-    expect(parseUrl('/podmienky')).toEqual({ lang: 'sk', page: 'terms', rest: '/podmienky' });
-    expect(parseUrl('/cz/podmienky/')).toEqual({ lang: 'cs', page: 'terms', rest: '/podmienky' });
-    expect(parseUrl('/ochrana-udajov')).toEqual({ lang: 'sk', page: 'privacy', rest: '/ochrana-udajov' });
-    expect(parseUrl('/cz/ochrana-udajov')).toEqual({ lang: 'cs', page: 'privacy', rest: '/ochrana-udajov' });
-    expect(parseUrl('/navody')).toEqual({ lang: 'sk', page: 'guideHub', rest: '/navody' });
-    expect(parseUrl('/cz/navody/')).toEqual({ lang: 'cs', page: 'guideHub', rest: '/navody' });
-    expect(parseUrl('/navody/vybava')).toEqual({ lang: 'sk', page: 'guides', rest: '/navody/vybava' });
-    expect(parseUrl('/cz/navody/eventy/mge')).toEqual({ lang: 'cs', page: 'guide', rest: '/navody/eventy/mge' });
+    expect(parseUrl('/cz/about?ref=fb')).toEqual({ lang: 'cs', page: 'about', rest: '/about' });
+    expect(parseUrl('/terms')).toEqual({ lang: 'sk', page: 'terms', rest: '/terms' });
+    expect(parseUrl('/cz/terms/')).toEqual({ lang: 'cs', page: 'terms', rest: '/terms' });
+    expect(parseUrl('/privacy')).toEqual({ lang: 'sk', page: 'privacy', rest: '/privacy' });
+    expect(parseUrl('/cz/privacy')).toEqual({ lang: 'cs', page: 'privacy', rest: '/privacy' });
+    expect(parseUrl('/guides')).toEqual({ lang: 'sk', page: 'guideHub', rest: '/guides' });
+    expect(parseUrl('/cz/guides/')).toEqual({ lang: 'cs', page: 'guideHub', rest: '/guides' });
+    expect(parseUrl('/guides/equipment')).toEqual({ lang: 'sk', page: 'guides', rest: '/guides/equipment' });
+    expect(parseUrl('/cz/guides/events/mge')).toEqual({ lang: 'cs', page: 'guide', rest: '/guides/events/mge' });
     expect(parseUrl('/czech')).toEqual({ lang: 'sk', page: 'home', rest: '/czech' });
-    expect(parseUrl('/ucet?login=error')).toEqual({ lang: 'sk', page: 'account', rest: '/ucet' });
-    expect(parseUrl('/cz/ucet')).toEqual({ lang: 'cs', page: 'account', rest: '/ucet' });
-    expect(parseUrl('/kalendar')).toEqual({ lang: 'sk', page: 'calendar', rest: '/kalendar' });
-    expect(parseUrl('/cz/kalendar/?event=4')).toEqual({ lang: 'cs', page: 'calendar', rest: '/kalendar' });
-    expect(parseUrl('/kalendar/2026')).toEqual({ lang: 'sk', page: 'home', rest: '/kalendar/2026' });
+    expect(parseUrl('/account?login=error')).toEqual({ lang: 'sk', page: 'account', rest: '/account' });
+    expect(parseUrl('/cz/account')).toEqual({ lang: 'cs', page: 'account', rest: '/account' });
+    expect(parseUrl('/calendar')).toEqual({ lang: 'sk', page: 'calendar', rest: '/calendar' });
+    expect(parseUrl('/cz/calendar/?event=4')).toEqual({ lang: 'cs', page: 'calendar', rest: '/calendar' });
+    expect(parseUrl('/calendar/2026')).toEqual({ lang: 'sk', page: 'home', rest: '/calendar/2026' });
   });
 });
 
@@ -37,8 +37,8 @@ describe('I18n.path', () => {
   it('builds the address of a fixed page in either language', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const i18n = TestBed.inject(I18n);
-    expect(i18n.path('calendar')).toBe('/kalendar');
-    expect(i18n.path('calendar', 'cs')).toBe('/cz/kalendar');
+    expect(i18n.path('calendar')).toBe('/calendar');
+    expect(i18n.path('calendar', 'cs')).toBe('/cz/calendar');
     expect(i18n.path('home', 'cs')).toBe('/cz');
     expect(i18n.path('home')).toBe('/');
   });

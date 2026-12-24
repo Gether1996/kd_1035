@@ -19,8 +19,8 @@ map $http_user_agent $kd_link_bot {
     ~*(discordbot|facebookexternalhit|facebot|twitterbot|slackbot|telegrambot|whatsapp|linkedinbot|skypeuripreview|redditbot|mastodon|embedly|pinterest) 1;
 }
 
-# A calendar link to one event (/kalendar?event=<id>&on=<day>, the "Copy link" button) gives preview bots the event's
-# name and date from Django (kingdom/preview.py); /kalendar without an event keeps the prerendered page and its meta.
+# A calendar link to one event (/calendar?event=<id>&on=<day>, the "Copy link" button) gives preview bots the event's
+# name and date from Django (kingdom/preview.py); /calendar without an event keeps the prerendered page and its meta.
 map "$kd_link_bot:$arg_event" $kd_event_preview {
     default 0;
     ~^1:[0-9]+$ 1;
@@ -48,6 +48,43 @@ limit_conn_status 429;
 limit_req_log_level info;
 limit_conn_log_level info;
 
+# The pages had Slovak addresses until 24. 12. 2026 (Gether: English everywhere). Old links live on in Discord messages,
+# in the guides' own texts and in search engines: each answers with a 301 to its new address, the language prefix and
+# the query stay. The app has the same table for clicks inside it (frontend/src/app/core/moved.ts).
+# Only letters, digits, - and _ may be carried over: $uri is decoded, so anything else (a line break from %0d%0a) would
+# end up in the Location header – such an address is no old page and gets the usual 404.
+map $uri $kd_moved {
+    default "";
+    "~^(?<kd_l>/[a-z]{2})?/navody/commanderi(?<kd_r>/[\w-]+)?/?$" $kd_l/guides/commanders$kd_r;
+    "~^(?<kd_l>/[a-z]{2})?/navody/vybava(?<kd_r>/[\w-]+)?/?$" $kd_l/guides/equipment$kd_r;
+    "~^(?<kd_l>/[a-z]{2})?/navody/eventy(?<kd_r>/[\w-]+)?/?$" $kd_l/guides/events$kd_r;
+    "~^(?<kd_l>/[a-z]{2})?/navody/tipy(?<kd_r>/[\w-]+)?/?$" $kd_l/guides/tips$kd_r;
+    "~^(?<kd_l>/[a-z]{2})?/navody(?<kd_r>/[\w/-]+?)?/?$" $kd_l/guides$kd_r;
+    "~^(?<kd_l>/[a-z]{2})?/nastroje/skiny/?$" $kd_l/tools/skins;
+    "~^(?<kd_l>/[a-z]{2})?/nastroje/hlavy/?$" $kd_l/tools/heads;
+    "~^(?<kd_l>/[a-z]{2})?/nastroje/materialy/?$" $kd_l/tools/materials;
+    "~^(?<kd_l>/[a-z]{2})?/nastroje/armamenty/?$" $kd_l/tools/armaments;
+    "~^(?<kd_l>/[a-z]{2})?/nastroje/akcne-body/?$" $kd_l/tools/action-points;
+    "~^(?<kd_l>/[a-z]{2})?/nastroje/par/?$" $kd_l/tools/pair-finder;
+    "~^(?<kd_l>/[a-z]{2})?/nastroje/co-mozem-postavit/?$" $kd_l/tools/what-can-i-build;
+    "~^(?<kd_l>/[a-z]{2})?/nastroje/migracia/?$" $kd_l/tools/migration;
+    "~^(?<kd_l>/[a-z]{2})?/nastroje(?<kd_r>/[\w/-]+?)?/?$" $kd_l/tools$kd_r;
+    "~^(?<kd_l>/[a-z]{2})?/o-nas/?$" $kd_l/about;
+    "~^(?<kd_l>/[a-z]{2})?/kalendar/?$" $kd_l/calendar;
+    "~^(?<kd_l>/[a-z]{2})?/podmienky/?$" $kd_l/terms;
+    "~^(?<kd_l>/[a-z]{2})?/ochrana-udajov/?$" $kd_l/privacy;
+    "~^(?<kd_l>/[a-z]{2})?/ucet/?$" $kd_l/account;
+    "~^(?<kd_l>/[a-z]{2})?/pripomienky/?$" $kd_l/reminders;
+    "~^(?<kd_l>/[a-z]{2})?/slovnik/?$" $kd_l/glossary;
+    "~^(?<kd_l>/[a-z]{2})?/novinky/?$" $kd_l/news;
+    "~^(?<kd_l>/[a-z]{2})?/marche/?$" $kd_l/marches;
+    "~^(?<kd_l>/[a-z]{2})?/vyhodnocovanie/?$" $kd_l/evaluation;
+    "~^(?<kd_l>/[a-z]{2})?/hraci/?$" $kd_l/players;
+    "~^(?<kd_l>/[a-z]{2})?/priestupky/?$" $kd_l/violations;
+    "~^(?<kd_l>/[a-z]{2})?/dizajn/?$" $kd_l/design;
+    "~^(?<kd_l>/[a-z]{2})?/sien-slavy/?$" $kd_l/hall-of-fame;
+}
+
 # HSTS only over HTTPS: browsers then never try the plain http:// address of the site again
 map $kd_proto $kd_hsts {
     https   "max-age=31536000";
@@ -64,6 +101,11 @@ server {
     root /usr/share/nginx/html;
     server_tokens off;
     absolute_redirect off;
+
+    # an address from before 24. 12. 2026 → its English one (map $kd_moved above)
+    if ($kd_moved) {
+        return 301 $kd_moved$is_args$args;
+    }
     client_max_body_size 20m;
     # slow clients that hold a connection open (slowloris) are cut off; at most 30 connections per visitor
     client_header_timeout 15s;
@@ -166,7 +208,7 @@ server {
     # single guides are rendered in the browser from the app shell; link-preview bots get Django's
     # /api/link-preview/ page with the guide's Open Graph tags (same address, so robots.txt applies as usual)
     # the default language at the root, the others under their prefix (cz/ on KD 1035, backend config/site.py)
-    location ~ "^/([a-z]{2}/)?navody/[^/]+/[^/]+/?$" {
+    location ~ "^/([a-z]{2}/)?guides/[^/]+/[^/]+/?$" {
         if ($kd_link_bot) {
             rewrite ^/(.*)$ /api/link-preview/$1 last;
         }
@@ -198,8 +240,8 @@ server {
     }
 
     # the calendar: a copy of `location /` below, except that a preview bot asking for one event gets Django's
-    # /api/link-preview/[<lang>/]kalendar page (the query string stays) and the answer varies by User-Agent
-    location ~ "^/([a-z]{2}/)?kalendar/?$" {
+    # /api/link-preview/[<lang>/]calendar page (the query string stays) and the answer varies by User-Agent
+    location ~ "^/([a-z]{2}/)?calendar/?$" {
         if ($kd_event_preview) {
             rewrite ^/(.*?)/?$ /api/link-preview/$1 last;
         }
@@ -209,7 +251,7 @@ server {
         include /etc/nginx/snippets/security-headers.conf;
     }
 
-    # the design of the website (/dizajn): one word in a file Django writes (backend/kingdom/design_file.py), else the
+    # the design of the website (/design): one word in a file Django writes (backend/kingdom/design_file.py), else the
     # kingdom's default from the build. Only for the SSI in <html data-design="…"> of every page (scripts/design-ssi.mjs)
     location = /_design {
         internal;
@@ -218,7 +260,7 @@ server {
         try_files /srv/uploads/site/design /usr/share/nginx/html/design-default =404;
     }
 
-    # prerendered pages: /, /o-nas, /navody/vybava, /cz, /cz/o-nas …
+    # prerendered pages: /, /about, /guides/equipment, /cz, /cz/about …
     location / {
         try_files $uri $uri/index.html =404;
         add_header Cache-Control "no-cache";

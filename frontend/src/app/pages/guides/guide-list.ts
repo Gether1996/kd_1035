@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { GuidesApi } from '../../core/guides-api';
-import { GUIDE_CATEGORIES, GuideCategory, I18n } from '../../core/i18n/i18n';
+import { GUIDE_CATEGORIES, I18n, categoryOfSegment } from '../../core/i18n/i18n';
 import { Seo } from '../../core/seo';
 import { Icon } from '../../shared/icon';
 import { NotFoundLinks, notFoundMeta } from '../../shared/not-found';
 import { PageHeader } from '../../shared/page-header';
 import { Reveal } from '../../shared/reveal';
 
-/** /navody/:category – clickable list of guides in one category. */
+/** /guides/:category – clickable list of guides in one category. */
 @Component({
   selector: 'app-guide-list',
   imports: [RouterLink, RouterLinkActive, Icon, NotFoundLinks, PageHeader, Reveal],
@@ -17,16 +17,14 @@ import { Reveal } from '../../shared/reveal';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GuideList {
-  /** route parameter */
+  /** route parameter: the category as the address has it */
   readonly category = input.required<string>();
 
   protected readonly i18n = inject(I18n);
   protected readonly guides = inject(GuidesApi);
   protected readonly categories = GUIDE_CATEGORIES;
 
-  protected readonly key = computed(() =>
-    GUIDE_CATEGORIES.includes(this.category() as GuideCategory) ? (this.category() as GuideCategory) : null,
-  );
+  protected readonly key = computed(() => categoryOfSegment(this.category()));
   protected readonly info = computed(() => {
     const key = this.key();
     return key ? this.i18n.t().guides.categories[key] : null;

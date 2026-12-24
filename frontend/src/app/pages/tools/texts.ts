@@ -1,4 +1,4 @@
-/** The texts of /nastroje – with the page, not in sk.ts/cs.ts/en.ts (the initial bundle, like the glossary) */
+/** The texts of /tools – with the page, not in sk.ts/cs.ts/en.ts (the initial bundle, like the glossary) */
 const sk = {
   eyebrow: 'Rise of Kingdoms',
   title: 'Nástroje',
@@ -7,6 +7,10 @@ const sk = {
     title: 'Nástroje a kalkulačky pre Rise of Kingdoms',
     description:
       'Porovnanie skinov mesta zo Zenith of Power, hlavy na skilly commanderov, materiály na výbavu, porovnanie armamentov, AP na barbarské forty, postup Crystal Tech, hľadanie párov commanderov a kalkulačka pasov na migráciu v Rise of Kingdoms.',
+  },
+  gate: {
+    signIn: 'Nástroje sú pre prihlásených hráčov kráľovstva.',
+    failed: 'Nepodarilo sa zistiť, či si prihlásený. Skús to znova o chvíľu.',
   },
   isNew: 'Nové',
   open: 'Otvoriť',
@@ -35,6 +39,10 @@ const cs: ToolTexts = {
     description:
       'Porovnání skinů města ze Zenith of Power, hlavy na skilly commanderů, materiály na výbavu, porovnání armamentů, AP na barbarské forty, postup Crystal Tech, hledání párů commanderů a kalkulačka pasů na migraci v Rise of Kingdoms.',
   },
+  gate: {
+    signIn: 'Nástroje jsou pro přihlášené hráče království.',
+    failed: 'Nepodařilo se zjistit, jestli jsi přihlášený. Zkus to znovu za chvíli.',
+  },
   isNew: 'Nové',
   open: 'Otevřít',
   items: {
@@ -58,6 +66,10 @@ const en: ToolTexts = {
     title: 'Rise of Kingdoms tools and calculators',
     description:
       'City skin comparison for Zenith of Power, heads for commander skills, equipment materials, an armament comparison, action points for barbarian forts, a Crystal Tech path, a commander pair finder and a migration passport calculator for Rise of Kingdoms.',
+  },
+  gate: {
+    signIn: 'The tools are for signed-in players of the kingdom.',
+    failed: 'We could not find out whether you are signed in. Try again in a moment.',
   },
   isNew: 'New',
   open: 'Open',

@@ -1,8 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { Auth } from '../../core/auth';
 import { SiteSearch } from './site-search';
 
 const GUIDES = [
@@ -39,6 +41,8 @@ const text = (el: Element | null) => el?.textContent?.replace(/\s+/g, ' ').trim(
 
 describe('SiteSearch (the header search)', () => {
   let http: HttpTestingController;
+  /** who is signed in */
+  const user = signal<object | null>(null);
 
   beforeEach(() => {
     HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
@@ -49,9 +53,16 @@ describe('SiteSearch (the header search)', () => {
       this.dispatchEvent(new Event('close'));
     };
     TestBed.configureTestingModule({
-      providers: [provideRouter([{ path: '**', children: [] }]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([{ path: '**', children: [] }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: Auth, useValue: { user } },
+      ],
     });
     http = TestBed.inject(HttpTestingController);
+    // an approved player; the tools and the commanders (the pair finder) are found by them only
+    user.set({ approved: true });
   });
 
   afterEach(() => http.verify());
@@ -126,20 +137,20 @@ describe('SiteSearch (the header search)', () => {
     const { type, groups } = await open();
     await type('KARUAK');
     expect(groups()).toEqual([
-      { title: 'Návody', hits: [['Karuak Ceremony (návod)', '/navody/eventy/karuak']] },
-      { title: 'Eventy', hits: [['Karuak Ceremony', expect.stringMatching(/^\/kalendar\?event=5(&on=\d{4}-\d{2}-\d{2})?$/)]] },
+      { title: 'Návody', hits: [['Karuak Ceremony (návod)', '/guides/events/karuak']] },
+      { title: 'Eventy', hits: [['Karuak Ceremony', expect.stringMatching(/^\/calendar\?event=5(&on=\d{4}-\d{2}-\d{2})?$/)]] },
     ]);
 
     await type('vybava pre');
-    expect(groups()).toEqual([{ title: 'Návody', hits: [['Výbava pre pechotu', '/navody/vybava/vybava-pechota']] }]);
+    expect(groups()).toEqual([{ title: 'Návody', hits: [['Výbava pre pechotu', '/guides/equipment/vybava-pechota']] }]);
 
     await type('kalendar');
-    expect(groups()[0]).toEqual({ title: 'Stránky', hits: [['Kalendár', '/kalendar']] });
+    expect(groups()[0]).toEqual({ title: 'Stránky', hits: [['Kalendár', '/calendar']] });
 
     // the glossary searches its explanations too ("Kráľovstvo – herný server…")
     await type('kralovstvo');
     const glossary = groups().find((g) => g.title === 'Slovník pojmov');
-    expect(glossary?.hits).toContainEqual(['KD', '/slovnik#kd']);
+    expect(glossary?.hits).toContainEqual(['KD', '/glossary#kd']);
   });
 
   it('finds the sections by what players call them: migration, leadership, Discord', async () => {
@@ -147,17 +158,32 @@ describe('SiteSearch (the header search)', () => {
     const pages = () => groups().find((g) => g.title === 'Stránky')?.hits;
     await type('migracia');
     expect(pages()).toEqual([
-      ['Migrácia do KD 1035', '/o-nas#migracia'],
-      ['Kalkulačka migrácie', '/nastroje/migracia'],
+      ['Migrácia do KD 1035', '/about#migracia'],
+      ['Kalkulačka migrácie', '/tools/migration'],
     ]);
     await type('pasy');
-    expect(pages()?.[0][1]).toBe('/nastroje/migracia');
+    expect(pages()?.[0][1]).toBe('/tools/migration');
     await type('crystal tech');
-    expect(pages()?.[0][1]).toBe('/nastroje/crystal-tech');
+    expect(pages()?.[0][1]).toBe('/tools/crystal-tech');
     await type('vedenie');
     expect(pages()).toEqual([['Aliancia', '/#alliance']]);
     await type('discord');
     expect(pages()).toEqual([['Komunita', '/#community']]);
+  });
+
+  it.each([
+    [null, []],
+    [{ approved: false }, []],
+    [{ approved: true }, ['/tools', '/tools/skins']],
+    [{ approved: false, is_superuser: true }, ['/tools', '/tools/skins']],
+  ])('the tools are found only by approved players and the superadmin: %o', async (who, found) => {
+    user.set(who);
+    const { type, groups } = await open();
+    const links = () => (groups().find((g) => g.title === 'Stránky')?.hits ?? []).map(([, link]) => link);
+    await type('nastroje');
+    const list = links();
+    await type('zenith skin');
+    expect([...list, ...links()]).toEqual(found);
   });
 
   it('an event leads to its running or next run, to the last one only when nothing is ahead', async () => {
@@ -181,8 +207,8 @@ describe('SiteSearch (the header search)', () => {
       const { type, groups } = await open('/', [], { occurrences, irregular: [] });
       await type('wheel of');
       expect(groups().find((g) => g.title === 'Eventy')?.hits).toEqual([
-        ['Wheel of Fortune', '/kalendar?event=7&on=2026-12-29'],
-        ['Wheel of Past', '/kalendar?event=8&on=2026-12-09'],
+        ['Wheel of Fortune', '/calendar?event=7&on=2026-12-29'],
+        ['Wheel of Past', '/calendar?event=8&on=2026-12-09'],
       ]);
     } finally {
       vi.useRealTimers();
@@ -200,7 +226,7 @@ describe('SiteSearch (the header search)', () => {
         { occurrences: [run('2027-02-08T00:00:00Z', '2027-02-14T00:00:00Z')], irregular: [] },
       );
       await type('mge');
-      expect(groups().find((g) => g.title === 'Eventy')?.hits).toEqual([['MGE', '/kalendar?event=7&on=2027-02-08']]);
+      expect(groups().find((g) => g.title === 'Eventy')?.hits).toEqual([['MGE', '/calendar?event=7&on=2027-02-08']]);
       // no gap between the windows, each at most 62 days (MAX_CALENDAR_DAYS), a 12-week cycle fits
       expect(windows.map((req) => [req.request.params.get('from'), req.request.params.get('to')])).toEqual([
         ['2026-12-03', '2027-02-01'],
@@ -223,7 +249,7 @@ describe('SiteSearch (the header search)', () => {
     // the ending does not matter ("pre pechotu")
     for (const query of ['pechotu vybava', 'pechota vybava']) {
       await type(query);
-      expect(groups()).toEqual([{ title: 'Návody', hits: [['Výbava pre pechotu', '/navody/vybava/vybava-pechota']] }]);
+      expect(groups()).toEqual([{ title: 'Návody', hits: [['Výbava pre pechotu', '/guides/equipment/vybava-pechota']] }]);
     }
     // a term called exactly that, though many others mention the letters
     for (const term of ['AP', 'CH']) {
@@ -238,13 +264,13 @@ describe('SiteSearch (the header search)', () => {
   it('commanders lead to the pair finder, hidden ones are left out', async () => {
     const { el, type, groups } = await open();
     await type('attila');
-    expect(groups()).toContainEqual({ title: 'Commanderi', hits: [['Attila', '/nastroje/par?commander=attila']] });
+    expect(groups()).toContainEqual({ title: 'Commanderi', hits: [['Attila', '/tools/pair-finder?commander=attila']] });
     await type('sun tzu');
     expect(groups().find((g) => g.title === 'Commanderi')).toBeUndefined();
     await type('xyzxyz');
     expect(text(el.querySelector('#site-search-status'))).toBe('Nič sme nenašli.');
     await type('cu chul');
-    expect(groups()).toContainEqual({ title: 'Commanderi', hits: [['Cú Chulainn', '/nastroje/par?commander=cu-chulainn']] });
+    expect(groups()).toContainEqual({ title: 'Commanderi', hits: [['Cú Chulainn', '/tools/pair-finder?commander=cu-chulainn']] });
   });
 
   it('a source that fails is left out, the others still answer; nothing found says so', async () => {
@@ -263,14 +289,14 @@ describe('SiteSearch (the header search)', () => {
     expect(text(el.querySelector('#site-search-title'))).toBe('Hledat na webu');
     await type('karuakuv obrad');
     expect(groups()).toEqual([
-      { title: 'Eventy', hits: [['Karuakův obřad', expect.stringMatching(/^\/cz\/kalendar\?event=5/)]] },
+      { title: 'Eventy', hits: [['Karuakův obřad', expect.stringMatching(/^\/cz\/calendar\?event=5/)]] },
     ]);
     // the Slovak title is searched too, the Czech one shown
     await type('karuak ceremony (navod)');
-    expect(groups()[0]).toEqual({ title: 'Návody', hits: [['Karuak Ceremony – český návod', '/cz/navody/eventy/karuak']] });
+    expect(groups()[0]).toEqual({ title: 'Návody', hits: [['Karuak Ceremony – český návod', '/cz/guides/events/karuak']] });
     // no Czech title → the Slovak one
     await type('silk road');
-    expect(groups()).toEqual([{ title: 'Eventy', hits: [['Silk Road', '/cz/kalendar?event=9']] }]);
+    expect(groups()).toEqual([{ title: 'Eventy', hits: [['Silk Road', '/cz/calendar?event=9']] }]);
   });
 
   it('arrow keys move through the results and back to the field', async () => {
@@ -311,7 +337,7 @@ describe('SiteSearch (the header search)', () => {
     const click = new MouseEvent('click', { button: 0, bubbles: true, cancelable: true });
     link.dispatchEvent(click);
     expect(click.defaultPrevented).toBe(true);
-    expect(navigate).toHaveBeenCalledWith('/kalendar');
+    expect(navigate).toHaveBeenCalledWith('/calendar');
     expect(el.querySelector('dialog')!.hasAttribute('open')).toBe(false);
     await new Promise((resolve) => setTimeout(resolve)); // a native dialog fires "close" in a task
     expect(closed()).toBe(1);

@@ -5,6 +5,7 @@ import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { typedEarly } from '../../shared/typed-early';
 import { toolAddress } from '../tools/tool-address';
+import { ToolGate, toolsOpen } from '../tools/tool-gate';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
 import { MAX_LEVEL, RARITIES, Rarity, SKILLS, Skill, StepState, afford, aim, pairUp, parseLevels, plan, setLevel } from './model';
@@ -16,13 +17,13 @@ const DEFAULT_TARGET = [5, 5, 0, 0];
 const MAX_HEADS = 99_999;
 
 /**
- * /nastroje/hlavy – sculptures for the skills of a commander: what a target costs at best and at worst (autopilot,
+ * /tools/heads – sculptures for the skills of a commander: what a target costs at best and at worst (autopilot,
  * Gether 23. 12. 2026: new tools for players). The arithmetic is in model.ts; everything set is in the address
  * (?n=5100&t=5500&h=300&r=epic).
  */
 @Component({
   selector: 'app-heads-page',
-  imports: [RouterLink, Icon, PageHeader, ToolShare],
+  imports: [RouterLink, Icon, PageHeader, ToolShare, ToolGate],
   templateUrl: './heads-page.html',
   styleUrl: './heads-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,6 +39,7 @@ export class HeadsPage {
 
   protected readonly x = computed(() => HEAD_TEXTS[this.i18n.lang()]);
   protected readonly crumbs = toolPage('heads', this.x);
+  protected readonly open = toolsOpen();
   protected readonly rarities = RARITIES;
   protected readonly presets = ['5111', '5511', '5551', '5555'];
   protected readonly legend: readonly StepState[] = ['done', 'need', 'maybe', 'rest', 'locked'];

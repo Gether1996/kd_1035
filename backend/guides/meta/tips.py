@@ -682,7 +682,7 @@ GUIDES = [
     },
     {
         # Gether 2. 12. 2026: "nový návod na crystal tech, klikací so správnymi obrázkami a postupom, odporúčania pre low
-        # spenderov a odkaz na simulátor" – the tree with the order step by step is the tool /nastroje/crystal-tech (a button above the
+        # spenderov a odkaz na simulátor" – the tree with the order step by step is the tool /tools/crystal-tech (a button above the
         # text; frontend/src/app/pages/crystal-tech, data from the simulator), here what it does not show
         'slug': 'crystal-tech',
         'specialty': 'crystal',

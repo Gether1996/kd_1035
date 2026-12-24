@@ -153,7 +153,7 @@ class LoginFlowTests(TestCase):
         return '_auth_user_id' in self.client.session
 
     def test_login_redirects_to_discord(self):
-        response = self.client.get('/api/auth/discord/login/', {'next': '/cz/ucet'})
+        response = self.client.get('/api/auth/discord/login/', {'next': '/cz/account'})
         url = urlsplit(response['Location'])
         query = parse_qs(url.query)
         self.assertEqual(response.status_code, 302)
@@ -163,7 +163,7 @@ class LoginFlowTests(TestCase):
         self.assertEqual(query['redirect_uri'], [CALLBACK])
         self.assertGreaterEqual(len(query['state'][0]), 32)
         self.assertEqual(self.client.session['discord_oauth_state'], query['state'][0])
-        self.assertEqual(self.client.session['discord_oauth_next'], '/cz/ucet')
+        self.assertEqual(self.client.session['discord_oauth_next'], '/cz/account')
         self.assertIn('no-store', response['Cache-Control'])
         self.assertNotEqual(self.start(), query['state'][0])  # random every time
 
@@ -173,10 +173,10 @@ class LoginFlowTests(TestCase):
         self.assertEqual(self.client.get('/api/auth/discord/callback/').status_code, 404)
 
     def test_success_creates_player_and_logs_in(self):
-        state = self.start('/o-nas')
+        state = self.start('/about')
         response = self.callback(state=state, code='abc')
-        # the first sign-in asks for the in-game name, then goes on to /o-nas
-        self.assertRedirects(response, '/ucet?meno=1&next=%2Fo-nas', fetch_redirect_response=False)
+        # the first sign-in asks for the in-game name, then goes on to /about
+        self.assertRedirects(response, '/account?meno=1&next=%2Fabout', fetch_redirect_response=False)
         self.exchange.assert_called_once_with('abc', CALLBACK)
         self.fetch.assert_called_once_with('tok')
 
@@ -228,7 +228,7 @@ class LoginFlowTests(TestCase):
         self.client.logout()
         self.fetch.return_value = {**PROFILE, 'global_name': None, 'username': 'nelly2', 'avatar': None}
         response = self.callback(state=self.start(), code='def')
-        self.assertRedirects(response, '/ucet?meno=1', fetch_redirect_response=False)
+        self.assertRedirects(response, '/account?meno=1', fetch_redirect_response=False)
         self.assertEqual(User.objects.count(), 1)
         self.assertEqual(Player.objects.count(), 1)
         player = Player.objects.select_related('user').get()
@@ -242,20 +242,20 @@ class LoginFlowTests(TestCase):
         player = make_player()
         player.ingame_name = 'Nelly'
         player.save()
-        response = self.callback(state=self.start('/cz/kalendar'), code='abc')
-        self.assertRedirects(response, '/cz/kalendar', fetch_redirect_response=False)
+        response = self.callback(state=self.start('/cz/calendar'), code='abc')
+        self.assertRedirects(response, '/cz/calendar', fetch_redirect_response=False)
         # without one, the Czech account page for a Czech page
         player.ingame_name = ' '
         player.save()
         self.client.logout()
-        response = self.callback(state=self.start('/cz/kalendar'), code='abc')
-        self.assertRedirects(response, '/cz/ucet?meno=1&next=%2Fcz%2Fkalendar', fetch_redirect_response=False)
+        response = self.callback(state=self.start('/cz/calendar'), code='abc')
+        self.assertRedirects(response, '/cz/account?meno=1&next=%2Fcz%2Fcalendar', fetch_redirect_response=False)
 
     def test_user_renamed_in_the_admin_keeps_the_account(self):
         player = make_player()
         User.objects.filter(pk=player.user_id).update(username='Nelly (R4)')
         response = self.callback(state=self.start(), code='abc')
-        self.assertRedirects(response, '/ucet?meno=1', fetch_redirect_response=False)
+        self.assertRedirects(response, '/account?meno=1', fetch_redirect_response=False)
         self.assertEqual(list(User.objects.values_list('pk', 'username')), [(player.user_id, 'Nelly (R4)')])
         self.assertEqual(Player.objects.get().avatar, PROFILE['avatar'])
         self.assertEqual(self.client.session['_auth_user_id'], str(player.user_id))
@@ -263,12 +263,12 @@ class LoginFlowTests(TestCase):
     def test_missing_or_wrong_state_never_logs_in(self):
         # no login/ before → no state in the session
         response = self.callback(state='x', code='abc')
-        self.assertRedirects(response, '/ucet?login=error', fetch_redirect_response=False)
-        self.start('/cz/ucet')
+        self.assertRedirects(response, '/account?login=error', fetch_redirect_response=False)
+        self.start('/cz/account')
         response = self.callback(state='wrong', code='abc')
-        self.assertRedirects(response, '/cz/ucet?login=error', fetch_redirect_response=False)
+        self.assertRedirects(response, '/cz/account?login=error', fetch_redirect_response=False)
         state = self.start()
-        self.assertRedirects(self.callback(code='abc'), '/ucet?login=error', fetch_redirect_response=False)
+        self.assertRedirects(self.callback(code='abc'), '/account?login=error', fetch_redirect_response=False)
         # state is single use: the first failed attempt consumed it
         self.callback(state=state, code='abc')
         self.callback(state='žltý kôň', code='abc')  # non-ASCII must not crash compare_digest
@@ -281,33 +281,33 @@ class LoginFlowTests(TestCase):
         self.callback(state=state, code='abc')
         self.client.logout()
         response = self.callback(state=state, code='abc')
-        self.assertRedirects(response, '/ucet?login=error', fetch_redirect_response=False)
+        self.assertRedirects(response, '/account?login=error', fetch_redirect_response=False)
         self.assertFalse(self.logged_in())
 
     def test_access_denied_is_cancelled(self):
-        self.start('/o-nas?x=1&login=error')
+        self.start('/about?x=1&login=error')
         response = self.callback(error='access_denied', state='whatever')
-        # /o-nas says nothing about it: the account page does, and leads back
+        # /about says nothing about it: the account page does, and leads back
         self.assertRedirects(
-            response, '/ucet?next=%2Fo-nas%3Fx%3D1%26login%3Derror&login=cancelled', fetch_redirect_response=False
+            response, '/account?next=%2Fabout%3Fx%3D1%26login%3Derror&login=cancelled', fetch_redirect_response=False
         )
-        self.start('/cz/marche')
+        self.start('/cz/marches')
         response = self.callback(error='access_denied', state='whatever')
-        self.assertRedirects(response, '/cz/ucet?next=%2Fcz%2Fmarche&login=cancelled', fetch_redirect_response=False)
+        self.assertRedirects(response, '/cz/account?next=%2Fcz%2Fmarches&login=cancelled', fetch_redirect_response=False)
         # these pages explain it themselves
-        for page in ('/kvk?tab=prihlasky', '/cz/pripomienky?tab=kanal'):
+        for page in ('/kvk?tab=prihlasky', '/cz/reminders?tab=kanal'):
             self.start(page)
             response = self.callback(error='access_denied', state='whatever')
             self.assertRedirects(response, f'{page}&login=cancelled', fetch_redirect_response=False)
         self.exchange.assert_not_called()
         self.start()
-        self.assertRedirects(self.callback(error='invalid_scope'), '/ucet?login=error', fetch_redirect_response=False)
+        self.assertRedirects(self.callback(error='invalid_scope'), '/account?login=error', fetch_redirect_response=False)
 
     def test_discord_failure_redirects_with_error(self):
         self.fetch.side_effect = discord_oauth.OAuthError('Discord odpovedal 401')
         with self.assertLogs('accounts.views', 'WARNING') as logs:
             response = self.callback(state=self.start(), code='abc')
-        self.assertRedirects(response, '/ucet?login=error', fetch_redirect_response=False)
+        self.assertRedirects(response, '/account?login=error', fetch_redirect_response=False)
         self.assertNotIn('tok', ''.join(logs.output))
         self.assertFalse(User.objects.exists())
         self.assertFalse(self.logged_in())
@@ -319,19 +319,19 @@ class LoginFlowTests(TestCase):
             '/\\evil.example',
             '///evil.example',
             'javascript:alert(1)',
-            'o-nas',  # not a path
+            'about',  # not a path
         ]
         for evil in evil_urls:
             with self.subTest(evil):
                 self.start(evil)
-                self.assertEqual(self.client.session['discord_oauth_next'], '/ucet')
-        self.start('/navody/vybava?tab=1')
-        self.assertEqual(self.client.session['discord_oauth_next'], '/navody/vybava?tab=1')
+                self.assertEqual(self.client.session['discord_oauth_next'], '/account')
+        self.start('/guides/equipment?tab=1')
+        self.assertEqual(self.client.session['discord_oauth_next'], '/guides/equipment?tab=1')
 
     def test_inactive_user_is_not_logged_in(self):
         make_player(is_active=False)
         response = self.callback(state=self.start(), code='abc')
-        self.assertRedirects(response, '/ucet?login=error', fetch_redirect_response=False)
+        self.assertRedirects(response, '/account?login=error', fetch_redirect_response=False)
         self.assertFalse(self.logged_in())
 
     def test_callback_is_throttled_per_ip(self):
@@ -340,7 +340,7 @@ class LoginFlowTests(TestCase):
             self.client.logout()
         self.assertEqual(self.exchange.call_count, 20)
         response = self.callback(state=self.start(), code='abc')
-        self.assertRedirects(response, '/ucet?login=error', fetch_redirect_response=False)
+        self.assertRedirects(response, '/account?login=error', fetch_redirect_response=False)
         self.assertEqual(self.exchange.call_count, 20)
         self.assertFalse(self.logged_in())
 
@@ -416,7 +416,7 @@ class MeTests(TestCase):
         )
 
     def test_account_page_is_not_in_the_sitemap(self):
-        self.assertNotIn('ucet', self.client.get('/sitemap.xml').content.decode())
+        self.assertNotIn('account', self.client.get('/sitemap.xml').content.decode())
 
     @override_settings(**DISCORD)
     def test_admin_without_discord_is_not_a_site_account(self):
@@ -599,7 +599,7 @@ class IngameNameTests(TestCase):
 
 
 class OwnPowerTests(TestCase):
-    """The current power on /ucet is the power of the KvK evaluation (Gether 14. 10. 2026)."""
+    """The current power on /account is the power of the KvK evaluation (Gether 14. 10. 2026)."""
 
     def setUp(self):
         self.client = Client(enforce_csrf_checks=True)
@@ -618,7 +618,7 @@ class OwnPowerTests(TestCase):
         self.assertEqual(self.client.get('/api/auth/me/').json()['user']['power'], 101.5)
 
     def test_vip_kill_points_and_highest_acclaim_for_the_overview(self):
-        """Gether 10. 11. 2026: the VIP level and the game's numbers on /ucet, with the day they were written down"""
+        """Gether 10. 11. 2026: the VIP level and the game's numbers on /account, with the day they were written down"""
         res = self.patch({'vip': 18, 'kill_points': 8_800_000_000, 'highest_acclaim': 5_600_000})
         self.assertEqual(res.status_code, 200)
         user = res.json()['user']
@@ -916,7 +916,7 @@ class SuperuserGuardTests(TestCase):
 
 @override_settings(**DISCORD)
 class LanguageTests(TestCase):
-    """SK/CZ picked on /ucet: the website opens in it and the bot writes in it (Gether 17. 10. 2026)."""
+    """SK/CZ picked on /account: the website opens in it and the bot writes in it (Gether 17. 10. 2026)."""
 
     def setUp(self):
         cache.clear()
@@ -937,13 +937,13 @@ class LanguageTests(TestCase):
         with mock.patch.object(discord_oauth, 'exchange_code', return_value='tok'), mock.patch.object(
             discord_oauth, 'fetch_user', return_value=dict(PROFILE)
         ):
-            response = self.client.get('/api/auth/discord/login/', {'next': '/cz/kalendar'})
+            response = self.client.get('/api/auth/discord/login/', {'next': '/cz/calendar'})
             state = parse_qs(urlsplit(response['Location']).query)['state'][0]
             self.client.get('/api/auth/discord/callback/', {'state': state, 'code': 'abc'})
             self.assertEqual(Player.objects.get().lang, 'cs')
             # later sign-ins keep the player's own choice
             Player.objects.update(lang='sk')
-            response = self.client.get('/api/auth/discord/login/', {'next': '/cz/kalendar'})
+            response = self.client.get('/api/auth/discord/login/', {'next': '/cz/calendar'})
             state = parse_qs(urlsplit(response['Location']).query)['state'][0]
             self.client.get('/api/auth/discord/callback/', {'state': state, 'code': 'abc'})
         self.assertEqual(Player.objects.get().lang, 'sk')

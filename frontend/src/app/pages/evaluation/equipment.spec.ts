@@ -171,9 +171,9 @@ describe('Top 5 equip – the tab', () => {
       const card = [...el.querySelectorAll('.eq-item')].find((c) => c.querySelector('.eq-name')?.textContent === name)!;
       return Array.from(card.querySelectorAll<HTMLAnchorElement>('.eq-links a'), (a) => a.getAttribute('href'));
     };
-    expect(links('Signed')).toEqual([`/marche?hrac=${signed.id}`, `/kvk?tab=prihlasky&hrac=${signed.id}`]);
+    expect(links('Signed')).toEqual([`/marches?hrac=${signed.id}`, `/kvk?tab=prihlasky&hrac=${signed.id}`]);
     // a sign-up with other troops is a sign-up too
-    expect(links('Infantry')).toEqual([`/marche?hrac=${infantry.id}`, `/kvk?tab=prihlasky&hrac=${infantry.id}`]);
+    expect(links('Infantry')).toEqual([`/marches?hrac=${infantry.id}`, `/kvk?tab=prihlasky&hrac=${infantry.id}`]);
     expect(links('Best')).toHaveLength(1);
   });
 });

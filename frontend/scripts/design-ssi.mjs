@@ -1,6 +1,6 @@
 // Lets nginx write the website's design into every page: <html data-design="dusk"> of the built HTML becomes an SSI
 // include of /_design (nginx/default.conf.template), which serves the file Django writes when the superadmin publishes a
-// design on /dizajn. The page has the right look with its first byte, without a request to Django and also when it is down.
+// design on /design. The page has the right look with its first byte, without a request to Django and also when it is down.
 // `ng build` inlines the critical CSS of the pages as they were prerendered – in the kingdom's default design; the rest of
 // the stylesheet loads later. Every design but dusk has a stylesheet of its own on top (design-<id>.css, angular.json): it
 // would flash, so there both stylesheets block the first paint.

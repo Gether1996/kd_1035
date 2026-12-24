@@ -14,7 +14,7 @@ const isDesign = (value: unknown): value is DesignId => DESIGNS.includes(value a
 /**
  * The design of the website: <html data-design="…">. nginx writes the published one into every page (SSI,
  * backend kingdom/design_file.py), so nothing flashes and no request is needed; `ng serve` has no nginx and asks the
- * API. The superadmin tries another one only in their own browser (localStorage) and publishes it on /dizajn.
+ * API. The superadmin tries another one only in their own browser (localStorage) and publishes it on /design.
  * Every design but the original has a stylesheet of its own (design-<id>.css); it is loaded before the design is shown.
  */
 @Injectable({ providedIn: 'root' })
@@ -76,7 +76,7 @@ export class Design {
     return isDesign(value) ? value : DESIGNS[0];
   }
 
-  /** the stylesheets of all designs – /dizajn shows each card in its own colours and lettering */
+  /** the stylesheets of all designs – /design shows each card in its own colours and lettering */
   loadAll(): void {
     for (const design of DESIGNS.slice(1)) {
       const href = `design-${design}.css`;

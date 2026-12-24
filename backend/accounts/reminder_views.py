@@ -40,7 +40,7 @@ class IsPlayer(BasePermission):
 
 
 class WriteThrottle(UserRateThrottle):
-    """Changes per player (every chip on /pripomienky saves at once). The cache is per process, so it is a soft
+    """Changes per player (every chip on /reminders saves at once). The cache is per process, so it is a soft
     limit."""
 
     scope = 'reminders'
@@ -98,7 +98,7 @@ def iso(moment):
 
 def running_until(event: KingdomEvent, now):
     """End of the irregular event's run going on right now (Alliance Mobilization mid-week), else None – without it
-    /pripomienky would say "termín oznámime" while the calendar says "Prebieha"."""
+    /reminders would say "termín oznámime" while the calendar says "Prebieha"."""
     if not event.irregular or not event.duration_minutes:
         return None
     begin = next(overlapping(event, now, now + timedelta(microseconds=1)), None)

@@ -2,6 +2,9 @@
 
 <app-page-header [compact]="true" [crumbs]="crumbs()" [title]="t.title" [intro]="t.intro" />
 
+@if (!open()) {
+  <div class="container content"><app-tool-gate /></div>
+} @else {
 <div class="container content">
   <div class="columns">
     <section class="panel" aria-labelledby="mat-bag">
@@ -217,3 +220,4 @@
     </section>
   </div>
 </div>
+}

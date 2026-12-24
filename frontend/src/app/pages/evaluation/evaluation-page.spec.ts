@@ -37,7 +37,7 @@ function setup(user: object, platform = 'browser') {
           failed: signal(false),
           enabled: signal(true),
           user: signal(user),
-          accountLink: () => ({ path: '/ucet', query: { next: '/vyhodnocovanie' } }),
+          accountLink: () => ({ path: '/account', query: { next: '/evaluation' } }),
           loginUrl: () => '/api/auth/discord/login/',
           reload: () => {},
         },
@@ -395,7 +395,7 @@ describe('EvaluationPage', () => {
     const visitor = TestBed.createComponent(EvaluationPage);
     visitor.detectChanges();
     const link = (visitor.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('.state a');
-    expect(link?.getAttribute('href')).toBe('/ucet?next=%2Fvyhodnocovanie');
+    expect(link?.getAttribute('href')).toBe('/account?next=%2Fevaluation');
     TestBed.resetTestingModule();
     setup({ name: 'Nova', approved: false });
     const waiting = TestBed.createComponent(EvaluationPage);
@@ -778,7 +778,7 @@ describe('EvaluationPage', () => {
     expect(confirm).not.toHaveBeenCalled();
   });
 
-  describe('?hrac= – the player of a link from /marche', () => {
+  describe('?hrac= – the player of a link from /marches', () => {
     const player = { name: 'x', ingame_name: '', avatar_url: '', approved: true, marches: [], power: null, t4: false };
     const players = [
       { ...player, id: 1, name: 'nelly' },
@@ -822,9 +822,9 @@ describe('EvaluationPage', () => {
       // the detail spans the whole table
       const columns = el.querySelectorAll('.ev-scroll--results thead th').length;
       expect(el.querySelector<HTMLTableCellElement>('#ev-detail-2 > td')!.colSpan).toBe(columns);
-      // the detail links to the player's marches – what the visitor sees there, /marche decides
-      const link = el.querySelector<HTMLAnchorElement>('#ev-detail-2 a[href^="/marche"]')!;
-      expect(link.getAttribute('href')).toBe('/marche?hrac=2');
+      // the detail links to the player's marches – what the visitor sees there, /marches decides
+      const link = el.querySelector<HTMLAnchorElement>('#ev-detail-2 a[href^="/marches"]')!;
+      expect(link.getAttribute('href')).toBe('/marches?hrac=2');
       expect(link.textContent).toContain('Marche hráča');
       // closed by hand: stays closed, no second scroll
       el.querySelector<HTMLButtonElement>('#ev-player-2 .ev-icon-btn')!.click();

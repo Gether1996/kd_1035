@@ -1,4 +1,4 @@
-"""Every equipment item and armament inscription a player can pick for a march on /marche (Gether 12. 10. 2026: "mať
+"""Every equipment item and armament inscription a player can pick for a march on /marches (Gether 12. 10. 2026: "mať
 v databáze všetky equipy, všetky typy formácií a ich inscriptions a človek si naklikne všetko").
 
 The data is game data in code, like guides/meta: armory.json, written by `manage.py fetch_armory` – items, their stats

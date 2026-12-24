@@ -39,8 +39,8 @@ STATE_KEY = 'discord_oauth_state'
 NEXT_KEY = 'discord_oauth_next'
 # a player without Discord links the account to Discord: the player's pk while the browser is on discord.com
 LINK_KEY = 'discord_oauth_link'
-# the account page in the default language; the app in another language passes its own (/cz/ucet) itself
-DEFAULT_NEXT = '/ucet'
+# the account page in the default language; the app in another language passes its own (/cz/account) itself
+DEFAULT_NEXT = '/account'
 AVATAR_HASH = re.compile(r'[0-9A-Za-z_]{1,64}')
 
 
@@ -61,7 +61,7 @@ def redirect_uri(request) -> str:
 
 
 def safe_next(value: str | None) -> str:
-    """A path on this site only – 'https://evil.example', '//evil.example' and the like fall back to /ucet."""
+    """A path on this site only – 'https://evil.example', '//evil.example' and the like fall back to /account."""
     if (
         value
         and len(value) <= 512
@@ -87,12 +87,12 @@ def lang_of(next_url: str) -> str:
 
 
 def account_page(next_url: str) -> str:
-    """/ucet or /cz/ucet – the account page in the language of next"""
+    """/account or /cz/account – the account page in the language of next"""
     return site.prefix(lang_of(next_url)) + DEFAULT_NEXT
 
 
 # pages that explain ?login=error|cancelled themselves and offer the sign-in again
-EXPLAIN = (DEFAULT_NEXT.strip('/'), 'kvk', 'pripomienky')
+EXPLAIN = (DEFAULT_NEXT.strip('/'), 'kvk', 'reminders')
 
 
 def failed_page(next_url: str) -> str:
@@ -117,7 +117,7 @@ def ask_for_name(next_url: str) -> str:
 @transaction.atomic
 def save_player(profile: dict, lang: str | None = None) -> User:
     """Creates or refreshes the user + player behind a Discord profile (see discord_oauth.fetch_user). A new player
-    gets the language of the website they signed in on; later only the player changes it (/ucet)."""
+    gets the language of the website they signed in on; later only the player changes it (/account)."""
     discord_id = profile['id']
     username = str(profile['username'])[:40]
     global_name = str(profile.get('global_name') or '')[:64]
@@ -154,7 +154,7 @@ def save_player(profile: dict, lang: str | None = None) -> User:
 @never_cache
 @require_GET
 def discord_login(request):
-    """/api/auth/discord/login/?next=/cz/ucet → discord.com, which sends the player back to the callback."""
+    """/api/auth/discord/login/?next=/cz/account → discord.com, which sends the player back to the callback."""
     if not discord_oauth.login_enabled():
         raise Http404
     # linking from a page opened before the session ended: signing in with Discord now would make a second account and
@@ -308,7 +308,7 @@ def signed_in(request) -> dict | None:
     evaluation = getattr(player, 'evaluation', None)
     data = {
         'discord_id': player.discord_id,
-        # without Discord (local_auth.py): no bot DMs, the password on /ucet
+        # without Discord (local_auth.py): no bot DMs, the password on /account
         'local': player.local,
         'name': player.name,
         'avatar_url': player.avatar_url,
@@ -316,7 +316,7 @@ def signed_in(request) -> dict | None:
         # SK/CZ: the website opens in it, the bot writes in it (Gether 17. 10. 2026)
         'lang': player.lang,
         'power': float(evaluation.power) if evaluation and evaluation.power is not None else None,
-        # the account overview (Gether 10. 11. 2026): written down on /ucet, the player's own only
+        # the account overview (Gether 10. 11. 2026): written down on /account, the player's own only
         'vip': player.vip,
         'kill_points': player.kill_points,
         'highest_acclaim': player.highest_acclaim,
@@ -330,14 +330,14 @@ def signed_in(request) -> dict | None:
         'is_staff': request.user.is_staff,
         # manages events (admin, irregular dates in the calendar)
         'is_superuser': request.user.is_superuser,
-        # /vyhodnocovanie – the superadmin gives it like R4 (Gether 13. 10. 2026): the estimate with the variables, or
+        # /evaluation – the superadmin gives it like R4 (Gether 13. 10. 2026): the estimate with the variables, or
         # (14. 10. 2026) only the published required acclaim; a player whose approval was taken back has neither
         'evaluation_settings': (player.evaluation_settings and player.approved) or request.user.is_superuser,
         # the published required acclaim: every approved player (Gether 23. 10. 2026)
         'evaluation_overview': player.may_post,
-        # R4 (private_images.can_review): every sign-up and march, and "Top 5 equip" of /vyhodnocovanie (Gether 19. 10. 2026)
+        # R4 (private_images.can_review): every sign-up and march, and "Top 5 equip" of /evaluation (Gether 19. 10. 2026)
         'reviewer': (player.kvk_reviewer and player.approved) or request.user.is_superuser,
-        # /priestupky – yellow cards (Gether 18. 11. 2026), the superadmin gives it like R4
+        # /violations – yellow cards (Gether 18. 11. 2026), the superadmin gives it like R4
         'violations': (player.violations_manager and player.approved) or request.user.is_superuser,
         # KvK sign-ups without the survey of the form (from before it, 20. 10. 2026) – one survey counts for both: the
         # red "!" of the header, while the player may still change it

@@ -1,4 +1,4 @@
-"""/api/design/ – the look of the website: GET for everyone, PUT {"design": "fjord"} for the superadmin (/dizajn)."""
+"""/api/design/ – the look of the website: GET for everyone, PUT {"design": "fjord"} for the superadmin (/design)."""
 
 from django.db import transaction
 from django.views.decorators.cache import never_cache

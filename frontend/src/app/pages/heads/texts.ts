@@ -1,4 +1,4 @@
-/** The texts of /nastroje/hlavy – with the page, not in sk.ts/cs.ts/en.ts (the initial bundle). */
+/** The texts of /tools/heads – with the page, not in sk.ts/cs.ts/en.ts (the initial bundle). */
 const sk = {
   title: 'Hlavy na skilly',
   intro: 'Koľko sôch potrebuješ, aby si commanderovi dostal skilly tam, kam chceš.',

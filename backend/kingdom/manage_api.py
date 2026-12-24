@@ -1,4 +1,4 @@
-"""Event management for superusers straight in the calendar (/kalendar): the same rules as the admin.
+"""Event management for superusers straight in the calendar (/calendar): the same rules as the admin.
 
 /api/events/manage/ (GET list + everything the editor needs, POST create), /api/events/manage/<id>/ (GET, PATCH,
 DELETE), /api/events/manage/<id>/date/ (PUT/DELETE the next date of an irregular event) and

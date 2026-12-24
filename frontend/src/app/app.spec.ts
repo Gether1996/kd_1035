@@ -34,22 +34,22 @@ describe('App preferred-language redirect', () => {
 
   it('keeps the query of a shared link when switching to the remembered language', async () => {
     localStorage.setItem('kd1035.lang', 'cs');
-    expect(await open('/navody?commander=attila')).toHaveBeenCalledWith('/cz/navody?commander=attila', {
+    expect(await open('/guides?commander=attila')).toHaveBeenCalledWith('/cz/guides?commander=attila', {
       replaceUrl: true,
     });
   });
 
   it('keeps the query and the section', async () => {
     localStorage.setItem('kd1035.lang', 'sk');
-    expect(await open('/cz/kalendar?event=12&on=2026-10-14#top')).toHaveBeenCalledWith(
-      '/kalendar?event=12&on=2026-10-14#top',
+    expect(await open('/cz/calendar?event=12&on=2026-10-14#top')).toHaveBeenCalledWith(
+      '/calendar?event=12&on=2026-10-14#top',
       { replaceUrl: true },
     );
   });
 
   it('stays when the page is already in the remembered language', async () => {
     localStorage.setItem('kd1035.lang', 'cs');
-    expect(await open('/cz/kalendar?event=12')).not.toHaveBeenCalled();
+    expect(await open('/cz/calendar?event=12')).not.toHaveBeenCalled();
   });
 
   it('follows the first of the browser languages this website has', async () => {
@@ -57,7 +57,7 @@ describe('App preferred-language redirect', () => {
     try {
       // a Slovak browser lists Czech too
       languages.mockReturnValue(['sk-SK', 'sk', 'cs', 'en-US', 'en']);
-      expect(await open('/navody')).not.toHaveBeenCalled();
+      expect(await open('/guides')).not.toHaveBeenCalled();
       const { I18n } = await import('./core/i18n/i18n');
       const preferred = () => TestBed.inject(I18n).preferred();
       languages.mockReturnValue(['cs-CZ', 'cs', 'sk']);
@@ -81,7 +81,7 @@ describe('App preferred-language redirect', () => {
       app.detectChanges();
       const status = (app.nativeElement as HTMLElement).querySelector('p.sr-only[role=status]')!;
       expect(status.textContent).toBe('');
-      const opened = router.navigateByUrl('/kalendar');
+      const opened = router.navigateByUrl('/calendar');
       await vi.advanceTimersByTimeAsync(0);
       await opened;
       await vi.advanceTimersByTimeAsync(700);

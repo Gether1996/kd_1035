@@ -129,17 +129,16 @@ export class Header {
   protected readonly items = computed<NavItem[]>(() => {
     const t = this.i18n.t().nav;
     const home = this.i18n.path('home');
+    const approved = !!this.auth.user()?.approved || !!this.auth.user()?.is_superuser;
     return [
       { label: t.about, link: this.i18n.path('about') },
       { label: t.calendar, link: this.i18n.path('calendar') },
       { label: t.alliance, link: home, fragment: 'alliance' },
       { label: t.guides, link: this.i18n.path('guideHub'), exact: false },
-      { label: t.tools, link: this.i18n.path('tools'), exact: false },
+      // the tools and the Hall of Fame – for approved players only (Gether 24. 12. and 28. 10. 2026)
+      ...(approved ? [{ label: t.tools, link: this.i18n.path('tools'), exact: false }] : []),
       { label: t.community, link: home, fragment: 'community' },
-      // the Hall of Fame in the main menu – for approved players only (Gether 28. 10. 2026)
-      ...(this.auth.user()?.approved || this.auth.user()?.is_superuser
-        ? [{ label: t.hall, link: this.i18n.path('hall') }]
-        : []),
+      ...(approved ? [{ label: t.hall, link: this.i18n.path('hall') }] : []),
     ];
   });
 

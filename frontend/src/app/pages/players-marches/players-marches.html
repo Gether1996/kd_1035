@@ -17,7 +17,7 @@
       @if (auth.discordLogin()) {
         <a class="btn btn--gold" [href]="auth.loginUrl()"><svg appIcon="discord"></svg> {{ t().account.login }}</a>
       }
-      <!-- the in-game name and a password on /ucet, then back here -->
+      <!-- the in-game name and a password on /account, then back here -->
       @let other = auth.accountLink();
       <a class="login__other" [routerLink]="other.path" [queryParams]="other.query">{{ t().account.local.other }}</a>
     </section>
@@ -93,7 +93,7 @@
       }
     </div>
 
-    <!-- ?hrac= from /vyhodnocovanie: one player; one the visitor does not see gets no name, only the plain sentence -->
+    <!-- ?hrac= from /evaluation: one player; one the visitor does not see gets no name, only the plain sentence -->
     @if (focus() && !focused()) {
       <div class="state focus__missing">
         <p>{{ p.player.missing }}</p>

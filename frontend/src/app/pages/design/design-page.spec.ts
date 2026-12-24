@@ -9,7 +9,7 @@ import { DesignBar } from '../../shared/design-bar';
 import { DesignPage } from './design-page';
 import { DESIGN_TEXTS } from './texts';
 
-describe('Website design (/dizajn) and the bar while trying one', () => {
+describe('Website design (/design) and the bar while trying one', () => {
   const html = document.documentElement;
   // jsdom loads no stylesheets: say that the design's own one is here
   const stylesheetsLoaded = () =>

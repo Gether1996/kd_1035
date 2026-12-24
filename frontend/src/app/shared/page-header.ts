@@ -35,6 +35,6 @@ export class PageHeader {
   readonly crumbs = input.required<Crumb[]>();
   readonly eyebrow = input('');
   readonly intro = input('');
-  /** a page of tools: only the crumbs and a small title, the content starts high up (/marche) */
+  /** a page of tools: only the crumbs and a small title, the content starts high up (/marches) */
   readonly compact = input(false);
 }

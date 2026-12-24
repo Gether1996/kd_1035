@@ -1,4 +1,4 @@
-"""The maps behind "Prehľad účtu" on /marche in the switchable designs (docs/dizajny.md; the original's is war_map.py):
+"""The maps behind "Prehľad účtu" on /marches in the switchable designs (docs/dizajny.md; the original's is war_map.py):
 
   fjord  a sea chart: islands with depth lines, bearings from a compass rose, longships on a dotted course
   oasis  a caravan map: dunes, an oasis road between domed towns, an eight-pointed star

@@ -410,13 +410,13 @@ describe('KvkForm', () => {
     // another tab of /kvk does not ask, another page does
     expect(leave('/kvk', '/kvk?tab=prihlasky')).toBe(true);
     expect(confirm).not.toHaveBeenCalled();
-    expect(leave('/kvk', '/kalendar')).toBe(false);
+    expect(leave('/kvk', '/calendar')).toBe(false);
     expect(confirm).toHaveBeenCalledWith('Prihláška nie je uložená. Odísť bez uloženia?');
     // the same answers as saved: clean again
     online().click();
     await flushAll(fixture);
     expect(form.dirty()).toBe(false);
-    expect(leave('/kvk', '/kalendar')).toBe(true);
+    expect(leave('/kvk', '/calendar')).toBe(true);
     confirm.mockRestore();
     flushMarches(http);
     http.verify();
@@ -732,11 +732,11 @@ describe('KvkForm', () => {
       expect(form['ingameName']()).toBe('Nelly');
     });
 
-    it('a player without Discord changes the in-game name on /ucet only', async () => {
+    it('a player without Discord changes the in-game name on /account only', async () => {
       const user = { discord_id: null, local: true, name: 'Nelly', avatar_url: '', ingame_name: 'Nelly', approved: true, terms_accepted: true, is_staff: false, is_superuser: false };
       const local = await open(STATE, user);
       expect(local.el.querySelector<HTMLInputElement>('#kvk-name')!.readOnly).toBe(true);
-      expect(local.el.querySelector('#kvk-name-hint a')?.getAttribute('href')).toBe('/ucet');
+      expect(local.el.querySelector('#kvk-name-hint a')?.getAttribute('href')).toBe('/account');
       TestBed.resetTestingModule();
       const discord = await open(STATE, { ...user, discord_id: '1', local: false });
       expect(discord.el.querySelector<HTMLInputElement>('#kvk-name')!.readOnly).toBe(false);
@@ -796,7 +796,7 @@ describe('KvkSignups', () => {
     expect(rows.map((r) => r.querySelector('.unsigned__name')?.textContent)).toEqual(['Eve', 'Ľubo']);
     expect(rows[0].querySelectorAll('a')[1].getAttribute('href')).toBe('https://discord.com/users/77');
     expect(rows[1].querySelectorAll('a').length).toBe(1);
-    // closed at first like the players on /marche: the role and the portraits of the commanders only
+    // closed at first like the players on /marches: the role and the portraits of the commanders only
     expect(el.querySelector('.signup__body')).toBeNull();
     expect(el.querySelector('.signup__preview .signup__mini')?.getAttribute('alt')).toBe('Attila');
     const expand = () => el.querySelector<HTMLButtonElement>('.list__expand')!;
@@ -1107,12 +1107,12 @@ describe('KvkSignups', () => {
     expect(card.classList).toContain('is-open');
     expect(el.querySelector('#kvk-player-1')?.classList).not.toContain('is-open');
     const links = () => Array.from(card.querySelectorAll<HTMLAnchorElement>('.signup__links a'), (a) => [a.getAttribute('href'), a.textContent?.trim()]);
-    expect(links()).toEqual([['/marche?hrac=2', 'Marche hráča: Bob']]);
+    expect(links()).toEqual([['/marches?hrac=2', 'Marche hráča: Bob']]);
     fixture.componentRef.setInput('canEvaluate', true);
     await flushAll(fixture);
     expect(links()).toEqual([
-      ['/marche?hrac=2', 'Marche hráča: Bob'],
-      ['/vyhodnocovanie?tab=vybava&hrac=2', 'Top 5 equip: Bob'],
+      ['/marches?hrac=2', 'Marche hráča: Bob'],
+      ['/evaluation?tab=vybava&hrac=2', 'Top 5 equip: Bob'],
     ]);
     // closed by hand, the card stays closed when the list is asked again
     card.querySelector<HTMLButtonElement>('.signup__toggle')!.click();

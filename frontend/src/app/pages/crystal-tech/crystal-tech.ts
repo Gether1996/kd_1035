@@ -36,7 +36,7 @@ export class CrystalTechChoice {
 }
 
 /**
- * The Crystal Tech tree of /nastroje/crystal-tech (until 24. 12. 2026 above the guide; Gether 2. 12. 2026: "klikací so správnymi obrázkami a postupom"): the whole tree of the KvK with
+ * The Crystal Tech tree of /tools/crystal-tech (until 24. 12. 2026 above the guide; Gether 2. 12. 2026: "klikací so správnymi obrázkami a postupom"): the whole tree of the KvK with
  * the game's icons and lines, and the order of the guide step by step for the chosen main troops – a step shows the
  * levels reached and what it raised, its crystals and the total; a tech opens its detail (bonus, cost, requirements).
  * The arithmetic is the simulator's (plan.ts, model.ts), its data tree.ts (tools/crystal-tech/build.mjs).

@@ -1,5 +1,5 @@
 // Splits the built app shell (index.csr.html) for the guide pages, which are rendered in the browser.
-// nginx proxies /[cz/]navody/<category>/<slug> to Django (guides.views.guide_page); Django answers with the guide's
+// nginx proxies /[cz/]guides/<category>/<slug> to Django (guides.views.guide_page); Django answers with the guide's
 // title, description, canonical, hreflang, Open Graph and JSON-LD (or a 404 with noindex) between two SSI includes:
 //   guide-shell/<lang>.head.html – the shell up to </head>, without its <title>, <html lang> set to the language
 //   guide-shell/<lang>.tail.html – </head> and the rest

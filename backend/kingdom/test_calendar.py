@@ -183,5 +183,5 @@ class EventCalendarTests(TestCase):
 class CalendarSitemapTests(TestCase):
     def test_sitemap_lists_the_calendar_in_both_languages(self):
         xml = self.client.get('/sitemap.xml').content.decode()
-        self.assertIn('<loc>https://kd1035.test/kalendar</loc>', xml)
-        self.assertIn('<loc>https://kd1035.test/cz/kalendar</loc>', xml)
+        self.assertIn('<loc>https://kd1035.test/calendar</loc>', xml)
+        self.assertIn('<loc>https://kd1035.test/cz/calendar</loc>', xml)

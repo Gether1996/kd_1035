@@ -53,31 +53,31 @@ describe('SiteUpdate', () => {
     const { update } = setup('main-OLD123.js', 'main-NEW456.js');
     const router = TestBed.inject(Router);
     router.resetConfig([{ path: '**', children: [] }]);
-    await router.navigateByUrl('/navody');
+    await router.navigateByUrl('/guides');
     await update.check(true);
     const go = vi.spyOn(update as unknown as { go(url: string): void }, 'go').mockImplementation(() => {});
-    await router.navigateByUrl('/navody?q=sun');
+    await router.navigateByUrl('/guides?q=sun');
     expect(go).not.toHaveBeenCalled();
     // the other language of the page takes over what is typed there, a full load would lose it
-    await router.navigateByUrl('/cz/navody');
+    await router.navigateByUrl('/cz/guides');
     expect(go).not.toHaveBeenCalled();
-    await router.navigateByUrl('/kalendar');
-    expect(go).toHaveBeenCalledWith('/kalendar');
+    await router.navigateByUrl('/calendar');
+    expect(go).toHaveBeenCalledWith('/calendar');
   });
 
   it('a page the visitor stays on (unsaved work) is not left for the new build', async () => {
     const { update } = setup('main-OLD123.js', 'main-NEW456.js');
     const router = TestBed.inject(Router);
     let leave = false;
-    router.resetConfig([{ path: 'marche', children: [], canDeactivate: [() => leave] }, { path: '**', children: [] }]);
-    await RouterTestingHarness.create('/marche');
+    router.resetConfig([{ path: 'marches', children: [], canDeactivate: [() => leave] }, { path: '**', children: [] }]);
+    await RouterTestingHarness.create('/marches');
     await update.check(true);
     const go = vi.spyOn(update as unknown as { go(url: string): void }, 'go').mockImplementation(() => {});
-    await router.navigateByUrl('/kalendar');
+    await router.navigateByUrl('/calendar');
     expect(go).not.toHaveBeenCalled();
     leave = true;
-    await router.navigateByUrl('/kalendar');
-    expect(go).toHaveBeenCalledWith('/kalendar');
+    await router.navigateByUrl('/calendar');
+    expect(go).toHaveBeenCalledWith('/calendar');
   });
 
   it('the button of the bar asks once when something is not saved', async () => {
@@ -104,18 +104,18 @@ describe('SiteUpdate', () => {
     const { update } = setup('main-OLD123.js', 'main-NEW456.js');
     const router = TestBed.inject(Router);
     const gone = () => Promise.reject(new TypeError('Failed to fetch dynamically imported module: /chunk-OLD.js'));
-    router.resetConfig([{ path: 'cz/ucet', loadComponent: gone }, { path: '**', children: [] }]);
-    await router.navigateByUrl('/ucet');
+    router.resetConfig([{ path: 'cz/account', loadComponent: gone }, { path: '**', children: [] }]);
+    await router.navigateByUrl('/account');
     const go = vi.spyOn(update as unknown as { go(url: string): void }, 'go').mockImplementation(() => {});
     const sure = vi.spyOn(window, 'confirm').mockReturnValue(false);
     const end = askBeforeUnload();
     try {
-      await router.navigateByUrl('/cz/ucet').catch(() => {});
+      await router.navigateByUrl('/cz/account').catch(() => {});
       await vi.waitFor(() => expect(sure).toHaveBeenCalledTimes(1));
       expect(go).not.toHaveBeenCalled();
       sure.mockReturnValue(true);
-      await router.navigateByUrl('/cz/ucet').catch(() => {});
-      await vi.waitFor(() => expect(go).toHaveBeenCalledWith('/cz/ucet'));
+      await router.navigateByUrl('/cz/account').catch(() => {});
+      await vi.waitFor(() => expect(go).toHaveBeenCalledWith('/cz/account'));
     } finally {
       end();
       sessionStorage.clear();

@@ -6,6 +6,7 @@ import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { typedEarly } from '../../shared/typed-early';
 import { toolAddress } from '../tools/tool-address';
+import { ToolGate, toolsOpen } from '../tools/tool-gate';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
 import { FORTS, POTIONS, clean, forts, number } from './model';
@@ -21,13 +22,13 @@ const DECIMAL: readonly Field[] = ['days', 'bonus'];
 const DEFAULT_FORT = String(FORTS.home);
 
 /**
- * /nastroje/akcne-body – how many barbarian forts the action points cover (autopilot, Gether 23. 12. 2026: tools for
+ * /tools/action-points – how many barbarian forts the action points cover (autopilot, Gether 23. 12. 2026: tools for
  * players). Address: ?n=1000 (on the bar) &p=2.3.1.1 (potions, the smallest first) &d=5 (days) &b=10 (refill bonus)
  * &f=300 (AP per fort, 150 when missing) &t=40 (target).
  */
 @Component({
   selector: 'app-ap-page',
-  imports: [NgTemplateOutlet, RouterLink, Icon, PageHeader, ToolShare],
+  imports: [NgTemplateOutlet, RouterLink, Icon, PageHeader, ToolShare, ToolGate],
   templateUrl: './ap-page.html',
   styleUrl: './ap-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,6 +44,7 @@ export class ApPage {
   protected readonly i18n = inject(I18n);
   protected readonly x = computed(() => AP_TEXTS[this.i18n.lang()]);
   protected readonly crumbs = toolPage('ap', this.x);
+  protected readonly open = toolsOpen();
   protected readonly places = PLACES;
   protected readonly prices = FORTS;
   protected readonly ceil = Math.ceil;

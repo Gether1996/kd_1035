@@ -58,8 +58,8 @@ interface Column {
 }
 
 /**
- * "Prehľad účtu" on /marche (?tab=ucet, Gether 10. 11. 2026 – Smrťák's idea: "aby ti tie stránky urobili taký report"):
- * the player's account at a glance – the name, VIP, power, kill points and the highest acclaim written down on /ucet,
+ * "Prehľad účtu" on /marches (?tab=ucet, Gether 10. 11. 2026 – Smrťák's idea: "aby ti tie stránky urobili taký report"):
+ * the player's account at a glance – the name, VIP, power, kill points and the highest acclaim written down on /account,
  * then every march as a column side by side: the commanders, the equipment like the game's screen, the inscriptions
  * (gold first), the formation and the armament bonuses (All DMG only when not 0). As many columns as fit – up to seven
  * on a wide screen, one or two on a phone –, the rows about equally long (seven are 4 + 3, not 6 + 1); the parts line up

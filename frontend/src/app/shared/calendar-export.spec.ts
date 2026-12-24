@@ -5,7 +5,7 @@ describe('calendar export', () => {
     name: 'Ark of Osiris',
     start: '2026-10-14T00:00:00Z',
     end: '2026-10-19T00:00:00Z',
-    details: 'https://kd1035.eu/kalendar?event=7&on=2026-10-14',
+    details: 'https://kd1035.eu/calendar?event=7&on=2026-10-14',
   };
 
   it('writes UTC stamps without separators', () => {

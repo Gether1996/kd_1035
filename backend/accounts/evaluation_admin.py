@@ -1,4 +1,4 @@
-"""The variables of /vyhodnocovanie in the Django admin (Gether 13. 10. 2026: "do django admina pridať tie vyhodnocovacie
+"""The variables of /evaluation in the Django admin (Gether 13. 10. 2026: "do django admina pridať tie vyhodnocovacie
 nastavenia"): the JSON as the page saves it, readable. The page's Premenné tab stays the comfortable editor; the
 commander pairs are a table of their own (guides.CommanderPair, admin Návody → Páry commanderov)."""
 
@@ -30,7 +30,7 @@ class EvaluationSettingsForm(forms.ModelForm):
         required=False,
         widget=forms.Textarea(attrs={'rows': 40, 'cols': 80, 'style': 'font-family: monospace'}),
         help_text=(
-            'Ako ich ukladá stránka /vyhodnocovanie (záložka Premenné – tam sa upravujú pohodlnejšie). Čo chýba, doplní '
+            'Ako ich ukladá stránka /evaluation (záložka Premenné – tam sa upravujú pohodlnejšie). Čo chýba, doplní '
             'stránka predvolenou hodnotou; {} = všetko predvolené. Páry commanderov sú v Návody → Páry commanderov.'
         ),
     )

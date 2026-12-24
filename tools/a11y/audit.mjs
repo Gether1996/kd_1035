@@ -1,6 +1,6 @@
 // Accessibility audit (axe-core, WCAG 2.1 A + AA) of the running site at several viewport sizes.
 // Run it through tools/a11y/audit.sh (dev server must be up), which passes these variables to the container:
-//   PAGES=/,/kalendar           paths, comma separated (default: every public page, plus /ucet, /pripomienky and /hraci when signed in)
+//   PAGES=/,/calendar           paths, comma separated (default: every public page, plus /account, /reminders and /players when signed in)
 //   SIZES=360x780,1280x800      viewports (default 360x780 and 1280x800)
 //   STATES=0                    skip the interactive states (event dialog, commander finder, mobile menu, search)
 //   DESIGN=jade                 another design of the website (docs/dizajny.md)
@@ -21,23 +21,23 @@ const SESSION = process.env.SESSION;
 const PUBLIC = [
   '/',
   '/cz',
-  '/o-nas',
-  '/navody',
-  '/navody/commanderi',
-  '/navody/commanderi/pary-pre-jazdu',
-  '/navody/tipy',
-  '/nastroje',
-  '/nastroje/crystal-tech',
-  '/nastroje/par',
-  '/nastroje/co-mozem-postavit',
-  '/nastroje/migracia',
-  '/kalendar',
-  '/cz/kalendar',
-  '/podmienky',
-  '/ochrana-udajov',
+  '/about',
+  '/guides',
+  '/guides/commanders',
+  '/guides/commanders/pary-pre-jazdu',
+  '/guides/tips',
+  '/tools',
+  '/tools/crystal-tech',
+  '/tools/pair-finder',
+  '/tools/what-can-i-build',
+  '/tools/migration',
+  '/calendar',
+  '/cz/calendar',
+  '/terms',
+  '/privacy',
   '/xyz',
 ];
-const PAGES = process.env.PAGES ? process.env.PAGES.split(',') : [...PUBLIC, ...(SESSION ? ['/ucet', '/pripomienky', '/hraci'] : [])];
+const PAGES = process.env.PAGES ? process.env.PAGES.split(',') : [...PUBLIC, ...(SESSION ? ['/account', '/reminders', '/players'] : [])];
 const SIZES = (process.env.SIZES ?? '360x780,1280x800').split(',').map((s) => s.split('x').map(Number));
 const STATES = process.env.STATES !== '0';
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -47,7 +47,7 @@ const BLOCKING = new Set(['critical', 'serious']);
 const STATE_LIST = [
   {
     name: 'dialog',
-    when: (path) => path.includes('kalendar'),
+    when: (path) => path.includes('calendar'),
     async open(page) {
       await page.locator('button.bar:visible, button.row:visible, button.pill-event:visible').first().click();
       await page.locator('dialog[open]').waitFor();

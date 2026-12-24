@@ -145,7 +145,7 @@ export class BuildEditor {
   private loaded = false;
   /** the fields of a save without an answer: the server may have them, so the next save sends them whatever they are */
   private unsure: string[] = [];
-  /** also for the leave guard of /kvk (kvk-form.ts); the one of /marche asks UnsavedWork */
+  /** also for the leave guard of /kvk (kvk-form.ts); the one of /marches asks UnsavedWork */
   readonly unsaved = computed(() => this.isOpen() && this.dirty());
 
   constructor() {

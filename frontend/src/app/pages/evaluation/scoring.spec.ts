@@ -651,7 +651,7 @@ describe('evaluation scoring', () => {
       }),
       // a pair not in the table
       player(4, [march({ id: 6, position: 1, primary: 'Alexander Nevsky', secondary: 'Achilles' })]),
-      // a march over the max in a wrong formation – /marche says so too
+      // a march over the max in a wrong formation – /marches says so too
       player(5, [ok, march({ id: 7, position: 2, formation: 'arch' })]),
       // an armament bonus over its cap, even on a type that does not count (Gether 19. 10. 2026)
       player(6, [ok, march({ id: 8, position: 2, kind: 'garrison', damage: 8.1 })], { power: 60 }),

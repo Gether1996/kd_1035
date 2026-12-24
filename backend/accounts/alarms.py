@@ -1,4 +1,4 @@
-"""One-off alarms of players ("my shield ends in 7 h 30 min, remind me 15 min before"), set on /pripomienky and sent
+"""One-off alarms of players ("my shield ends in 7 h 30 min, remind me 15 min before"), set on /reminders and sent
 as a Discord DM from the bot – the same channel as the event reminders (reminders.py).
 
 The worker takes an alarm by setting sent_at in one UPDATE before sending, so it never goes out twice, also with a
@@ -22,7 +22,7 @@ from .reminders import GOLD, REMINDERS_PAGE, WINDOW, DiscordPaused, Round
 log = logging.getLogger(__name__)
 
 KEEP_SENT = timedelta(days=1)
-# /pripomienky#budiky
+# /reminders#budiky
 ANCHOR = 'budiky'
 # the error of an alarm the worker missed (admin only)
 MISSED = 'Worker nebežal, budík sa neposlal.'
@@ -73,7 +73,7 @@ def send_alarms(now=None) -> int:
     channel is off and the alarms wait.
     """
     now = now or timezone.now()
-    # closed also while the bot is off: /pripomienky would show them as waiting forever
+    # closed also while the bot is off: /reminders would show them as waiting forever
     over = Alarm.objects.filter(sent_at__isnull=True, remind_at__lte=now - WINDOW)
     over.filter(player__remind_discord=False).update(sent_at=now, error=OFF)
     over.update(sent_at=now, error=MISSED)

@@ -7,8 +7,8 @@ import { PlayersAdmin } from './players-admin';
 import { PLAYERS_TEXTS } from './texts';
 
 /**
- * /hraci – the superadmin's list of players (Gether 20. 10. 2026: a page of its own in the account menu, before a
- * section of /ucet; /ucet#hraci from older Discord messages comes here). A prerendered shell, not indexed, not in the
+ * /players – the superadmin's list of players (Gether 20. 10. 2026: a page of its own in the account menu, before a
+ * section of /account; /account#hraci from older Discord messages comes here). A prerendered shell, not indexed, not in the
  * sitemap; the list itself is the superuser's only (the API refuses everyone else).
  */
 @Component({

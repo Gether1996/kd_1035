@@ -43,8 +43,8 @@ class InstanceConfigTests(TestCase):
         self.assertEqual(site.langs(), ['sk', 'cs'])
         self.assertEqual(site.default_lang(), 'sk')
         self.assertEqual(site.prefix('cs'), '/cz')
-        self.assertEqual(site.split_path('cz/navody/x'), ('cs', 'navody/x'))
-        self.assertEqual(site.split_path('/navody/x'), ('sk', 'navody/x'))
+        self.assertEqual(site.split_path('cz/guides/x'), ('cs', 'guides/x'))
+        self.assertEqual(site.split_path('/guides/x'), ('sk', 'guides/x'))
         self.assertEqual(settings.TIME_ZONE, 'Europe/Bratislava')
 
     @english()
@@ -52,7 +52,7 @@ class InstanceConfigTests(TestCase):
         self.assertEqual(site.langs(), ['en'])
         self.assertEqual(site.prefix('en'), '')
         # /cz is no language there: an ordinary path of the default language
-        self.assertEqual(site.split_path('cz/navody/x'), ('en', 'cz/navody/x'))
+        self.assertEqual(site.split_path('cz/guides/x'), ('en', 'cz/guides/x'))
         self.assertEqual(site.lang_or_default('cs'), 'en')
         self.assertEqual(site.short_name(), 'KD 2492')
 
@@ -81,12 +81,12 @@ class EnglishSeoTests(TestCase):
     @override_settings(SITE_URL='https://kd2492.test')
     def test_sitemap_has_one_language_without_alternates(self):
         xml = self.client.get('/sitemap.xml').content.decode()
-        self.assertIn('<loc>https://kd2492.test/navody/commanderi/pary-pre-jazdu</loc>', xml)
+        self.assertIn('<loc>https://kd2492.test/guides/commanders/pary-pre-jazdu</loc>', xml)
         self.assertNotIn('/cz/', xml)
         self.assertNotIn('hreflang', xml)
 
     def test_guide_page_in_english(self):
-        response = self.client.get('/api/guide-page/navody/commanderi/pary-pre-jazdu')
+        response = self.client.get('/api/guide-page/guides/commanders/pary-pre-jazdu')
         html = response.content.decode()
         self.assertEqual(response.status_code, 200)
         self.assertIn('<!--# include virtual="/guide-shell/en.head.html" -->', html)
@@ -100,19 +100,19 @@ class EnglishSeoTests(TestCase):
         self.assertNotIn('1035', html)
 
     def test_unknown_guide_is_an_english_404(self):
-        response = self.client.get('/api/guide-page/navody/commanderi/nic')
+        response = self.client.get('/api/guide-page/guides/commanders/nic')
         self.assertEqual(response.status_code, 404)
         self.assertIn('This page does not exist | KD 2492', response.content.decode())
 
     def test_link_preview(self):
-        html = self.client.get('/api/link-preview/navody/commanderi/pary-pre-jazdu').content.decode()
+        html = self.client.get('/api/link-preview/guides/commanders/pary-pre-jazdu').content.decode()
         self.assertIn('<meta property="og:title" content="Cavalry pairs">', html)
         self.assertIn('<meta property="og:site_name" content="Kingdom 2492">', html)
         self.assertNotIn('1035', html)
 
     def test_calendar_preview_rejects_a_foreign_prefix(self):
-        self.assertEqual(self.client.get('/api/link-preview/cz/kalendar?event=1').status_code, 404)
-        self.assertEqual(self.client.get('/api/link-preview/kalendar?event=x').status_code, 404)
+        self.assertEqual(self.client.get('/api/link-preview/cz/calendar?event=1').status_code, 404)
+        self.assertEqual(self.client.get('/api/link-preview/calendar?event=x').status_code, 404)
 
     def test_calendar_feed(self):
         body = self.client.get('/api/calendar.ics?lang=cs').content.decode()
@@ -135,13 +135,13 @@ class EnglishMessagesTests(TestCase):
 
     @english()
     def test_sign_in_language(self):
-        self.assertEqual(lang_of('/kalendar'), 'en')
-        self.assertEqual(account_page('/kalendar'), '/ucet')
+        self.assertEqual(lang_of('/calendar'), 'en')
+        self.assertEqual(account_page('/calendar'), '/account')
 
     def test_sign_in_language_kd1035(self):
-        self.assertEqual(lang_of('/cz/kalendar'), 'cs')
-        self.assertEqual(account_page('/cz/kalendar'), '/cz/ucet')
-        self.assertEqual(account_page('/kalendar'), '/ucet')
+        self.assertEqual(lang_of('/cz/calendar'), 'cs')
+        self.assertEqual(account_page('/cz/calendar'), '/cz/account')
+        self.assertEqual(account_page('/calendar'), '/account')
 
 
 class MetaGuidesEnglishTests(TestCase):

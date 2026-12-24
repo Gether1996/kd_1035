@@ -82,7 +82,7 @@ MS_TIERS = mr_siege('The New 2026 Siege Tier List (07/2026)', 'RI72lN9KqcA')
 MS_ELIZABETH = mr_siege('Elizabeth Exceeded Expectations: Best Pairings (06/2026)', 'I6WCc0Tpz8A')
 
 
-# Commanders the guides name (with a portrait) without a pair in GUIDES below, on purpose – the pair finder on /navody
+# Commanders the guides name (with a portrait) without a pair in GUIDES below, on purpose – the pair finder on /guides
 # and "Čo môžem postaviť" do not list them. A commander a guide names must be in a pair table here (from a dated
 # source) or in this set with the reason and the guide (test MentionCoverageTests; a stale entry fails it too).
 MENTION_ONLY = frozenset(

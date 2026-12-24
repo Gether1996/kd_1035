@@ -1,6 +1,6 @@
 # Hráčske účty (prihlásenie cez Discord alebo menom v hre)
 
-_Detail k `CLAUDE.md` (sekcia Hráčske účty). Prečítaj pred prácou na prihlásení, `/ucet`, `/hraci`, mene v hre, superadminovi, marchoch, KvK prihláškach, vyhodnocovaní, priestupkoch, fóre, sieni slávy alebo osobných údajoch hráčov. Pravidlá z `CLAUDE.md` platia aj tu. Súbor opisuje dnešný stav; keď sa niečo zmení, prepíš bod, nepridávaj ďalší (história je v gite a v `docs/backlog.md`)._
+_Detail k `CLAUDE.md` (sekcia Hráčske účty). Prečítaj pred prácou na prihlásení, `/account`, `/players`, mene v hre, superadminovi, marchoch, KvK prihláškach, vyhodnocovaní, priestupkoch, fóre, sieni slávy alebo osobných údajoch hráčov. Pravidlá z `CLAUDE.md` platia aj tu. Súbor opisuje dnešný stav; keď sa niečo zmení, prepíš bod, nepridávaj ďalší (história je v gite a v `docs/backlog.md`)._
 
 ## Pravidlá pre všetko nižšie
 - **Oprávnenia API:** DRF má predvolene `AllowAny`, prístup stráži každý view sám. **Nový endpoint = riadok v `backend/accounts/test_permissions.py`** (`MATRIX`, verejný do `PUBLIC` s dôvodom), inak test zlyhá. Test volá každý endpoint pod `/api/` za každú rolu (aj čakajúci, zrušené schválenie, superuser len v DB).
@@ -8,7 +8,7 @@ _Detail k `CLAUDE.md` (sekcia Hráčske účty). Prečítaj pred prácou na prih
 - DRF používa iba `SessionAuthentication` + CSRF (hlavička `X-CSRFToken`), Basic auth je zámerne vypnutá. Session cookie musí ostať **SameSite=Lax** (návrat z discord.com).
 - Ostatným sa ukazuje najprv meno v hre, Discord meno je záloha. Časy sú v `KINGDOM_ZONE` (`core/kingdom-zone.ts`).
 - Stránky účtov sú prerendrovaný shell, `noindex`, mimo sitemap; API sa volá len v prehliadači. Zoznamy sa po návrate na kartu obnovia samy (`shared/reload-on-return.ts`, najviac raz za 15 s).
-- **Neuložené zmeny:** formulár sa zaregistruje v `UnsavedWork` (`core/unsaved.ts`), route dostane `leaveUnsaved` – odchod, prepnutie záložky aj zatvorenie karty sa opýta. `/ucet`, `/kvk` a `/vyhodnocovanie` majú vlastný `leave-guard.ts`; stránku importuje len ako typ, inak by sa dostala do úvodného bundlu.
+- **Neuložené zmeny:** formulár sa zaregistruje v `UnsavedWork` (`core/unsaved.ts`), route dostane `leaveUnsaved` – odchod, prepnutie záložky aj zatvorenie karty sa opýta. `/account`, `/kvk` a `/evaluation` majú vlastný `leave-guard.ts`; stránku importuje len ako typ, inak by sa dostala do úvodného bundlu.
 - Skúšanie: `tools/screenshots/shoot.sh --player --marches` (ukážkové marche, `SAMPLE_BUILDS` v príkaze `test_session`), `--player --new` (neschválený hráč + dialóg podmienok), `tools/a11y/audit.sh --superuser --marches PAGES=/kvk`.
 - Playwright WebKit nevykreslí otvorený `<dialog>` do screenshotu – dialógy pozeraj v Chromiu.
 
@@ -19,43 +19,43 @@ _Detail k `CLAUDE.md` (sekcia Hráčske účty). Prečítaj pred prácou na prih
 - API `/api/auth/`:
   - `discord/login/?next=` → `discord/callback/`. `state` je jednorazový a overí sa skôr, než ide čokoľvek na Discord; limit 20/h na IP (IP podľa `DJANGO_NUM_PROXIES`, na serveri 2 = nginx + HTTPS proxy).
   - `me/` (GET, PATCH, DELETE), `logout/`, `terms/`, `local/…` (nižšie).
-  - `next` je iba cesta na tomto webe, inak `/ucet`. Chyba alebo zrušenie → `?login=error|cancelled` na `next` len pre `/ucet`, `/kvk` a `/pripomienky` (tie to vysvetlia), inak na `/ucet?next=…`.
-- **Zmazanie účtu** (`Player.delete_account()`; `/ucet` aj admin, staff a superuser 403) zmaže aj záznamy admin histórie o hráčovi a jeho riadok v zverejnenom prehľade acclaimu – obsahujú jeho meno alebo údaje.
+  - `next` je iba cesta na tomto webe, inak `/account`. Chyba alebo zrušenie → `?login=error|cancelled` na `next` len pre `/account`, `/kvk` a `/reminders` (tie to vysvetlia), inak na `/account?next=…`.
+- **Zmazanie účtu** (`Player.delete_account()`; `/account` aj admin, staff a superuser 403) zmaže aj záznamy admin histórie o hráčovi a jeho riadok v zverejnenom prehľade acclaimu – obsahujú jeho meno alebo údaje.
 - **Hlavička:** slot účtu má pevnú šírku vo všetkých stavoch (40 px, od 1100 px 132 px) a je v HTML vždy, aj prázdny. Po odpovedi `me/` sa hlavička nesmie pohnúť.
 
 ## Účet bez Discordu
-- Gether 17. 10. 2026: „lokálna registrácia, len meno v hre + heslo“, bez e-mailu (žiadny SMTP, žiadna tretia strana). Kód `accounts/local_auth.py`, formulár `pages/account/local-login.ts` na `/ucet`.
-- `Player.discord_id` je `null` (`Player.local`), `login` = meno v hre cez `login_key()` (NFKC + casefold, unikátne), používateľ `local_<hex>`, `remind_discord=False`. Meno v hre je prihlasovacie meno: mení sa len na `/ucet` alebo v admine a posunie `login` (prihláška na KvK ho hráčovi bez Discordu nemení). Meno iného hráča, aj s Discordom, API odmietne (`name_taken`).
+- Gether 17. 10. 2026: „lokálna registrácia, len meno v hre + heslo“, bez e-mailu (žiadny SMTP, žiadna tretia strana). Kód `accounts/local_auth.py`, formulár `pages/account/local-login.ts` na `/account`.
+- `Player.discord_id` je `null` (`Player.local`), `login` = meno v hre cez `login_key()` (NFKC + casefold, unikátne), používateľ `local_<hex>`, `remind_discord=False`. Meno v hre je prihlasovacie meno: mení sa len na `/account` alebo v admine a posunie `login` (prihláška na KvK ho hráčovi bez Discordu nemení). Meno iného hráča, aj s Discordom, API odmietne (`name_taken`).
 - API `/api/auth/local/`: `signup/`, `login/`, `reset/`, `password/`. Anonymné POST overujú CSRF samy (trieda `Csrf`).
 - **Proti botom:** najviac `PENDING_CAP` (10) neschválených z posledných `PENDING_WINDOW` (14 dní) – potom 409 `full`; opustené účty tak registráciu natrvalo nezavrú. `SignupThrottle` 3/h (počíta sa až pri vytvorení účtu), `SignupNameThrottle` 20/h (spomalí hádanie, kto má účet), `SignInThrottle` 30/h, nginx `kd_login`, skryté pole `website`, `elapsed` ≥ 3 s. **Nikdy automatické schválenie** (ani pri `auto_approve`), nikdy admin práva.
-- **Zabudnuté heslo:** superadmin na `/hraci` klikne „Kód na nové heslo“ (`POST /api/kvk/reviewers/<id>/reset-code/`; v DB iba sha256, platí 3 dni, raz) a pošle ho hráčovi. Čakajúceho hráča bez Discordu môže zmazať (`DELETE /api/kvk/reviewers/<id>/delete/`).
+- **Zabudnuté heslo:** superadmin na `/players` klikne „Kód na nové heslo“ (`POST /api/kvk/reviewers/<id>/reset-code/`; v DB iba sha256, platí 3 dni, raz) a pošle ho hráčovi. Čakajúceho hráča bez Discordu môže zmazať (`DELETE /api/kvk/reviewers/<id>/delete/`).
 - **Rovnaké väzby ako Discord** (Gether: „všetko naviazané a prepojené“) – všetko ide cez `Player`. Rozdiely: žiadne správy bota (pripomienky a budíky 403, web to vysvetlí a ponúkne prepojenie), čakajúcemu nesľubujeme správu (`marches.pending.textLocal`), nemá tlačidlo Kontaktovať.
 - **Prepojenie s Discordom:** `/api/auth/discord/login/?link=1` → `link_player` dá tomu istému hráčovi Discord ID, zapne správy, zmaže heslo aj kód (`?login=linked`). Ak má Discord účet vlastného hráča, nič sa nezlúči (`?login=taken`).
 
-## Meno v hre, power a profil (`/ucet`)
-- **Meno v hre je povinné** (Gether 11. 10. 2026: „pri prvom prihlásení urobme toto povinné … alebo svieti červený výkričník s preklikom“): hráča bez neho pošle prihlásenie na `/ucet?meno=1&next=` (`ask_for_name()`). Zmeniť sa dá, zmazať nie. **Governor ID je zrušené** (Gether 8. 10. 2026, nevracať).
-- **Jazyk** `Player.lang` (Gether 17. 10. 2026: „vybrať preferovaný jazyk …, podľa toho web a Discord notifikácie“): nový hráč má jazyk webu, z ktorého prišiel. Mení ho `/ucet` alebo prepínač v hlavičke (`Auth.followLang`), nikdy samotná návšteva inej verzie webu. `App` po prvej odpovedi `me/` prepne web celým načítaním – router navigácia počas hydratácie nedobehla. Povolené sú len jazyky daného KD.
+## Meno v hre, power a profil (`/account`)
+- **Meno v hre je povinné** (Gether 11. 10. 2026: „pri prvom prihlásení urobme toto povinné … alebo svieti červený výkričník s preklikom“): hráča bez neho pošle prihlásenie na `/account?meno=1&next=` (`ask_for_name()`). Zmeniť sa dá, zmazať nie. **Governor ID je zrušené** (Gether 8. 10. 2026, nevracať).
+- **Jazyk** `Player.lang` (Gether 17. 10. 2026: „vybrať preferovaný jazyk …, podľa toho web a Discord notifikácie“): nový hráč má jazyk webu, z ktorého prišiel. Mení ho `/account` alebo prepínač v hlavičke (`Auth.followLang`), nikdy samotná návšteva inej verzie webu. `App` po prvej odpovedi `me/` prepne web celým načítaním – router navigácia počas hydratácie nedobehla. Povolené sú len jazyky daného KD.
 - **Power** (Gether 14. 10. 2026: „to isté ako vo vyhodnocovaní“) = `PlayerEvaluation.power` v miliónoch: jedno číslo, píše ho hráč aj vedenie, zmena ide do histórie. Nepovinná, len sa pripomína. Vstup `shared/power.ts` (101,5 aj 101 500 000).
-- **Zámok power** (Gether 18. 11. 2026: „aby sme to vedeli zastaviť a ľudia si nevedia meniť power“): `PlayerSettings.power_locked`, prepínač na `/hraci`, `PUT /api/kvk/reviewers/power-lock/`. Hráč dostane 400 `power_locked` a nič sa mu nepripomína; vyhodnocovanie zapisuje ďalej.
+- **Zámok power** (Gether 18. 11. 2026: „aby sme to vedeli zastaviť a ľudia si nevedia meniť power“): `PlayerSettings.power_locked`, prepínač na `/players`, `PUT /api/kvk/reviewers/power-lock/`. Hráč dostane 400 `power_locked` a nič sa mu nepripomína; vyhodnocovanie zapisuje ďalej.
 - **Údaje z hry** (`#game-stats`, 10. 11. 2026): `Player.vip` (1–19, 20 = SVIP), `kill_points`, `highest_acclaim` (Gether: „miesto deaths daj najvyšší acclaim“ – deads nevracať), `stats_updated_at`. Polia berú aj 8.8B / 350k (`shared/game-number.ts`). Vidí ich len hráč a superadmin v admine.
 - Profil má **jedno Uložiť**, ktoré svieti len pri zmene (Gether 12. 11. 2026: „jedno tlačidlo uložiť, ktoré sa rozsvieti pri nejakej zmene“); jazyk sa ukladá hneď klikom. `Auth.saveProfile` pošle len zmenené polia, aby nezmenená power nešla do histórie.
 - **Červený „!“ v hlavičke** (`Auth.needsAttention`): chýba meno v hre, power, dotazník ku KvK, alebo superadminovi `ops` (worker, záloha, správy do kanála).
 - **Súhlas s podmienkami** (Gether 12. 10. 2026: „keď odsúhlasí, ulož to do DB“): dialóg `shared/terms-gate.ts`, `POST /api/auth/terms/` uloží `terms_version` = `TERMS_VERSION` a `terms_accepted_at`. Bez súhlasu API marche ani prihlášky neprijme (403 `terms`); mazanie a preusporiadanie súhlas nepotrebujú. Esc dialóg nezavrie, na Podmienkach a Ochrane údajov sa skryje. Zmena podmienok = dátum v `terms.ts` **aj** `TERMS_VERSION`. Cookie lišta nie je.
 
 ## Superadmin, schvaľovanie a stránka Hráči
-- **Superadmin** = Discord ID v `DISCORD_ADMIN_IDS` (`.env`) alebo heslo admina z `.env`. Príznak v DB bez dokladu v session neplatí (`accounts/guard.py`, `SUPERUSER_GUARD`); odobratie ID z `.env` práva hneď zoberie. Na `/ucet` má odkaz Administrácia.
+- **Superadmin** = Discord ID v `DISCORD_ADMIN_IDS` (`.env`) alebo heslo admina z `.env`. Príznak v DB bez dokladu v session neplatí (`accounts/guard.py`, `SUPERUSER_GUARD`); odobratie ID z `.env` práva hneď zoberie. Na `/account` má odkaz Administrácia.
 - **Schvaľovanie** (Gether 12. 10. 2026: „nového užívateľa budem musieť ja ako superadmin schváliť“): `Player.approved`; `Player.may_post` = schválený alebo superuser. **Neschválený nerobí s marchmi nič** (Gether 14. 10. 2026: „nesmie ani marche vidieť, ani editovať, ani nič ohľadom marchov“): marche a prihlášky 403 `not_approved`, `GET /api/kvk/` mu prihlášky nevráti, Marche nemá v menu, web ukáže `shared/pending-approval.ts`.
 - **Zrušené schválenie:** dáta ostanú v DB, ale nevidí ich nikto (Gether 20. 10. 2026: „nech to nevidí vôbec nikto ani superadmin, až keď ich znova schválim“; `models.APPROVED`). Výnimka: Odhad acclaimu má pre superadmina voľbu „Aj neschválení“. Vypne aj R4, vyhodnocovanie a priestupky; prepínače ostanú uložené a nové schválenie ich vráti.
 - **Správa superadminovi o novom hráčovi** (`accounts/newcomers.py`, worker): počká na meno v hre, najviac `NAME_GRACE` (15 min). Hráča si najprv „vezme“ (`announced`), pri výpadku Discordu ho vráti; bez bota ho len označí. Ručne vytvorený hráč v dev DB nech má `announced=True`, inak príde správa Getherovi.
 - **Tlačidlo Schváliť v Discorde** (Gether 20. 10. 2026: „do discord správy pridať button ‚schváliť‘“; `accounts/discord_interactions.py`, `/api/discord/interactions/`): Ed25519 podpis cez `DISCORD_PUBLIC_KEY` (zlý alebo starší ako 5 min 401, bez kľúča 404 a v správe je len odkaz). Schváli len ID z `DISCORD_ADMIN_IDS`. `custom_id` je podpísaný `DJANGO_SECRET_KEY`, takže tlačidlo z dev PC produkčného hráča neschváli. Poradie nastavenia: kľúč do `.env`, nasadiť, až potom Interactions Endpoint URL v Developer Portáli. Dev `.env` je bez kľúča.
-- **Správa schválenému hráčovi:** `approval_changed()` nastaví `welcome_due`, worker pošle raz s odkazom na `/marche`. Nie pri `auto_approve`, bez Discordu ani s vypnutými správami (`remind_discord`).
+- **Správa schválenému hráčovi:** `approval_changed()` nastaví `welcome_due`, worker pošle raz s odkazom na `/marches`. Nie pri `auto_approve`, bez Discordu ani s vypnutými správami (`remind_discord`).
 - **Automatické schvaľovanie** (`PlayerSettings.auto_approve`, `PUT /api/kvk/reviewers/auto-approve/`; Gether 12. 10. 2026: „dočasne to chcem nechať otvorené a časom zavriem“): len noví hráči z Discordu a bez správy; čakajúcich ani vrátených nemení. Každé prostredie má vlastný stav (snapshot tabuľku maže).
-- **Stránka `/hraci`** (Gether 20. 10. 2026; len superadmin; `pages/players/`, texty mimo slovníkov; `/ucet#hraci` presmeruje): `GET /api/kvk/reviewers/`, `PATCH /api/kvk/reviewers/<id>/` s `approved`, `reviewer`, `evaluation_settings`, `violations_manager`, `inactive`. Čakajúci sú vždy hore; prepnutý riadok neodskočí, kým sa nezmení filter; `issues` = počet červených marchov.
+- **Stránka `/players`** (Gether 20. 10. 2026; len superadmin; `pages/players/`, texty mimo slovníkov; `/account#hraci` presmeruje): `GET /api/kvk/reviewers/`, `PATCH /api/kvk/reviewers/<id>/` s `approved`, `reviewer`, `evaluation_settings`, `violations_manager`, `inactive`. Čakajúci sú vždy hore; prepnutý riadok neodskočí, kým sa nezmení filter; `issues` = počet červených marchov.
 - **Neaktívny** (Gether 20. 10. 2026: „zneviditeľním určitých hráčov v zozname“) hráča skryje **len v tomto zozname** a vynechá z „Bez prihlášky“ na `/kvk`. Schválenie, R4, marche ani správy nemení.
 - **R4** = `Player.kvk_reviewer`, platí len schválenému (`private_images.can_review`): vidí všetky prihlášky, marche a Top 5 equip.
 
-## Marche (`/marche`)
-- **Záložky** (Gether 27. 10. 2026: „prázdne /marche mi dá moje marche“): bez parametra **Prehľad marchov** (vlastné, `pages/account/marches.ts`), `?tab=ucet` **Prehľad účtu**, `?tab=hraci` alebo `?hrac=` **Marche hráčov** (`pages/players-marches/`). Staré `?tab=prehlad` a `?tab=moje` presmerujú, správy bota ich ešte môžu mať.
+## Marche (`/marches`)
+- **Záložky** (Gether 27. 10. 2026: „prázdne /marches mi dá moje marche“): bez parametra **Prehľad marchov** (vlastné, `pages/account/marches.ts`), `?tab=ucet` **Prehľad účtu**, `?tab=hraci` alebo `?hrac=` **Marche hráčov** (`pages/players-marches/`). Staré `?tab=prehlad` a `?tab=moje` presmerujú, správy bota ich ešte môžu mať.
 - `March` a `KvkSignup` dedia `ArmyFields`; výbavu overuje `BuildSerializer` (`accounts/army.py`), `current_of()` mu dá uložený stav. Najviac `MAX_MARCHES` 10 (Gether 12. 10. 2026). Typy: pechota, jazda, lukostrelci, leadership, siege (`engineering`), garrison, rally (`conquering`); **zber a barbari zrušené** (Gether 11. 10. 2026).
 - **Žiadne screenshoty** (Gether 12. 10. 2026: „žiadne screenshoty a všetko sa dá naklikať“ – nevracať). Zvyšky súborov v `PRIVATE_MEDIA_ROOT` maže denný `sweep_files` (`accounts/cleanup.py`).
 - **API:** `/api/me/marches/` (GET, POST, PATCH `{public}`), `/api/me/marches/<id>/`, `/api/me/marches/order/` (`{ids}` = všetky vlastné presne raz, inak 400 a nič sa nepohne), `/api/marches/` (marche hráčov).
@@ -73,7 +73,7 @@ _Detail k `CLAUDE.md` (sekcia Hráčske účty). Prečítaj pred prácou na prih
 - **Katalóg** (Gether 12. 10. 2026: „mať v databáze všetky equipy, všetky typy formácií a ich inscriptions“) sú dáta v kóde `backend/guides/armory.json`, zapisuje ich `manage.py fetch_armory` (codexhelper.com, meta-rok.com), web číta `GET /api/armory/`. Nie je v mesačnej `kd-meta-update` – pri novom predmete treba príkaz spustiť.
 - **Iba formácie s ikonou** (Double Line, Line, Staggered a Testudo ju nemajú – Gether). Wedge, Pincer a Delta majú dve sady inscriptions, ale sú to stále jedna formácia (Gether); druhú sadu Delty drží `KNOWN` vo `fetch_armory`, kým ju meta-rok.com nemá.
 - **Commanderi** `backend/guides/roster.py` (Gether 11. 10. 2026: „všetkých zo season 1 2 3 4, okrem zlatých kľúčov a gathering commanderov“): `ROSTER` + commanderi z návodov − `EXCLUDED`. `GET /api/commanders/marches/` vracia `name`, `icon`, `pick`, `troop`, `meta`; `pick: false` sa neponúka, ale starý march si ho drží. **Charles Martel a Pelagius ostávajú vonku** – Gether 11. 10. 2026 výnimku nechce.
-- Nový commander z mesačnej aktualizácie potrebuje riadok v `TROOPS` (stráži test) a v `frontend/src/app/pages/skins/roster.ts`. Portréty: `manage.py fetch_commander_icons --roster`. „Nájdi pár“ na `/navody` ostáva len meta (`core/hidden-commanders.ts`).
+- Nový commander z mesačnej aktualizácie potrebuje riadok v `TROOPS` (stráži test) a v `frontend/src/app/pages/skins/roster.ts`. Portréty: `manage.py fetch_commander_icons --roster`. „Nájdi pár“ na `/guides` ostáva len meta (`core/hidden-commanders.ts`).
 
 ### Karta marchu
 - `shared/march-build.ts` (`MarchBuild`) je jediná karta všade. Gether 12. 10. 2026: „nech to nevyzerá ako meta-rok“, „čo najmenej textu“, „rozmiestnenie equipu ako v hre“, „crit a iconic presne ako v hre“ (`shared/gear-grid.ts`).
@@ -91,14 +91,14 @@ _Detail k `CLAUDE.md` (sekcia Hráčske účty). Prečítaj pred prácou na prih
 - Pozadie je mapa dizajnu `--art-map` zo skriptov `tools/overview/war_map.py` a `tools/overview/maps.py` – meň skript, nie SVG. Vrstva siaha nad záložky, preto má `pointer-events: none` (inak sa zo záložky nedá odísť).
 
 ## Čo je na marchi zle (červený rám)
-- Jedno pravidlo: `march_checker()` v `accounts/pair_check.py` vracia `PROBLEMS`, na webe `marchHasProblem()` (`core/kvk-api.ts`). Z neho je rám karty, „Na opravu“ na `/marche`, `/ucet` a `/hraci` aj správa bota.
+- Jedno pravidlo: `march_checker()` v `accounts/pair_check.py` vracia `PROBLEMS`, na webe `marchHasProblem()` (`core/kvk-api.ts`). Z neho je rám karty, „Na opravu“ na `/marches`, `/account` a `/players` aj správa bota.
   - `pair_problem` (`solo`, `unknown`; `pair_hint.swap` = hodnotí sa opačné poradie) a `formation_problem` len pri typoch, ktoré sa počítajú;
   - `stats_problem` (bonus nad stropom), `gear_problem` (chýba výbava alebo armamenty) a `inscription_problem` (dve zlaté alebo modré) pri každom type.
 - **Vidí to iba hráč pri svojich marchoch a superadmin**; pri KvK prihláške bonusy a inscriptions aj R4.
 - **Hráč nikdy nedostane body, tabuľku párov ani iných partnerov** (Gether 14. 10. 2026: „nie, len čo je zlé“) – ani v API, ani v správe bota.
 - **Strop bonusov** (Gether 19. 10. 2026: „14 % atk, def, HP a 8 % all dmg, akonáhle niekto prekročí, červené upozornenie“): `ARMAMENT_CAPS`. HP a All DMG sa **delia o 4 armamenty** (Gether 22. 12. 2026: každý dá 3,5 % HP alebo 2 % All DMG, nikdy nie 14 a 8 naraz; `SHARED_ARMAMENTS`, `PER_ARMAMENT`). Zmena = `pair_check.py` **aj** `core/kvk-api.ts`. Vyššia hodnota sa uloží, vyhodnocovanie ju zníži na možné.
-- **Upozorniť hráčov na chyby** (Gether 14. 10. 2026: „hromadné odoslanie discord správy … kde je chyba a čo by mal zmeniť, s linkom“; len superadmin, na `/hraci` a `/marche`): `shared/march-notices.ts`, `GET/POST /api/marches/notices/`, `accounts/notices.py`. Náhľad ukáže presný text; hráč s vypnutými správami sa vybrať nedá, už upozornený na to isté (`fingerprint`) je odškrtnutý. Worker marche tesne pred odoslaním znova skontroluje a nikdy neposiela dvakrát. Záznamy `MarchNotice` 30 dní.
-- `/api/auth/me/` počet chýb zámerne nevracia (volá sa na každej stránke) – `/ucet` si načíta vlastné marche.
+- **Upozorniť hráčov na chyby** (Gether 14. 10. 2026: „hromadné odoslanie discord správy … kde je chyba a čo by mal zmeniť, s linkom“; len superadmin, na `/players` a `/marches`): `shared/march-notices.ts`, `GET/POST /api/marches/notices/`, `accounts/notices.py`. Náhľad ukáže presný text; hráč s vypnutými správami sa vybrať nedá, už upozornený na to isté (`fingerprint`) je odškrtnutý. Worker marche tesne pred odoslaním znova skontroluje a nikdy neposiela dvakrát. Záznamy `MarchNotice` 30 dní.
+- `/api/auth/me/` počet chýb zámerne nevracia (volá sa na každej stránke) – `/account` si načíta vlastné marche.
 
 ## Prihlášky na KvK (`/kvk`)
 - Stránka sa volá „KvK rally / garrison“ (Gether 3. 11. 2026: „nech to neriešia obyčajní hráči“). **Žiadne kolá, termín ani nadpis prihlasovania** (Gether 11. 10. 2026: „nech to nemusia rally a garrisoni vypĺňať každé jedno KvK“, 20. 10. 2026: „nesluzi to na nic“). Prihláška platí, kým ju nezruší hráč alebo superadmin, alebo kým hráč nezmaže účet.
@@ -112,7 +112,7 @@ _Detail k `CLAUDE.md` (sekcia Hráčske účty). Prečítaj pred prácou na prih
 - **Kto je kedy online:** zbalená tabuľka hráčov podľa času z dotazníka a roly; sleduje filter commandera a jednotiek, klik na číslo nastaví rolu a čas. „Nikto“ = medzera, „Na zavolanie“ nikdy; koľko hráčov dotazník nemá, je pod ňou.
 - **Kopírovať pre Discord** (`pages/kvk/roster-text.ts`): presne to, čo ukazujú filtre – meno v hre, commanderi, formácia. Nikdy poznámky, Discord meno, bonusy ani dotazník (časy online v texte čakajú na Gethera). Markdown a `@` hráčov sú ošetrené, aby nikoho neoznačili; časti po 1900 znakov.
 
-## Vyhodnocovanie KvK (`/vyhodnocovanie`)
+## Vyhodnocovanie KvK (`/evaluation`)
 Gether 13. 10. 2026: Excel „KVK Requirements“ na webe, „nie 1:1 kópia, vylepši to“, „najdôležitejšia je power – kto má 100 M, nemôže mať len 2–3 marche“.
 
 ### Prístup a API
@@ -143,14 +143,14 @@ Gether 13. 10. 2026: Excel „KVK Requirements“ na webe, „nie 1:1 kópia, vy
 
 ### Zverejnenie, tabuľka, história
 - **Zverejnenie** (Gether 14. 10. 2026: „čisto výsledná tabuľka na prehľad pre hráčov, nič editovateľné“): odhad sa ráta z dát, ktoré hráči nesmú dostať (páry, premenné), preto tlačidlo uloží hotové riadky do `EvaluationSettings.overview`. Pred uložením stránka načíta čerstvé dáta; ak sa čísla líšia od obrazovky, nezverejní nič. Zmena premenných sa hráčom prejaví až novým zverejnením. Hráči vidia aj power a odporúčanú power ostatných.
-- **Rýchle filtre** `?f=fix|nopower|over|missed`. „Na opravu“ sa ráta z tabuľky a neuložených Premenných (`marchToFix`: pár, formácia, strop, inscriptions), preto sa môže líšiť od `/marche` – prázdnu výbavu neráta.
+- **Rýchle filtre** `?f=fix|nopower|over|missed`. „Na opravu“ sa ráta z tabuľky a neuložených Premenných (`marchToFix`: pár, formácia, strop, inscriptions), preto sa môže líšiť od `/marches` – prázdnu výbavu neráta.
 - **Zámerne nie sú:** skóre ako stĺpec (Slim: „interný počet“ – je v detaile riadku), progres a fond FBP (Gether: „daj preč“), súčet acclaimu (Gether: „to ma nezaujíma“).
 - Bez rolovania do strany: pri užšom obsahu je hráč karta (container query `ev-results`). Vysvetlivky „i“ sú `tip.ts`.
 - **História** `EvaluationChange` (`accounts/evaluation_history.py`; Gether 24. 10. 2026: „históriu len pre mňa“ – vidí ju len superadmin): premenné, páry, formácie, údaje hráča (aj power, ktorú si zmenil sám) a zverejnenia; 180 dní.
 - **Top 5 equip** (Gether 19. 10. 2026: „chcem vedieť, kto sa hodí najviac na rally / garrison“; `equipment.ts`): najlepší kus každého slotu zo všetkých marchov a prihlášok hráča, alebo celá výbava jedného marchu, keď má viac (set by sa skladaním rozbil); formácia z marchu s najlepšími armamentmi. API neposiela páry, power ani acclaim.
-- **Preklik** `?hrac=<id>` medzi `/marche`, `/vyhodnocovanie` a `/kvk` je len filter toho, čo API návštevníkovi dá; odkaz sa ukáže podľa `Auth.canEvaluate`.
+- **Preklik** `?hrac=<id>` medzi `/marches`, `/evaluation` a `/kvk` je len filter toho, čo API návštevníkovi dá; odkaz sa ukáže podľa `Auth.canEvaluate`.
 
-## Priestupky (`/priestupky`)
+## Priestupky (`/violations`)
 - Gether 18. 11. 2026: „pridávanie priestupkov … s nejakým časom a stupňovaním a časovým resetom, všetko dynamické a nastaviteľné“; striky („prvý priestupok 1 týždeň kick z Ali, druhý kumulatívny 2 týždne, tretí zero, ale po skončení priestupku sa to resetuje za X času“). Kód `accounts/violations.py`, `pages/violations/`.
 - `Violation` = hráč, deň, dôvod, kto pridal; len schválenému hráčovi, nie do budúcnosti. **Strike sa neukladá**, počíta ho `standing()` (za posledným strikom ostáva posledný): priestupok do konca trestu + `reset_days` je ďalší strike, neskorší znova prvý. Dlhší bežiaci trest beží ďalej aj po novom striku. Zmena pravidiel preto platí hneď aj spätne.
 - **Pravidlá** `ViolationSettings` (striky s trestom v dňoch, 0 = bez času; `reset_days`, `keep_days`, popis) mení **len superadmin**. `keep_days` (365) nesmie byť kratšie ako najdlhší trest + reset; staršie priestupky maže worker denne.
@@ -164,7 +164,7 @@ Gether 13. 10. 2026: Excel „KVK Requirements“ na webe, „nie 1:1 kópia, vy
 - **Spam:** 5 min medzi správami (superadmin bez pauzy), `website` a `elapsed` ako pri registrácii, `ForumIpThrottle` 20/h, `LikeThrottle` 120/h, neprihlásený bez odkazov aj pri úprave, na celé fórum `BUSY_POSTS` a `BUSY_THREADS` za hodinu. IP je len v pamäti. Zmena = Ochrana údajov, časť Bez prihlásenia.
 - Vlákno sa pýta každých 10 s, zoznam 30 s, počet nových pri „Fórum“ v menu každú minútu (`core/forum-unread.ts`; prečítané drží len prehliadač). Chat nemá vlastný scroll, pole na písanie je `sticky` dole a na mobile sa posunie nad klávesnicu (`keepVisible`).
 
-## Sieň slávy (`/sien-slavy`)
+## Sieň slávy (`/hall-of-fame`)
 - Gether 28. 10. 2026: „kde budú určití naši hráči vyznamenaní“. Kód `accounts/hall.py`, model `HallEntry`, `pages/hall/`. **Len pre schválených hráčov**, aj položka v hlavnom menu a upútavka `pages/home/hall-teaser/` („uvidia to len prihlásení a overení“). Upravuje superadmin na `?tab=upravit`.
 - **Vzhľad** je rytiersky turnaj (Gether 28. 10. 2026, vybraný z 10 návrhov) – `tools/hall/tournament.py`, `hall-tournament.scss`; to je `dusk`, ostatné dizajny majú scény z `tools/hall/scenes.py` a tokeny `--hall-*` (`docs/dizajny.md`). Pozadie je celá stránka („splývalo by to“). Klauni sú z `tools/hall/cutout.py`, zdrojový obrázok nie je v gite. Aréna a kolonáda sú zrušené, nevracať.
 - **Kategórie a miesta** (`PLACES`): Ničiteľ pevností 5, Top KP 5, Najlepšia výbava 3, zero 3, maskoti 2, ostatné 1 (Gether: „vždy bude len 1 top hráč za kategóriu“). KvK Leader má v kóde `diplomat`. Zero sú tri **rovnocenné** náhrobky bez poradia („nech je to equal“). Zástava s najviac menami stojí v strede (Gether 29. 10. 2026; `centreOut`).

@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { FinderPage } from './finder-page';
 import { CommanderEntry, IndexedCommander, commanderKey } from '../../core/commander-index';
+import { Auth } from '../../core/auth';
 import { Scroll } from '../../core/scroll';
 import { Seo } from '../../core/seo';
 
@@ -42,7 +43,7 @@ describe('FinderPage', () => {
     // jsdom has no layout: the highlighted option is scrolled into the list's view
     Element.prototype.scrollIntoView = vi.fn();
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } }, { provide: Seo, useValue: { set: () => undefined } }],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } }, { provide: Auth, useValue: { ready: () => true, failed: () => false, user: signal({ approved: true }) } }, { provide: Seo, useValue: { set: () => undefined } }],
     });
   });
 
@@ -176,8 +177,8 @@ describe('FinderPage', () => {
       g.querySelector('.card__context')?.textContent?.trim(),
     ]);
     expect(marshal).toEqual([
-      ['/navody/commanderi/pary-pre-jazdu', 'Návod pary-pre-jazdu', '· Tri armády'],
-      ['/navody/commanderi/pary-pre-rally', 'Návod pary-pre-rally', '· jazda'],
+      ['/guides/commanders/pary-pre-jazdu', 'Návod pary-pre-jazdu', '· Tri armády'],
+      ['/guides/commanders/pary-pre-rally', 'Návod pary-pre-rally', '· jazda'],
     ]);
     expect(cards[1].querySelector('img')?.getAttribute('src')).toBe('/static/guides/commanders/william-marshal.webp');
     expect(el.querySelector('[role="status"]')?.textContent).toContain('Attila: 3 odporúčania');
@@ -188,7 +189,7 @@ describe('FinderPage', () => {
     expect(prime.el.querySelector('.card__name')?.textContent?.trim()).toBe('ktokoľvek');
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } }, { provide: Seo, useValue: { set: () => undefined } }],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } }, { provide: Auth, useValue: { ready: () => true, failed: () => false, user: signal({ approved: true }) } }, { provide: Seo, useValue: { set: () => undefined } }],
     });
     const { el } = await render('sun-quan');
     expect(el.querySelector('.result__role')?.textContent).toContain('Na koho sa sústrediť');

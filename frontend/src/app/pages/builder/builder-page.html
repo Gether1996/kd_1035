@@ -2,6 +2,9 @@
 
 <app-page-header [compact]="true" [crumbs]="crumbs()" [title]="b.title" [intro]="b.intro" />
 
+@if (!open()) {
+  <div class="container content"><app-tool-gate /></div>
+} @else {
 <div class="container content">
   @if (data.error()) {
     <p class="state">{{ b.error }}</p>
@@ -117,3 +120,4 @@
     <a class="pill-btn pill-btn--quiet" [routerLink]="i18n.path('finder')"><svg appIcon="swords"></svg> {{ finder() }}</a>
   </p>
 </div>
+}

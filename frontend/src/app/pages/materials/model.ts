@@ -1,5 +1,5 @@
 /**
- * Equipment materials (/nastroje/materialy): what the bag makes in legendary ones and what a piece of equipment still
+ * Equipment materials (/tools/materials): what the bag makes in legendary ones and what a piece of equipment still
  * misses. 4 of a tier make 1 of the next, only within one type; a material choice chest becomes any type of its tier.
  * Everything is counted in units of the lowest tier (4^tier): crafting up floors at every tier, and floors nested like
  * that equal one floor at the end, so a type's gold is simply floor(units / 256).

@@ -1,5 +1,5 @@
 /**
- * Texts of /hraci – SK and CZ side by side like the evaluation's, out of sk.ts/cs.ts: only the superadmin ever sees
+ * Texts of /players – SK and CZ side by side like the evaluation's, out of sk.ts/cs.ts: only the superadmin ever sees
  * them, and the initial bundle (both dictionaries) was over its budget (18. 11. 2026).
  */
 export const PLAYERS_TEXTS = {
@@ -28,13 +28,13 @@ export const PLAYERS_TEXTS = {
         label: 'R4 – vidí prihlášky',
         tip: 'Vidí všetky prihlášky na KvK a marche všetkých hráčov.',
       },
-      // the KvK evaluation (/vyhodnocovanie, Gether 14. 10. 2026): the evaluation itself, and its published result
+      // the KvK evaluation (/evaluation, Gether 14. 10. 2026): the evaluation itself, and its published result
       evaluation_settings: {
         short: 'Vyh. nastavenia',
         label: 'Nastavenia vyhodnocovania – odhad acclaimu a premenné',
         tip: 'Nastavenia vyhodnocovania: vidí odhad acclaimu schválených hráčov a ich marche, zapisuje im power a T4, mení premenné, páry a formácie commanderov (platí pre všetkých) a zverejňuje požadovaný acclaim.',
       },
-      // yellow cards on /priestupky (Gether 18. 11. 2026)
+      // yellow cards on /violations (Gether 18. 11. 2026)
       violations_manager: {
         short: 'Priestupky',
         label: 'Priestupky',
@@ -69,7 +69,7 @@ export const PLAYERS_TEXTS = {
       approved: 'Schválení',
       pending: 'Čakajú',
     },
-    // sorting and filters like on /marche (Gether 13. 10. 2026); the players waiting for the approval stay on top
+    // sorting and filters like on /marches (Gether 13. 10. 2026); the players waiting for the approval stay on top
     sort: 'Zoradiť',
     sorts: { name: 'Meno', newest: 'Najnovší', login: 'Naposledy prihlásení', marches: 'Počet marchov' },
     marchFilter: 'Marche',
@@ -94,7 +94,7 @@ export const PLAYERS_TEXTS = {
     lastLogin: 'naposledy {date}',
     marchCount: ['{n} march', '{n} marche', '{n} marchov'],
     kvk: 'KvK {roles}',
-    // the player's marches red on /marche
+    // the player's marches red on /marches
     issues: 'na opravu: {n}',
     issuesHint: 'nesprávny pár, formácia alebo bonusy armamentov pre vyhodnocovanie KvK',
     noMatch: 'Takého hráča tu nemáme.',
@@ -164,7 +164,7 @@ export const PLAYERS_TEXTS = {
       approved: 'Schválení',
       pending: 'Čekají',
     },
-    // sorting and filters like on /marche (Gether 13. 10. 2026); the players waiting for the approval stay on top
+    // sorting and filters like on /marches (Gether 13. 10. 2026); the players waiting for the approval stay on top
     sort: 'Seřadit',
     sorts: { name: 'Jméno', newest: 'Nejnovější', login: 'Naposledy přihlášení', marches: 'Počet marchů' },
     marchFilter: 'Marche',
@@ -189,7 +189,7 @@ export const PLAYERS_TEXTS = {
     lastLogin: 'naposledy {date}',
     marchCount: ['{n} march', '{n} marche', '{n} marchů'],
     kvk: 'KvK {roles}',
-    // the player's marches red on /marche
+    // the player's marches red on /marches
     issues: 'k opravě: {n}',
     issuesHint: 'nesprávný pár, formace nebo bonusy armamentů pro vyhodnocování KvK',
     noMatch: 'Takového hráče tu nemáme.',

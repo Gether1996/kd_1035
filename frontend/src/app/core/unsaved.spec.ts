@@ -24,27 +24,27 @@ describe('UnsavedWork', () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     const form = TestBed.createComponent(Form);
     TestBed.tick();
-    expect(leave('/marche', '/kvk')).toBe(true);
+    expect(leave('/marches', '/kvk')).toBe(true);
     expect(closing()).toBe(false);
 
     form.componentInstance.dirty.set(true);
     TestBed.tick();
-    expect(leave('/marche', '/marche?cmd=Attila')).toBe(true); // the page stays
-    expect(leave('/marche?tab=ucet', '/marche?tab=ucet&cmd=a#x')).toBe(true);
+    expect(leave('/marches', '/marches?cmd=Attila')).toBe(true); // the page stays
+    expect(leave('/marches?tab=ucet', '/marches?tab=ucet&cmd=a#x')).toBe(true);
     expect(confirm).not.toHaveBeenCalled();
-    expect(leave('/marche', '/kvk')).toBe(false);
+    expect(leave('/marches', '/kvk')).toBe(false);
     // the form lives in one tab: its button and a link of the menu to the plain page
-    expect(leave('/marche', '/marche?tab=ucet')).toBe(false);
-    expect(leave('/sien-slavy?tab=upravit', '/sien-slavy')).toBe(false);
-    expect(leave('/marche', '/marche?hrac=5')).toBe(false);
+    expect(leave('/marches', '/marches?tab=ucet')).toBe(false);
+    expect(leave('/hall-of-fame?tab=upravit', '/hall-of-fame')).toBe(false);
+    expect(leave('/marches', '/marches?hrac=5')).toBe(false);
     expect(confirm).toHaveBeenCalledWith('Máš tu neuložené zmeny. Zahodiť ich?');
     expect(closing()).toBe(true);
     confirm.mockReturnValue(true);
-    expect(leave('/marche', '/kvk')).toBe(true);
+    expect(leave('/marches', '/kvk')).toBe(true);
 
     form.destroy();
     confirm.mockClear();
-    expect(leave('/marche', '/kvk')).toBe(true);
+    expect(leave('/marches', '/kvk')).toBe(true);
     expect(closing()).toBe(false);
     expect(confirm).not.toHaveBeenCalled();
     confirm.mockRestore();

@@ -371,14 +371,14 @@ class LinkDiscordTests(LocalAuthTestCase):
             self.addCleanup(patcher.stop)
             patcher.start()
 
-    def link(self, next='/ucet', **params):
+    def link(self, next='/account', **params):
         response = self.client.get('/api/auth/discord/login/', {'next': next, **params})
         state = parse_qs(urlsplit(response['Location']).query)['state'][0]
         return self.client.get('/api/auth/discord/callback/', {'state': state, 'code': 'abc'})
 
     def test_links_the_same_account(self):
         response = self.link(link='1')
-        self.assertRedirects(response, '/ucet?login=linked', fetch_redirect_response=False)
+        self.assertRedirects(response, '/account?login=linked', fetch_redirect_response=False)
         self.assertEqual(Player.objects.count(), 1)
         player = Player.objects.get()
         self.assertEqual(player.pk, self.player.pk)
@@ -400,30 +400,30 @@ class LinkDiscordTests(LocalAuthTestCase):
     def test_a_discord_account_with_its_own_player_is_not_merged(self):
         make_player(PROFILE['id'])
         response = self.link(link='1')
-        self.assertRedirects(response, '/ucet?login=taken', fetch_redirect_response=False)
+        self.assertRedirects(response, '/account?login=taken', fetch_redirect_response=False)
         self.assertIsNone(Player.objects.get(pk=self.player.pk).discord_id)
         self.assertTrue(self.me()['local'])  # still signed in without Discord
 
     def test_linked_from_an_event_returns_to_the_event(self):
-        # the calendar's event dialog (Prepojiť s Discordom) – back at the event, not on /ucet
-        response = self.link('/cz/kalendar?event=7&on=2026-11-03', link='1')
-        self.assertRedirects(response, '/cz/kalendar?event=7&on=2026-11-03', fetch_redirect_response=False)
+        # the calendar's event dialog (Prepojiť s Discordom) – back at the event, not on /account
+        response = self.link('/cz/calendar?event=7&on=2026-11-03', link='1')
+        self.assertRedirects(response, '/cz/calendar?event=7&on=2026-11-03', fetch_redirect_response=False)
         self.assertEqual(Player.objects.get(pk=self.player.pk).discord_id, PROFILE['id'])
 
     def test_a_failed_link_from_an_event_goes_to_the_account_page(self):
         # the calendar would say nothing – the account page explains `taken`, in the language of the event page
         make_player(PROFILE['id'])
-        response = self.link('/cz/kalendar?event=7&on=2026-11-03', link='1')
-        self.assertRedirects(response, '/cz/ucet?login=taken', fetch_redirect_response=False)
+        response = self.link('/cz/calendar?event=7&on=2026-11-03', link='1')
+        self.assertRedirects(response, '/cz/account?login=taken', fetch_redirect_response=False)
         self.assertIsNone(Player.objects.get(pk=self.player.pk).discord_id)
-        self.client.get('/api/auth/discord/login/', {'next': '/kalendar?event=7', 'link': '1'})
+        self.client.get('/api/auth/discord/login/', {'next': '/calendar?event=7', 'link': '1'})
         response = self.client.get('/api/auth/discord/callback/', {'error': 'access_denied'})
-        self.assertRedirects(response, '/ucet?login=cancelled', fetch_redirect_response=False)
+        self.assertRedirects(response, '/account?login=cancelled', fetch_redirect_response=False)
 
     def test_linking_with_an_ended_session_asks_to_sign_in_first(self):
         # the page was open since before – going on to Discord would make a second account and block the link
         self.fresh_client()
-        for next_url, account in (('/kalendar?event=7', '/ucet'), ('/cz/pripomienky', '/cz/ucet')):
+        for next_url, account in (('/calendar?event=7', '/account'), ('/cz/reminders', '/cz/account')):
             response = self.client.get('/api/auth/discord/login/', {'next': next_url, 'link': '1'})
             self.assertRedirects(response, f'{account}?login=error', fetch_redirect_response=False)
         self.assertNotIn('discord_oauth_state', self.client.session)

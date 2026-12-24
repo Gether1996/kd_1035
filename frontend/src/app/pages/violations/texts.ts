@@ -1,5 +1,5 @@
 /**
- * Texts of /priestupky – SK and CZ side by side like the evaluation's, out of sk.ts/cs.ts: only approved players see the
+ * Texts of /violations – SK and CZ side by side like the evaluation's, out of sk.ts/cs.ts: only approved players see the
  * page, the initial bundle does not carry them.
  */
 export const VIOLATION_TEXTS = {

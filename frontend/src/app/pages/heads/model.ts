@@ -1,5 +1,5 @@
 /**
- * How many sculptures the skills of a commander cost (/nastroje/hlavy). The price belongs to the order of the upgrade, not to
+ * How many sculptures the skills of a commander cost (/tools/heads). The price belongs to the order of the upgrade, not to
  * the skill: the first upgrade of any skill costs 10, the sixteenth 80. Which open skill an upgrade lands on is up to
  * the game, so a target with more open skills has a best and a worst case – both exact, no averages (nobody has
  * published the odds). Costs: Heaven Guardian (16. 12. 2026) and Packsify (3. 12. 2026), the same numbers; 690 for a

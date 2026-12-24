@@ -1,4 +1,4 @@
-/** The texts of /nastroje/armamenty – with the page, not in sk.ts/cs.ts/en.ts (the initial bundle). */
+/** The texts of /tools/armaments – with the page, not in sk.ts/cs.ts/en.ts (the initial bundle). */
 const sk = {
   title: 'Ktorý armament je lepší',
   intro: 'Porovnaj bonusy dvoch armamentov pre pár commanderov, ktorý ich bude nosiť.',

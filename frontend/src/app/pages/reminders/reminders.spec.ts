@@ -48,7 +48,7 @@ const SETTINGS: ReminderSettings = {
   ],
 };
 
-describe('Reminders on /pripomienky', () => {
+describe('Reminders on /reminders', () => {
   let http: HttpTestingController;
 
   async function render(settings: ReminderSettings = SETTINGS) {

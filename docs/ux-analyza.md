@@ -4,7 +4,7 @@ Stav k **10. 10. 2026** (v1.2.1, kolo 5). Prečo by hráč web používal, čo m
 
 ## 1. Prečo by web niekto používal
 
-- **Kalendár kráľovstva** (`/kalendar`) – všetky eventy na jednom mieste, v lokálnom čase aj v UTC, bez prepočítavania herného času.
+- **Kalendár kráľovstva** (`/calendar`) – všetky eventy na jednom mieste, v lokálnom čase aj v UTC, bez prepočítavania herného času.
 - **Osobné pripomienky súkromnou správou na Discorde** – zadarmo, bez ďalšieho bota či predplatného; hráč si vyberie eventy a časy (aj „deň vopred o 18:00“).
 - **Aktuálne návody v SK/CZ** – commanderi, výbava, eventy; s portrétmi commanderov, ikonami predmetov a zdrojmi pod návodom, mesačne aktualizované.
 - **Kontakty na vedenie a trvalá pozvánka na Discord** – tlačidlo „Kontaktovať“ otvorí Discord profil.
@@ -23,7 +23,7 @@ Stav k **10. 10. 2026** (v1.2.1, kolo 5). Prečo by hráč web používal, čo m
 ### Člen kráľovstva (bežný hráč)
 - **Funguje:** kalendár s UTC, pripomienky na Discorde, najbližšie eventy na úvode, termín eventu priamo v jeho návode, náhľady odkazov na návody na Discorde.
 - **Chýba:**
-  - „Návody“ v hlavičke skočí na sekciu úvodu a `/navody` je 404 → `guides-hub`.
+  - „Návody“ v hlavičke skočí na sekciu úvodu a `/guides` je 404 → `guides-hub`.
   - Žiadne vyhľadávanie v 29 návodoch (garrison, jazda, MGE…) → `guides-search`.
   - Nič neodpovie na „mám commandera X, s kým ho spárovať“ – páry sú roztrúsené v 9 návodoch → `commander-finder`.
   - Návod končí iba odkazom „Späť na zoznam“, bez súvisiacich návodov a kopírovania odkazu → `guide-related-and-share`.
@@ -35,7 +35,7 @@ Stav k **10. 10. 2026** (v1.2.1, kolo 5). Prečo by hráč web používal, čo m
 - **Chýba:** odkaz na event z kalendára zdieľaný na Discorde ukáže všeobecný náhľad kalendára, nie konkrétny event → `calendar-event-link-previews`.
 
 ### Superadmin (Gether)
-- **Funguje:** prehľad na úvode adminu (worker, zálohy, notifikácie), správa eventov priamo v `/kalendar`, skúšobná správa od bota, bezpečné akcie v admine eventov.
+- **Funguje:** prehľad na úvode adminu (worker, zálohy, notifikácie), správa eventov priamo v `/calendar`, skúšobná správa od bota, bezpečné akcie v admine eventov.
 - **Chýba:** nič zásadné. Otvorené rozhodnutia (týždenný prehľad, stav migrácie, Discord Scheduled Events) sú v backlogu v časti „Čaká na Gethera“.
 
 ### Všetci
@@ -46,7 +46,7 @@ Stav k **10. 10. 2026** (v1.2.1, kolo 5). Prečo by hráč web používal, čo m
 Poradie stavby v tomto kole:
 
 1. `ux-analysis-doc` – tento dokument (schválené s úpravami).
-2. `guides-hub` – rozcestník `/navody` so všetkými návodmi podľa kategórií, aktívna záložka v hlavičke (schválené).
+2. `guides-hub` – rozcestník `/guides` so všetkými návodmi podľa kategórií, aktívna záložka v hlavičke (schválené).
 3. `join-path-and-officer-focus` – odkaz z hero na kroky migrácie a voliteľný riadok „na čo sa obrátiť“ pri každom z vedenia (schválené).
 4. `event-add-to-calendar` – jeden termín eventu do Google kalendára alebo ako `.ics` (schválené s úpravami: iCal iba v backende).
 5. `commander-finder` – hľadanie podľa commandera: s kým ho spárovať (schválené s úpravami: bez F2P).

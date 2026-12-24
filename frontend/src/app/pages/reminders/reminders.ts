@@ -38,7 +38,7 @@ type Filter = 'all' | 'regular' | 'irregular';
 const PAGE = 12;
 
 /**
- * The reminders panel of /pripomienky (signed-in players only, so it only ever renders in the browser): the switch
+ * The reminders panel of /reminders (signed-in players only, so it only ever renders in the browser): the switch
  * for the bot's Discord messages, "Moje pripomienky" – one short block per event the player is reminded of – and all
  * events as tiles with search and a filter. The times are set in the same dialog as in the calendar.
  * With `channel` (the superadmin's tab, Gether 29. 10. 2026) the same panel sets the messages in the kingdom's Discord
@@ -200,7 +200,7 @@ export class Reminders {
     return last;
   });
 
-  // the language of the messages is the player's choice on /ucet (Gether 17. 10. 2026), no longer the site's
+  // the language of the messages is the player's choice on /account (Gether 17. 10. 2026), no longer the site's
 
   // ---------------------------------------------------------------- texts
 

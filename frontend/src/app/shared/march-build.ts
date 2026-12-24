@@ -29,7 +29,7 @@ import { pick } from '../core/i18n/pick';
 let nextId = 0;
 
 /**
- * One march with its build on /marche (Gether 12. 10. 2026: our own layout, not a copy of meta-rok, as little text as
+ * One march with its build on /marches (Gether 12. 10. 2026: our own layout, not a copy of meta-rok, as little text as
  * possible): the commanders on top with the march type as a badge; a small heading over each column – the equipment
  * as tiles with the bonuses it gives to the march's troops (set bonuses included), the armaments as the formation icon,
  * the inscriptions (gold first) and the bonuses typed in. A tile of the own march opens the editor on its slot. The

@@ -22,7 +22,7 @@ const SUPPORTED = ['sk', 'cs', 'en'];
 for (const lang of site.langs) if (!SUPPORTED.includes(lang)) throw new Error(`instance: unsupported language ${lang}`);
 if (!site.langs.includes(site.defaultLang)) throw new Error('instance: defaultLang must be one of langs');
 
-// the look until the superadmin picks another one on /dizajn (src/app/core/design.ts, docs/dizajny.md)
+// the look until the superadmin picks another one on /design (src/app/core/design.ts, docs/dizajny.md)
 const DESIGNS = ['dusk', 'fjord', 'oasis', 'jade', 'siege', 'throne', 'moonlit', 'wildwood', 'mist'];
 const design = site.design ?? DESIGNS[0];
 if (!DESIGNS.includes(design)) throw new Error(`instance: unknown design ${design}`);
@@ -36,7 +36,7 @@ const textsFile = join(pack, 'texts.json');
 const texts = existsSync(textsFile) ? JSON.parse(readFileSync(textsFile, 'utf8')) : {};
 for (const lang of Object.keys(texts)) if (!site.langs.includes(lang)) throw new Error(`instance: texts.json has ${lang}, not one of langs`);
 
-// the day the website started: /novinky shows only what came later, before that it stays unlinked. Older news belong to
+// the day the website started: /news shows only what came later, before that it stays unlinked. Older news belong to
 // KD 1035, which has no such day.
 const launched = site.launched ?? '';
 if (site.id !== HOME && !/^\d{4}-\d{2}-\d{2}$/.test(launched)) throw new Error('instance: "launched" must be the day the website starts (YYYY-MM-DD)');
@@ -95,9 +95,9 @@ export interface InstanceConfig {
     title: Partial<Record<Lang, string>>;
     alt: Partial<Record<Lang, string>>;
   } | null;
-  /** the day the website started (YYYY-MM-DD): /novinky shows what came later; '' = everything (KD 1035) */
+  /** the day the website started (YYYY-MM-DD): /news shows what came later; '' = everything (KD 1035) */
   launched: string;
-  /** /novinky has something to show – the footer and the search link to it */
+  /** /news has something to show – the footer and the search link to it */
   news: boolean;
 }
 

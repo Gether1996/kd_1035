@@ -1,5 +1,5 @@
 /**
- * How many barbarian forts the action points cover (/nastroje/akcne-body). The bar refills by about 1 AP in 45 seconds
+ * How many barbarian forts the action points cover (/tools/action-points). The bar refills by about 1 AP in 45 seconds
  * (Heaven Guardian 1. 12. 2026, RokdBot 13. 6. 2026 – both call it an estimate of the community), a bonus speeds it up,
  * and only while the bar is not full.
  */
