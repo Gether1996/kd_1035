@@ -43,6 +43,7 @@ import { CommanderFilter, marchCommanders } from '../../shared/commander-filter'
 import { copyText } from '../../shared/copy-link';
 import { drawInSteps } from '../../shared/draw-in-steps';
 import { Icon } from '../../shared/icon';
+import { lastAnswer } from '../../shared/last-answer';
 import { MarchBuild } from '../../shared/march-build';
 import { rosterText } from './roster-text';
 import { topSignups } from './top';
@@ -77,8 +78,10 @@ const onlineOf = (query: string | undefined): KvkOnline | 'all' => KVK_ONLINE.fi
 export class KvkSignups {
   /** every sign-up – loaded by the page, which asks again after a change */
   readonly data = input.required<HttpResourceRef<KvkSignupList | undefined>>();
+  /** asked again on the return before the phone has a signal: the last list stays */
+  protected readonly answer = lastAnswer({ hasValue: () => this.data().hasValue(), value: () => this.data().value() });
   /** approved players who have not signed up yet – the leadership follows up (round of 2. 11. 2026) */
-  protected readonly unsigned = computed(() => (this.data().hasValue() ? (this.data().value()?.unsigned ?? []) : []));
+  protected readonly unsigned = computed(() => this.answer()?.unsigned ?? []);
   /** the superuser may withdraw a sign-up */
   readonly superuser = input(false);
   /** ?online= of the page – the filter by the survey's times (a shared link shows the same players) */
@@ -107,8 +110,7 @@ export class KvkSignups {
   protected readonly troops = signal<MarchKind | 'all'>('all');
   protected readonly troopKinds = KVK_KINDS;
   protected readonly icon = marchIcon;
-  // value() throws while the resource is in an error state – the list then shows its error text
-  protected readonly all = computed(() => (this.data().hasValue() ? this.data().value()!.signups : []));
+  protected readonly all = computed(() => this.answer()?.signups ?? []);
   /** the sign-up whose withdraw waits for the second click */
   protected readonly armed = signal<number | null>(null);
   protected readonly failed = signal(false);
@@ -250,7 +252,7 @@ export class KvkSignups {
   protected readonly top = computed(() => {
     const index = this.armory.index();
     if (!index) return [];
-    const settings = normalizeSettings(this.data().hasValue() ? this.data().value()!.settings : null);
+    const settings = normalizeSettings(this.answer()?.settings ?? null);
     return KVK_KINDS.map((kind) => ({ kind, best: topSignups(this.ofRole(), settings, index, kind) }));
   });
   protected readonly hasTop = computed(() => this.top().some((t) => t.best.length));

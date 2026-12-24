@@ -2,6 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
 import { DOCUMENT, Injectable, PLATFORM_ID, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { firstValueFrom, Subscription } from 'rxjs';
+import { reloadOnReturn } from '../shared/reload-on-return';
 import { I18n, Lang } from './i18n/i18n';
 
 export interface Player {
@@ -95,7 +96,7 @@ export class Auth {
   readonly ready = computed(() => this.me.hasValue() || !!this.me.error());
   readonly failed = computed(() => !!this.me.error());
   readonly enabled = computed(() => this.me.hasValue() && this.me.value().login_enabled);
-  /** a language picked in the header before the first answer – it wins over the profile's until that is saved */
+  /** a language picked in the header – it wins over the profile's until that is saved */
   private readonly picked = signal<Lang | null>(null);
   readonly user = computed(() => {
     const user = this.me.hasValue() ? this.me.value().user : null;
@@ -137,7 +138,7 @@ export class Auth {
   /** the server does not know the signed-in player any more (signed out in another tab, an expired session). The page
    * stays as it is – what is typed would go with it – until the player signs in again in another tab. */
   readonly signedOut = computed(() => this.lost() && !!this.user());
-  private asking = false;
+  private asking: Subscription | null = null;
 
   /** another page was opened: the player that could not be asked for (a dropped signal, a deploy) is asked for again */
   retry(): void {
@@ -146,20 +147,30 @@ export class Auth {
 
   /** after a refused request: still signed in? */
   checkSession(): void {
-    if (this.asking || !this.user()) return;
-    this.asking = true;
+    if (this.user()) this.ask();
+  }
+
+  private ask(): void {
+    if (this.asking) return;
     const before = this.me.value();
-    this.http.get<Me>('/api/auth/me/').subscribe({
+    this.asking = this.http.get<Me>('/api/auth/me/').subscribe({
       next: (me) => {
-        this.asking = false;
+        this.asking = null;
         // signed in again, or something else was the reason: the approval taken back, new terms, the power locked – not
         // when something was saved meanwhile, this answer may be older
-        const other = this.me.value() === before && JSON.stringify(me) !== JSON.stringify(before);
-        if (me.user && (this.lost() || other)) this.me.set(me);
-        this.lost.set(!me.user);
+        if (!this.me.hasValue() || this.me.value() !== before) return;
+        if (me.user && (this.lost() || JSON.stringify(me) !== JSON.stringify(before))) this.me.set(me);
+        if (this.user()) this.lost.set(!me.user);
       },
-      error: () => (this.asking = false),
+      error: () => (this.asking = null),
     });
+  }
+
+  /** signed out here: an older answer on its way would bring the player back */
+  private dropQuestions(): void {
+    this.refreshing?.unsubscribe();
+    this.asking?.unsubscribe();
+    this.asking = null;
   }
 
   constructor() {
@@ -170,13 +181,15 @@ export class Auth {
         if (doc.visibilityState === 'visible' && this.signedOut()) this.checkSession();
       });
     }
-    // a language picked while loading goes to the profile once the player is known (nothing for a visitor)
+    // approved, signed in or out in another tab or on the phone while this one was open: the menu and the pages follow
+    reloadOnReturn(() => {
+      if (this.failed()) this.me.reload();
+      else if (this.ready() && !this.signedOut()) this.ask();
+    });
+    // a language picked while loading goes to the profile once the player is known (nothing for a visitor); one picked
+    // while another was being saved goes after it
     effect(() => {
-      const picked = this.picked();
-      if (!picked || !this.ready()) return;
-      const saved = this.me.hasValue() ? this.me.value().user?.lang : undefined;
-      if (!saved || saved === picked) this.picked.set(null);
-      else untracked(() => this.patchLang(picked));
+      if (this.picked() && this.ready() && !this.savingLang()) untracked(() => this.syncLang());
     });
   }
 
@@ -252,7 +265,7 @@ export class Auth {
 
   async logout(): Promise<void> {
     await firstValueFrom(this.http.post('/api/auth/logout/', null));
-    this.refreshing?.unsubscribe(); // its older answer would bring the player back
+    this.dropQuestions();
     this.me.reload();
   }
 
@@ -268,19 +281,29 @@ export class Auth {
    * Nothing for a visitor, an account without a player (the admin signed in with the password) or the same language.
    * Before the first answer it waits: the old profile language would switch the page back (App). */
   followLang(lang: Lang): void {
-    if (!this.ready()) return this.picked.set(lang);
-    const current = this.user()?.lang;
-    if (!current || current === lang) return;
-    this.patchLang(lang);
+    if (this.ready() && !this.user()?.lang) return;
+    this.picked.set(lang);
+    this.syncLang();
   }
 
-  private patchLang(lang: Lang): void {
+  private readonly savingLang = signal(false);
+
+  /** One save at a time: SK picked while CZ is being saved is saved after it, whichever the server had before. */
+  private syncLang(): void {
+    const lang = this.picked();
+    if (!lang || !this.ready() || this.savingLang()) return;
+    const saved = this.me.hasValue() ? this.me.value().user?.lang : undefined;
+    if (!saved || saved === lang) return this.picked.set(null);
+    this.savingLang.set(true);
     this.http.patch<Me>('/api/auth/me/', { lang }).subscribe({
       next: (me) => {
         this.me.set(me);
-        this.picked.set(null);
+        this.savingLang.set(false);
       },
-      error: () => this.picked.set(null),
+      error: () => {
+        if (this.picked() === lang) this.picked.set(null);
+        this.savingLang.set(false);
+      },
     });
   }
 
@@ -298,7 +321,7 @@ export class Auth {
   /** Deletes the player's account on the website (their Discord account is not touched). */
   async deleteAccount(): Promise<void> {
     await firstValueFrom(this.http.delete('/api/auth/me/'));
-    this.refreshing?.unsubscribe(); // its older answer would bring the player back
+    this.dropQuestions();
     this.me.reload();
   }
 }

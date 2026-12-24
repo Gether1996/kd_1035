@@ -41,6 +41,7 @@ from config import site
 
 from . import views
 from .models import Player
+from .names import JOINERS, tidy_name
 
 log = logging.getLogger(__name__)
 User = get_user_model()
@@ -93,13 +94,11 @@ class Csrf(SessionAuthentication):
 
 
 def clean_name(value) -> str:
-    """The in-game name as typed: whitespace inside collapsed, no control characters."""
+    """The in-game name as typed: on one line, without the invisible characters a copied name may carry (direction
+    marks, zero-width ones – the joiners too, else two names would look the same); '' when nothing visible is left."""
     if not isinstance(value, str):
         return ''
-    name = ' '.join(value.split())
-    if any(unicodedata.category(ch).startswith('C') for ch in name):
-        return ''
-    return name
+    return ' '.join(''.join(ch for ch in tidy_name(value) if ch not in JOINERS).split())
 
 
 def login_key(name: str) -> str:

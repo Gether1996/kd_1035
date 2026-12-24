@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  EnvironmentInjector,
   Injector,
   PLATFORM_ID,
   afterNextRender,
@@ -21,7 +22,7 @@ import { March, REQUIRED_STATS, marchHasProblem } from '../../core/kvk-api';
 import { MarchCommander, MarchesApi, OwnMarches, marchCommandersUrl } from '../../core/marches-api';
 import { UnsavedWork } from '../../core/unsaved';
 import { Icon } from '../../shared/icon';
-import { KeepFocus } from '../../shared/keep-focus';
+import { KeepFocus, focusWhenLost } from '../../shared/keep-focus';
 import { ArmyDraft, ArmyError, MarchFields, armyDraft, armyError } from '../../shared/march-fields';
 import { reloadOnReturn } from '../../shared/reload-on-return';
 import { MarchBuild } from '../../shared/march-build';
@@ -50,6 +51,7 @@ export class Marches {
   private readonly api = inject(MarchesApi);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  private readonly environment = inject(EnvironmentInjector);
   protected readonly i18n = inject(I18n);
   protected readonly t = computed(() => this.i18n.t().marches);
 
@@ -131,6 +133,9 @@ export class Marches {
         const first = !this.answer();
         this.answer.set(now);
         if (!first) this.showNewest(now.marches);
+        // the card of the removed march took the focus with it
+        if (this.cardLost) focusWhenLost(this.environment, () => [this.host.nativeElement.querySelector<HTMLElement>('.add-march')]);
+        this.cardLost = false;
       });
     });
   }
@@ -167,7 +172,10 @@ export class Marches {
     this.sayGone();
   }
 
+  private cardLost = false;
+
   private sayGone(): void {
+    this.cardLost = true;
     this.notMoved.set(null); // its message on a card would hide this one
     this.error.set(this.t().gone);
   }

@@ -243,6 +243,7 @@
           } @else {
             <div class="danger-zone__actions">
               <button
+                #deleteButton
                 type="button"
                 class="danger"
                 [class.is-armed]="confirming()"
@@ -257,7 +258,7 @@
                   type="button"
                   class="cancel"
                   [disabled]="busy()"
-                  (click)="confirming.set(false)"
+                  (click)="confirming.set(false); deleteButton.focus()"
                 >
                   {{ a.cancel }}
                 </button>

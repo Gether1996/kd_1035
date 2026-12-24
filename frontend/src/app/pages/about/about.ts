@@ -24,9 +24,5 @@ export class About {
   private readonly api = inject(KingdomApi);
   // invite from admin → Odkazy; loads in the browser only, the button stays hidden without it
   protected readonly discord = computed(() => this.api.links().discord);
-  /** "Pridaj sa k nám": the community's links; a kingdom without any yet – its leadership, not a section that leads back here */
-  protected readonly joinAt = computed(() => {
-    const links = this.api.links();
-    return this.api.linksPending() || links.discord || links.facebook ? 'community' : 'alliance';
-  });
+  protected readonly joinAt = this.api.joinAt;
 }

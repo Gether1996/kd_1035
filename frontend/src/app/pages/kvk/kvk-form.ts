@@ -41,8 +41,10 @@ import { MarchChange, MarchCommander, MarchesApi, marchCommandersUrl } from '../
 import { agreeToDrop, askBeforeUnload } from '../../core/unsaved';
 import { Icon } from '../../shared/icon';
 import { KeepFocus, focusWhenLost } from '../../shared/keep-focus';
+import { lastAnswer } from '../../shared/last-answer';
 import { MarchBuild } from '../../shared/march-build';
 import { ArmyDraft, ArmyError, MarchFields, armyDraft, armyError } from '../../shared/march-fields';
+import { reloadOnReturn } from '../../shared/reload-on-return';
 import { BuildEditor } from '../players-marches/build-editor';
 import { buildChange, draftOf } from './from-march';
 import { surveyText } from './survey';
@@ -191,7 +193,8 @@ export class KvkForm {
   });
   private readonly marchData = this.marchesApi.list(() => this.wantMarches());
   /** none while loading or when the request failed – the select stays hidden */
-  protected readonly marches = computed(() => (this.marchData.hasValue() ? (this.marchData.value().marches ?? []) : []));
+  private readonly ownMarches = lastAnswer(this.marchData);
+  protected readonly marches = computed(() => this.ownMarches()?.marches ?? []);
   /** the march each form copies its build from on saving */
   protected readonly copies = this.perForm<March | null>(() => null);
   protected readonly copy = computed(() => this.copies()[this.key()]);
@@ -229,6 +232,8 @@ export class KvkForm {
   protected readonly built = hasBuild;
 
   constructor() {
+    // a march changed on another device: "Vyplniť z marchu" would copy its old equipment
+    reloadOnReturn(() => this.marchData.reload());
     // closing or reloading the tab with an unsaved sign-up: the browser asks in its own words; only while dirty, a clean
     // page leaves at once (and stays in the back/forward cache)
     afterNextRender(() => {
@@ -258,6 +263,9 @@ export class KvkForm {
         }),
     });
   }
+
+  /** first sign-ups still waiting for their equipment (the form was changed while being saved) */
+  private readonly unbuilt = new Set<Key>();
 
   /** one more when a save or a withdrawal starts and when it ends – an answer about the sign-ups asked before it may not
    * know it yet (the page's refresh) */
@@ -385,10 +393,14 @@ export class KvkForm {
     const slot = this.slot();
     const army = this.army();
     const copy = this.copy();
+    const key = this.key();
+    const name = this.ingameName().trim();
+    const input = () => ({ army: this.armies()[key], note: this.notes()[key], budget: this.budgets()[key], online: this.onlines()[key] });
+    let before = JSON.stringify(input());
     this.formError.set(null);
     this.confirmCopy.set(null);
     this.armyProblem.set(null);
-    if (!this.ingameName().trim()) return this.formError.set('name');
+    if (!name) return this.formError.set('name');
     const missing = armyError(army);
     if (missing) return this.armyProblem.set(missing);
     const budget = this.budget();
@@ -397,10 +409,10 @@ export class KvkForm {
     this.saving.set(true);
     this.writes++;
     try {
-      const first = !this.signup();
+      const added = !this.signup();
       const signup = await this.saveSignup({
         id: this.signup()?.id ?? null,
-        ingame_name: this.ingameName().trim(),
+        ingame_name: name,
         role,
         slot,
         kind: army.kind,
@@ -412,33 +424,66 @@ export class KvkForm {
         budget,
         online,
       });
-      if (!this.nameLocked()) this.savedName.set(this.ingameName().trim());
+      // still filled in: not closed or switched away while it was being saved
+      const open = () => this.key() === key && this.formOpen();
+      const nameNow = this.ingameName();
+      const renamed = open() && nameNow.trim() !== name;
+      if (!this.nameLocked()) this.savedName.set(name);
+      if (renamed) this.ingameName.set(nameNow);
       // the sign-up saved the in-game name on the player too, and the survey: the header drops its red "!"
       if (this.auth.needsName() || this.auth.needsSurvey()) this.auth.reload();
-      this.store(signup);
+      // the saved sign-up fills its form again: what was typed meanwhile is put back and the form stays open
+      const store = (saved: KvkSignup) => {
+        const now = input();
+        const typed = open() && JSON.stringify(now) !== before;
+        const march = this.copies()[key];
+        this.store(saved);
+        if (!typed) {
+          before = JSON.stringify(input()); // as the server keeps it (the note trimmed…)
+          return false;
+        }
+        this.armies.update((all) => ({ ...all, [key]: now.army }));
+        this.notes.update((all) => ({ ...all, [key]: now.note }));
+        this.budgets.update((all) => ({ ...all, [key]: now.budget }));
+        this.onlines.update((all) => ({ ...all, [key]: now.online }));
+        this.copies.update((all) => ({ ...all, [key]: march }));
+        this.editing.set(key);
+        return true;
+      };
+      let typed = store(signup);
+      if (renamed) this.editing.set(key);
       // "Vyplniť z marchu": the march's build and armaments, checked by the server like the build editor's
       const change = copy && buildChange(copy);
       let copied = false;
       if (change) {
         try {
-          this.store(await this.api.saveBuild(role, slot, change, signup.id));
+          typed = store(await this.api.saveBuild(role, slot, change, signup.id));
           copied = true;
         } catch {
           // the sign-up is saved – the build editor below lets the player click the build instead
         }
       }
-      this.copies.update((all) => ({ ...all, [keyOf(role, slot)]: null }));
-      this.editing.set(null);
+      this.copies.update((all) => ({ ...all, [key]: all[key] === copy ? null : all[key] }));
+      if (added) this.changed.emit();
+      if (open() && (typed || renamed || this.ingameName().trim() !== name)) {
+        this.editing.set(key);
+        if (added) this.unbuilt.add(key);
+        return;
+      }
+      const waiting = this.unbuilt.delete(key) && !hasBuild(signup);
+      const first = added || waiting;
+      // another sign-up's form opened meanwhile stays
+      if (this.editing() === key) this.editing.set(null);
       this.saved.set(true);
       setTimeout(() => this.saved.set(false), 3000);
-      if (first) this.changed.emit();
       if ((first || copy) && !copied) {
         // like a new march, or a copied one without ATK, DEF and HP (the server takes no build without them): its
         // equipment and armaments right away; the card's button gets the focus back
         afterNextRender(
           () => {
             // the page shows the reviewers' list by now: a modal inside the hidden form would only block the page
-            if (this.host.nativeElement.hidden) return;
+            // – and neither may it cover another sign-up being filled in
+            if (this.host.nativeElement.hidden || this.key() !== key) return;
             const button = this.host.nativeElement.querySelector<HTMLElement>('.kvk-card .march__build');
             this.buildEditor().open(asMarch(signup), button);
           },

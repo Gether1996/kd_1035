@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ARMORY } from '../../core/armory-testing';
 import { Auth } from '../../core/auth';
 import { March } from '../../core/kvk-api';
@@ -155,5 +155,26 @@ describe('AccountOverview – "Prehľad účtu" on /marches (Gether 10. 11. 2026
     const setup = render(USER, 'error');
     await load(setup);
     expect(text(setup.el.querySelector('.ov-state'))).toBe('Marche sa nepodarilo načítať. Skús to znova o chvíľu.');
+  });
+
+  it('back in the tab it asks again; without a signal the showcase stays', async () => {
+    const setup = render(USER, [march(1, 1, {})]);
+    await load(setup);
+    const { fixture, http, el } = setup;
+    const now = vi.spyOn(Date, 'now');
+    const back = (minutes: number) => {
+      now.mockReturnValue(new Date().getTime() + minutes * 60_000);
+      document.dispatchEvent(new Event('visibilitychange'));
+      fixture.detectChanges();
+      return http.expectOne('/api/me/marches/');
+    };
+    back(1).flush(null, { status: 502, statusText: 'Bad Gateway' });
+    await tick(fixture);
+    expect(el.querySelector('.ov-state')).toBeNull();
+    expect(el.textContent).toContain('Attila');
+    back(2).flush({ marches: [march(1, 1, { primary: 'Saladin' })], max: 10, public: false });
+    await tick(fixture);
+    expect(el.textContent).toContain('Saladin');
+    now.mockRestore();
   });
 });

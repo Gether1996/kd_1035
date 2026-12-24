@@ -717,6 +717,67 @@ describe('KvkForm', () => {
       expect(form['signup']()?.id).toBe(9);
     });
 
+    it('typed while saving: it stays in the open form, a cancelled one stays closed', async () => {
+      const { fixture, el, form, click, note, write } = await open({ ...STATE, signups: [SIGNUP] });
+      const http = TestBed.inject(HttpTestingController);
+      const send = () => {
+        void form['save'](new Event('submit'));
+        return http.expectOne((r) => r.method === 'PUT');
+      };
+      await click('.kvk-card .icon-btn');
+      await write('večer ');
+      let put = send();
+      await write('večer aj ráno');
+      form['ingameName'].set('Nelly II');
+      put.flush({ ...SIGNUP, note: 'večer' });
+      await flushAll(fixture);
+      expect(note().value).toBe('večer aj ráno');
+      expect(form['ingameName']()).toBe('Nelly II');
+      expect(form['saved']()).toBe(false);
+      expect(form.dirty()).toBe(true);
+
+      put = send();
+      expect(put.request.body.note).toBe('večer aj ráno');
+      form['cancel']();
+      put.flush({ ...SIGNUP, note: 'večer aj ráno' });
+      await flushAll(fixture);
+      expect(form['editing']()).toBeNull();
+      expect(form['ingameName']()).toBe('Nelly II');
+      expect(form.dirty()).toBe(false);
+      expect(el.querySelector('.kvk-note')?.textContent).toBe('večer aj ráno');
+    });
+
+    it('a first sign-up changed while being saved: the march picked meanwhile and the editor after the next save', async () => {
+      const { fixture, form } = await open(STATE);
+      const http = TestBed.inject(HttpTestingController);
+      const editor = vi.spyOn(form['buildEditor'](), 'open').mockImplementation(() => undefined);
+      const other = { id: 5, position: 1, kind: 'cavalry', primary: 'Attila', secondary: 'Takeda Shingen', primary_skills: '5555', secondary_skills: '5555' } as March;
+      form['setArmy']({ ...form['army'](), kind: 'cavalry', primary: 'Attila', secondary: 'Takeda Shingen' });
+      form['budgets'].update((all) => ({ ...all, 'rally-1': 'to100' as const }));
+      form['onlines'].update((all) => ({ ...all, 'rally-1': ['evenings' as const] }));
+      const send = async (answer: KvkSignup, meanwhile = () => {}) => {
+        void form['save'](new Event('submit'));
+        const put = http.expectOne((r) => r.method === 'PUT');
+        meanwhile();
+        put.flush(answer);
+        await flushAll(fixture);
+      };
+      await send(SIGNUP, () => {
+        form['copyMarch'](other);
+        form['setNote']('nová');
+      });
+      expect(form['copy']()).toBe(other);
+      expect(form['note']()).toBe('nová');
+      expect(editor).not.toHaveBeenCalled();
+      form['copies'].update((all) => ({ ...all, 'rally-1': null }));
+      await send({ ...SIGNUP, note: 'nová' });
+      expect(editor).toHaveBeenCalledOnce();
+      form['edit']();
+      form['setNote']('iná');
+      await send({ ...SIGNUP, note: 'iná' });
+      expect(editor).toHaveBeenCalledOnce();
+    });
+
     it('a changed name is unsaved work, and on screen with the form only', async () => {
       const { el, form, click } = await open({ ...STATE, signups: [SIGNUP] });
       expect(el.querySelector('#kvk-name')).toBeNull();
@@ -756,6 +817,25 @@ describe('KvkSignups', () => {
     http.match('/api/commanders/marches/').forEach((req) => req.flush([]));
     await flushAll(fixture);
     expect((fixture.nativeElement as HTMLElement).querySelector('.is-error')?.textContent).toBeTruthy();
+  });
+
+  it('a reload without a signal keeps the list', async () => {
+    const http = setup();
+    const data = TestBed.runInInjectionContext(() => TestBed.inject(KvkApi).signups(() => true));
+    const fixture = TestBed.createComponent(KvkSignups);
+    fixture.componentRef.setInput('data', data);
+    fixture.detectChanges();
+    const list = () => http.expectOne((r) => r.url === '/api/kvk/signups/');
+    list().flush({ signups: [{ ...SIGNUP, player: { id: 1, name: 'nelly', ingame_name: 'Nelly', avatar_url: '', discord_id: '1', marches: [] } }] });
+    http.match('/api/commanders/marches/').forEach((req) => req.flush([]));
+    await flushAll(fixture);
+    data.reload();
+    fixture.detectChanges();
+    list().flush(null, { status: 502, statusText: 'Bad Gateway' });
+    await flushAll(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.is-error')).toBeNull();
+    expect(el.textContent).toContain('Nelly');
   });
 
   it('lists every sign-up as a card, filters by role and lets the superuser withdraw one', async () => {

@@ -176,8 +176,7 @@ export class KvkPage {
       if (this.canReview() && !this.signups.isLoading()) this.signups.reload();
       // the own sign-ups changed on another device: an old card saved here would write its old army over the new one
       if (!this.auth.user() || this.state.isLoading() || !(this.form()?.idle() ?? true)) return;
-      if (!this.current()) this.state.reload();
-      else this.refresh().catch(() => undefined); // no signal yet: the sign-ups stay as they were
+      this.askAgain();
     });
     // approved (or not any more) while the page is open: PendingApproval asks for the player only, the sign-ups follow
     const approved = computed(() => this.auth.user()?.approved);
@@ -185,12 +184,17 @@ export class KvkPage {
       const now = approved();
       untracked(() => {
         const state = this.current();
-        if (now !== undefined && state?.player && state.approved !== now) this.state.reload();
+        if (now !== undefined && state?.player && state.approved !== now) this.askAgain();
       });
     });
     const seo = inject(Seo);
     effect(() => seo.set({ ...this.t().seo.kvk, noindex: true }));
     inject(DestroyRef).onDestroy(() => seo.set(null));
+  }
+
+  private askAgain(): void {
+    if (!this.current()) this.state.reload();
+    else this.refresh().catch(() => undefined); // no signal: the sign-ups stay as they were
   }
 
   /** the newest sign-ups – not when one was saved or withdrawn here meanwhile, the answer may be older than that */
@@ -204,6 +208,8 @@ export class KvkPage {
   /** the tab in the address without a new history entry – back leaves the page, not the tab; ?online= and ?player= stay */
   protected showTab(tab: Tab): void {
     this.tab.set(tab);
+    // the own sign-up may have been changed here meanwhile
+    if (tab === 'list') this.reloadSignups();
     void this.router.navigate([], { queryParams: { tab: QUERY[tab] }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
@@ -220,6 +226,6 @@ export class KvkPage {
   /** the superuser withdrew a sign-up in the list – maybe their own, so the form's state asks again too */
   protected reloadAll(): void {
     this.reloadSignups();
-    this.state.reload();
+    this.askAgain();
   }
 }

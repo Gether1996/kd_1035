@@ -110,6 +110,27 @@ describe('Upcoming (home)', () => {
     expect(el().querySelector('section')).toBeNull();
   });
 
+  it('past midnight without a signal the runs stay, and it asks again', async () => {
+    const every = vi.spyOn(globalThis, 'setInterval');
+    await render(DATA);
+    const minute = async (iso: string) => {
+      vi.setSystemTime(new Date(iso));
+      for (const [tick, ms] of every.mock.calls) if (ms === 60_000) (tick as () => void)();
+      TestBed.tick();
+    };
+    await minute('2026-10-31T06:00:00Z');
+    const request = http.expectOne((r) => r.url === '/api/events/');
+    fixture.detectChanges();
+    expect(cards().length).toBe(3);
+    request.flush('down', { status: 502, statusText: 'Bad Gateway' });
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+    expect(cards()[1].querySelector('.card__day')?.textContent).toBe('Dnes');
+    await minute('2026-10-31T06:01:00Z');
+    http.expectOne((r) => r.url === '/api/events/').flush(DATA);
+    every.mockRestore();
+  });
+
   it('is not there when the API fails', async () => {
     await render('error');
     expect(el().querySelector('section')).toBeNull();

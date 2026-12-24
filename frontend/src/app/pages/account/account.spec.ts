@@ -385,6 +385,28 @@ describe('Account', () => {
     ask.mockRestore();
   });
 
+  it('changed on another device meanwhile: the field being filled in stays, the others show the new numbers', async () => {
+    const user = { discord_id: '1', name: 'Nelly', avatar_url: '', ingame_name: 'Nelly', power: 90, kill_points: null, approved: true, terms_accepted: true, is_staff: false, is_superuser: false };
+    const el = await render({ login_enabled: true, user });
+    const field = (id: string) => el.querySelector<HTMLInputElement>(id)!;
+    field('#account-power').value = '101,5';
+    field('#account-power').dispatchEvent(new Event('input', { bubbles: true }));
+    const now = vi.spyOn(Date, 'now').mockReturnValue(new Date().getTime() + 60_000);
+    document.dispatchEvent(new Event('visibilitychange'));
+    now.mockRestore();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/auth/me/').flush({ login_enabled: true, user: { ...user, power: 95, kill_points: 8_800_000_000 } });
+    await settle();
+    await settle();
+    expect(field('#account-power').value).toBe('101,5');
+    expect(field('#account-kp').value).toBe('8.8B');
+    el.querySelector('form.profile-form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    const save = http.expectOne((r) => r.method === 'PATCH');
+    expect(save.request.body).toEqual({ power: 101.5 });
+    save.flush({ login_enabled: true, user: { ...user, power: 101.5, kill_points: 8_800_000_000 } });
+    await settle();
+  });
+
   it('what was saved shows as the account has it; a refused name and a power locked meanwhile say so', async () => {
     const user = { discord_id: null, local: true, name: 'Nelly', avatar_url: '', ingame_name: 'Nelly', power: 90, vip: 7, approved: true, terms_accepted: true, is_staff: false, is_superuser: false };
     const el = await render({ login_enabled: true, user });

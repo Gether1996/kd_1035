@@ -114,6 +114,26 @@ export class Account {
       this.asked = true;
       input.focus();
     });
+    // changed on another device or by the superadmin meanwhile: a field being filled in keeps what is typed
+    let before = this.shown();
+    effect(() => {
+      const shown = this.shown();
+      untracked(() => {
+        const old = before;
+        before = shown;
+        const fields = this.fields();
+        if (!isBrowser || !fields || !this.changed() || this.saving()) return;
+        const typed = fields.map((field) => field.value);
+        const own = this.typed(...fields).map((value, i) => value !== old[i] && !(i === 2 && this.svip()));
+        afterNextRender(
+          () => {
+            fields.forEach((field, i) => own[i] && (field.value = typed[i]));
+            this.compare(...fields);
+          },
+          { injector: this.injector },
+        );
+      });
+    });
     // the language was switched with the profile half filled in: the page in the other language goes on with it
     effect(() => {
       const fields = this.fields();
@@ -141,7 +161,9 @@ export class Account {
   /** the page the player was going to before the name was asked for – a path on this site only */
   protected readonly nextPage = computed(() => {
     const next = this.next() ?? '';
-    return next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : null;
+    const ours = next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\');
+    // in the language the page has now – switched here, the new account and the way back follow it
+    return ours ? this.i18n.inLang(next, this.i18n.lang()) : null;
   });
   private readonly router = inject(Router);
   private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');

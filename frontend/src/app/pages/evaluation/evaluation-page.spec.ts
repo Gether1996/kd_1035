@@ -11,6 +11,7 @@ import { Scroll } from '../../core/scroll';
 import { agreedToLeave } from '../../core/unsaved';
 import { EvaluationPage } from './evaluation-page';
 import { leaveEvaluation } from './leave-guard';
+import { EvalSettingsTab } from './settings-tab';
 import { EvalResultsTab } from './results-tab';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -503,6 +504,20 @@ describe('EvaluationPage', () => {
     t4.flush('x', { status: 500, statusText: 'Server Error' });
     await tick(fixture);
     expect(now()).toEqual([100, false]);
+  });
+
+  it('fewer counted marches and back again: the power table is the same', async () => {
+    const fixture = await open(SUPERUSER, 'settings');
+    const tab = fixture.debugElement.query(By.directive(EvalSettingsTab)).componentInstance as EvalSettingsTab;
+    const max = async (value: number) => {
+      tab['setMax']({ target: Object.assign(document.createElement('input'), { value: String(value) }) } as unknown as Event);
+      await tick(fixture);
+      return tab['settings']().power.table;
+    };
+    const before = tab['settings']().power.table;
+    expect(await max(3)).toEqual(before.slice(0, 3));
+    expect(await max(5)).toEqual(before);
+    expect((await max(6)).slice(0, 5)).toEqual(before);
   });
 
   it('asks before leaving unsaved variables, and the browser asks when the tab closes', async () => {

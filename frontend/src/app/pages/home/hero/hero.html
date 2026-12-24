@@ -23,7 +23,7 @@
     <div class="hero__bottom">
       <p class="hero__tagline">{{ i18n.t().hero.tagline }}</p>
       <div class="hero__actions">
-        <a class="btn btn--gold" [routerLink]="i18n.path('home')" fragment="community">
+        <a class="btn btn--gold" [routerLink]="i18n.path('home')" [fragment]="joinAt()">
           {{ i18n.t().hero.cta }} <svg appIcon="arrow-right"></svg>
         </a>
         <a class="btn btn--ghost" [routerLink]="i18n.path('guideHub')">{{ i18n.t().hero.ctaSecondary }}</a>

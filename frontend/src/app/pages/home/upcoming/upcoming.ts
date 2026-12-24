@@ -12,6 +12,7 @@ import { EventsApi, Occurrence, eventName } from '../../../core/events-api';
 import { I18n } from '../../../core/i18n/i18n';
 import { EventIcon } from '../../../shared/event-icon';
 import { occurrenceShowsClock } from '../../../shared/event-time';
+import { lastAnswer } from '../../../shared/last-answer';
 import { Icon } from '../../../shared/icon';
 import { Reveal } from '../../../shared/reveal';
 import { KINGDOM_ZONE, calendarQuery } from '../../calendar/deep-link';
@@ -114,15 +115,17 @@ export class Upcoming {
     const from = this.from();
     return from ? { from, to: addDays(from, DAYS) } : null;
   });
+  /** past midnight it asks for the new day: until that answer comes the section stays */
+  private readonly answer = lastAnswer(this.data);
 
   /** running or coming runs, soonest first, without the daily ones (the calendar lists those once, "Každý deň") */
   protected readonly cards = computed<Card[]>(() => {
     const now = this.now();
-    if (!now || !this.data.hasValue() || this.data.error()) return [];
+    const answer = this.answer();
+    if (!now || !answer) return [];
     const time = now.getTime();
-    return this.data
-      .value()
-      .occurrences.filter((o) => !isDaily(o) && Date.parse(o.end ?? o.start) > time)
+    return answer.occurrences
+      .filter((o) => !isDaily(o) && Date.parse(o.end ?? o.start) > time)
       .sort((a, b) => Date.parse(a.start) - Date.parse(b.start) || a.id - b.id)
       .slice(0, LIMIT)
       .map((item) => this.card(item, now));
@@ -130,7 +133,10 @@ export class Upcoming {
 
   constructor() {
     afterNextRender(() => {
-      const tick = () => this.now.set(new Date());
+      const tick = () => {
+        this.now.set(new Date());
+        if (this.data.error()) this.data.reload(); // the signal came back
+      };
       tick();
       // "Prebieha" and the runs that are over move on by themselves
       const timer = setInterval(tick, 60_000);

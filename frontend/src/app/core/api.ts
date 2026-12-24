@@ -62,6 +62,9 @@ export class KingdomApi {
   });
   /** the links are still loading (or the page is being prerendered) – false once they came or the API failed */
   readonly linksPending = computed(() => !this.linksRes.hasValue() && !this.linksRes.error());
+  /** "Pridaj sa k nám": the community's links on the home page; a kingdom without any yet – its leadership there, not a
+   * section with nothing to join. Links that did not load: the section, which is there without the API too */
+  readonly joinAt = computed(() => (!this.linksRes.hasValue() || this.links().discord || this.links().facebook ? 'community' : 'alliance'));
   /** Footer "information updated on" – null while loading, during prerendering and when the API failed. */
   readonly updated = computed(() => (this.statusRes.hasValue() ? this.statusRes.value().updated : null));
 }

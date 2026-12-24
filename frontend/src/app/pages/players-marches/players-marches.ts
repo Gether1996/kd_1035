@@ -180,7 +180,7 @@ export class PlayersMarches {
 
   protected showTab(tab: 'players' | 'account' | null): void {
     // back on the players' marches after editing the own ones: the list asks again
-    if (tab === 'players' && (this.mine() || this.account()) && !this.data.isLoading()) this.data.reload();
+    if (tab === 'players' && (this.mine() || this.account())) this.data.reload();
     // merged: the tabs keep ?cmd= and the commander keeps ?tab=; ?player= belongs to the players' tab, it would keep it open
     const queryParams = tab === 'players' ? { tab } : { tab, player: null };
     void this.router.navigate([], { queryParams, queryParamsHandling: 'merge', replaceUrl: true });

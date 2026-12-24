@@ -99,11 +99,19 @@ class SignUpTests(LocalAuthTestCase):
         self.assertFalse(Player.objects.exists())
 
     def test_name_is_required_and_trimmed(self):
-        for name in ('', ' ', 'x', 'a' * 33, 'bad\u0000name', 42):
+        for name in ('', ' ', 'x', 'a' * 33, 'x\u200b', '\u2068\u2069', 42):
             with self.subTest(name=name):
                 self.assertEqual(self.sign_up(name=name).json(), {'detail': 'name'})
         self.assertEqual(self.sign_up(name='  Nelly   the  Great ').status_code, 201)
         self.assertEqual(Player.objects.get().ingame_name, 'Nelly the Great')
+
+    def test_invisible_characters_of_a_copied_name_are_dropped(self):
+        self.assertEqual(self.sign_up(name='\u2068Nel\u200dly\u2069 \u200b II').status_code, 201)
+        self.assertEqual(Player.objects.get().ingame_name, 'Nelly II')
+        self.post('/api/auth/logout/', {})
+        # nobody signs up under a name that only looks the same
+        self.assertEqual(self.sign_up(name='Nelly\u200c II').json(), {'detail': 'name_taken'})
+        self.assertEqual(self.post('/api/auth/local/login/', {'name': '\u200eNelly II', 'password': PASSWORD}).status_code, 200)
 
     def test_an_in_game_name_of_another_player_is_taken(self):
         make_player(ingame_name='ĽUBO KRÁĽ')  # a Discord player – nobody signs up as them

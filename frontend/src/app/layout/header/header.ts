@@ -53,11 +53,15 @@ export class Header {
   protected readonly instance = INSTANCE;
   protected readonly scroll = inject(Scroll);
   protected readonly auth = inject(Auth);
+  private readonly router = inject(Router);
   private readonly forumUnread = inject(ForumUnreadCount);
   /** the sign-in comes back to this page; to a tool with the numbers of its shared link (?n=800), like the gate's own link */
   private readonly url = signal('');
   protected readonly accountLink = computed(() => {
     const url = this.url();
+    // on /account itself: the page it was opened from stays the way back
+    if (url.split(/[?#]/)[0] === this.i18n.path('account'))
+      return { path: this.i18n.path('account'), query: this.router.parseUrl(url).queryParams as { next?: string } };
     return url.startsWith(this.i18n.path('tools') + '/') ? this.auth.accountLink(url) : this.auth.accountLink();
   });
   protected readonly menuOpen = signal(false);
@@ -158,7 +162,7 @@ export class Header {
       if (browser) for (const el of doc.querySelectorAll('main, app-footer')) el.toggleAttribute('inert', open);
     });
     // back or forward under the open menu or search: the page behind them changes, so they give way to it
-    const router = inject(Router);
+    const router = this.router;
     this.url.set(router.url);
     router.events.pipe(takeUntilDestroyed()).subscribe((e) => {
       if (e instanceof NavigationEnd) this.url.set(router.url);

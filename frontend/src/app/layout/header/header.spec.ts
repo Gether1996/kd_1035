@@ -125,6 +125,15 @@ describe('Header account slot', () => {
     expect(links[0].textContent).toContain('Prihlásiť');
   });
 
+  it('on the sign-in page itself it keeps the page to come back to', async () => {
+    const router = TestBed.inject(Router);
+    router.resetConfig([{ path: '**', children: [] }]);
+    await answer({ login_enabled: true, user: null });
+    await router.navigateByUrl('/account?next=%2Fkvk');
+    await fixture.whenStable();
+    for (const link of loginLinks()) expect(link.getAttribute('href')).toBe('/account?next=%2Fkvk');
+  });
+
   it('from a tool the sign-in comes back with the numbers of the shared link, from other pages without the query', async () => {
     const router = TestBed.inject(Router);
     router.resetConfig([{ path: '**', children: [] }]);

@@ -81,6 +81,36 @@ describe('LangSwitch', () => {
     http.expectNone('/api/auth/me/');
   });
 
+  it('switched back before the first save is through: the last one picked is saved', async () => {
+    await signedIn(PLAYER);
+    await fixture.whenStable();
+    const auth = TestBed.inject(Auth);
+    auth.followLang('cs');
+    const first = http.expectOne('/api/auth/me/');
+    auth.followLang('sk');
+    http.expectNone('/api/auth/me/');
+    first.flush({ login_enabled: true, user: { ...PLAYER, lang: 'cs' } } satisfies Me);
+    TestBed.tick();
+    const second = http.expectOne('/api/auth/me/');
+    expect(second.request.body).toEqual({ lang: 'sk' });
+    second.flush({ login_enabled: true, user: PLAYER } satisfies Me);
+    TestBed.tick();
+    expect(auth.user()?.lang).toBe('sk');
+  });
+
+  it('"Discard the changes?" – Cancel: nothing remembers the other language', async () => {
+    const router = TestBed.inject(Router);
+    await signedIn(null);
+    await router.navigateByUrl('/kvk');
+    router.resetConfig([{ path: '**', children: [], canActivate: [() => false] }]);
+    await fixture.whenStable();
+    link('cs')!.click();
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+    expect(router.url).toBe('/kvk');
+    expect(localStorage.getItem('kd1035.lang')).toBe('sk');
+  });
+
   it('a failed save keeps the switch and the old profile language', async () => {
     await signedIn(PLAYER);
     await fixture.whenStable();

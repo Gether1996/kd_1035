@@ -185,7 +185,8 @@ export class LocalLogin {
       this.message.set(localMessage(t, refused, mode));
       if (refused.detail === 'password') password.focus();
       else if (refused.detail === 'name' || refused.detail === 'name_taken') name.focus();
-      if (refused.detail === 'full') this.auth.reload();
+      // signed in in another tab meanwhile: the page moves on
+      if (refused.detail === 'full' || refused.detail === 'signed_in') this.auth.reload();
     } finally {
       this.busy.set(false);
     }

@@ -50,6 +50,53 @@ describe('sessionWatch', () => {
     http.verify();
   });
 
+  it('approved, or signed in in another tab: known on the return to this one', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(withInterceptors([sessionWatch])), provideHttpClientTesting(), provideRouter([])],
+    });
+    const auth = TestBed.inject(Auth);
+    const http = TestBed.inject(HttpTestingController);
+    TestBed.tick();
+    http.expectOne('/api/auth/me/').flush(NOBODY);
+    await TestBed.inject(ApplicationRef).whenStable();
+    let minutes = 1;
+    const now = vi.spyOn(Date, 'now');
+    const back = (me: Me) => {
+      now.mockReturnValue(new Date().getTime() + minutes++ * 60_000);
+      document.dispatchEvent(new Event('visibilitychange'));
+      http.expectOne('/api/auth/me/').flush(me);
+    };
+    back(NOBODY);
+    expect(auth.signedOut()).toBe(false);
+    back(PLAYER);
+    expect(auth.user()?.name).toBe('Nelly');
+    back({ ...PLAYER, user: { ...PLAYER.user, approved: true } } as Me);
+    expect(auth.user()?.approved).toBe(true);
+
+    // signed out here before the answer came: it is not listened to any more
+    now.mockReturnValue(new Date().getTime() + minutes++ * 60_000);
+    document.dispatchEvent(new Event('visibilitychange'));
+    const old = http.expectOne('/api/auth/me/');
+    const out = auth.logout();
+    http.expectOne('/api/auth/logout/').flush(null);
+    await out;
+    expect(old.cancelled).toBe(true);
+    TestBed.tick();
+    http.expectOne('/api/auth/me/').flush(NOBODY);
+    await TestBed.inject(ApplicationRef).whenStable();
+    // asked as a visitor, answered after the sign-in: the new session is not over
+    now.mockReturnValue(new Date().getTime() + minutes++ * 60_000);
+    document.dispatchEvent(new Event('visibilitychange'));
+    const visitor = http.expectOne('/api/auth/me/');
+    const signIn = auth.signIn('Nelly', 'x');
+    http.expectOne('/api/auth/local/login/').flush(PLAYER);
+    await signIn;
+    visitor.flush(NOBODY);
+    expect(auth.signedOut()).toBe(false);
+    now.mockRestore();
+    http.verify();
+  });
+
   it('signed out and in again in the same tab: the bar does not come back', async () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(withInterceptors([sessionWatch])), provideHttpClientTesting(), provideRouter([])],

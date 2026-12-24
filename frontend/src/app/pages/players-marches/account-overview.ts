@@ -38,6 +38,8 @@ import { FormationIcon } from '../../shared/formation-icon';
 import { shortGameNumber } from '../../shared/game-number';
 import { GearGrid } from '../../shared/gear-grid';
 import { Icon } from '../../shared/icon';
+import { lastAnswer } from '../../shared/last-answer';
+import { reloadOnReturn } from '../../shared/reload-on-return';
 import { Reveal } from '../../shared/reveal';
 import { StatBars } from '../../shared/stat-bars';
 import { StatRow, statRows } from '../../shared/stat-label';
@@ -84,8 +86,10 @@ export class AccountOverview {
   protected readonly short = shortGameNumber;
 
   private readonly data = inject(MarchesApi).list();
-  protected readonly loaded = computed(() => this.data.hasValue() || !!this.data.error());
-  protected readonly failed = computed(() => !!this.data.error());
+  /** asked again on the return without a signal: the showcase stays */
+  private readonly answer = lastAnswer(this.data);
+  protected readonly loaded = computed(() => !!this.answer() || !!this.data.error());
+  protected readonly failed = computed(() => !this.answer() && !!this.data.error());
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly commanderData = httpResource<MarchCommander[]>(() => (this.isBrowser ? marchCommandersUrl : undefined));
   /** or they will not come: initials then */
@@ -110,10 +114,11 @@ export class AccountOverview {
   });
 
   protected readonly columns = computed<Column[]>(() => {
-    if (!this.data.hasValue()) return [];
+    const answer = this.answer();
+    if (!answer) return [];
     const index = this.index();
     const portraits = this.portraits();
-    return [...this.data.value().marches]
+    return [...answer.marches]
       .sort((a, b) => a.position - b.position)
       .map((march) => {
         const build = buildOf(march);
@@ -156,6 +161,7 @@ export class AccountOverview {
   protected readonly pictureOpen = signal(false);
 
   constructor() {
+    reloadOnReturn(() => this.data.reload()); // a march changed on another device
     this.armory.load();
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const destroyRef = inject(DestroyRef);

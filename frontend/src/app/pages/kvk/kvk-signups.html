@@ -147,12 +147,12 @@
     </details>
   }
 
-  @if (data().error()) {
+  @if (!answer() && data().error()) {
     <p class="panel__lead is-error">{{ k.loadError }}</p>
-  } @else if (!data().hasValue()) {
+  } @else if (!answer()) {
     <div class="list__loading" aria-hidden="true"></div>
   } @else if (!shown().length) {
-    <p class="panel__lead">{{ data().value()?.signups?.length ? k.noMatch : k.noSignups }}</p>
+    <p class="panel__lead">{{ all().length ? k.noMatch : k.noSignups }}</p>
   } @else {
     <!-- "Top 5" per troop type by the equipment and armaments of the sign-ups (Gether 23. 10. 2026) -->
     @if (hasTop()) {

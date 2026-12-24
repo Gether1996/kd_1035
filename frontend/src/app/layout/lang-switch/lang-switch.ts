@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { NavigationCancel, NavigationCancellationCode, NavigationEnd, NavigationError, Router, RouterLink } from '@angular/router';
+import { filter, take } from 'rxjs';
 import { Auth } from '../../core/auth';
 import { ENABLED_LANGS, I18n, Lang } from '../../core/i18n/i18n';
 import { LANGS } from '../../core/i18n/langs';
@@ -19,7 +20,7 @@ import { LANGS } from '../../core/i18n/langs';
           [attr.hreflang]="option.lang"
           [attr.lang]="option.lang"
           [attr.aria-current]="i18n.lang() === option.lang ? 'true' : null"
-          (click)="pick(option.lang)"
+          (click)="pick(option.lang, $event)"
         >
           <!-- the national flag next to the language (Gether 27. 10. 2026) -->
           <svg class="lang__flag" viewBox="0 0 30 20" aria-hidden="true">
@@ -47,13 +48,32 @@ import { LANGS } from '../../core/i18n/langs';
 export class LangSwitch {
   protected readonly i18n = inject(I18n);
   private readonly auth = inject(Auth);
+  private readonly router = inject(Router);
   protected readonly options: { lang: Lang; label: string }[] = ENABLED_LANGS.map((lang) => ({
     lang,
     label: LANGS[lang].label,
   }));
 
   /** The browser remembers the language; a signed-in player's profile follows it (the bot writes in it too). */
-  protected pick(lang: Lang): void {
+  protected pick(lang: Lang, click: MouseEvent): void {
+    const before = this.i18n.lang();
+    this.choose(lang);
+    if (before === lang || click.ctrlKey || click.metaKey || click.shiftKey || click.altKey) return;
+    // "discard what is typed?" – Cancel: the page stays in its language, and so does what was remembered. An older
+    // navigation cut off by this one says nothing; after an error the page loads fresh, in the picked language.
+    const over = (code: NavigationCancellationCode | undefined) =>
+      code !== NavigationCancellationCode.SupersededByNewNavigation && code !== NavigationCancellationCode.Redirect;
+    this.router.events
+      .pipe(
+        filter((e) => e instanceof NavigationEnd || e instanceof NavigationError || (e instanceof NavigationCancel && over(e.code))),
+        take(1),
+      )
+      .subscribe((e) => {
+        if (e instanceof NavigationCancel && e.code === NavigationCancellationCode.GuardRejected) this.choose(before);
+      });
+  }
+
+  private choose(lang: Lang): void {
     this.i18n.remember(lang);
     this.auth.followLang(lang);
   }

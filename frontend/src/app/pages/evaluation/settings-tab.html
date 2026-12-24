@@ -479,7 +479,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (p of pairRows(); track p.index + '|' + p.row[0] + '|' + p.row[1]) {
+          @for (p of pairRows(); track p.index) {
             <tr>
               @for (column of [0, 1]; track column) {
                 @let name = p.row[column];

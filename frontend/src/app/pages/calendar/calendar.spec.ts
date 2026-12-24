@@ -187,6 +187,7 @@ describe('Calendar', () => {
     const back = (at: string) => {
       vi.setSystemTime(new Date(at));
       document.dispatchEvent(new Event('visibilitychange'));
+      http.expectOne('/api/auth/me/').flush({ login_enabled: true, user: null });
       TestBed.tick();
     };
     const bars = el().querySelectorAll('.bar').length;
@@ -213,6 +214,7 @@ describe('Calendar', () => {
     const down = () => {
       http.expectOne((req) => req.url === '/api/events/').flush('down', { status: 502, statusText: 'Bad Gateway' });
       http.expectOne('/api/me/reminders/').flush('down', { status: 502, statusText: 'Bad Gateway' });
+      http.expectOne('/api/auth/me/').flush('down', { status: 502, statusText: 'Bad Gateway' });
     };
     down();
     await settle();

@@ -38,6 +38,7 @@ import {
   RARITIES,
   commanderPercents,
   SLOTS,
+  DEFAULT_SETTINGS,
   rowsFor,
 } from './settings';
 import { EvalTexts } from './texts';
@@ -252,6 +253,9 @@ export class EvalSettingsTab {
     });
   }
 
+  /** the longest power table seen here: fewer marches and back again bring the same rows */
+  private longest = DEFAULT_SETTINGS.power.table;
+
   /** the marches counted: the power table grows or shrinks with it */
   protected setMax(event: Event): void {
     const box = event.target as HTMLInputElement;
@@ -262,7 +266,11 @@ export class EvalSettingsTab {
     }
     this.change((draft) => {
       draft.marches.max = value;
-      draft.power.table = rowsFor(value, draft.power.table);
+      const table = draft.power.table;
+      const more = this.longest.slice(table.length);
+      // rows cut before that would not go on from the last one now are left out
+      this.longest = !more.length || more[0] > table[table.length - 1] ? [...table, ...more] : table;
+      draft.power.table = rowsFor(value, this.longest);
     });
   }
 

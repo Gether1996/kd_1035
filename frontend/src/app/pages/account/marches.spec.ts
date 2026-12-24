@@ -763,6 +763,8 @@ describe('Marches', () => {
       await tick(fixture);
       expect(el.querySelectorAll('[data-march]')).toHaveLength(1);
       expect(el.textContent).toContain(sk.marches.gone);
+      // the card with the button is gone, the focus is not
+      expect(document.activeElement).toBe(el.querySelector('.add-march'));
       http.verify();
     });
   });
