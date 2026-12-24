@@ -56,6 +56,8 @@ export class BulkDraft {
   readonly open = signal(false);
   readonly kind = signal<'power' | 'acclaim'>('power');
   readonly text = signal('');
+  /** the lines not recognised in a list already saved – nothing to ask about when leaving */
+  readonly rest = signal('');
   readonly saving = signal(false);
   readonly result = signal('');
 }
@@ -261,7 +263,9 @@ export class EvalResultsTab {
         this.sorted.update((n) => n + 1);
         report(b.done.replace('{n}', String(found.length)));
         // the lines not understood stay for a second try (what was typed meanwhile stays too)
-        if (draft.text() === text) draft.text.set(unknown.join('\n'));
+        if (draft.text() !== text) return;
+        draft.rest.set(unknown.join('\n'));
+        draft.text.set(draft.rest());
       },
     });
   }

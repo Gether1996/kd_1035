@@ -92,7 +92,7 @@ export class EventsPanel {
       new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone }).format(
         date,
       );
-    return `${weekday} ${dayMonthOf(date, locale)} ${clock()} · UTC ${clock('UTC')}`;
+    return `${weekday} ${dayMonthOf(date, locale, date.getFullYear() !== new Date().getFullYear())} ${clock()} · UTC ${clock('UTC')}`;
   }
 
   protected async toggle(

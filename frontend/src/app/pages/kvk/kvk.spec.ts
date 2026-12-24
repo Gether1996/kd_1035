@@ -1339,6 +1339,16 @@ describe('KvkPage', () => {
     await settle();
     expect(requested).toEqual(['/api/kvk/signups/']);
     expect(fixture.debugElement.query(By.directive(KvkForm)).componentInstance).toBe(form.componentInstance);
+
+    // R4 switched off while the page is open: the list goes, the own form stays
+    answers['/api/auth/me/'] = { login_enabled: true, user: { ...user, reviewer: false } };
+    answers['/api/kvk/'] = STATE;
+    requested.length = 0;
+    TestBed.inject(Auth).checkSession();
+    await settle();
+    expect(requested).toEqual(['/api/auth/me/', '/api/kvk/']);
+    expect(fixture.componentInstance['canReview']()).toBe(false);
+    expect(fixture.debugElement.query(By.directive(KvkForm)).componentInstance).toBe(form.componentInstance);
   });
 
   it('back on the tab: no signal keeps the sign-ups, an answer older than a save here is dropped, signing out forgets them', async () => {

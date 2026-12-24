@@ -89,13 +89,9 @@ GUIDES = [
                 t('<strong>AP:</strong> barbarský deň v MGE, Marauders pred KvK, barbarské úlohy a Dark Fortress Raid.',
                   '<strong>AP:</strong> barbarský den v MGE, Marauders před KvK, barbarské úkoly a Dark Fortress Raid.',
                   '<strong>AP:</strong> barbarian day in MGE, Marauders before KvK, barbarian quests and Dark Fortress Raid.'),
-                t('<strong>Zlaté hlavy:</strong> na jeseň 2026 sa čaká viac nových commanderov, nesyp ich do niekoho, koho nebudeš používať.',
-                  '<strong>Zlaté hlavy:</strong> na podzim 2026 se čeká víc nových commanderů, nesyp je do někoho, koho nebudeš používat.',
-                  '<strong>Gold heads:</strong> more new commanders are expected in autumn 2026, '
-                  "don't pour them into someone you won't use."),
-                t('<strong>Formation choice chests a conversion stones:</strong> na november 2026 sa očakáva Delta Formation II.',
-                  '<strong>Formation choice chests a conversion stones:</strong> na listopad 2026 se očekává Delta Formation II.',
-                  '<strong>Formation choice chests and conversion stones:</strong> Delta Formation II is expected in November 2026.'),
+                t('<strong>Zlaté hlavy:</strong> nesyp ich do niekoho, koho nebudeš používať.',
+                  '<strong>Zlaté hlavy:</strong> nesyp je do někoho, koho nebudeš používat.',
+                  "<strong>Gold heads:</strong> don't pour them into someone you won't use."),
             ]),
             ('sources', [OMNIARCH_ROADMAP, MAFFU_KVK2, ('Commodore Boris: MGE full guide (YouTube)', 'https://www.youtube.com/watch?v=9JlR6sit8-0'), APP_STORE]),
         ],
@@ -587,10 +583,6 @@ GUIDES = [
                   'All personal rewards need at least 800 personal points.'),
                 t('R4: málo hodnotné modré úlohy rýchlo odstráňte.', 'R4: málo hodnotné modré úkoly rychle odstraňte.',
                   'R4: remove low-value blue quests quickly.'),
-                t('Legendárne formation choice chests si šetri, s Delta Formation II sa čaká event na legendárne armamenty.',
-                  'Legendární formation choice chests si šetři, s Delta Formation II se čeká event na legendární armamenty.',
-                  'Save your legendary formation choice chests, an event for legendary armaments is expected '
-                  'with Delta Formation II.'),
             ]),
             ('sources', [('Sttuu: Alliance Mobilization rework (11/2025, YouTube)', 'https://www.youtube.com/watch?v=VV74DlACXl4'), ('Chisgule: Alliance Mobilization (11/2025, YouTube)', 'https://www.youtube.com/watch?v=1U94PtEv44k'), OMNIARCH_ROADMAP, APP_STORE]),
         ],
@@ -855,10 +847,10 @@ GUIDES = [
             ('note',),
             ('h2', t('Ako funguje', 'Jak funguje', 'How it works')),
             ('ul', [
-                t('Každé 3–4 mesiace, doteraz v decembri 2025, februári až marci 2026, júni 2026 a septembri 2026. Od 27. decembra 2026 je na rade téma s 20 % zdravím jazdy.',
-                  'Každé 3–4 měsíce, dosud v prosinci 2025, únoru až březnu 2026, červnu 2026 a září 2026. Od 27. prosince 2026 je na řadě téma s 20 % zdravím jízdy.',
-                  'Every 3–4 months, so far in December 2025, February to March 2026, June 2026 and September 2026. '
-                  'From 27 December 2026 the theme with 20% cavalry health is up.'),
+                t('Každé 3–4 mesiace, doteraz v decembri 2025, februári až marci 2026, júni 2026, septembri 2026 a od 27. decembra 2026 (téma s 20 % zdravím jazdy).',
+                  'Každé 3–4 měsíce, dosud v prosinci 2025, únoru až březnu 2026, červnu 2026, září 2026 a od 27. prosince 2026 (téma s 20 % zdravím jízdy).',
+                  'Every 3–4 months, so far in December 2025, February to March 2026, June 2026, September 2026 '
+                  'and from 27 December 2026 (the theme with 20% cavalry health).'),
                 t('Za každých 5 mil. sily dostaneš odznak. Za 60 mil. sily (12 odznakov) kúpiš hlavnú tému mesta bez ohľadu na umiestnenie, téma pre jeden typ jednotiek stojí 8 odznakov (40 mil.).',
                   'Za každých 5 mil. síly dostaneš odznak. Za 60 mil. síly (12 odznaků) koupíš hlavní téma města bez ohledu na umístění, téma pro jeden typ jednotek stojí 8 odznaků (40 mil.).',
                   'You get a badge for every 5M power. With 60M power (12 badges) you buy the main city theme '
@@ -945,11 +937,11 @@ GUIDES = [
             ]),
             ('h2', 'Supreme Strife'),
             ('p', t(
-                'Turnaj z leta 2025 pre hráčov v Season of Conquest (City Hall 25), ktorí tvoria dočasné pakty naprieč kráľovstvami: štyri soboty po 4 hodiny. Všetci majú maximálny crystal tech aj Past Glory a väčšina strát sa na konci obnoví. V roku 2026 zatiaľ nepotvrdený.',
-                'Turnaj z léta 2025 pro hráče v Season of Conquest (City Hall 25), kteří tvoří dočasné pakty napříč královstvími: čtyři soboty po 4 hodinách. Všichni mají maximální crystal tech i Past Glory a většina ztrát se na konci obnoví. V roce 2026 zatím nepotvrzen.',
+                'Turnaj z leta 2025 pre hráčov v Season of Conquest (City Hall 25), ktorí tvoria dočasné pakty naprieč kráľovstvami: štyri soboty po 4 hodiny. Všetci majú maximálny crystal tech aj Past Glory a väčšina strát sa na konci obnoví. Ďalší zatiaľ nie je potvrdený.',
+                'Turnaj z léta 2025 pro hráče v Season of Conquest (City Hall 25), kteří tvoří dočasné pakty napříč královstvími: čtyři soboty po 4 hodinách. Všichni mají maximální crystal tech i Past Glory a většina ztrát se na konci obnoví. Další zatím není potvrzený.',
                 'A summer 2025 tournament for Season of Conquest players (City Hall 25) who form temporary pacts '
                 'across kingdoms: four Saturdays of 4 hours each. Everyone has maxed crystal tech and Past Glory, '
-                'and most losses are restored at the end. Not confirmed for 2026 yet.',
+                'and most losses are restored at the end. Another one is not confirmed yet.',
             )),
             ('sources', [('Chisgule: Clash of Divine Isles (04/2026, YouTube)', 'https://www.youtube.com/watch?v=ONA_DbDN2KA'), ('Shappy: Clash of Divine Isles (05/2026, YouTube)', 'https://www.youtube.com/watch?v=TRg-fGfUQ4o'), ('Pethris Prime: Dark Fortress Raid (08/2025, YouTube)', 'https://www.youtube.com/watch?v=kSgBXdi3F5w'), ('Chisgule: Supreme Strife (07/2025, YouTube)', 'https://www.youtube.com/watch?v=CL8_EeO-uF8'), APP_STORE]),
         ],

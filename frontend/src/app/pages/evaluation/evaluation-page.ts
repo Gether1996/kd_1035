@@ -25,7 +25,7 @@ import { agreeToDrop, askBeforeUnload } from '../../core/unsaved';
 import { PageHeader } from '../../shared/page-header';
 import { PendingApproval } from '../../shared/pending-approval';
 import { lastValue } from '../../shared/last-value';
-import { lostRight } from '../../shared/lost-right';
+import { lostRight, userKey } from '../../shared/lost-right';
 import { reloadOnReturn } from '../../shared/reload-on-return';
 import { EvalEquipmentTab } from './equipment-tab';
 import { EvaluationApi, EvaluationData, RecordChange } from './evaluation-api';
@@ -195,7 +195,7 @@ export class EvaluationPage {
    * estimate with the variables (all three tabs), or only the published required acclaim */
   protected readonly canEdit = computed(() => this.superuser() || !!this.auth.user()?.evaluation_settings);
   /** the switch was turned off while the page was open: the tab is gone and what was being written with it */
-  protected readonly revoked = lostRight(this.canEdit, () => !!this.auth.user());
+  protected readonly revoked = lostRight(this.canEdit, () => userKey(this.auth.user()));
   private readonly canOverview = computed(() => this.canEdit() || !!this.auth.user()?.evaluation_overview);
   /** R4 (Gether 19. 10. 2026): "Top 5 equip" */
   private readonly canEquipment = computed(() => this.superuser() || !!this.auth.user()?.reviewer);
@@ -249,6 +249,8 @@ export class EvaluationPage {
     }),
   );
   protected readonly bulk = new BulkDraft();
+  /** a pasted list not saved yet, of someone who still may save it */
+  private readonly listWaits = computed(() => this.canEdit() && !!this.bulk.text().trim() && this.bulk.text() !== this.bulk.rest());
   /** ?tab=settings opens the variables, ?tab=overview the published overview, so a reload or a shared link shows
    * them; no query = the table */
   readonly query = input<string>(undefined, { alias: 'tab' });
@@ -357,7 +359,7 @@ export class EvaluationPage {
     afterNextRender(() => {
       effect(
         (onCleanup) => {
-          if (!this.dirty() && !this.bulk.text().trim()) return;
+          if (!this.dirty() && !this.listWaits()) return;
           onCleanup(askBeforeUnload());
         },
         { injector },
@@ -387,7 +389,7 @@ export class EvaluationPage {
   /** for the route's leave guard: nothing unsaved, or the user agrees to drop it */
   canLeave(): boolean {
     if (this.dirty()) return agreeToDrop(this.texts().leaveUnsaved);
-    return !this.bulk.text().trim() || agreeToDrop(this.texts().leaveList);
+    return !this.listWaits() || agreeToDrop(this.texts().leaveList);
   }
 
   /** the tab in the address without a new history entry – back leaves the page, not the tab */

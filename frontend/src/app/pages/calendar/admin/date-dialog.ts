@@ -155,7 +155,7 @@ export class DateDialog {
     const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(
       date,
     );
-    return `${weekday} ${dayMonthOf(date, locale)} ${time}`;
+    return `${weekday} ${dayMonthOf(date, locale, date.getFullYear() !== new Date().getFullYear())} ${time}`;
   }
 
   protected close(): void {

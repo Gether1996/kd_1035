@@ -488,6 +488,13 @@ describe('EvaluationPage', () => {
     await tick(fixture);
     await tick(fixture);
     expect((fixture.nativeElement as HTMLElement).querySelector('.ev-actions .is-error')?.textContent).toContain('medzitým zmenil niekto iný');
+    // "Zahodiť zmeny" goes on from the newer ones, over the old version every next save would be refused
+    button(fixture, 'Zahodiť zmeny').click();
+    http.expectOne('/api/evaluation/').flush({ ...page['loaded'](), settings_version: 'v1b' });
+    await tick(fixture);
+    await tick(fixture);
+    benchmark(2_000_000);
+    await tick(fixture);
 
     // typed on while the save runs: it stays, unsaved
     button(fixture, 'Uložiť').click();
@@ -990,6 +997,13 @@ describe('EvaluationPage', () => {
       expect(confirm).toHaveBeenCalledWith('Vložený zoznam nie je uložený. Odísť bez uloženia?');
     });
 
+    const guardAsks = (fixture: ComponentFixture<EvaluationPage>) => {
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+      confirm.mockClear();
+      guard(fixture.componentInstance);
+      return confirm.mock.calls.length > 0;
+    };
+
     it('a player gone meanwhile does not block the pasted list for ever', async () => {
       const fixture = await open(SUPERUSER, undefined, players, data);
       const save = fixture.componentInstance['saveRecords']([{ id: 1, power: 82 }, { id: 2, power: 70 }], () => undefined);
@@ -997,6 +1011,12 @@ describe('EvaluationPage', () => {
       await save;
       expect(fixture.componentInstance['players']().map((p) => p.id)).not.toContain(2);
       expect(fixture.componentInstance['players']().map((p) => p.id)).toContain(1);
+      // only the unrecognised lines of a saved list are left: leaving does not ask
+      const bulk = fixture.componentInstance['bulk'];
+      bulk.text.set('Nikto 5');
+      expect(guardAsks(fixture)).toBe(true);
+      bulk.rest.set('Nikto 5');
+      expect(guardAsks(fixture)).toBe(false);
     });
   });
 

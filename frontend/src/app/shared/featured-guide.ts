@@ -23,7 +23,7 @@ const CARDS = [
     @let f = i18n.t().guides.featured;
     <!-- a tool, not a guide: it stands first until the Zenith of Power is over (Gether 23. 12. 2026); the tools are for
          approved players only (24. 12. 2026) -->
-    @if (auth.user()?.approved || auth.user()?.is_superuser) {
+    @if (zenith && (auth.user()?.approved || auth.user()?.is_superuser)) {
     <a class="featured" [routerLink]="i18n.path('skins')">
       <svg class="featured__img featured__icon" appIcon="castle"></svg>
       <span class="featured__body">
@@ -176,4 +176,6 @@ export class FeaturedGuide {
   protected readonly i18n = inject(I18n);
   protected readonly auth = inject(Auth);
   protected readonly cards = CARDS;
+  /** two weeks from the start of the Zenith of 27. 12. 2026; the tool stays in Nástroje */
+  protected readonly zenith = Date.now() < Date.UTC(2027, 0, 10);
 }

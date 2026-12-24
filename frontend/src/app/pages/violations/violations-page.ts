@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../core/auth';
 import { I18n } from '../../core/i18n/i18n';
 import { Seo } from '../../core/seo';
-import { lostRight } from '../../shared/lost-right';
+import { lostRight, userKey } from '../../shared/lost-right';
 import { PageHeader } from '../../shared/page-header';
 import { PendingApproval } from '../../shared/pending-approval';
 import { VIOLATION_TEXTS } from './texts';
@@ -76,7 +76,7 @@ export class ViolationsPage {
   });
   protected readonly manager = computed(() => !!this.auth.user()?.violations);
   /** the switch was turned off while the page was open */
-  protected readonly revoked = lostRight(this.manager, () => !!this.auth.user());
+  protected readonly revoked = lostRight(this.manager, () => userKey(this.auth.user()));
   protected readonly managing = computed(() => this.tab() === 'manage' && this.manager());
 
   protected readonly crumbs = computed(() => [

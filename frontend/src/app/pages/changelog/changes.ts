@@ -26,7 +26,7 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-24',
-    version: '1.88.15',
+    version: '1.88.16',
     sk: [
       'Na mobile políčko pri hľadaní a výbere commandera už neskáče a výsledky ostanú nad klávesnicou.',
       'Výbava na mobile: ťuknutie na zvolenú formáciu ju už nezruší, dvojité ťuknutie nevyberie niečo iné a keď chýbajú percentá, ukáže sa, ktoré treba doplniť.',

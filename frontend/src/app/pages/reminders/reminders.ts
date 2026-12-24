@@ -266,7 +266,7 @@ export class Reminders {
     }).format(at);
     return this.t().lastFailed.title.replace(
       '{date}',
-      `${dayMonthOf(at, this.i18n.locale())} ${clock}`.replaceAll(' ', '\u00a0'), // never broken across lines
+      `${dayMonthOf(at, this.i18n.locale(), at.getFullYear() !== new Date().getFullYear())} ${clock}`.replaceAll(' ', '\u00a0'), // never broken across lines
     );
   }
 

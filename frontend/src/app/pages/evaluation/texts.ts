@@ -209,7 +209,7 @@ const sk = {
   settingsFailed: 'Premenné sa nepodarilo uložiť.',
   unknownCommanders: 'Neuložené – v tabuľke párov sú neznámi commanderi: {names}. Oprav mená podľa marchov.',
   badPairs: 'Neuložené – v tabuľke párov je riadok bez jedného commandera alebo s tým istým dvakrát. Doplň ho alebo odstráň.',
-  stalePairs: 'Neuložené – premenné, páry alebo formácie medzitým zmenil niekto iný. Obnov stránku a zmeny urob znova.',
+  stalePairs: 'Neuložené – premenné, páry alebo formácie medzitým zmenil niekto iný. Klikni na „Zahodiť zmeny“ a urob ich znova v novšej verzii.',
   sections: {
     acclaim: {
       title: 'Acclaim',
@@ -619,7 +619,7 @@ const cs: EvalTexts = {
   settingsFailed: 'Proměnné se nepodařilo uložit.',
   unknownCommanders: 'Neuloženo – v tabulce párů jsou neznámí commandeři: {names}. Oprav jména podle marchů.',
   badPairs: 'Neuloženo – v tabulce párů je řádek bez jednoho commandera nebo se stejným dvakrát. Doplň ho nebo odstraň.',
-  stalePairs: 'Neuloženo – proměnné, páry nebo formace mezitím změnil někdo jiný. Obnov stránku a změny udělej znovu.',
+  stalePairs: 'Neuloženo – proměnné, páry nebo formace mezitím změnil někdo jiný. Klikni na „Zahodit změny“ a udělej je znovu v novější verzi.',
   sections: {
     acclaim: {
       title: 'Acclaim',
@@ -1023,7 +1023,7 @@ const en: EvalTexts = {
   settingsFailed: 'Could not save the variables.',
   unknownCommanders: 'Not saved – the pairs table has unknown commanders: {names}. Fix the names to match the marches.',
   badPairs: 'Not saved – a row in the pair table is missing a commander or has the same one twice. Complete it or remove it.',
-  stalePairs: 'Not saved – someone else changed the variables, pairs or formations in the meantime. Reload the page and make your changes again.',
+  stalePairs: 'Not saved – someone else changed the variables, pairs or formations in the meantime. Click “Discard changes” and make them again in the newer version.',
   sections: {
     acclaim: {
       title: 'Acclaim',
