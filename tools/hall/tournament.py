@@ -23,6 +23,13 @@ def svg(w, h, body, defs='', aspect='xMidYMid slice'):
     )
 
 
+def corner(w, h, body, defs=''):
+    """the decor of a corner stands free in the hall: soft sides instead of a straight cut"""
+    stops = ''.join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in ((0, '#000'), (0.09, '#fff'), (0.91, '#fff'), (1, '#000')))
+    defs += f'<linearGradient id="sides">{stops}</linearGradient><mask id="soft"><rect width="{w}" height="{h}" fill="url(#sides)"/></mask>'
+    return svg(w, h, f'<g mask="url(#soft)">{body}</g>', defs, 'xMidYMax meet')
+
+
 def lin(gid, stops, x2=0, y2=1):
     s = ''.join(f'<stop offset="{o}" stop-color="{c}"' + (f' stop-opacity="{a}"' if a is not None else '') + '/>' for o, c, a in stops)
     return f'<linearGradient id="{gid}" x1="0" y1="0" x2="{x2}" y2="{y2}">{s}</linearGradient>'
@@ -102,8 +109,8 @@ def tournament():
     circus = '<path d="M0,360 L0,330 Q300,312 600,330 L600,360 Z" fill="#2c4a30"/>' + tent(300, 336, 340, 310, '#24407a', '#ffc56b')
     return {
         'tournament.svg': svg(W, H, body, defs, 'xMidYMin slice'),
-        'tournament-grave.svg': svg(600, 300, grave, aspect='xMidYMax meet'),
-        'tournament-circus.svg': svg(600, 360, circus, aspect='xMidYMax meet'),
+        'tournament-grave.svg': corner(600, 300, grave),
+        'tournament-circus.svg': corner(600, 360, circus),
     }
 
 

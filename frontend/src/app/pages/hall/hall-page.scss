@@ -157,6 +157,11 @@
   justify-content: space-between;
   gap: 20px;
 
+  // too narrow for both: one under the other, in the middle
+  @media (max-width: 959px) {
+    justify-content: center;
+  }
+
   // only one of them: in its own corner all the same
   > .zero:only-child {
     margin-right: auto;

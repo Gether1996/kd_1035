@@ -581,6 +581,10 @@
 }
 
 // "Anonymne" / "Pod menom GetheR" (Gether 12. 11. 2026): above the message box, in the new thread above the buttons
+.named__off {
+  color: var(--text-mute);
+}
+
 .named {
   display: inline-flex;
   align-items: center;

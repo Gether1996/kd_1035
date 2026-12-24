@@ -30,13 +30,13 @@
         <li class="alarm">
           <svg class="alarm__icon" appIcon="clock"></svg>
           <span class="alarm__body">
-            <strong class="alarm__note">{{ alarm.note || a.title }}</strong>
+            <strong class="alarm__note">{{ alarm.note || a.unnamed }}</strong>
             <span class="alarm__when">{{ when(alarm.remind_at) }} · {{ left(alarm) }}</span>
           </span>
           <button
             type="button"
             class="icon-btn icon-btn--stop"
-            [attr.aria-label]="a.cancel + ': ' + (alarm.note || a.title)"
+            [attr.aria-label]="a.cancel + ': ' + (alarm.note || a.unnamed)"
             [title]="a.cancel"
             [attr.aria-disabled]="removing().has(alarm.id) || null"
             (click)="remove(alarm)"

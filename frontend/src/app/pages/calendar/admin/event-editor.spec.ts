@@ -69,13 +69,13 @@ describe('EventEditor', () => {
       req.flush(EVENT);
       return req.request;
     };
-    return { el, names, type, save, saved, title: () => el.querySelector('#editor-title')?.textContent };
+    return { el, fixture, names, type, save, saved, title: () => el.querySelector('#editor-title')?.textContent };
   }
 
   afterEach(() => http.verify());
 
-  it('KD 1035 asks for the Slovak and the Czech name', () => {
-    const { el, names, type, save, saved, title } = render(EVENT);
+  it('KD 1035 asks for the Slovak and the Czech name', async () => {
+    const { el, fixture, names, type, save, saved, title } = render(EVENT);
     expect(names().map((input) => [input.id, input.value, input.required])).toEqual([
       ['ev-name-sk', 'MGE – Jazda', true],
       ['ev-name-cs', 'MGE – Jízda', false],
@@ -86,6 +86,8 @@ describe('EventEditor', () => {
     type(names()[0], ' ');
     save();
     expect(el.querySelector('#ev-name-sk-error')?.textContent).toBe('Povinné.');
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(names()[0]); // far above the button
 
     type(names()[0], 'MGE – Jazda 2 ');
     expect(title()).toBe('MGE – Jazda 2');

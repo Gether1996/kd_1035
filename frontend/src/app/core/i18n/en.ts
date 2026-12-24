@@ -443,8 +443,8 @@ export const en: Dict = {
     alias: 'Anonymous {n}',
     you: 'You',
     // writing under the name; a signed message whose account was deleted
-    namedOff: 'Anonymously',
-    namedOn: 'As {name}',
+    namedOff: 'now anonymous',
+    namedOn: 'Sign as {name}',
     formerPlayer: 'Former player',
     message: 'Message',
     placeholder: 'Write a message…',
@@ -831,6 +831,8 @@ export const en: Dict = {
   },
   alarms: {
     title: 'Alarms',
+    /** an alarm without a note, like the bot's message */
+    unnamed: 'Alarm',
     add: 'New alarm',
     lead: 'A one-off message from the bot – when your shield ends, a pass opens or you are waiting for a rally.',
     off: 'Bot messages are turned off, the alarm will not reach you.',
@@ -1464,6 +1466,8 @@ export const en: Dict = {
     noDate: 'date to be announced',
     notPlanned: 'Next date to be announced – the reminder comes at your times.',
     remind: 'Remind me',
+    /** the superadmin's channel tab */
+    toChannel: 'Post to the channel',
     times: 'When to remind',
     custom: 'Custom time',
     units: { days: 'days', hours: 'h', minutes: 'min' },

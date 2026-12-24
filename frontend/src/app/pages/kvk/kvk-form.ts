@@ -40,7 +40,7 @@ import {
 import { MarchChange, MarchCommander, MarchesApi, marchCommandersUrl } from '../../core/marches-api';
 import { agreeToDrop, askBeforeUnload } from '../../core/unsaved';
 import { Icon } from '../../shared/icon';
-import { KeepFocus, focusWhenLost } from '../../shared/keep-focus';
+import { KeepFocus, focusWhenLost, showInvalid } from '../../shared/keep-focus';
 import { lastAnswer } from '../../shared/last-answer';
 import { MarchBuild } from '../../shared/march-build';
 import { ArmyDraft, ArmyError, MarchFields, armyDraft, armyError } from '../../shared/march-fields';
@@ -400,12 +400,13 @@ export class KvkForm {
     this.formError.set(null);
     this.confirmCopy.set(null);
     this.armyProblem.set(null);
-    if (!name) return this.formError.set('name');
+    const refuse = () => showInvalid(this.injector, this.host.nativeElement);
+    if (!name) return this.formError.set('name'), refuse();
     const missing = armyError(army);
-    if (missing) return this.armyProblem.set(missing);
+    if (missing) return this.armyProblem.set(missing), refuse();
     const budget = this.budget();
     const online = KVK_ONLINE.filter((key) => this.online().includes(key));
-    if (!budget || !online.length) return this.formError.set('survey');
+    if (!budget || !online.length) return this.formError.set('survey'), refuse();
     this.saving.set(true);
     this.writes++;
     try {

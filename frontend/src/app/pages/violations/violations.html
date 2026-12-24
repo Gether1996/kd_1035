@@ -133,7 +133,7 @@
         </label>
         <div class="add__foot">
           <p class="add__preview" aria-live="polite">{{ preview() }}</p>
-          <button type="submit" class="btn btn--gold" [disabled]="adding()">{{ x.add.submit }}</button>
+          <button type="submit" class="btn btn--gold" [attr.aria-disabled]="adding() || null">{{ x.add.submit }}</button>
         </div>
       </form>
       <p class="state-line" role="status" [class.is-error]="!!addState() && addState() !== 'added'">

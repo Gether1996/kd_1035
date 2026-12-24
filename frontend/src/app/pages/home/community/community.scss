@@ -45,6 +45,8 @@
 }
 
 .art .art__far {
+  // the far ridges move below the fade at the top: they fade themselves, or a tall peak ends in a straight line
+  mask-image: linear-gradient(transparent, #000 30%);
   background-image: var(--art-far);
   opacity: 0.55;
   transform: translate3d(0, calc((1 - var(--progress, 0.5)) * 90px), 0);

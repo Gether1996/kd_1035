@@ -25,6 +25,7 @@ import { marchHasProblem } from '../../core/kvk-api';
 import { MarchesApi } from '../../core/marches-api';
 import { Seo } from '../../core/seo';
 import { UnsavedWork } from '../../core/unsaved';
+import { toField } from '../../shared/keep-focus';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { parseGameNumber, shortGameNumber } from '../../shared/game-number';
@@ -291,15 +292,15 @@ export class Account {
     // the field shows what was saved, also when only spaces around the name changed
     name.value = name.value.trim();
     if (!name.value) {
-      name.value = this.auth.user()?.ingame_name ?? '';
+      // left empty: the old name back in the field next to "set your name" made no sense
       this.profileState.set('required');
-      name.focus();
+      toField(name);
       return;
     }
     const millions = powerMillions(power.value);
     if (millions === undefined) {
       this.profileState.set('powerInvalid');
-      power.focus();
+      toField(power);
       return;
     }
     const level = this.svip() ? SVIP : vip.value.trim() ? Number(vip.value.trim()) : null;
@@ -310,7 +311,7 @@ export class Account {
     const vipOk = this.svip() || level === null || (Number.isInteger(level) && level >= 1 && level < SVIP);
     if (!vipOk || killPoints === undefined || highest === undefined) {
       this.profileState.set('invalid');
-      (!vipOk ? vip : killPoints === undefined ? kp : acclaim).focus();
+      toField(!vipOk ? vip : killPoints === undefined ? kp : acclaim);
       return;
     }
     const shown = this.shown();

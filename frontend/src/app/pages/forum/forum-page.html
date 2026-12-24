@@ -246,10 +246,9 @@
                 (change)="named.set(namedSwitch.checked)"
               />
               <span class="named__text">
-                @if (named()) {
-                  {{ f.namedOn.replace('{name}', signName()) }}
-                } @else {
-                  {{ f.namedOff }}
+                {{ f.namedOn.replace('{name}', signName()) }}
+                @if (!named()) {
+                  <span class="named__off">– {{ f.namedOff }}</span>
                 }
               </span>
             </label>
@@ -353,11 +352,10 @@
               (change)="named.set(newNamedSwitch.checked)"
             />
             <span class="named__text">
-              @if (named()) {
-                {{ f.namedOn.replace('{name}', signName()) }}
-              } @else {
-                {{ f.namedOff }}
-              }
+              {{ f.namedOn.replace('{name}', signName()) }}
+                @if (!named()) {
+                  <span class="named__off">– {{ f.namedOff }}</span>
+                }
             </span>
           </label>
         }

@@ -19,7 +19,7 @@
           [routerLink]="item.link"
           [fragment]="item.fragment"
           [routerLinkActive]="item.fragment ? [] : 'is-active'"
-          [routerLinkActiveOptions]="{ exact: item.exact ?? true }"
+          [routerLinkActiveOptions]="item.exact === false ? { exact: false } : samePage"
           [ariaCurrentWhenActive]="item.fragment ? false : item.exact === false ? true : 'page'"
           >{{ item.label }}</a
         >
@@ -126,7 +126,7 @@
         [routerLink]="item.link"
         [fragment]="item.fragment"
         [routerLinkActive]="item.fragment ? [] : 'is-active'"
-        [routerLinkActiveOptions]="{ exact: item.exact ?? true }"
+        [routerLinkActiveOptions]="item.exact === false ? { exact: false } : samePage"
         [ariaCurrentWhenActive]="item.fragment ? false : item.exact === false ? true : 'page'"
         (click)="close()"
       >

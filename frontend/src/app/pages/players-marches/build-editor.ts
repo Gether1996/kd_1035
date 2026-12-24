@@ -7,6 +7,7 @@ import {
   Injector,
   afterNextRender,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -148,9 +149,19 @@ export class BuildEditor {
   /** also for the leave guard of /kvk (kvk-form.ts); the one of /marches asks UnsavedWork */
   readonly unsaved = computed(() => this.isOpen() && this.dirty());
 
+  /** what the editor was opened for, until the armory is loaded */
+  private readonly goTo = signal<string | null>(null);
+
   constructor() {
     // Back in the browser is not blocked by the modal, closing the tab neither
     inject(UnsavedWork).watch(this.unsaved);
+    // opened on a slot or an armament of the card: on to its choices, once there are any
+    effect(() => {
+      const target = this.goTo();
+      if (!target || !this.index()) return;
+      this.goTo.set(null);
+      this.showBelow(target);
+    });
   }
 
   /** a newer version of the march came from the server: an untouched editor shows it instead of the old one */
@@ -205,6 +216,7 @@ export class BuildEditor {
     this.busy.set(false);
     this.opening++;
     this.dialog().nativeElement.showModal();
+    this.goTo.set(piece ? '.be__arm-panel' : slot ? '.be__picker' : null);
   }
 
   /** "Načítať z marchu": the march's equipment, formation, inscriptions and bonuses into the draft – saved only with
@@ -339,9 +351,23 @@ export class BuildEditor {
 
   private readonly reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /** on a phone the choice opens under the edge of the sheet: a tap on a slot looked like nothing happened */
+  private showBelow(panel: string): void {
+    const dialog = this.dialog().nativeElement;
+    afterNextRender(
+      () => {
+        const target = dialog.querySelector<HTMLElement>(panel);
+        if (!target || target.getBoundingClientRect().top < dialog.getBoundingClientRect().bottom - 220) return;
+        target.scrollIntoView?.({ block: 'start', behavior: this.reducedMotion ? 'auto' : 'smooth' });
+      },
+      { injector: this.injector },
+    );
+  }
+
   protected pickSlot(slot: GearSlot): void {
     this.slot.set(slot);
     this.search.set('');
+    this.showBelow('.be__picker');
   }
 
   protected setCrit(crit: boolean): void {
@@ -478,6 +504,7 @@ export class BuildEditor {
 
   protected pickArm(slot: ArmamentPiece | 'formation'): void {
     this.armPicked.set(slot);
+    this.showBelow('.be__arm-panel');
   }
 
   protected setFormation(id: string): void {

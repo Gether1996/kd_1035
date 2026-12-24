@@ -291,7 +291,10 @@ describe('ForumPage', () => {
     edit.flush(post(2, { mine: true, body: 'opravené' }));
     await tick(fixture);
 
+    // the label says what switching on does, in both states
+    expect(el.querySelector('.named__text')?.textContent?.replace(/\s+/g, ' ')).toMatch(/Podpísať ako .+ – teraz anonymne/);
     await press('.named__switch');
+    expect(el.querySelector('.named__text')?.textContent).not.toContain('anonymne');
     fill(el.querySelector<HTMLTextAreaElement>('#forum-message')!, 'Ahoj');
     submit(el.querySelector<HTMLFormElement>('.composer')!);
     await tick(fixture);

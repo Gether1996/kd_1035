@@ -5,6 +5,7 @@ import {
   DOCUMENT,
   DestroyRef,
   ElementRef,
+  EnvironmentInjector,
   afterNextRender,
   computed,
   inject,
@@ -26,6 +27,7 @@ import { ENABLED_LANGS, I18n } from '../../../core/i18n/i18n';
 import { dayMonthOfIso } from '../../../core/i18n/dates';
 import { LANGS, Lang } from '../../../core/i18n/langs';
 import { EventIcon } from '../../../shared/event-icon';
+import { showInvalid } from '../../../shared/keep-focus';
 import { UnsavedWork } from '../../../core/unsaved';
 import { Icon } from '../../../shared/icon';
 import { gone } from '../../../core/gone';
@@ -221,6 +223,10 @@ export class EventEditor {
   /** a signal: UnsavedWork watches it */
   private readonly untouched = signal('');
 
+  // the environment's: the answer can come after the dialog is gone
+  private readonly injector = inject(EnvironmentInjector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
   constructor() {
     inject(UnsavedWork).watch(() => !!this.untouched() && this.filled() !== this.untouched());
     const doc = inject(DOCUMENT);
@@ -353,6 +359,7 @@ export class EventEditor {
     this.errors.set(errors);
     if (Object.keys(errors).length) {
       this.state.set('failed');
+      showInvalid(this.injector, this.host);
       return null;
     }
     const names = Object.fromEntries(
@@ -390,6 +397,7 @@ export class EventEditor {
     ) {
       this.errors.set(error.error as FieldErrors);
       this.state.set('failed');
+      showInvalid(this.injector, this.host);
     } else {
       this.state.set('error');
     }

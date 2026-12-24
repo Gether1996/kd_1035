@@ -131,6 +131,17 @@ describe('ReminderPicker', () => {
 
   afterEach(() => http.verify());
 
+  it("the kingdom's channel: the switch says so, nobody is reminded in private", async () => {
+    await render();
+    const fixture = TestBed.createComponent(ReminderPicker);
+    fixture.componentRef.setInput('event', EVENT);
+    fixture.componentRef.setInput('saver', async () => undefined);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.toggle__text')?.textContent).toBe('Posielať do kanála');
+    expect(el.querySelector('.switch')?.getAttribute('aria-label')).toMatch(/^Posielať do kanála: /);
+  });
+
   it('switching on picks the shortest offered time and saves it', async () => {
     const { fixture, el } = await render();
     expect(el.querySelector('.chips')).toBeNull();

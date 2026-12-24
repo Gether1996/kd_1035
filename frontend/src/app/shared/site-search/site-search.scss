@@ -5,6 +5,10 @@
 // a modal like the others (.modal in styles.scss), a bottom sheet on phones
 .search {
   width: min(100% - 2 * var(--gutter), 640px);
+
+  @media (max-width: 599px) {
+    width: 100%;
+  }
 }
 
 .search__field {

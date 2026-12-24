@@ -109,6 +109,7 @@ describe('KvkForm', () => {
     submit();
     await flushAll(fixture);
     expect(state()).toContain('Vyber typ marchu.');
+    expect(document.activeElement).toBe(el.querySelector('.kind')); // the form goes on to what is missing
     el.querySelectorAll<HTMLButtonElement>('.kind')[1].click();
     await flushAll(fixture);
     submit();

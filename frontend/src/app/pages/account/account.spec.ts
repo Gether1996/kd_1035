@@ -224,7 +224,9 @@ describe('Account', () => {
     el.querySelector<HTMLFormElement>('form.profile-form')!.dispatchEvent(new Event('submit'));
     TestBed.inject(HttpTestingController).expectNone((r) => r.method === 'PATCH');
     await new Promise((resolve) => setTimeout(resolve));
-    expect(input.value).toBe('Nelly');
+    expect(document.activeElement).toBe(input);
+    // said at the field too, the save can be a screen lower
+    expect(el.querySelector('#game-name .ingame__state')?.textContent).toContain('Najprv si nastav meno v hre');
     expect(el.querySelector('#profile-state')?.textContent).toContain('Najprv si nastav meno v hre');
   });
 

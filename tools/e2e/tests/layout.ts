@@ -21,6 +21,7 @@ export type LayoutReport = {
   clipped: string[];
   /** Images drawn with another aspect ratio than the file has (Safari stretches images in grid/flex). */
   stretched: string[];
+  invisible: string[];
   /** Tap targets under 24 × 24 px (WCAG 2.5.8) on touch screens. */
   small: string[];
   /** Visible text under 11 px (the uppercase labels are 11 px on purpose). */
@@ -85,6 +86,11 @@ export function measure(page: Page, aligned = ALIGNED): Promise<LayoutReport> {
         }
       }
     }
+
+    // the class of the scroll reveal on anything but its directive: invisible for ever (a switch of the gem planner)
+    const invisible = [...document.querySelectorAll<HTMLElement>('.reveal')]
+      .filter((el) => !el.style.getPropertyValue('--reveal-delay') && !el.classList.contains('is-visible'))
+      .map(name);
 
     const clipped = all
       .filter((el) => el.matches('h1, h2, h3, h4, button, .btn, .pill-btn, .tab, nav a, label, th'))
@@ -152,6 +158,6 @@ export function measure(page: Page, aligned = ALIGNED): Promise<LayoutReport> {
       }
     }
 
-    return { sideways, sticking, misaligned, clipped, stretched, small, tiny, brokenWords };
+    return { sideways, sticking, misaligned, clipped, stretched, invisible, small, tiny, brokenWords };
   }, aligned);
 }

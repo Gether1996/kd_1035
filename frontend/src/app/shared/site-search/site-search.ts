@@ -34,7 +34,7 @@ type Group = 'pages' | 'guides' | 'glossary' | 'commanders' | 'events';
 const GROUPS: Group[] = ['pages', 'guides', 'glossary', 'commanders', 'events'];
 /** results shown per group */
 const PER_GROUP = 6;
-/** public pages worth finding by name; account pages need a sign-in, the hall an approval – left out */
+/** public pages worth finding by name; the signed-in ones are in load() */
 const PAGES: Parameters<I18n['path']>[0][] = ['home', 'about', 'calendar', 'guideHub', 'tools', 'glossary', 'changelog', 'reminders', 'kvk', 'terms', 'privacy'];
 
 interface Source {
@@ -46,6 +46,8 @@ interface Source {
   plain?: boolean;
   /** leads to a tool: only for approved players and the superadmin */
   tool?: boolean;
+  /** a page of the account menu: found by who has it there (layout/header) */
+  who?: 'signed' | 'approved' | 'evaluator' | 'superuser';
   /** where the source leads who may not open the tools ('' = nowhere: not found) */
   open?: string;
   link: string;
@@ -108,7 +110,7 @@ export class SiteSearch {
     return GROUPS.map((group) => ({
       group,
       hits: sources[group]
-        .filter((source) => tools || (!source.tool && source.open !== ''))
+        .filter((source) => (tools || (!source.tool && source.open !== '')) && this.allowed(source))
         .map((source) => ({ source, rank: rank(source, query) }))
         .filter((hit) => hit.rank !== null)
         .sort((a, b) => a.rank! - b.rank!)
@@ -116,6 +118,14 @@ export class SiteSearch {
         .map(({ source }) => (tools || !source.open ? source : { ...source, link: source.open })),
     })).filter((g) => g.hits.length);
   });
+
+  private allowed({ who }: Source): boolean {
+    const user = this.auth.user();
+    if (!who) return true;
+    if (!user) return false;
+    if (who === 'evaluator') return this.auth.canEvaluate();
+    return who === 'signed' || user.is_superuser || (who === 'approved' && !!user.approved);
+  }
 
   constructor() {
     afterNextRender(() => {
@@ -143,6 +153,18 @@ export class SiteSearch {
         link: this.i18n.guidePath(key),
       })),
     );
+    const nav = t.nav;
+    const own: [string, Page, NonNullable<Source['who']>][] = [
+      [nav.account, 'account', 'signed'],
+      [nav.marches, 'playersMarches', 'approved'],
+      [nav.hall, 'hall', 'approved'],
+      [nav.violations, 'violations', 'approved'],
+      [nav.forum, 'forum', 'signed'],
+      [nav.evaluation, 'evaluation', 'evaluator'],
+      [nav.players, 'players', 'superuser'],
+      [nav.design, 'design', 'superuser'],
+    ];
+    pages.push(...own.map(([title, page, who]) => ({ title, detail: '', link: this.i18n.path(page as 'account'), who })));
     // the sections a player looks for by name, each with the words players use for it
     const words = SEARCH_TEXTS[lang].sections;
     pages.push(

@@ -415,7 +415,7 @@ export const sk = {
     title: 'Fórum',
     intro: 'Spoločná miestnosť kráľovstva. Založ vlákno alebo sa pridaj do diskusie.',
     anonymousTitle: 'Príspevky sú anonymné',
-    anonymousText: 'Nikto, ani vedenie, nevidí, kto čo napísal. Pri správe sa neukladá tvoj účet – vo vlákne si len Anonym 1, 2… Schválený hráč môže prepínačom „Pod menom“ napísať správu so svojím menom.',
+    anonymousText: 'Nikto, ani vedenie, nevidí, kto čo napísal. Pri správe sa neukladá tvoj účet – vo vlákne si len Anonym 1, 2… Schválený hráč môže prepínačom „Podpísať ako …“ napísať správu so svojím menom.',
     anonymousShort: 'Predvolene anonymné · správa raz za 5 minút',
     pauseText: 'Medzi správami je 5 minút pauza. Stráži ju iba cookie v tvojom prehliadači, nie tvoj účet – identitu neprezradí.',
     error: 'Fórum sa nepodarilo načítať. Skús to znova o chvíľu.',
@@ -437,8 +437,8 @@ export const sk = {
     alias: 'Anonym {n}',
     you: 'Ty',
     // writing under the name (Gether 12. 11. 2026); a signed message whose account was deleted
-    namedOff: 'Anonymne',
-    namedOn: 'Pod menom {name}',
+    namedOff: 'teraz anonymne',
+    namedOn: 'Podpísať ako {name}',
     formerPlayer: 'Bývalý hráč',
     message: 'Správa',
     placeholder: 'Napíš správu…',
@@ -825,6 +825,8 @@ export const sk = {
   },
   alarms: {
     title: 'Budíky',
+    /** an alarm without a note, like the bot's message */
+    unnamed: 'Budík',
     add: 'Nový budík',
     lead: 'Jednorazová správa od bota – keď ti končí štít, otvára sa pass alebo čakáš na rally.',
     off: 'Správy od bota máš vypnuté, budík ti nepríde.',
@@ -1142,7 +1144,7 @@ export const sk = {
           'Commanderi, ktorých si označíš v „Čo môžem postaviť“ ({id}.commanders) – iba v úložisku tvojho prehliadača, na server sa neposielajú.',
           'Po novej verzii webu čas a adresa stránky, ktorú bolo treba načítať znova ({id}.reloaded) – iba v úložisku prehliadača, kým kartu nezatvoríš. Vedeniu a správcovi si prehliadač rovnako pamätá otvorené časti vyhodnocovania ({id}.evaluation.open), skúšaný dizajn ({id}.design) a neuložené poznámky k eventom ({id}.event-note, do zatvorenia karty).',
           'Písma, obrázky a skripty webu idú z nášho servera, nie z cudzích služieb.',
-          'Fórum: príspevky sú anonymné – pri vlákne ani správe neukladáme účet, IP ani nič, čo by prezradilo autora (len text, čas, „Anonym 1, 2…“ vo vlákne a počet lajkov). Ostávajú, kým ich nezmaže autor alebo superadmin; zmazanie účtu ich nezmaže, lebo s ním nie sú prepojené. Výnimka: ak schválený hráč zapne prepínač „Pod menom“, správu uložíme s jeho účtom a všetci pri nej vidia jeho meno v hre, prihlásení hráči aj avatar z Discordu; po zmazaní účtu ostane správa bez mena.',
+          'Fórum: príspevky sú anonymné – pri vlákne ani správe neukladáme účet, IP ani nič, čo by prezradilo autora (len text, čas, „Anonym 1, 2…“ vo vlákne a počet lajkov). Ostávajú, kým ich nezmaže autor alebo superadmin; zmazanie účtu ich nezmaže, lebo s ním nie sú prepojené. Výnimka: ak schválený hráč zapne prepínač „Podpísať ako …“, správu uložíme s jeho účtom a všetci pri nej vidia jeho meno v hre, prihlásení hráči aj avatar z Discordu; po zmazaní účtu ostane správa bez mena.',
           'Cookie {id}_forum (bez prihlásenia {id}_forum_guest) – iba ak na fóre niečo napíšeš alebo lajkneš: ktoré správy a vlákna sú tvoje (aby si ich mohol upraviť a zmazať), tvoje číslo „Anonym N“ v nich, ktoré sa ti páčia, interné číslo účtu, ktorému cookie patrí, a kedy si písal naposledy (5-minútová pauza). Je podpísaná, je len v tvojom prehliadači, server si ju neukladá, platí 90 dní. Prečítané vlákna ({id}.forum.seen) a rozpísané správy sú len v úložisku prehliadača.',
           'Proti spamu fórum počíta správy z jednej IP adresy iba v pamäti servera počas behu – nikam ju nezapisuje.',
         ],
@@ -1458,6 +1460,8 @@ export const sk = {
     noDate: 'termín oznámime',
     notPlanned: 'Ďalší termín oznámime – pripomienka príde podľa tvojich časov.',
     remind: 'Pripomínať',
+    /** the superadmin's channel tab */
+    toChannel: 'Posielať do kanála',
     times: 'Kedy pripomenúť',
     custom: 'Vlastný čas',
     units: { days: 'dni', hours: 'h', minutes: 'min' },

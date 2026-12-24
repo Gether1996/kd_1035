@@ -82,6 +82,8 @@
 
 // a wide table scrolls inside its own box, never the page
 .ev-scroll {
+  // the .sr-only texts of a long table stay in its scrolled box, else they stretch the page under the footer
+  position: relative;
   max-width: 100%;
   overflow-x: auto;
   overscroll-behavior-x: contain;

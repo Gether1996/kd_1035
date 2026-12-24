@@ -58,6 +58,7 @@ html[data-design='moonlit'],
   @include m.art('/img/designs/moonlit');
   --art-page-sky: url('/img/designs/moonlit/hero/sky-page.svg'); // the moon beside the text, not behind it
   --page-veil: 0.35;
+  --page-shade: 0.45;
 
   // the account overview and the Hall of Fame (pages/hall)
   --portrait-shape: circle(50%);

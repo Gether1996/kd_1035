@@ -22,7 +22,7 @@ import { March, REQUIRED_STATS, marchHasProblem } from '../../core/kvk-api';
 import { MarchCommander, MarchesApi, OwnMarches, marchCommandersUrl } from '../../core/marches-api';
 import { UnsavedWork } from '../../core/unsaved';
 import { Icon } from '../../shared/icon';
-import { KeepFocus, focusWhenLost } from '../../shared/keep-focus';
+import { KeepFocus, focusWhenLost, showInvalid } from '../../shared/keep-focus';
 import { ArmyDraft, ArmyError, MarchFields, armyDraft, armyError } from '../../shared/march-fields';
 import { reloadOnReturn } from '../../shared/reload-on-return';
 import { MarchBuild } from '../../shared/march-build';
@@ -254,7 +254,7 @@ export class Marches {
     if (!draft || this.busy()) return;
     this.armed.set(null);
     const missing = armyError(draft);
-    if (missing) return this.draftError.set(missing);
+    if (missing) return this.draftError.set(missing), showInvalid(this.injector, this.host.nativeElement);
     const change = {
       kind: draft.kind,
       primary: draft.primary,

@@ -1,4 +1,4 @@
-import { Directive, ElementRef, EnvironmentInjector, OnDestroy, afterNextRender, inject, input } from '@angular/core';
+import { Directive, ElementRef, EnvironmentInjector, Injector, OnDestroy, afterNextRender, inject, input } from '@angular/core';
 
 /** nothing has the focus: the element that had it left the page */
 const lost = () => !document.activeElement || document.activeElement === document.body;
@@ -18,6 +18,28 @@ export function focusWhenLost(injector: EnvironmentInjector, find: () => (HTMLEl
           if (element && document.activeElement === element) return;
         }
       },
+    },
+    { injector },
+  );
+}
+
+/** the focus into the middle of the screen: Safari leaves a field it scrolled to under the fixed header */
+export function toField(field: HTMLElement, around = field): void {
+  field.focus({ preventScroll: true });
+  around.scrollIntoView?.({ block: 'center' });
+}
+
+/**
+ * A form refused: on to its first wrong field, which can be far above the button on a phone. A field gets the focus; a
+ * group of buttons (.is-invalid) its first button.
+ */
+export function showInvalid(injector: Injector, host: HTMLElement): void {
+  afterNextRender(
+    () => {
+      const wrong = host.querySelector<HTMLElement>('[aria-invalid="true"], .is-invalid');
+      if (!wrong) return;
+      const field = wrong.matches('input, select, textarea, button') ? wrong : wrong.querySelector<HTMLElement>('input, select, textarea, button');
+      if (field) toField(field, wrong);
     },
     { injector },
   );

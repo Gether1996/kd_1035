@@ -211,6 +211,11 @@ describe('Violations – the Správa tab (Gether 18. 11. 2026)', () => {
     el.querySelector<HTMLFormElement>('.add__form')!.dispatchEvent(new Event('submit'));
     const post = http.expectOne((r) => r.method === 'POST');
     expect(post.request.body).toEqual({ player: 1, day: '2026-11-17', reason: 'Prestrelil MGE' });
+    fixture.detectChanges();
+    // busy, but it keeps the focus; a second press sends nothing
+    expect(el.querySelector<HTMLButtonElement>('.add button[type=submit]')!.disabled).toBe(false);
+    el.querySelector<HTMLFormElement>('.add__form')!.dispatchEvent(new Event('submit'));
+    http.expectNone((r) => r.method === 'POST');
     post.flush({ ...nelly, level: 3, cards: [card(12, '2026-11-17', 3), ...nelly.cards] });
     await tick(fixture);
     expect(text(el.querySelector('.add .state-line'))).toBe('Priestupok je pridaný.');

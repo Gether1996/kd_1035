@@ -44,12 +44,33 @@
 .masthead__content {
   max-width: 860px;
   text-align: center;
+
+  // the sun stands right behind the small lines: dimmed there, softly out to the sides
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: -1;
+    width: max(100%, 1700px);
+    height: 100%;
+    background: radial-gradient(
+      closest-side,
+      rgba(var(--bg-rgb), var(--page-shade)) 12%,
+      rgba(var(--bg-rgb), calc(var(--page-shade) * 0.72)) 38%,
+      rgba(var(--bg-rgb), calc(var(--page-shade) * 0.28)) 70%,
+      transparent
+    );
+    transform: translateX(-50%);
+  }
 }
 
 .masthead__crumbs {
   display: flex;
   justify-content: center;
   margin-bottom: clamp(28px, 5vw, 48px);
+  --crumb: var(--text);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
 }
 
 .masthead__title {

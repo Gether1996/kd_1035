@@ -145,9 +145,9 @@ button.gear__tile {
 
 .gear__slot {
   position: relative;
-  max-width: 62%;
+  max-width: 84%;
   overflow: hidden;
-  font-size: clamp(0.5625rem, 0.5rem + 0.25vw, 0.6875rem);
+  font-size: 0.6875rem;
   line-height: 1.1;
   text-align: center;
   text-overflow: ellipsis;

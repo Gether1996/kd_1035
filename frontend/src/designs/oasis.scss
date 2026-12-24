@@ -57,6 +57,7 @@ html[data-design='oasis'],
   @include m.art('/img/designs/oasis');
   --art-page-sky: url('/img/designs/oasis/hero/sky-page.svg');
   --page-veil: 0.42;
+  --page-shade: 0.4;
 
   // the Hall of Fame (pages/hall): the arena behind it, the banners, the stones of the zero, the wood
   --portrait-shape: inset(0 round 50% 50% 14% 14% / 42% 42% 14% 14%);

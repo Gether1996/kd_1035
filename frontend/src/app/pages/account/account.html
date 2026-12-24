@@ -80,6 +80,10 @@
                 [attr.aria-invalid]="auth.needsName() || ps === 'required' || ps === 'taken' || ps === 'name' || null"
                 aria-describedby="ingame-hint profile-state"
               />
+              <!-- right at the field: the state next to the save is a screen lower on a phone (that one is read aloud) -->
+              @if ((ps === 'required' && !auth.needsName()) || ps === 'taken' || ps === 'name') {
+                <p class="ingame__state is-error" aria-hidden="true">{{ profileText(ps) }}</p>
+              }
               <p class="field__hint" id="ingame-hint">{{ user.local ? a.local.loginName : a.ingame.hint }}</p>
             </div>
 

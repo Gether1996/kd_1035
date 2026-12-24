@@ -18,6 +18,8 @@
   --art-page-sky: var(--art-sky);
   // the page colour over that header's landscape, for its text to stay readable
   --page-veil: 0;
+  // darker only right behind the small lines of the page header (page-header.scss)
+  --page-shade: 0;
   --art-clouds: url('#{$path}/hero/clouds.svg');
   --art-far: url('#{$path}/hero/far.svg');
   --art-mid: url('#{$path}/hero/mid.svg');

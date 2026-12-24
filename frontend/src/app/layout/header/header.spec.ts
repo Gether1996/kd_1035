@@ -359,6 +359,7 @@ describe('Header active item', () => {
     ['/guides/commanders/cavalry-pairs', guides],
     ['/cz/guides/events', ['nav__link /cz/guides Návody true', 'drawer__link /cz/guides Návody true']],
     ['/about', ['nav__link /about O nás page', 'drawer__link /about O nás page']],
+    ['/about?from=bot#migration', ['nav__link /about O nás page', 'drawer__link /about O nás page']],
     ['/calendar', ['nav__link /calendar Kalendár page', 'drawer__link /calendar Kalendár page']],
     ['/', []],
   ];

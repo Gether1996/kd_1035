@@ -4,13 +4,13 @@
 <div class="picker__head">
   <ng-content />
   <label class="toggle">
-    <span class="toggle__text">{{ r.remind }}</span>
+    <span class="toggle__text">{{ switchLabel() }}</span>
     <input
       class="switch"
       type="checkbox"
       role="switch"
       [checked]="on()"
-      [attr.aria-label]="r.remind + ': ' + name()"
+      [attr.aria-label]="switchLabel() + ': ' + name()"
       [attr.aria-describedby]="describedBy() || null"
       (change)="toggle()"
     />

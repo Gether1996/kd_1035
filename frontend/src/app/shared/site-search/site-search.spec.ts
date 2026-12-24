@@ -57,7 +57,7 @@ describe('SiteSearch (the header search)', () => {
         provideRouter([{ path: '**', children: [] }]),
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: Auth, useValue: { user } },
+        { provide: Auth, useValue: { user, canEvaluate: () => !!(user() as { is_superuser?: boolean } | null)?.is_superuser } },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -151,6 +151,23 @@ describe('SiteSearch (the header search)', () => {
     await type('kralovstvo');
     const glossary = groups().find((g) => g.title === 'Slovník pojmov');
     expect(glossary?.hits).toContainEqual(['KD', '/glossary#kd']);
+  });
+
+  it('finds the pages of the account menu for those who have them there', async () => {
+    const { type, groups } = await open();
+    const found = async (query: string) => {
+      await type(query);
+      return groups().find((g) => g.title === 'Stránky')?.hits.map((h) => h[1]) ?? [];
+    };
+    expect(await found('marche')).toContain('/marches');
+    expect(await found('priestupky')).toContain('/violations');
+    expect(await found('vyhodnocovanie')).toEqual([]);
+    expect(await found('dizajn')).toEqual([]);
+    user.set({ approved: true, is_superuser: true });
+    expect(await found('dizajn')).toContain('/design');
+    expect(await found('vyhodnocovanie')).toContain('/evaluation');
+    user.set(null);
+    expect(await found('marche')).toEqual([]);
   });
 
   it('finds the sections by what players call them: migration, leadership, Discord', async () => {

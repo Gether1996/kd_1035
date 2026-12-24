@@ -60,6 +60,7 @@ export class ReminderPicker {
   private readonly api = inject(RemindersApi);
   private readonly i18n = inject(I18n);
   protected readonly t = computed(() => this.i18n.t().reminders);
+  protected readonly switchLabel = computed(() => (this.saver() ? this.t().toChannel : this.t().remind));
 
   /** the player's times, largest first; [] = not reminded */
   protected readonly offsets = linkedSignal(() => this.event().offsets ?? []);

@@ -24,7 +24,7 @@ sys.path[:0] = [str(ROOT / 'tools' / 'background'), str(ROOT / 'tools' / 'hall')
 import designs as d  # noqa: E402
 import medieval as m  # noqa: E402
 from generate import merlons, pine, rect, smooth  # noqa: E402
-from tournament import f, svg  # noqa: E402
+from tournament import corner, f, svg  # noqa: E402
 
 W, H = 1600, 1000
 HORIZON = 600
@@ -57,8 +57,8 @@ def fire(rng, x, y, w, h, gid='fire'):
 def scene(arena, defs, zero, mascots, small_defs=''):
     return {
         'arena.svg': svg(W, H, arena, defs, 'xMidYMin slice'),
-        'zero.svg': svg(600, 300, zero, small_defs, 'xMidYMax meet'),
-        'mascots.svg': svg(600, 360, mascots, small_defs, 'xMidYMax meet'),
+        'zero.svg': corner(600, 300, zero, small_defs),
+        'mascots.svg': corner(600, 360, mascots, small_defs),
     }
 
 
@@ -493,6 +493,9 @@ def wildwood(rng):
     body += d.path(far, 'url(#t1)') + d.path(ruin + m.gothic(752, 640, 96, 150, 0.5), '#5d6d3e', ' fill-rule="evenodd"') + d.path(near, 'url(#t2)')
     crowns = ''.join(m.crown(rng, x, y, r) for x, y, r in ((rng.uniform(-40, W + 40), rng.uniform(-60, 110), rng.uniform(80, 140)) for _ in range(30)))
     crowns += ''.join(m.crown(rng, x, y, r) for x, y, r in ((60, 200, 110), (240, 170, 84), (1540, 200, 110), (1370, 170, 84), (440, 140, 74), (1170, 140, 74)))
+    # its own dice, so the rest of the scene stays: no trunk starts at the straight edge of the canopy
+    edge = random.Random(17)
+    crowns += ''.join(m.crown(edge, x, 96, edge.uniform(46, 70)) for x in range(-20, W + 60, 60))
     body += d.path(crowns + rect(-10, -10, W + 20, 110), '#152a18') + d.path(''.join(m.ivy(rng, x, 150 + rng.uniform(0, 60), n) for x, n in ((90, 190), (170, 120), (300, 130), (470, 90), (1120, 100), (1290, 130), (1430, 120), (1500, 190))), '#2f4f28')
     for x0, x1, y in ((-20, 420, 330), (420, 800, 300), (800, 1180, 300), (1180, 1620, 330)):
         sag = 40

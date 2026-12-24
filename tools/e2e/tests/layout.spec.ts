@@ -15,6 +15,7 @@ async function check(page: Page, testInfo: TestInfo) {
   expect.soft(report.misaligned, 'parts of a row off its centre line').toEqual([]);
   expect.soft(report.clipped, 'cut-off text').toEqual([]);
   expect.soft(report.stretched, 'stretched images').toEqual([]);
+  expect.soft(report.invisible, 'never shown').toEqual([]);
   warn('tap targets under 24 × 24 px', report.small);
   warn('text under 11 px', report.tiny);
   warn('words broken mid-word (box too narrow)', report.brokenWords);

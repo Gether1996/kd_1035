@@ -21,6 +21,7 @@ for (const path of PLAYER_PAGES) {
     expect.soft(report.misaligned, 'parts of a row off its centre line').toEqual([]);
     expect.soft(report.clipped, 'cut-off text').toEqual([]);
     expect.soft(report.stretched, 'stretched images').toEqual([]);
+    expect.soft(report.invisible, 'never shown').toEqual([]);
   });
 }
 

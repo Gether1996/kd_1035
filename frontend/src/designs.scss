@@ -97,6 +97,7 @@
 
   @include m.derived;
   @include m.art('/img');
+  --page-shade: 0.66;
 
   // on these widths the moon stands behind the last item of the menu
   @media (min-width: 900px) and (max-width: 1279px) {

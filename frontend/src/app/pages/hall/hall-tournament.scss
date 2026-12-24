@@ -114,6 +114,7 @@
 .hall .shame {
   position: relative;
   isolation: isolate;
+  --cut: none;
 
   &::before {
     content: '';
@@ -124,11 +125,37 @@
     left: -14%;
     height: 120%;
     background: var(--hall-mascots) center bottom / contain no-repeat;
+    // the drawing has soft sides of its own; where the hall cuts it at its edge (14 of the 128 %), it fades there:
+    // both sides on a phone, the outer one in the corners (none while the two stand in the middle, 600–959 px)
+    mask-image: var(--cut);
+
+    @media (max-width: 599px) {
+      --cut: linear-gradient(90deg, transparent 11%, #000 20%, #000 80%, transparent 89%);
+    }
   }
 
   &.zero::before {
     height: 80%;
     background-image: var(--hall-zero);
+  }
+
+  @media (min-width: 960px) {
+    --cut: linear-gradient(90deg, #000 79%, transparent 89%);
+
+    &.zero {
+      --cut: linear-gradient(270deg, #000 79%, transparent 89%);
+    }
+  }
+
+  // alone it stays at its edge on a tablet too
+  @media (min-width: 600px) {
+    &:only-child {
+      --cut: linear-gradient(90deg, #000 79%, transparent 89%);
+    }
+
+    &.zero:only-child {
+      --cut: linear-gradient(270deg, #000 79%, transparent 89%);
+    }
   }
 }
 

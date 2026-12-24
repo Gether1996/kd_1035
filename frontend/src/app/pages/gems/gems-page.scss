@@ -25,7 +25,8 @@
   gap: 12px;
 }
 
-.reveal {
+// (never .reveal: that is the scroll reveal of styles.scss, invisible until it is told otherwise)
+.switch-row {
   display: flex;
   align-items: center;
   justify-content: space-between;

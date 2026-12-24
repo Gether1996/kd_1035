@@ -173,6 +173,7 @@ export class Violations {
       this.addState.set('invalid');
       return;
     }
+    if (this.adding()) return;
     this.adding.set(true);
     try {
       const row = await this.api.add(player, this.day(), reason);

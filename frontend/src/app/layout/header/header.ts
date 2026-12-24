@@ -15,7 +15,7 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, NavigationStart, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { IsActiveMatchOptions, NavigationEnd, NavigationStart, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { SiteUpdate } from '../../core/site-update';
 import { Auth } from '../../core/auth';
 import { ForumUnreadCount } from '../../core/forum-unread';
@@ -135,6 +135,9 @@ export class Header {
       ...(this.auth.user()?.is_superuser ? [{ label: t.design, link: this.i18n.path('design'), icon: 'palette' as const }] : []),
     ];
   });
+
+  /** a tab (?tab=edit) or a filter is still the page of the menu item */
+  protected readonly samePage: IsActiveMatchOptions = { paths: 'exact', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' };
 
   protected readonly items = computed<NavItem[]>(() => {
     const t = this.i18n.t().nav;
