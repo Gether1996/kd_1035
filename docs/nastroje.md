@@ -20,6 +20,9 @@ Bonusy (útok, obrana, zdravie, all damage) prepočítané na % útoku podľa Da
 ## Materiály na výbavu (`/nastroje/materialy`, `pages/materials/`)
 Počíta rovnako ako skill `/mats-count` (test na Getherov batoh z 9. 11. 2026 = 155): 4 : 1 len v rámci typu, truhla na výber = ktorýkoľvek typ svojej farby, žiadna sa nepoužije dvakrát; rozdelenie truhiel (`spare` v `model.ts`) je presné, nie odhad. **Zoznam kusov** `items.ts` je vygenerovaný z Codex Helpera (refining-awakening) a GachaData (gear, gear_upgrades) a má len ceny, na ktorých sa zhodli oba (24. 12. 2026; Iconic II–V 244 z 244). Cena výroby 6 KvK zbraní a prilieb chýba – GachaData má dve rôzne (Hammer 10/70/10 a 20/110/20) – hráč ju zadá ručne; Iconic sa im počíta. Bez Iconic sú kosťové kusy (jeden zdroj), chýba Trial of the Lost Kingdom. Zlato za Iconic stupeň (20 mil.) má len Codex, preto ho neukazujeme. Adresa: `?l= i= e= b= c=` (počty od bielych, bodkou), `g=` kusy (`hope-cloak` = vyrobiť, `hope-cloak~14` = Iconic I → IV), `x=` vlastná cena.
 
+## Na koľko fortov máš AP (`/nastroje/akcne-body`, `pages/ap/`)
+AP + flašky + dopĺňanie (≈ 1 AP za 45 s, odhad hráčov, len kým ukazovateľ nie je plný) delené cenou fortu. Fort doma 150 (GachaData; s talentmi 140 podľa RoK Nut Academy), KvK 300 za spustenie aj pripojenie (Rise of Kingdoms Guides, GachaData) – hráč cenu prepíše. Kritik: hovoríme „AP vystačia na“, nikdy nie koľko fortov stihneš; bonus k dopĺňaniu zadá hráč (0), flašky z fortov nerátame. Adresa `?n=1000&p=2.3.1.1&d=5&b=10&f=300&t=40`.
+
 ## Porovnanie skinov mesta (`/nastroje/skiny`, `pages/skins/`)
 Podľa **City Skin Comparatora 1.1 od Davora** (offline HTML, buymeacoffee.com/davorrok; nesťahovali sme ho). Výsledky jeho nástroja sme odčítali z videí ROK with Cao (`DAKSCQxr7jQ`) a WarDaddyChadski (`L78-bErtMXg`, `AZXfP7u2XoM`) a model na ne napasovali.
 

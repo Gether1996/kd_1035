@@ -25,7 +25,7 @@ from .serializers import GuideDetailSerializer, GuideListSerializer
 
 # Pages of the Angular app (Slovak paths in every language; the default language at the root, the others under their
 # prefix – /cz on KD 1035, config/site.py)
-STATIC_PAGES = ['', '/o-nas', '/kalendar', '/podmienky', '/ochrana-udajov', '/navody', '/nastroje', '/nastroje/skiny', '/nastroje/hlavy', '/nastroje/materialy', '/nastroje/armamenty', '/slovnik', '/novinky'] + [f'/navody/{c}' for c in Guide.Category.values]
+STATIC_PAGES = ['', '/o-nas', '/kalendar', '/podmienky', '/ochrana-udajov', '/navody', '/nastroje', '/nastroje/skiny', '/nastroje/hlavy', '/nastroje/materialy', '/nastroje/armamenty', '/nastroje/akcne-body', '/slovnik', '/novinky'] + [f'/navody/{c}' for c in Guide.Category.values]
 
 
 def static_pages():

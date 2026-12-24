@@ -26,20 +26,23 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-24',
-    version: '1.83.0',
+    version: '1.84.0',
     sk: [
+      'V Nástrojoch pribudol prepočet AP na barbarské forty: na koľko ti vystačia AP, flašky a dopĺňanie do konca týždňa.',
       'Materiály na výbavu poznajú 68 legendárnych kusov a počítajú aj Iconic stupne II až V s blueprintmi, aj pri KvK zbraniach a prilbách.',
       'Nový nástroj Ktorý armament je lepší: zadaj bonusy dvoch armamentov a pár commanderov a uvidíš, ktorý mu pomôže viac.',
       'Nový nástroj Materiály na výbavu: opíš počty z batohu a uvidíš, koľko zlatých materiálov z nich spravíš a čo ti chýba na kus, ktorý chceš.',
       'Nový nástroj Hlavy na skilly: zadaj skilly commandera a cieľ (napr. 5511) a uvidíš, koľko hláv to bude stáť, keď budeš mať šťastie aj keď nie.',
     ],
     cs: [
+      'V Nástrojích přibyl přepočet AP na barbarské forty: na kolik ti vystačí AP, flašky a doplňování do konce týdne.',
       'Materiály na výbavu znají 68 legendárních kusů a počítají i Iconic stupně II až V s blueprinty, i u KvK zbraní a helem.',
       'Nový nástroj Který armament je lepší: zadej bonusy dvou armamentů a pár commanderů a uvidíš, který mu pomůže víc.',
       'Nový nástroj Materiály na výbavu: opiš počty z batohu a uvidíš, kolik zlatých materiálů z nich uděláš a co ti chybí na kus, který chceš.',
       'Nový nástroj Hlavy na skilly: zadej skilly commandera a cíl (např. 5511) a uvidíš, kolik hlav to bude stát, když budeš mít štěstí i když ne.',
     ],
     en: [
+      'Tools now turn your action points into barbarian forts: how many your AP, potions and the refill until the week ends cover.',
       'Equipment materials now knows 68 legendary pieces and counts Iconic tiers II to V with their blueprints, KvK weapons and helmets included.',
       'New tool Which armament is better: enter the bonuses of two armaments and a commander pair to see which one helps it more.',
       'New tool Equipment materials: copy the counts from your bag to see how many gold materials they make and what a piece you want still needs.',

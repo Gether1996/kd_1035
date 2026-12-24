@@ -26,6 +26,7 @@ export type Page =
   | 'heads'
   | 'materials'
   | 'armaments'
+  | 'ap'
   | 'kvk'
   | 'playersMarches'
   | 'evaluation'
@@ -72,6 +73,7 @@ const FIXED_PATHS = {
   heads: '/nastroje/hlavy',
   materials: '/nastroje/materialy',
   armaments: '/nastroje/armamenty',
+  ap: '/nastroje/akcne-body',
   kvk: '/kvk',
   playersMarches: '/marche',
   evaluation: '/vyhodnocovanie',

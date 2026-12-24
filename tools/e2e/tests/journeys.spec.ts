@@ -362,6 +362,20 @@ test.describe('tools', () => {
     await expect(page.locator('#mat-iron-3')).toHaveValue('');
   });
 
+  test('ap: action points turned into forts, the address keeps them @journey', async ({ page }) => {
+    await open(page, '/nastroje/akcne-body');
+    await page.locator('#ap-now').fill('1000');
+    await page.locator('#ap-p3').fill('2');
+    await page.locator('#ap-days').fill('5');
+    // straight from the field to the button: the tap must not get lost
+    await page.getByRole('button', { name: 'KvK 300' }).click();
+    await expect(page.locator('.result__number')).toContainText('42');
+    await expect(page).toHaveURL(/n=1000&p=\.\.\.2&d=5&f=300/);
+    await page.reload();
+    await expect(page.locator('.result__number')).toContainText('42');
+    await expect(page.locator('#ap-fort')).toHaveValue('300');
+  });
+
   test('armaments: two armaments compared for a pair, the address keeps it @journey', async ({ page }) => {
     await open(page, '/nastroje/armamenty');
     await page.locator('#arm-pair').selectOption('achilles-gang-gamchan');

@@ -1,0 +1,151 @@
+@let t = x();
+
+<app-page-header [compact]="true" [crumbs]="crumbs()" [title]="t.title" [intro]="t.intro" />
+
+<ng-template #box let-field="field">
+  <input
+    #input
+    class="input"
+    type="text"
+    [attr.inputmode]="field === 'days' || field === 'bonus' ? 'decimal' : 'numeric'"
+    maxlength="6"
+    autocomplete="off"
+    placeholder="0"
+    [id]="fieldId(field)"
+    [value]="shown(field)"
+    (input)="input.value = set(field, input.value)"
+    (change)="save()"
+  />
+</ng-template>
+
+<div class="container content">
+  <div class="columns">
+    <section class="panel form" aria-labelledby="ap-form">
+      <header class="panel__head">
+        <h2 id="ap-form">{{ t.form.title }}</h2>
+      </header>
+
+      <div class="field">
+        <label class="field__label" [for]="fieldId('now')">{{ t.form.now }}</label>
+        <ng-container *ngTemplateOutlet="box; context: { field: 'now' }" />
+      </div>
+
+      <div class="field" role="group" aria-labelledby="ap-potions">
+        <span class="field__label" id="ap-potions">{{ t.form.potions }}</span>
+        <div class="potions">
+          @for (potion of potions; track potion.size) {
+            <div>
+              <label [for]="fieldId(potion.field)" [attr.aria-label]="t.form.potion.replace('{n}', format(potion.size))">{{ format(potion.size) }}</label>
+              <ng-container *ngTemplateOutlet="box; context: { field: potion.field }" />
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="pair">
+        <div class="field">
+          <label class="field__label" [for]="fieldId('days')">{{ t.form.days }}</label>
+          <ng-container *ngTemplateOutlet="box; context: { field: 'days' }" />
+        </div>
+        <div class="field">
+          <label class="field__label" [for]="fieldId('bonus')">{{ t.form.bonus }}</label>
+          <ng-container *ngTemplateOutlet="box; context: { field: 'bonus' }" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field__label" [for]="fieldId('fort')">{{ t.form.fort }}</label>
+        <div class="price">
+          <ng-container *ngTemplateOutlet="box; context: { field: 'fort' }" />
+          <div class="segmented" role="group" [attr.aria-label]="t.form.fort">
+            @for (place of places; track place) {
+              <button type="button" [attr.aria-pressed]="fields().fort === '' + prices[place]" (click)="setFort(prices[place])">
+                {{ t.form.forts[place] }} {{ prices[place] }}
+              </button>
+            }
+          </div>
+        </div>
+        <p class="field__hint">{{ t.form.fortHint }}</p>
+      </div>
+
+      <div class="field">
+        <label class="field__label" [for]="fieldId('target')">{{ t.form.target }}</label>
+        <ng-container *ngTemplateOutlet="box; context: { field: 'target' }" />
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="ap-result">
+      <div role="status">
+        <h2 id="ap-result" class="result__title">{{ t.result.title }}</h2>
+        @if (result(); as r) {
+          <p class="result__number">
+            {{ format(r.forts) }} <small>{{ plural(r.forts, t.result.unit) }}</small>
+          </p>
+          @if (r.aDay) {
+            <p class="result__text">{{ t.result.aDay.replace('{n}', format(r.aDay)) }}</p>
+          }
+          @if (r.target) {
+            <p class="result__text verdict">
+              @if (r.missing) {
+                {{ t.result.missing.replace('{n}', format(r.missing)) }}
+                {{ plural(ceil(r.missing / 100), t.result.missingPotions) }}
+              } @else {
+                {{ t.result.enough }}
+              }
+            </p>
+          }
+        } @else {
+          <p class="result__text">{{ noFort() ? t.result.noFort : t.result.empty }}</p>
+        }
+      </div>
+      @if (result(); as r) {
+        <dl class="facts">
+          <div>
+            <dt>{{ t.result.now }}</dt>
+            <dd>{{ format(r.now) }}</dd>
+          </div>
+          <div>
+            <dt>{{ t.result.potions }}</dt>
+            <dd>{{ format(r.fromPotions) }}</dd>
+          </div>
+          <div>
+            <dt>{{ t.result.refill }}</dt>
+            <dd>{{ r.fromRefill ? '≈ ' : '' }}{{ format(r.fromRefill) }}</dd>
+          </div>
+          <div>
+            <dt>{{ t.result.total }}</dt>
+            <dd>{{ format(r.total) }} AP</dd>
+          </div>
+          <div>
+            <dt>{{ t.result.left }}</dt>
+            <dd>{{ format(r.left) }} AP</dd>
+          </div>
+        </dl>
+      }
+    </section>
+  </div>
+
+  <app-tool-share page="ap" [params]="params()" [title]="t.title" />
+
+  <div class="notes">
+    <section>
+      <h2>{{ t.tips.title }}</h2>
+      <p>{{ t.tips.text }}</p>
+      <a class="notes__link" [routerLink]="i18n.guidePath('tipy', 'maximum-speedupov-z-fortov')">
+        {{ t.tips.guide }} <svg appIcon="arrow-right"></svg>
+      </a>
+    </section>
+    <section>
+      <h2>{{ t.method.title }}</h2>
+      <p>{{ t.method.text }}</p>
+      <p class="notes__sources">
+        {{ t.method.sources }}:
+        <a href="https://gacha-data.com/rise-of-kingdoms/barbarians/" target="_blank" rel="noopener noreferrer">GachaData (10/2026)</a>,
+        <a href="https://riseofkingdomsguides.com/heroic-anthem-season-of-conquest-new-kvk-guide/" target="_blank" rel="noopener noreferrer">Rise of Kingdoms Guides (1/2026)</a>,
+        <a href="https://theroknutacademy.com/guides/0d814695042d4d589c75847c" target="_blank" rel="noopener noreferrer">RoK Nut Academy (11/2026)</a>,
+        <a href="https://heaven-guardian.com/rise-of-kingdoms-maximize-action-points-dominate/" target="_blank" rel="noopener noreferrer">Heaven Guardian (12/2026)</a>,
+        <a href="https://rokdbot.com/en/blog/action-points-management-guide-rok-2026" target="_blank" rel="noopener noreferrer">RokdBot (6/2026)</a>
+      </p>
+    </section>
+  </div>
+</div>

@@ -6,7 +6,7 @@ const sk = {
   seo: {
     title: 'Nástroje a kalkulačky pre Rise of Kingdoms',
     description:
-      'Porovnanie skinov mesta zo Zenith of Power, hlavy na skilly commanderov, materiály na výbavu, porovnanie armamentov, postup Crystal Tech, hľadanie párov commanderov a kalkulačka pasov na migráciu v Rise of Kingdoms.',
+      'Porovnanie skinov mesta zo Zenith of Power, hlavy na skilly commanderov, materiály na výbavu, porovnanie armamentov, AP na barbarské forty, postup Crystal Tech, hľadanie párov commanderov a kalkulačka pasov na migráciu v Rise of Kingdoms.',
   },
   isNew: 'Nové',
   open: 'Otvoriť',
@@ -15,6 +15,7 @@ const sk = {
     heads: { title: 'Hlavy na skilly', text: 'Koľko hláv treba na 5511 či 5555, v najlepšom aj najhoršom prípade.' },
     materials: { title: 'Materiály na výbavu', text: 'Koľko zlatých spravíš z batohu a čo chýba na kus, ktorý chceš.' },
     armaments: { title: 'Ktorý armament je lepší', text: 'Bonusy dvoch armamentov prepočítané na útok pre tvoj pár commanderov.' },
+    ap: { title: 'Na koľko fortov máš AP', text: 'AP, flašky a dopĺňanie do konca týždňa prerátané na barbarské forty.' },
     crystal: { title: 'Crystal Tech krok za krokom', text: 'Klikací strom výskumu na KvK s cenami v kryštáloch.' },
     finder: { title: 'Nájdi pár pre commandera', text: 'S kým spárovať commandera, ktorého máš.' },
     builder: { title: 'Čo môžem postaviť', text: 'Označ svojich commanderov a uvidíš páry, ktoré z nich vieš postaviť.' },
@@ -32,7 +33,7 @@ const cs: ToolTexts = {
   seo: {
     title: 'Nástroje a kalkulačky pro Rise of Kingdoms',
     description:
-      'Porovnání skinů města ze Zenith of Power, hlavy na skilly commanderů, materiály na výbavu, porovnání armamentů, postup Crystal Tech, hledání párů commanderů a kalkulačka pasů na migraci v Rise of Kingdoms.',
+      'Porovnání skinů města ze Zenith of Power, hlavy na skilly commanderů, materiály na výbavu, porovnání armamentů, AP na barbarské forty, postup Crystal Tech, hledání párů commanderů a kalkulačka pasů na migraci v Rise of Kingdoms.',
   },
   isNew: 'Nové',
   open: 'Otevřít',
@@ -41,6 +42,7 @@ const cs: ToolTexts = {
     heads: { title: 'Hlavy na skilly', text: 'Kolik hlav je potřeba na 5511 či 5555, v nejlepším i nejhorším případě.' },
     materials: { title: 'Materiály na výbavu', text: 'Kolik zlatých uděláš z batohu a co chybí na kus, který chceš.' },
     armaments: { title: 'Který armament je lepší', text: 'Bonusy dvou armamentů přepočítané na útok pro tvůj pár commanderů.' },
+    ap: { title: 'Na kolik fortů máš AP', text: 'AP, flašky a doplňování do konce týdne přepočítané na barbarské forty.' },
     crystal: { title: 'Crystal Tech krok za krokem', text: 'Klikací strom výzkumu na KvK s cenami v krystalech.' },
     finder: { title: 'Najdi pár pro commandera', text: 'S kým spárovat commandera, kterého máš.' },
     builder: { title: 'Co můžu postavit', text: 'Označ své commandery a uvidíš páry, které z nich umíš postavit.' },
@@ -55,7 +57,7 @@ const en: ToolTexts = {
   seo: {
     title: 'Rise of Kingdoms tools and calculators',
     description:
-      'City skin comparison for Zenith of Power, heads for commander skills, equipment materials, an armament comparison, a Crystal Tech path, a commander pair finder and a migration passport calculator for Rise of Kingdoms.',
+      'City skin comparison for Zenith of Power, heads for commander skills, equipment materials, an armament comparison, action points for barbarian forts, a Crystal Tech path, a commander pair finder and a migration passport calculator for Rise of Kingdoms.',
   },
   isNew: 'New',
   open: 'Open',
@@ -64,6 +66,7 @@ const en: ToolTexts = {
     heads: { title: 'Heads for skills', text: 'How many heads 5511 or 5555 takes, at best and at worst.' },
     materials: { title: 'Equipment materials', text: 'How many gold ones your bag makes and what a piece you want still needs.' },
     armaments: { title: 'Which armament is better', text: 'The bonuses of two armaments turned into attack for your commander pair.' },
+    ap: { title: 'How many forts your AP covers', text: 'AP, potions and the refill until the week ends, turned into barbarian forts.' },
     crystal: { title: 'Crystal Tech step by step', text: 'A clickable KvK research tree with crystal costs.' },
     finder: { title: 'Find a pair for a commander', text: 'Who to pair with a commander you have.' },
     builder: { title: 'What can I build', text: 'Mark your commanders and see the pairs you can build from them.' },

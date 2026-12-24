@@ -4,6 +4,7 @@ Udržiava ho workflow `kd-improve` (fáza Backlog). Stav k 19. 10. 2026 – v1.3
 
 ## Hotové
 
+- **24. 12. 2026 – v1.84.0 (autopilot, zameranie na nástroje):** nástroj Na koľko fortov máš AP (`/nastroje/akcne-body`).
 - **24. 12. 2026 – v1.83.0 (autopilot, zameranie na nástroje):** Materiály na výbavu: 68 legendárnych kusov, Iconic II–V a blueprinty. Čaká: Getherov screenshot ceny KvK zbrane a prilby z kováča (zdroje si odporujú, `docs/nastroje.md`).
 - **24. 12. 2026 – v1.82.0 (autopilot, zameranie na nástroje):** **Ktorý armament je lepší** `/nastroje/armamenty` – bonusy dvoch armamentov pre 35 párov prepočítané na útok podľa Davora (`docs/nastroje.md`). Známa drobnosť všetkých nástrojov: prepnutie jazyka hneď po napísaní čísla (do 0,3 s) stratí posledné číslo. Čaká: Getherov súhlas s Davorovými číslami s uvedením autora (rovnako ako pri skinoch).
 - **24. 12. 2026 – v1.81.0 (autopilot, zameranie na nástroje):** **Materiály na výbavu** `/nastroje/materialy` – koľko zlatých spravíš z batohu (aj s truhlami na výber) a čo chýba na legendárny kus (`docs/nastroje.md`). `tools/test.sh --ref` na Windows už nepadá na CRLF.
