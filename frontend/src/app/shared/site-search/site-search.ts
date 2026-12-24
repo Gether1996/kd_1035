@@ -137,7 +137,7 @@ export class SiteSearch {
     // the sections a player looks for by name, each with the words players use for it
     const words = SEARCH_TEXTS[lang].sections;
     pages.push(
-      { title: t.aboutPage.migration.title, extra: words.migration, detail: '', link: `${this.i18n.path('about')}#migracia` },
+      { title: t.aboutPage.migration.title, extra: words.migration, detail: '', link: `${this.i18n.path('about')}#migration` },
       { title: t.nav.alliance, extra: words.alliance, detail: '', link: `${this.i18n.path('home')}#alliance` },
       { title: t.nav.community, extra: words.community, detail: '', link: `${this.i18n.path('home')}#community` },
       // the one tool open to everyone: for players who are not in the kingdom yet

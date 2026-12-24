@@ -129,7 +129,7 @@ export class Account {
     // the Hráči list was /account#hraci until 20. 10. 2026 (older Discord messages link there): on to its own page
     const fragment = inject(ActivatedRoute).snapshot.fragment;
     effect(() => {
-      if (fragment === 'hraci' && this.auth.user()?.is_superuser) {
+      if (fragment === 'players' && this.auth.user()?.is_superuser) {
         void this.router.navigateByUrl(this.i18n.path('players'), { replaceUrl: true });
       }
     });

@@ -10,7 +10,7 @@ import { Reminders } from './reminders';
 /**
  * /reminders – the player's event reminders, sent as a Discord message by the bot (the bell in the header).
  * A prerendered shell: who is signed in is known only in the browser. Not indexed, not in the sitemap.
- * The superadmin has a second tab (?tab=kanal, Gether 29. 10. 2026): the messages in the kingdom's Discord channel.
+ * The superadmin has a second tab (?tab=channel, Gether 29. 10. 2026): the messages in the kingdom's Discord channel.
  */
 @Component({
   selector: 'app-reminders-page',
@@ -32,7 +32,7 @@ import { Reminders } from './reminders';
           <button type="button" [attr.aria-pressed]="!channel()" (click)="showTab(null)">
             <svg appIcon="bell"></svg>{{ r.channel.mineTab }}
           </button>
-          <button type="button" [attr.aria-pressed]="channel()" (click)="showTab('kanal')">
+          <button type="button" [attr.aria-pressed]="channel()" (click)="showTab('channel')">
             <svg appIcon="discord"></svg>{{ r.channel.tab }}
           </button>
         </div>
@@ -75,7 +75,7 @@ import { Reminders } from './reminders';
 export class RemindersPage {
   /** ?login=error|cancelled – set by the backend after an unsuccessful Discord sign-in */
   readonly login = input<string>();
-  /** ?tab=kanal – the superadmin's channel messages */
+  /** ?tab=channel – the superadmin's channel messages */
   readonly tab = input<string>();
 
   protected readonly i18n = inject(I18n);
@@ -88,9 +88,9 @@ export class RemindersPage {
   ]);
 
   private readonly router = inject(Router);
-  protected readonly channel = computed(() => this.tab() === 'kanal' && !!this.auth.user()?.is_superuser);
+  protected readonly channel = computed(() => this.tab() === 'channel' && !!this.auth.user()?.is_superuser);
 
-  protected showTab(tab: 'kanal' | null): void {
+  protected showTab(tab: 'channel' | null): void {
     void this.router.navigate([], { queryParams: { tab }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 

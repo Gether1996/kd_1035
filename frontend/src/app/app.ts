@@ -80,6 +80,8 @@ export class App {
     // back/forward → where the visitor left that page. The browser's own restoration would run while the previous
     // page is still rendered and stop at its height (forward from /about to /#alliance landed above the section).
     scroller.setHistoryScrollRestoration('manual');
+    // the section the browser itself looked for on the prerendered page
+    const lookedFor = doc.location?.hash.slice(1) ?? '';
     let previous = parseUrl(router.url).rest;
     let changed = false;
     let popstate = false;
@@ -133,7 +135,11 @@ export class App {
         // a shared link straight to a section (/#alliance): the browser jumps there in the prerendered page and the
         // router sends no Scroll event for the first navigation, so the next events loading above it pushed it away
         const fragment = router.parseUrl(e.urlAfterRedirects).fragment;
-        if (e.id === 1 && fragment) restoring = follow(scroller, doc, fragment);
+        if (e.id === 1 && fragment) {
+          // an older link (/about#migracia, core/english-urls.ts): the browser found no such section and stayed on top
+          const renamed = lookedFor === fragment ? undefined : { below: 0, position: null };
+          restoring = follow(scroller, doc, fragment, renamed);
+        }
       } else if (e instanceof Scroll && popstate) {
         // back to the section – unless the visitor had scrolled up above it (the next events would then come between
         // them); otherwise the position the router saved when the visitor left the page (after a reload it has none)

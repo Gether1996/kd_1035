@@ -164,7 +164,7 @@ type SortKey = 'name' | 'marches' | 'power' | 'required' | 'acclaim' | 'done';
 export class EvalOverviewTab {
   readonly overview = input.required<Overview<OverviewPlayer>>();
   readonly texts = input.required<EvalTexts>();
-  /** ?hrac= of the page – that player's row is highlighted */
+  /** ?player= of the page – that player's row is highlighted */
   readonly focus = input<number | null>(null);
 
   protected readonly i18n = inject(I18n);

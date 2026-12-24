@@ -87,7 +87,7 @@ export class Header {
     const t = this.i18n.t().nav;
     const account = this.i18n.path('account');
     const items: { label: string; link: string; fragment?: string; admin?: boolean }[] = [];
-    if (this.auth.needsName()) items.push({ label: t.setName, link: account, fragment: 'meno' });
+    if (this.auth.needsName()) items.push({ label: t.setName, link: account, fragment: 'game-name' });
     if (this.auth.needsPower()) items.push({ label: t.setPower, link: account, fragment: 'power' });
     if (this.auth.needsSurvey()) items.push({ label: t.setSurvey, link: this.i18n.path('kvk') });
     if (this.auth.needsOps()) items.push({ label: t.checkOps, link: '/admin/', admin: true });

@@ -16,7 +16,7 @@ import { toolsOpen } from '../tools/tool-gate';
  * /guides – every published guide on one page, grouped by category. Above them a search (titles in every
  * language and the intro, without diacritics, every word must match) and chips of the commander specialties that some guide has;
  * while either is set, a flat list of the matches takes the place of the rest of the hub. Both live in the URL
- * (?q=, ?typ=garrison,cavalry) – a shared link and back/forward keep them.
+ * (?q=, ?type=garrison,cavalry) – a shared link and back/forward keep them.
  */
 @Component({
   selector: 'app-guide-hub',
@@ -28,8 +28,8 @@ import { toolsOpen } from '../tools/tool-gate';
 export class GuideHub {
   /** ?q= – the search */
   readonly q = input<string>();
-  /** ?typ= – the chosen specialties, comma separated */
-  readonly typ = input<string>();
+  /** ?type= – the chosen specialties, comma separated */
+  readonly type = input<string>();
 
   private readonly router = inject(Router);
 
@@ -51,7 +51,7 @@ export class GuideHub {
     return this.typed() || q;
   });
   protected readonly chosen = linkedSignal(
-    () => new Set((this.typ() ?? '').split(',').filter((s): s is GuideSpecialty => GUIDE_SPECIALTIES.includes(s as GuideSpecialty))),
+    () => new Set((this.type() ?? '').split(',').filter((s): s is GuideSpecialty => GUIDE_SPECIALTIES.includes(s as GuideSpecialty))),
   );
   /** the specialties some guide has, in the fixed order, with the game's tag */
   protected readonly specialties = computed(() => {
@@ -106,8 +106,8 @@ export class GuideHub {
 
   /** both, always: a navigation replaces the one still under way */
   private navigate(): void {
-    const typ = GUIDE_SPECIALTIES.filter((s) => this.chosen().has(s)).join(',');
-    const queryParams = { q: this.query() || null, typ: typ || null };
+    const type = GUIDE_SPECIALTIES.filter((s) => this.chosen().has(s)).join(',');
+    const queryParams = { q: this.query() || null, type: type || null };
     void this.router.navigate([], { queryParams, queryParamsHandling: 'merge', replaceUrl: true });
   }
 

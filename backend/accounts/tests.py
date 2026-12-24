@@ -176,7 +176,7 @@ class LoginFlowTests(TestCase):
         state = self.start('/about')
         response = self.callback(state=state, code='abc')
         # the first sign-in asks for the in-game name, then goes on to /about
-        self.assertRedirects(response, '/account?meno=1&next=%2Fabout', fetch_redirect_response=False)
+        self.assertRedirects(response, '/account?name=1&next=%2Fabout', fetch_redirect_response=False)
         self.exchange.assert_called_once_with('abc', CALLBACK)
         self.fetch.assert_called_once_with('tok')
 
@@ -228,7 +228,7 @@ class LoginFlowTests(TestCase):
         self.client.logout()
         self.fetch.return_value = {**PROFILE, 'global_name': None, 'username': 'nelly2', 'avatar': None}
         response = self.callback(state=self.start(), code='def')
-        self.assertRedirects(response, '/account?meno=1', fetch_redirect_response=False)
+        self.assertRedirects(response, '/account?name=1', fetch_redirect_response=False)
         self.assertEqual(User.objects.count(), 1)
         self.assertEqual(Player.objects.count(), 1)
         player = Player.objects.select_related('user').get()
@@ -249,13 +249,13 @@ class LoginFlowTests(TestCase):
         player.save()
         self.client.logout()
         response = self.callback(state=self.start('/cz/calendar'), code='abc')
-        self.assertRedirects(response, '/cz/account?meno=1&next=%2Fcz%2Fcalendar', fetch_redirect_response=False)
+        self.assertRedirects(response, '/cz/account?name=1&next=%2Fcz%2Fcalendar', fetch_redirect_response=False)
 
     def test_user_renamed_in_the_admin_keeps_the_account(self):
         player = make_player()
         User.objects.filter(pk=player.user_id).update(username='Nelly (R4)')
         response = self.callback(state=self.start(), code='abc')
-        self.assertRedirects(response, '/account?meno=1', fetch_redirect_response=False)
+        self.assertRedirects(response, '/account?name=1', fetch_redirect_response=False)
         self.assertEqual(list(User.objects.values_list('pk', 'username')), [(player.user_id, 'Nelly (R4)')])
         self.assertEqual(Player.objects.get().avatar, PROFILE['avatar'])
         self.assertEqual(self.client.session['_auth_user_id'], str(player.user_id))
@@ -295,7 +295,7 @@ class LoginFlowTests(TestCase):
         response = self.callback(error='access_denied', state='whatever')
         self.assertRedirects(response, '/cz/account?next=%2Fcz%2Fmarches&login=cancelled', fetch_redirect_response=False)
         # these pages explain it themselves
-        for page in ('/kvk?tab=prihlasky', '/cz/reminders?tab=kanal'):
+        for page in ('/kvk?tab=signups', '/cz/reminders?tab=channel'):
             self.start(page)
             response = self.callback(error='access_denied', state='whatever')
             self.assertRedirects(response, f'{page}&login=cancelled', fetch_redirect_response=False)

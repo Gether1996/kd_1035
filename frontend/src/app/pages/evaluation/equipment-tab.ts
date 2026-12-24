@@ -186,7 +186,7 @@ const TOP = 5;
                     }}
                   </p>
                   <p class="eq-links">
-                    <a class="pill-btn pill-btn--quiet eq-link" [routerLink]="i18n.path('playersMarches')" [queryParams]="{ hrac: kit.player.id }">
+                    <a class="pill-btn pill-btn--quiet eq-link" [routerLink]="i18n.path('playersMarches')" [queryParams]="{ player: kit.player.id }">
                       {{ d.marchesLink }}<span class="sr-only">: {{ kit.player.name }}</span>
                     </a>
                     @if (kit.player.signups?.length) {
@@ -194,7 +194,7 @@ const TOP = 5;
                       <a
                         class="pill-btn pill-btn--quiet eq-link"
                         [routerLink]="i18n.path('kvk')"
-                        [queryParams]="{ tab: 'prihlasky', hrac: kit.player.id }"
+                        [queryParams]="{ tab: 'signups', player: kit.player.id }"
                       >
                         {{ x.kvkLink }}<span class="sr-only">: {{ kit.player.name }}</span>
                       </a>
@@ -228,7 +228,7 @@ export class EvalEquipmentTab {
   readonly armory = input.required<ArmoryIndex | null>();
   readonly armoryFailed = input(false);
   readonly texts = input.required<EvalTexts>();
-  /** ?hrac= of the page – that player's card is highlighted and open */
+  /** ?player= of the page – that player's card is highlighted and open */
   readonly focus = input<number | null>(null);
 
   protected readonly i18n = inject(I18n);
@@ -247,7 +247,7 @@ export class EvalEquipmentTab {
     const ranking = index ? equipmentRanking(this.settings(), index, this.kind(), this.data().players) : [];
     return this.signedUp() ? ranking.filter((kit) => kit.signups.length > 0) : ranking;
   });
-  /** the top five – or everyone, also when ?hrac= points below them – with what their cards show */
+  /** the top five – or everyone, also when ?player= points below them – with what their cards show */
   protected readonly shown = computed(() => {
     const ranking = this.ranking();
     const focus = this.focus();

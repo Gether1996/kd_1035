@@ -391,7 +391,7 @@
         <ul class="threads">
           @for (th of list; track th.id) {
             <li>
-              <a class="thread" [routerLink]="i18n.path('forum')" [queryParams]="{ vlakno: th.id }">
+              <a class="thread" [routerLink]="i18n.path('forum')" [queryParams]="{ thread: th.id }">
                 <span class="thread__title">
                   @if (th.pinned) {
                     <svg class="thread__pin" appIcon="pin" [attr.aria-label]="f.pinned"></svg>

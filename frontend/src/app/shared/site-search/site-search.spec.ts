@@ -158,7 +158,7 @@ describe('SiteSearch (the header search)', () => {
     const pages = () => groups().find((g) => g.title === 'Stránky')?.hits;
     await type('migracia');
     expect(pages()).toEqual([
-      ['Migrácia do KD 1035', '/about#migracia'],
+      ['Migrácia do KD 1035', '/about#migration'],
       ['Kalkulačka migrácie', '/tools/migration'],
     ]);
     await type('pasy');

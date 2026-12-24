@@ -105,7 +105,7 @@ const rest = (text: string, sent: string) => (text.startsWith(sent) ? text.slice
 
 /**
  * /forum – the kingdom's anonymous room (Gether 25. 10. 2026: "spoločná inkognito roomka … ako na WhatsAppe alebo
- * Discorde, nič komplikované"): the threads, and a thread (?vlakno=<id>) as a chat. In the account menu of signed-in
+ * Discorde, nič komplikované"): the threads, and a thread (?thread=<id>) as a chat. In the account menu of signed-in
  * players; the address works for everyone. Nobody sees who wrote what (backend accounts/forum_views.py); one message
  * per 5 minutes per browser. Not indexed, API in the browser only.
  */
@@ -126,9 +126,9 @@ export class ForumPage {
   private readonly unread = inject(ForumUnreadCount);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  /** the open thread from ?vlakno= */
+  /** the open thread from ?thread= */
   protected readonly threadId = toSignal(
-    inject(ActivatedRoute).queryParamMap.pipe(map((q) => Number(q.get('vlakno')) || null)),
+    inject(ActivatedRoute).queryParamMap.pipe(map((q) => Number(q.get('thread')) || null)),
     { initialValue: null },
   );
 
@@ -280,7 +280,7 @@ export class ForumPage {
     if (!created) return;
     this.setNew('', '');
     this.composing.set(false);
-    void this.router.navigate([], { queryParams: { vlakno: created.id } });
+    void this.router.navigate([], { queryParams: { thread: created.id } });
   }
 
   /** messages since this browser last read the thread – also in my own thread when someone answered */

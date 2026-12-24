@@ -11,7 +11,7 @@ import { ViolationsBoard } from './violations-board';
 
 /**
  * /violations – strikes for rule violations (Gether 18. 11. 2026). Two tabs: Prehľad for every approved player (the
- * description and who has a strike until when) and Správa (?tab=sprava) for the superadmin and the players with the
+ * description and who has a strike until when) and Správa (?tab=manage) for the superadmin and the players with the
  * switch "Priestupky" on /players – the violations and the rules. A prerendered shell, not indexed, not in the sitemap;
  * the API refuses everyone else.
  */
@@ -35,7 +35,7 @@ import { ViolationsBoard } from './violations-board';
         @if (manager()) {
           <div class="segmented tabs" role="group" [attr.aria-label]="x.title">
             <button type="button" [attr.aria-pressed]="!managing()" (click)="showTab(null)">{{ x.tabs.board }}</button>
-            <button type="button" [attr.aria-pressed]="managing()" (click)="showTab('sprava')">{{ x.tabs.manage }}</button>
+            <button type="button" [attr.aria-pressed]="managing()" (click)="showTab('manage')">{{ x.tabs.manage }}</button>
           </div>
         }
         @if (managing()) {
@@ -62,7 +62,7 @@ export class ViolationsPage {
   protected readonly login = computed(() => this.auth.accountLink());
   private readonly router = inject(Router);
   protected readonly v = computed(() => VIOLATION_TEXTS[this.i18n.lang()]);
-  /** ?tab=sprava – the violations and the rules */
+  /** ?tab=manage – the violations and the rules */
   readonly tab = input<string>();
 
   /** the board: every approved player and the superadmin */
@@ -71,7 +71,7 @@ export class ViolationsPage {
     return !!user && (!!user.approved || user.is_superuser);
   });
   protected readonly manager = computed(() => !!this.auth.user()?.violations);
-  protected readonly managing = computed(() => this.tab() === 'sprava' && this.manager());
+  protected readonly managing = computed(() => this.tab() === 'manage' && this.manager());
 
   protected readonly crumbs = computed(() => [
     { label: this.i18n.t().nav.home, link: this.i18n.path('home') },
@@ -84,7 +84,7 @@ export class ViolationsPage {
     inject(DestroyRef).onDestroy(() => seo.set(null));
   }
 
-  protected showTab(tab: 'sprava' | null): void {
+  protected showTab(tab: 'manage' | null): void {
     void this.router.navigate([], { queryParams: { tab }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 }

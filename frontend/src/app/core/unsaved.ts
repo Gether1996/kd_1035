@@ -56,10 +56,10 @@ export class UnsavedWork {
   }
 }
 
-/** what picks the tab: ?tab=, and ?hrac= of /marches, which opens the players' tab without it */
+/** what picks the tab: ?tab=, and ?player= of /marches, which opens the players' tab without it */
 const tab = (url: string) => {
   const query = new URLSearchParams(url.split('#')[0].split('?')[1]);
-  return `${query.get('tab')} ${query.has('hrac')}`;
+  return `${query.get('tab')} ${query.has('player')}`;
 };
 
 /**

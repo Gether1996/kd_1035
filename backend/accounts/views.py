@@ -108,7 +108,7 @@ def ask_for_name(next_url: str) -> str:
     (Gether 11. 10. 2026: required at the first sign-in); ?next= brings them back where they were going."""
     path = urlsplit(next_url).path
     account = account_page(next_url)
-    query = {'meno': '1'}
+    query = {'name': '1'}
     if path.rstrip('/') != account:
         query['next'] = next_url
     return f'{account}?{urlencode(query)}'

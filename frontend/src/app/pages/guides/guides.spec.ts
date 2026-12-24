@@ -186,7 +186,7 @@ describe('Guide pages', () => {
       expect(el.querySelector('.results__count')?.textContent).toContain('Nič sme nenašli.');
 
       fixture.componentRef.setInput('q', undefined);
-      fixture.componentRef.setInput('typ', 'garrison,cavalry');
+      fixture.componentRef.setInput('type', 'garrison,cavalry');
       await fixture.whenStable();
       expect(found()).toEqual(['/guides/commanders/cavalry-pairs', '/guides/commanders/garrison']);
       expect([...el.querySelectorAll<HTMLInputElement>('.search__chips input')].map((i) => i.checked)).toEqual([true, true]);
@@ -211,7 +211,7 @@ describe('Guide pages', () => {
         // a chip clicked before the address caught up keeps the text in it
         el.querySelector<HTMLInputElement>('.search__chips input')!.click();
         TestBed.tick();
-        expect(navigate.mock.lastCall?.[1]?.queryParams).toEqual({ q: 'jazdu', typ: 'cavalry' });
+        expect(navigate.mock.lastCall?.[1]?.queryParams).toEqual({ q: 'jazdu', type: 'cavalry' });
         el.querySelector<HTMLButtonElement>('.results__clear')?.click();
         TestBed.tick();
         expect(found(el)).toEqual([]);
@@ -288,8 +288,8 @@ describe('Guide pages', () => {
       const el = await open((req) => req.flush([]));
       const links = Array.from(el.querySelectorAll('.hub-tools a'), (a) => [a.id, a.getAttribute('href'), a.textContent?.trim()]);
       expect(links).toEqual([
-        ['najdi-par', '/tools/pair-finder', 'Nájdi pár pre commandera'],
-        ['co-mozem-postavit', '/tools/what-can-i-build', 'Čo môžem postaviť'],
+        ['pair-finder', '/tools/pair-finder', 'Nájdi pár pre commandera'],
+        ['what-can-i-build', '/tools/what-can-i-build', 'Čo môžem postaviť'],
       ]);
     });
   });

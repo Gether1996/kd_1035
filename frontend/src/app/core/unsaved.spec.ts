@@ -30,13 +30,13 @@ describe('UnsavedWork', () => {
     form.componentInstance.dirty.set(true);
     TestBed.tick();
     expect(leave('/marches', '/marches?cmd=Attila')).toBe(true); // the page stays
-    expect(leave('/marches?tab=ucet', '/marches?tab=ucet&cmd=a#x')).toBe(true);
+    expect(leave('/marches?tab=account', '/marches?tab=account&cmd=a#x')).toBe(true);
     expect(confirm).not.toHaveBeenCalled();
     expect(leave('/marches', '/kvk')).toBe(false);
     // the form lives in one tab: its button and a link of the menu to the plain page
-    expect(leave('/marches', '/marches?tab=ucet')).toBe(false);
-    expect(leave('/hall-of-fame?tab=upravit', '/hall-of-fame')).toBe(false);
-    expect(leave('/marches', '/marches?hrac=5')).toBe(false);
+    expect(leave('/marches', '/marches?tab=account')).toBe(false);
+    expect(leave('/hall-of-fame?tab=edit', '/hall-of-fame')).toBe(false);
+    expect(leave('/marches', '/marches?player=5')).toBe(false);
     expect(confirm).toHaveBeenCalledWith('Máš tu neuložené zmeny. Zahodiť ich?');
     expect(closing()).toBe(true);
     confirm.mockReturnValue(true);

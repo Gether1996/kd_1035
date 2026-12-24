@@ -91,8 +91,8 @@ describe('Account', () => {
       fixture.destroy();
     };
     try {
-      await signIn('cs', '/marches?tab=ucet');
-      expect(go).toHaveBeenCalledWith('/cz/marches?tab=ucet', { replaceUrl: false });
+      await signIn('cs', '/marches?tab=account');
+      expect(go).toHaveBeenCalledWith('/cz/marches?tab=account', { replaceUrl: false });
       await signIn('cs');
       expect(go).toHaveBeenCalledWith('/cz/account', { replaceUrl: true });
       await signIn('sk', '/marches');

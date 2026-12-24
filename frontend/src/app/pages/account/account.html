@@ -63,7 +63,7 @@
           (submit)="saveProfile($event, nameInput, powerInput, vipInput, kpInput, acclaimInput)"
         >
           <div class="panels">
-            <div id="meno" class="panel ingame" [class.panel--wide]="langs.length === 1" [class.is-required]="auth.needsName()">
+            <div id="game-name" class="panel ingame" [class.panel--wide]="langs.length === 1" [class.is-required]="auth.needsName()">
               @if (auth.needsName()) {
                 <p class="ingame__ask" role="status"><span class="ingame__mark" aria-hidden="true">!</span>{{ a.ingame.required }}</p>
               }
@@ -114,7 +114,7 @@
             <section id="game-stats" class="panel panel--wide ingame" [class.is-required]="auth.needsPower()" aria-labelledby="stats-title">
               <div class="panel__head">
                 <h3 class="field__label panel__title" id="stats-title">{{ st.title }}</h3>
-                <a class="panel__link" [routerLink]="i18n.path('playersMarches')" [queryParams]="{ tab: 'ucet' }">
+                <a class="panel__link" [routerLink]="i18n.path('playersMarches')" [queryParams]="{ tab: 'account' }">
                   {{ st.overview }}<svg appIcon="arrow-right"></svg>
                 </a>
               </div>

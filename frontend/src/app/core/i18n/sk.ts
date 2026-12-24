@@ -644,7 +644,7 @@ export const sk = {
     kindFilter: 'Typ marchu',
     allKinds: 'Všetky typy',
     updated: 'upravené {date}',
-    // ?hrac= – one player, from a row of /evaluation; a player the visitor does not see is never named
+    // ?player= – one player, from a row of /evaluation; a player the visitor does not see is never named
     player: {
       label: 'Hráč: {name}',
       clear: 'zobraziť všetkých hráčov',

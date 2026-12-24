@@ -133,7 +133,7 @@
           <li class="unsigned__row">
             <img class="unsigned__avatar" [src]="p.avatar_url" alt="" width="32" height="32" loading="lazy" />
             <span class="unsigned__name">{{ p.ingame_name || p.name }}</span>
-            <a class="unsigned__link" [routerLink]="i18n.path('playersMarches')" [queryParams]="{ hrac: p.id }">
+            <a class="unsigned__link" [routerLink]="i18n.path('playersMarches')" [queryParams]="{ player: p.id }">
               {{ k.playerMarches }}<span class="sr-only">: {{ p.ingame_name || p.name }}</span>
             </a>
             @if (p.discord_id; as discordId) {
@@ -279,11 +279,11 @@
               @if (s.player; as p) {
                 <!-- the same player elsewhere: their marches, and how their gear ranks (Top 5 equip) -->
                 <p class="signup__links">
-                  <a class="pill-btn pill-btn--quiet" [routerLink]="i18n.path('playersMarches')" [queryParams]="{ hrac: p.id }">
+                  <a class="pill-btn pill-btn--quiet" [routerLink]="i18n.path('playersMarches')" [queryParams]="{ player: p.id }">
                     <svg appIcon="shield"></svg>{{ k.playerMarches }}<span class="sr-only">: {{ name(s) }}</span>
                   </a>
                   @if (canEvaluate()) {
-                    <a class="pill-btn pill-btn--quiet" [routerLink]="i18n.path('evaluation')" [queryParams]="{ tab: 'vybava', hrac: p.id }">
+                    <a class="pill-btn pill-btn--quiet" [routerLink]="i18n.path('evaluation')" [queryParams]="{ tab: 'equipment', player: p.id }">
                       <svg appIcon="scale"></svg>{{ k.playerEquipment }}<span class="sr-only">: {{ name(s) }}</span>
                     </a>
                   }

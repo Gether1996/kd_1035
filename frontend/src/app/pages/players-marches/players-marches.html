@@ -28,8 +28,8 @@
     <div class="segmented tabs" role="group" [attr.aria-label]="p.title">
       <button type="button" [attr.aria-pressed]="mine()" (click)="showTab(null)">{{ p.tabs.overview }}</button>
       <!-- the account at a glance (Gether 10. 11. 2026) -->
-      <button type="button" [attr.aria-pressed]="account()" (click)="showTab('ucet')">{{ p.tabs.account }}</button>
-      <button type="button" [attr.aria-pressed]="!mine() && !account()" (click)="showTab('hraci')">{{ p.tabs.all }}</button>
+      <button type="button" [attr.aria-pressed]="account()" (click)="showTab('account')">{{ p.tabs.account }}</button>
+      <button type="button" [attr.aria-pressed]="!mine() && !account()" (click)="showTab('players')">{{ p.tabs.all }}</button>
     </div>
     @if (account() || mine()) {
       <!-- the design's map behind the whole window (tools/overview) -->
@@ -93,7 +93,7 @@
       }
     </div>
 
-    <!-- ?hrac= from /evaluation: one player; one the visitor does not see gets no name, only the plain sentence -->
+    <!-- ?player= from /evaluation: one player; one the visitor does not see gets no name, only the plain sentence -->
     @if (focus() && !focused()) {
       <div class="state focus__missing">
         <p>{{ p.player.missing }}</p>
@@ -159,7 +159,7 @@
             <!-- to the player's row of the KvK evaluation – whoever has it in the account menu (only approved players are listed) -->
             @if (auth.canEvaluate()) {
               <p class="player__links">
-                <a class="pill-btn pill-btn--quiet" [routerLink]="i18n.path('evaluation')" [queryParams]="{ hrac: player.id }">
+                <a class="pill-btn pill-btn--quiet" [routerLink]="i18n.path('evaluation')" [queryParams]="{ player: player.id }">
                   <svg appIcon="scale"></svg>{{ p.evaluationLink }}<span class="sr-only">: {{ name(player) }}</span>
                 </a>
               </p>

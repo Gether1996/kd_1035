@@ -426,7 +426,7 @@ class HallArchiveEntryInline(admin.TabularInline):
 
 @admin.register(HallArchive)
 class HallArchiveAdmin(NamelessHistory, SuperuserOnlyAdmin, admin.ModelAdmin):
-    """Sieň legiend – the archived halls (made on /hall-of-fame?tab=upravit); names can be fixed here."""
+    """Sieň legiend – the archived halls (made on /hall-of-fame?tab=edit); names can be fixed here."""
 
     list_display = ['label', 'created_at']
     inlines = [HallArchiveEntryInline]

@@ -26,7 +26,7 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-24',
-    version: '1.88.1',
+    version: '1.88.2',
     sk: [
       'Nový nástroj Kam s gemami: podľa toho, čo potrebuješ, poradí, v ktorých eventoch gemy minúť a kde prestať.',
       'Hlavy na skilly ukážu aj to, kedy budeš mať na cieľ dosť, podľa VIP levelu a More Than Gems.',

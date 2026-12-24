@@ -64,7 +64,7 @@ const onlineOf = (query: string | undefined): KvkOnline | 'all' => KVK_ONLINE.fi
  * 12. 10. 2026), note; the profile marches as cards too. The
  * filters (role, troops, commander, when online) keep the sign-ups that match; the superuser may withdraw a sign-up.
  * "Kopírovať pre Discord" copies what the filters show as a roster for the leadership's Discord (roster-text.ts) –
- * without the survey (Gether has not decided yet whether the times go to Discord). ?online= is in the address, ?hrac=
+ * without the survey (Gether has not decided yet whether the times go to Discord). ?online= is in the address, ?player=
  * opens a player's card and scrolls to it once; an open card links to the player's marches and "Top 5 equip".
  */
 @Component({
@@ -83,9 +83,9 @@ export class KvkSignups {
   readonly superuser = input(false);
   /** ?online= of the page – the filter by the survey's times (a shared link shows the same players) */
   readonly online = input<string>();
-  /** ?hrac= of the page – that player's card opens, is highlighted and scrolled to once */
+  /** ?player= of the page – that player's card opens, is highlighted and scrolled to once */
   readonly focus = input<number | null>(null);
-  /** false when the page came back from the history – App puts it where the visitor left it, no scroll to ?hrac= */
+  /** false when the page came back from the history – App puts it where the visitor left it, no scroll to ?player= */
   readonly scrollToFocus = input(true);
   /** the visitor opens /evaluation (Auth.canEvaluate, as the account menu) – an open card links to "Top 5 equip" */
   readonly canEvaluate = input(false);
@@ -288,7 +288,7 @@ export class KvkSignups {
     effect(() => {
       if (this.commander()) this.opened.set(new Set(untracked(this.players).map((g) => g.key)));
     });
-    // ?hrac= (a link from "Top 5 equip"): the player's card opens once the list is there and the page scrolls to it
+    // ?player= (a link from "Top 5 equip"): the player's card opens once the list is there and the page scrolls to it
     // once – one render after it, no timers; back/forward is left to App, which puts the page where the visitor left it
     const injector = inject(Injector);
     const scroller = inject(ViewportScroller);
@@ -311,7 +311,7 @@ export class KvkSignups {
     });
   }
 
-  /** the time online in the address without a new history entry; the other query (?tab=, ?hrac=) stays */
+  /** the time online in the address without a new history entry; the other query (?tab=, ?player=) stays */
   protected setOnline(value: string): void {
     const online = onlineOf(value);
     this.onlineFilter.set(online);

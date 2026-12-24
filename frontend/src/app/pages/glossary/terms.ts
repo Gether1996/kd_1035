@@ -115,7 +115,7 @@ export const TERMS: Term[] = [
     en: 'Game time. The daily reset and event starts are at 00:00 UTC.',
   },
   {
-    id: 'migracia',
+    id: 'migration',
     term: 'Migrácia',
     termCs: 'Migrace',
     termEn: 'Migration',

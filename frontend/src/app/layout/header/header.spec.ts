@@ -170,7 +170,7 @@ describe('Header account slot', () => {
     ]);
     // no in-game name yet: a red "!" on the pill and the burger, and the menu leads to the name field first
     expect(menu).toEqual([
-      ['/account#meno', '!Doplň meno v hre'],
+      ['/account#game-name', '!Doplň meno v hre'],
       ['/account', 'Môj účet'],
       ['/marches', 'Marche'],
       ['/reminders', 'Pripomienky eventov'],
@@ -185,7 +185,7 @@ describe('Header account slot', () => {
     expect(el().querySelector('.burger')?.getAttribute('aria-label')).toContain('Chýba ti meno v hre');
     expect(el().querySelector('.drawer__user')?.textContent).toContain('Nelly');
     expect(Array.from(el().querySelectorAll('.drawer__page'), (a) => a.getAttribute('href'))).toEqual([
-      '/account#meno',
+      '/account#game-name',
       '/marches',
       '/reminders',
       '/kvk',
@@ -208,7 +208,7 @@ describe('Header account slot', () => {
     // what is missing comes before the pages
     const lists = Array.from(account.querySelectorAll('ul'), (ul) => Array.from(ul.querySelectorAll('a'), (a) => a.getAttribute('href')));
     expect(lists).toEqual([
-      ['/account#meno', '/account#power'],
+      ['/account#game-name', '/account#power'],
       ['/marches', '/reminders', '/kvk', '/forum', '/violations'],
     ]);
   });

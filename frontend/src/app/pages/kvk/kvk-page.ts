@@ -24,13 +24,13 @@ import { KvkSignups } from './kvk-signups';
 
 type Tab = 'mine' | 'list';
 /** ?tab= of each tab – the own sign-up has none */
-const QUERY: Record<Tab, string | null> = { mine: null, list: 'prihlasky' };
+const QUERY: Record<Tab, string | null> = { mine: null, list: 'signups' };
 
 /**
  * /kvk – KvK sign-ups for rally and garrison (Gether 11. 10. 2026). A player signs up like with a march; the sign-ups
  * stay until withdrawn (no rounds, no heading – Gether 20. 10. 2026). The reviewers (R4) and the superuser see every
  * sign-up; the superuser withdraws sign-ups and picks the reviewers (Hráči on /players). A prerendered shell,
- * not indexed, not in the sitemap. The list is in the address (?tab=prihlasky, with ?online= and ?hrac=), so a reload
+ * not indexed, not in the sitemap. The list is in the address (?tab=signups, with ?online= and ?player=), so a reload
  * or a link from "Top 5 equip" shows the same.
  */
 @Component({
@@ -80,7 +80,7 @@ const QUERY: Record<Tab, string | null> = { mine: null, list: 'prihlasky' };
             </button>
           </div>
         }
-        <!-- only the reviewers have the list – a player with ?tab=prihlasky gets the own sign-up -->
+        <!-- only the reviewers have the list – a player with ?tab=signups gets the own sign-up -->
         @if (s.approved && ownOpened()) {
           <!-- hidden under the list, not removed: what was saved last and what is not saved yet live in the form -->
           <app-kvk-form [hidden]="view() !== 'mine'" [state]="s" (changed)="reloadSignups()" />
@@ -110,19 +110,19 @@ const QUERY: Record<Tab, string | null> = { mine: null, list: 'prihlasky' };
 export class KvkPage {
   /** ?login=error|cancelled – set by the backend after an unsuccessful Discord sign-in */
   readonly login = input<string>();
-  /** ?tab=prihlasky – the reviewers' list (no query = the own sign-up) */
+  /** ?tab=signups – the reviewers' list (no query = the own sign-up) */
   readonly tabQuery = input<string>(undefined, { alias: 'tab' });
   /** ?online=evenings – the list's filter by the survey's times (read by the list) */
   readonly online = input<string>();
-  /** ?hrac=12 – that player's card in the list opens and is scrolled to (the link from "Top 5 equip") */
-  readonly hrac = input<string>();
+  /** ?player=12 – that player's card in the list opens and is scrolled to (the link from "Top 5 equip") */
+  readonly playerQuery = input<string>(undefined, { alias: 'player' });
 
   protected readonly i18n = inject(I18n);
   protected readonly auth = inject(Auth);
   private readonly api = inject(KvkApi);
   protected readonly t = this.i18n.t;
   private readonly router = inject(Router);
-  /** back/forward: App puts the page where the visitor left it, the list does not scroll to ?hrac= */
+  /** back/forward: App puts the page where the visitor left it, the list does not scroll to ?player= */
   protected readonly back = this.router.currentNavigation()?.trigger === 'popstate';
 
   // a boolean: a new user object (the in-game name saved) must not ask again
@@ -153,7 +153,7 @@ export class KvkPage {
   /** the own sign-up's form, also while the list hides it */
   private readonly form = viewChild(KvkForm);
   protected readonly focus = computed(() => {
-    const id = Number(this.hrac());
+    const id = Number(this.playerQuery());
     return Number.isInteger(id) && id > 0 ? id : null;
   });
 
@@ -201,7 +201,7 @@ export class KvkPage {
     if (this.signedIn() && this.form() === form && form?.writes === writes) this.current.set(now);
   }
 
-  /** the tab in the address without a new history entry – back leaves the page, not the tab; ?online= and ?hrac= stay */
+  /** the tab in the address without a new history entry – back leaves the page, not the tab; ?online= and ?player= stay */
   protected showTab(tab: Tab): void {
     this.tab.set(tab);
     void this.router.navigate([], { queryParams: { tab: QUERY[tab] }, queryParamsHandling: 'merge', replaceUrl: true });

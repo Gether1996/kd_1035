@@ -32,7 +32,7 @@ export interface Compared {
 }
 
 /**
- * "Porovnať s mojím" on /marches?tab=hraci: a march of the visitor and one of another player in two columns, place by
+ * "Porovnať s mojím" on /marches?tab=players: a march of the visitor and one of another player in two columns, place by
  * place; what is the same is dimmed. No points, no winner and no notes of the KvK evaluation. Created on demand by
  * PlayersMarches.
  */

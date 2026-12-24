@@ -38,7 +38,7 @@ import { EVAL_TEXTS } from './texts';
 
 type Tab = 'settings' | 'results' | 'overview' | 'equipment';
 /** ?tab= of the variables, the published overview and "Top 5 equip" (the table has none, only its quick filter ?f=) */
-const QUERY: Record<Tab, string | null> = { settings: 'premenne', results: null, overview: 'prehlad', equipment: 'vybava' };
+const QUERY: Record<Tab, string | null> = { settings: 'settings', results: null, overview: 'overview', equipment: 'equipment' };
 /** the order of the tab buttons */
 const TABS: Tab[] = ['settings', 'results', 'overview', 'equipment'];
 
@@ -54,7 +54,7 @@ const TABS: Tab[] = ['settings', 'results', 'overview', 'equipment'];
  * not indexed, not in the sitemap.
  * Unsaved Premenné are not lost by leaving (14. 10. 2026): a link or back asks first (leave-guard.ts), closing or
  * reloading the tab gets the browser's own question – so does the full page load of a newer build (core/site-update.ts).
- * ?hrac=<id> (the "Vyhodnocovanie" link of a player on /marches, 14. 10. 2026) opens that player's row of the table, or
+ * ?player=<id> (the "Vyhodnocovanie" link of a player on /marches, 14. 10. 2026) opens that player's row of the table, or
  * highlights it in the overview, and scrolls to it once after the load.
  * "Top 5 equip" (Gether 19. 10. 2026) is R4's (Player.kvk_reviewer, and the superadmin's): the best equipment and
  * formation of each player per troop type – a tab of its own next to whatever else the reader may see.
@@ -230,13 +230,13 @@ export class EvaluationPage {
   /** the variables, the pair table or the formations were changed elsewhere meanwhile – the save was refused */
   protected readonly stalePairs = signal(false);
   protected readonly recordFailed = signal(false);
-  /** ?tab=premenne opens the variables, ?tab=prehlad the published overview, so a reload or a shared link shows
+  /** ?tab=settings opens the variables, ?tab=overview the published overview, so a reload or a shared link shows
    * them; no query = the table */
   readonly query = input<string>(undefined, { alias: 'tab' });
   /** ?f= – a quick filter of the table (read by the table only; the tabs keep it) */
   readonly filterQuery = input<string>(undefined, { alias: 'f' });
-  /** ?hrac=12 – that player's row (only among the players this page's API gives the visitor) */
-  readonly playerQuery = input<string>(undefined, { alias: 'hrac' });
+  /** ?player=12 – that player's row (only among the players this page's API gives the visitor) */
+  readonly playerQuery = input<string>(undefined, { alias: 'player' });
   protected readonly focus = computed(() => {
     const id = Number(this.playerQuery());
     return Number.isInteger(id) && id > 0 ? id : null;
@@ -309,7 +309,7 @@ export class EvaluationPage {
     inject(DestroyRef).onDestroy(() => seo.set(null));
 
     const injector = inject(Injector);
-    // a link with ?hrac= scrolls to the player's row once, as soon as the tab shows its data – one render after it, no
+    // a link with ?player= scrolls to the player's row once, as soon as the tab shows its data – one render after it, no
     // timers; back/forward is left to App, which puts the page where the visitor left it
     const back = this.router.currentNavigation()?.trigger === 'popstate';
     const scroller = inject(ViewportScroller);

@@ -10,7 +10,7 @@
     @if (auth.user()?.is_superuser) {
       <div class="segmented tabs" role="group" [attr.aria-label]="h.title">
         <button type="button" [attr.aria-pressed]="!editing()" (click)="showTab(null)">{{ h.tabs.hall }}</button>
-        <button type="button" [attr.aria-pressed]="editing()" (click)="showTab('upravit')">{{ h.tabs.edit }}</button>
+        <button type="button" [attr.aria-pressed]="editing()" (click)="showTab('edit')">{{ h.tabs.edit }}</button>
       </div>
     }
   </div>

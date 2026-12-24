@@ -22,8 +22,8 @@ describe('Community (home)', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it.each([
-    ['/', '/about#migracia', 'Ako prebieha migrácia'],
-    ['/cz', '/cz/about#migracia', 'Jak probíhá migrace'],
+    ['/', '/about#migration', 'Ako prebieha migrácia'],
+    ['/cz', '/cz/about#migration', 'Jak probíhá migrace'],
   ])('links %s to the migration steps on the about page', async (url, href, text) => {
     await TestBed.inject(Router).navigateByUrl(url);
     const fixture = TestBed.createComponent(Community);

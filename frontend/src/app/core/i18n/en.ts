@@ -650,7 +650,7 @@ export const en: Dict = {
     kindFilter: 'March type',
     allKinds: 'All types',
     updated: 'edited {date}',
-    // ?hrac= – one player, from a row of /evaluation; a player the visitor does not see is never named
+    // ?player= – one player, from a row of /evaluation; a player the visitor does not see is never named
     player: {
       label: 'Player: {name}',
       clear: 'show all players',

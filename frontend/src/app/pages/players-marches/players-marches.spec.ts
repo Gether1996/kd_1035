@@ -56,7 +56,7 @@ describe('PlayersMarches', () => {
   it('lists the public marches as cards with their equipment, sorts and filters them', async () => {
     const http = setup({ name: 'Nelly', approved: true });
     const fixture = TestBed.createComponent(PlayersMarches);
-    fixture.componentRef.setInput('tab', 'hraci');
+    fixture.componentRef.setInput('tab', 'players');
     fixture.detectChanges();
     http.expectOne('/api/marches/').flush({
       reviewer: false,
@@ -145,7 +145,7 @@ describe('PlayersMarches', () => {
     const fixture = TestBed.createComponent(PlayersMarches);
     // the router gives the page ?cmd= as an input
     fixture.componentRef.setInput('cmd', 'Attila');
-    fixture.componentRef.setInput('tab', 'hraci');
+    fixture.componentRef.setInput('tab', 'players');
     fixture.detectChanges();
     const march = (id: number, kind: string, primary: string, secondary: string) => ({ ...MARCH, id, position: id, kind, primary, secondary });
     const player = (id: number, name: string, updated_at: string, marches: object[]) =>
@@ -220,7 +220,7 @@ describe('PlayersMarches', () => {
     // the tabs and the commander keep each other in the address
     el.querySelectorAll<HTMLButtonElement>('.tabs button')[2].click();
     await tick(fixture);
-    expect(router.url).toBe('/?cmd=Gorgo&tab=hraci');
+    expect(router.url).toBe('/?cmd=Gorgo&tab=players');
     el.querySelectorAll<HTMLButtonElement>('.tabs button')[0].click();
     await tick(fixture);
     expect(router.url).toBe('/?cmd=Gorgo');
@@ -236,7 +236,7 @@ describe('PlayersMarches', () => {
   it('shows the superadmin a wrong pair or formation on a closed player and on the march (Gether 14. 10. 2026)', async () => {
     const http = setup({ name: 'Gether', approved: true, is_superuser: true });
     const fixture = TestBed.createComponent(PlayersMarches);
-    fixture.componentRef.setInput('tab', 'hraci');
+    fixture.componentRef.setInput('tab', 'players');
     fixture.detectChanges();
     const wrong = [
       { ...MARCH, secondary: '', pair_problem: 'solo', formation_problem: null },
@@ -305,7 +305,7 @@ describe('PlayersMarches', () => {
     };
     const http = setup({ name: 'Nelly', approved: true, is_superuser: true });
     const fixture = TestBed.createComponent(PlayersMarches);
-    fixture.componentRef.setInput('tab', 'hraci');
+    fixture.componentRef.setInput('tab', 'players');
     fixture.detectChanges();
     const player = { avatar_url: '', public: true, updated_at: '2026-10-10T12:00:00Z' };
     const mine = [{ ...MARCH, id: 5, kind: 'archer', primary: 'Ashurbanipal' }, { ...MARCH, id: 6, position: 2, attack: 12 }];
@@ -363,7 +363,7 @@ describe('PlayersMarches', () => {
     fixture.componentRef.setInput('tab', '');
     await tick(fixture);
     expect(el.querySelector('app-compare-dialog')).toBeNull();
-    fixture.componentRef.setInput('tab', 'hraci');
+    fixture.componentRef.setInput('tab', 'players');
     await tick(fixture);
     el.querySelector<HTMLButtonElement>('.player__compare')!.click();
     await vi.waitFor(() => expect(el.querySelector('.cmp')).not.toBeNull());
@@ -385,8 +385,8 @@ describe('PlayersMarches', () => {
   it('a visitor without a march has nothing to compare with', async () => {
     const http = setup({ name: 'Nelly', approved: true });
     const fixture = TestBed.createComponent(PlayersMarches);
-    fixture.componentRef.setInput('tab', 'hraci');
-    fixture.componentRef.setInput('hrac', '2');
+    fixture.componentRef.setInput('tab', 'players');
+    fixture.componentRef.setInput('player', '2');
     fixture.detectChanges();
     const bob = { id: 2, name: 'bob', ingame_name: 'Bob', avatar_url: '', public: true, me: false, marches: [MARCH], updated_at: '2026-10-10T12:00:00Z' };
     http.expectOne('/api/marches/').flush({ reviewer: false, players: [bob] });
@@ -399,7 +399,7 @@ describe('PlayersMarches', () => {
   it('a reload that fails keeps the players shown', async () => {
     const http = setup({ name: 'Nelly', approved: true });
     const fixture = TestBed.createComponent(PlayersMarches);
-    fixture.componentRef.setInput('tab', 'hraci');
+    fixture.componentRef.setInput('tab', 'players');
     fixture.detectChanges();
     const player = { id: 1, name: 'nelly', ingame_name: 'Nelly', avatar_url: '', public: true, me: true, marches: [MARCH], updated_at: '2026-10-10T12:00:00Z' };
     http.expectOne('/api/marches/').flush({ reviewer: false, players: [player] });
@@ -426,7 +426,7 @@ describe('PlayersMarches', () => {
     http.match(() => true).forEach((r) => r.flush([]));
   });
 
-  describe('?hrac= – one player, from a row of /evaluation', () => {
+  describe('?player= – one player, from a row of /evaluation', () => {
     const player = (id: number, name: string, extra: object = {}) => ({
       id,
       name,
@@ -439,16 +439,16 @@ describe('PlayersMarches', () => {
       ...extra,
     });
 
-    async function load(user: Parameters<typeof setup>[0], hrac: string | undefined, players: object[]) {
+    async function load(user: Parameters<typeof setup>[0], player: string | undefined, players: object[]) {
       const http = setup(user);
       const router = TestBed.inject(Router);
-      await router.navigateByUrl(hrac ? `/?cmd=Attila&hrac=${hrac}` : '/?tab=hraci');
+      await router.navigateByUrl(player ? `/?cmd=Attila&player=${player}` : '/?tab=players');
       const fixture = TestBed.createComponent(PlayersMarches);
-      // the players' tab (?tab=hraci) – a link with ?hrac= opens it by itself
-      if (!hrac) fixture.componentRef.setInput('tab', 'hraci');
-      if (hrac) {
+      // the players' tab (?tab=players) – a link with ?player= opens it by itself
+      if (!player) fixture.componentRef.setInput('tab', 'players');
+      if (player) {
         fixture.componentRef.setInput('cmd', 'Attila');
-        fixture.componentRef.setInput('hrac', hrac);
+        fixture.componentRef.setInput('player', player);
       }
       fixture.detectChanges();
       http.expectOne('/api/marches/').flush({ reviewer: false, players });
@@ -462,7 +462,7 @@ describe('PlayersMarches', () => {
 
     const names = (el: HTMLElement) => Array.from(el.querySelectorAll('.player__name'), (n) => n.textContent);
 
-    it('shows only that player, opened; the chip brings everyone back and drops ?hrac from the address', async () => {
+    it('shows only that player, opened; the chip brings everyone back and drops ?player from the address', async () => {
       const { fixture, router, el } = await load({ name: 'Nelly', approved: true }, '2', [player(1, 'nelly'), player(2, 'bob'), player(3, 'cara')]);
       expect(names(el)).toEqual(['bob']);
       expect(el.querySelector('.player.is-open .player__name')?.textContent).toBe('bob');
@@ -471,23 +471,23 @@ describe('PlayersMarches', () => {
       chip.click();
       await tick(fixture);
       // ?cmd= stays, the players' tab too
-      expect(router.url).toBe('/?cmd=Attila&tab=hraci');
-      // the router gives the page the address without ?hrac=, on the players' tab
-      fixture.componentRef.setInput('hrac', undefined);
-      fixture.componentRef.setInput('tab', 'hraci');
+      expect(router.url).toBe('/?cmd=Attila&tab=players');
+      // the router gives the page the address without ?player=, on the players' tab
+      fixture.componentRef.setInput('player', undefined);
+      fixture.componentRef.setInput('tab', 'players');
       await tick(fixture);
       expect(names(el)).toEqual(['bob', 'cara', 'nelly']);
       expect(el.querySelector('.focus__chip')).toBeNull();
     });
 
-    it('the own tabs leave the player: ?hrac= goes, ?cmd= stays', async () => {
+    it('the own tabs leave the player: ?player= goes, ?cmd= stays', async () => {
       const { fixture, router, el } = await load({ name: 'Nelly', approved: true }, '2', [player(1, 'nelly'), player(2, 'bob')]);
       const tabs = el.querySelectorAll<HTMLButtonElement>('.tabs button');
       expect(tabs[2].getAttribute('aria-pressed')).toBe('true');
       tabs[1].click();
       await tick(fixture);
-      expect(router.url).toBe('/?cmd=Attila&tab=ucet');
-      await router.navigateByUrl('/?cmd=Attila&hrac=2');
+      expect(router.url).toBe('/?cmd=Attila&tab=account');
+      await router.navigateByUrl('/?cmd=Attila&player=2');
       tabs[0].click();
       await tick(fixture);
       expect(router.url).toBe('/?cmd=Attila');
@@ -495,16 +495,16 @@ describe('PlayersMarches', () => {
 
     it('from the account tab the players\' marches ask again, the own ones may have changed', async () => {
       const { fixture } = await load({ name: 'Nelly', approved: true }, undefined, [player(1, 'nelly')]);
-      fixture.componentRef.setInput('tab', 'ucet');
-      fixture.componentInstance['showTab']('hraci');
+      fixture.componentRef.setInput('tab', 'account');
+      fixture.componentInstance['showTab']('players');
       // the router gives the page the new address
-      fixture.componentRef.setInput('tab', 'hraci');
+      fixture.componentRef.setInput('tab', 'players');
       await tick(fixture);
       TestBed.inject(HttpTestingController).expectOne('/api/marches/').flush({ reviewer: false, players: [player(1, 'nelly')] });
     });
 
     it('a player the visitor does not see: a plain sentence, nothing about them in the page', async () => {
-      // the API leaves out the player of ?hrac= (not public, not approved…) – the page asks nobody else for them
+      // the API leaves out the player of ?player= (not public, not approved…) – the page asks nobody else for them
       const { fixture, router, el } = await load({ name: 'Nelly', approved: true }, '731', [player(1, 'nelly'), player(2, 'bob')]);
       const asked = TestBed.inject(HttpTestingController).match(() => true).map((r) => r.request.urlWithParams);
       expect(asked.filter((url) => /731|marches|evaluation|kvk|players/.test(url))).toEqual([]);
@@ -516,7 +516,7 @@ describe('PlayersMarches', () => {
       const all = Array.from(el.querySelectorAll<HTMLButtonElement>('.focus__missing button')).find((b) => b.textContent?.trim() === 'Zobraziť všetkých')!;
       all.click();
       await tick(fixture);
-      expect(router.url).toBe('/?cmd=Attila&tab=hraci');
+      expect(router.url).toBe('/?cmd=Attila&tab=players');
     });
 
     it('links a player to /evaluation only for the ones with it in the account menu', async () => {
@@ -532,7 +532,7 @@ describe('PlayersMarches', () => {
       let page = await load({ name: 'Slim', approved: true, evaluation_settings: true }, undefined, players);
       await openAll(page.fixture, page.el);
       expect(page.el.querySelectorAll('.player.is-open').length).toBe(2);
-      expect(links(page.el)).toEqual(['/evaluation?hrac=1', '/evaluation?hrac=2']);
+      expect(links(page.el)).toEqual(['/evaluation?player=1', '/evaluation?player=2']);
       TestBed.resetTestingModule();
 
       // a regular approved player and an R4 without the evaluation: no link

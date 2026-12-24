@@ -103,12 +103,12 @@ describe('EvaluationPage', () => {
     const router = TestBed.inject(Router);
     button(fixture, 'Premenné').click();
     await tick(fixture);
-    expect(router.url).toBe('/?tab=premenne');
+    expect(router.url).toBe('/?tab=settings');
     button(fixture, 'Odhad acclaimu').click();
     await tick(fixture);
     expect(router.url).toBe('/');
 
-    fixture.componentRef.setInput('tab', 'premenne');
+    fixture.componentRef.setInput('tab', 'settings');
     await tick(fixture);
     expect(shown(fixture)).toBe('settings');
     // an unknown value shows the table
@@ -119,8 +119,8 @@ describe('EvaluationPage', () => {
     // the published overview, as the players see it (Gether 14. 10. 2026)
     button(fixture, 'Požadovaný acclaim').click();
     await tick(fixture);
-    expect(router.url).toBe('/?tab=prehlad');
-    fixture.componentRef.setInput('tab', 'prehlad');
+    expect(router.url).toBe('/?tab=overview');
+    fixture.componentRef.setInput('tab', 'overview');
     await tick(fixture);
     TestBed.inject(HttpTestingController).expectOne('/api/evaluation/overview/').flush({ published_at: null, rows: [] });
     await tick(fixture);
@@ -172,7 +172,7 @@ describe('EvaluationPage', () => {
   it('shows a player with the overview switch only the published required acclaim', async () => {
     const http = setup({ name: 'Slim', approved: true, evaluation_overview: true });
     const fixture = TestBed.createComponent(EvaluationPage);
-    fixture.componentRef.setInput('tab', 'premenne');
+    fixture.componentRef.setInput('tab', 'settings');
     fixture.detectChanges();
     // nothing of the evaluation itself is asked for
     http.expectNone('/api/evaluation/');
@@ -252,7 +252,7 @@ describe('EvaluationPage', () => {
     expect(el.querySelector('.ev-publish__state')?.textContent).toContain('Hráči vidia to isté ako táto tabuľka.');
 
     // the variables changed and not saved: the button waits
-    fixture.componentRef.setInput('tab', 'premenne');
+    fixture.componentRef.setInput('tab', 'settings');
     await tick(fixture);
     button(fixture, 'Predvolené').click();
     fixture.componentRef.setInput('tab', undefined);
@@ -320,7 +320,7 @@ describe('EvaluationPage', () => {
   it('the published numbers are asked for again on coming back; no signal keeps them, a failed first load gets over it', async () => {
     const http = setup({ name: 'Slim', approved: true, evaluation_overview: true });
     const fixture = TestBed.createComponent(EvaluationPage);
-    fixture.componentRef.setInput('tab', 'prehlad');
+    fixture.componentRef.setInput('tab', 'overview');
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     const now = vi.spyOn(Date, 'now');
@@ -422,7 +422,7 @@ describe('EvaluationPage', () => {
   });
 
   it('saves the variables over the version it loaded, says when someone was faster and keeps what is changed meanwhile', async () => {
-    const fixture = await open(SUPERUSER, 'premenne', [], { settings_version: 'v1' });
+    const fixture = await open(SUPERUSER, 'settings', [], { settings_version: 'v1' });
     const http = TestBed.inject(HttpTestingController);
     const page = fixture.componentInstance;
     const answer = (benchmark: number, version: string) => ({
@@ -463,7 +463,7 @@ describe('EvaluationPage', () => {
       ['Attila', 'Takeda Shingen', 100],
       ['Nevsky', 'Joan of Arc', 90],
     ];
-    const fixture = await open(SUPERUSER, 'premenne', [], { settings_version: 'v1', pairs, pairs_version: 'p7', formations_version: 'f9' });
+    const fixture = await open(SUPERUSER, 'settings', [], { settings_version: 'v1', pairs, pairs_version: 'p7', formations_version: 'f9' });
     const http = TestBed.inject(HttpTestingController);
     const el = fixture.nativeElement as HTMLElement;
     const change = async (field: HTMLInputElement | HTMLSelectElement, value: string) => {
@@ -506,7 +506,7 @@ describe('EvaluationPage', () => {
   });
 
   it('asks before leaving unsaved variables, and the browser asks when the tab closes', async () => {
-    const fixture = await open(SUPERUSER, 'premenne');
+    const fixture = await open(SUPERUSER, 'settings');
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     expect(guard(fixture.componentInstance)).toBe(true);
     expect(unload()).toBe(false);
@@ -590,7 +590,7 @@ describe('EvaluationPage', () => {
     // the tabs keep ?f=
     button(fixture, 'Premenné').click();
     await tick(fixture);
-    expect(router.url).toBe('/?f=nopower&tab=premenne');
+    expect(router.url).toBe('/?f=nopower&tab=settings');
     button(fixture, 'Odhad acclaimu').click();
     await tick(fixture);
     expect(router.url).toBe('/?f=nopower');
@@ -778,7 +778,7 @@ describe('EvaluationPage', () => {
     expect(confirm).not.toHaveBeenCalled();
   });
 
-  describe('?hrac= – the player of a link from /marches', () => {
+  describe('?player= – the player of a link from /marches', () => {
     const player = { name: 'x', ingame_name: '', avatar_url: '', approved: true, marches: [], power: null, t4: false };
     const players = [
       { ...player, id: 1, name: 'nelly' },
@@ -790,7 +790,7 @@ describe('EvaluationPage', () => {
       const scroll = vi.spyOn(TestBed.inject(ViewportScroller), 'scrollToAnchor').mockImplementation(() => {});
       if (back) vi.spyOn(TestBed.inject(Router), 'currentNavigation').mockReturnValue({ trigger: 'popstate' } as Navigation);
       const fixture = TestBed.createComponent(EvaluationPage);
-      fixture.componentRef.setInput('hrac', '2');
+      fixture.componentRef.setInput('player', '2');
       fixture.detectChanges();
       await tick(fixture);
       // nothing to scroll to before the data is there
@@ -824,7 +824,7 @@ describe('EvaluationPage', () => {
       expect(el.querySelector<HTMLTableCellElement>('#ev-detail-2 > td')!.colSpan).toBe(columns);
       // the detail links to the player's marches – what the visitor sees there, /marches decides
       const link = el.querySelector<HTMLAnchorElement>('#ev-detail-2 a[href^="/marches"]')!;
-      expect(link.getAttribute('href')).toBe('/marches?hrac=2');
+      expect(link.getAttribute('href')).toBe('/marches?player=2');
       expect(link.textContent).toContain('Marche hráča');
       // closed by hand: stays closed, no second scroll
       el.querySelector<HTMLButtonElement>('#ev-player-2 .ev-icon-btn')!.click();
@@ -838,7 +838,7 @@ describe('EvaluationPage', () => {
       const http = setup({ name: 'Slim', approved: true, evaluation_overview: true });
       const scroll = vi.spyOn(TestBed.inject(ViewportScroller), 'scrollToAnchor').mockImplementation(() => {});
       const fixture = TestBed.createComponent(EvaluationPage);
-      fixture.componentRef.setInput('hrac', '3');
+      fixture.componentRef.setInput('player', '3');
       fixture.detectChanges();
       const row = { avatar_url: '', missing: 0, you: false, power: null, recommended: null, marches: 1 };
       http.expectOne('/api/evaluation/overview/').flush({

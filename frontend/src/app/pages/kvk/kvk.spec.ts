@@ -408,7 +408,7 @@ describe('KvkForm', () => {
         leaveKvk(page, {} as ActivatedRouteSnapshot, { url: from } as RouterStateSnapshot, { url: to } as RouterStateSnapshot),
       );
     // another tab of /kvk does not ask, another page does
-    expect(leave('/kvk', '/kvk?tab=prihlasky')).toBe(true);
+    expect(leave('/kvk', '/kvk?tab=signups')).toBe(true);
     expect(confirm).not.toHaveBeenCalled();
     expect(leave('/kvk', '/calendar')).toBe(false);
     expect(confirm).toHaveBeenCalledWith('Prihláška nie je uložená. Odísť bez uloženia?');
@@ -1081,7 +1081,7 @@ describe('KvkSignups', () => {
     http.verify();
   });
 
-  it("?hrac= opens and highlights that player's card; an open card links to the marches and, for evaluators, Top 5 equip", async () => {
+  it("?player= opens and highlights that player's card; an open card links to the marches and, for evaluators, Top 5 equip", async () => {
     const http = setup();
     const data = TestBed.runInInjectionContext(() => TestBed.inject(KvkApi).signups(() => true));
     const fixture = TestBed.createComponent(KvkSignups);
@@ -1107,12 +1107,12 @@ describe('KvkSignups', () => {
     expect(card.classList).toContain('is-open');
     expect(el.querySelector('#kvk-player-1')?.classList).not.toContain('is-open');
     const links = () => Array.from(card.querySelectorAll<HTMLAnchorElement>('.signup__links a'), (a) => [a.getAttribute('href'), a.textContent?.trim()]);
-    expect(links()).toEqual([['/marches?hrac=2', 'Marche hráča: Bob']]);
+    expect(links()).toEqual([['/marches?player=2', 'Marche hráča: Bob']]);
     fixture.componentRef.setInput('canEvaluate', true);
     await flushAll(fixture);
     expect(links()).toEqual([
-      ['/marches?hrac=2', 'Marche hráča: Bob'],
-      ['/evaluation?tab=vybava&hrac=2', 'Top 5 equip: Bob'],
+      ['/marches?player=2', 'Marche hráča: Bob'],
+      ['/evaluation?tab=equipment&player=2', 'Top 5 equip: Bob'],
     ]);
     // closed by hand, the card stays closed when the list is asked again
     card.querySelector<HTMLButtonElement>('.signup__toggle')!.click();
@@ -1410,7 +1410,7 @@ describe('KvkPage', () => {
     expect(el.querySelector('.kvk-card')).toBeNull();
   });
 
-  it('?tab=prihlasky opens the reviewers\' list; a tab click writes the address; a player keeps the own sign-up', async () => {
+  it('?tab=signups opens the reviewers\' list; a tab click writes the address; a player keeps the own sign-up', async () => {
     const open = async (reviewer: boolean) => {
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
@@ -1423,7 +1423,7 @@ describe('KvkPage', () => {
       });
       const http = TestBed.inject(HttpTestingController);
       const fixture = TestBed.createComponent(KvkPage);
-      fixture.componentRef.setInput('tab', 'prihlasky');
+      fixture.componentRef.setInput('tab', 'signups');
       const user = { discord_id: '1', name: 'Nelly', avatar_url: '', ingame_name: 'Nelly', approved: true, terms_accepted: true, is_staff: false, is_superuser: false, reviewer };
       const answers: Record<string, unknown> = {
         '/api/auth/me/': { login_enabled: true, user },
@@ -1453,7 +1453,7 @@ describe('KvkPage', () => {
     expect(TestBed.inject(Router).url).toBe('/');
     r4.el.querySelectorAll<HTMLButtonElement>('.kvk-tabs button')[1].click();
     await r4.settle();
-    expect(TestBed.inject(Router).url).toBe('/?tab=prihlasky');
+    expect(TestBed.inject(Router).url).toBe('/?tab=signups');
 
     // only the reviewers have the list
     const player = await open(false);

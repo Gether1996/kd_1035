@@ -72,7 +72,7 @@ describe('ForumPage', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('a deleted message hands the focus to the one now in its place', async () => {
-    const { fixture, http, el } = await setup('/?vlakno=3');
+    const { fixture, http, el } = await setup('/?thread=3');
     document.body.appendChild(el);
     const posts = [post(1, { mine: true }), post(2, { mine: true }), post(3, { mine: true })];
     http.expectOne((r) => r.method === 'GET' && r.url === '/api/forum/3/').flush({ thread: thread(3, at(3)), posts, now: at(3), wait: 0 });
@@ -96,7 +96,7 @@ describe('ForumPage', () => {
   it('a failed list or thread is asked for again on its own', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
     try {
-      const { fixture, http, el } = await setup('/?vlakno=3');
+      const { fixture, http, el } = await setup('/?thread=3');
       const get = () => http.expectOne((r) => r.method === 'GET' && r.url === '/api/forum/3/');
       get().flush(null, { status: 503, statusText: 'Down' });
       await tick(fixture);
@@ -121,7 +121,7 @@ describe('ForumPage', () => {
   });
 
   it('a deleted message goes from the quote above its answer too', async () => {
-    const { fixture, http, el } = await setup('/?vlakno=3');
+    const { fixture, http, el } = await setup('/?thread=3');
     const quoted = post(1, { mine: true });
     const posts = [quoted, post(2, { reply: { id: 1, alias: 1, signed: null, mine: true, body: 'TAJNÉ' } })];
     http.expectOne((r) => r.method === 'GET' && r.url === '/api/forum/3/').flush({ thread: thread(2, at(2)), posts, now: at(2), wait: 0 });
@@ -168,7 +168,7 @@ describe('ForumPage', () => {
   });
 
   it('a message someone wrote just before mine shows above it, not only after opening the thread again', async () => {
-    const { fixture, http, el } = await setup('/?vlakno=3');
+    const { fixture, http, el } = await setup('/?thread=3');
     const get = () => http.expectOne((r) => r.method === 'GET' && r.url === '/api/forum/3/');
     get().flush({ thread: thread(1, at(1)), posts: [post(1)], now: at(1), wait: 0 });
     await tick(fixture);
@@ -201,7 +201,7 @@ describe('ForumPage', () => {
   });
 
   it('hearts and a message go one after another – each answer writes the whole cookie', async () => {
-    const { fixture, http, el } = await setup('/?vlakno=3');
+    const { fixture, http, el } = await setup('/?thread=3');
     http
       .expectOne((r) => r.method === 'GET' && r.url === '/api/forum/3/')
       .flush({ thread: thread(2, at(2)), posts: [post(1), post(2)], now: at(2), wait: 0 });
@@ -247,7 +247,7 @@ describe('ForumPage', () => {
   });
 
   it('a signed message without an avatar (a visitor who is not signed in) shows the name only', async () => {
-    const { fixture, http, el } = await setup('/?vlakno=3');
+    const { fixture, http, el } = await setup('/?thread=3');
     http
       .expectOne((r) => r.method === 'GET' && r.url === '/api/forum/3/')
       .flush({ thread: thread(1, at(1)), posts: [post(1, { alias: 0, signed: { name: 'Nelly', avatar: '' } })], now: at(1), wait: 0 });
@@ -258,7 +258,7 @@ describe('ForumPage', () => {
 
   it('the superadmin pins and deletes a thread, signs and edits a message; a failed heart goes back', async () => {
     const gether = { name: 'gether', ingame_name: 'Gether', approved: true, is_superuser: true };
-    const { fixture, http, el } = await setup('/?vlakno=3', gether);
+    const { fixture, http, el } = await setup('/?thread=3', gether);
     http
       .expectOne((r) => r.method === 'GET' && r.url === '/api/forum/3/')
       .flush({ thread: thread(2, at(2)), posts: [post(1), post(2, { mine: true })], now: at(2), wait: 0 });

@@ -68,7 +68,7 @@ export function centreOut<T extends { entries: readonly unknown[] }>(columns: re
  * on a raised step, the others below – and, in the corner, the
  * mascots' "Kútik hanby": two clowns cut out of Gether's picture (img/hall/clowns.webp, tools/hall/cutout.py) with
  * the two names on plates under them. Approved players only; the superadmin fills it in on the second tab
- * (?tab=upravit). Not indexed, the API in the browser only.
+ * (?tab=edit). Not indexed, the API in the browser only.
  */
 @Component({
   selector: 'app-hall-page',
@@ -84,7 +84,7 @@ export function centreOut<T extends { entries: readonly unknown[] }>(columns: re
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HallPage {
-  /** ?tab=upravit – the superadmin's editor */
+  /** ?tab=edit – the superadmin's editor */
   readonly tab = input<string>();
 
   protected readonly i18n = inject(I18n);
@@ -102,7 +102,7 @@ export class HallPage {
   protected readonly portrait = portrait;
 
   protected readonly allowed = computed(() => !!this.auth.user()?.approved || !!this.auth.user()?.is_superuser);
-  protected readonly editing = computed(() => this.tab() === 'upravit' && !!this.auth.user()?.is_superuser);
+  protected readonly editing = computed(() => this.tab() === 'edit' && !!this.auth.user()?.is_superuser);
 
   /** a column per category with someone on it – its places in order (the fort destroyers have three) */
   protected readonly columns = computed(() => {
@@ -170,7 +170,7 @@ export class HallPage {
     }
   }
 
-  protected showTab(tab: 'upravit' | null): void {
+  protected showTab(tab: 'edit' | null): void {
     void this.router.navigate([], { queryParams: { tab }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 

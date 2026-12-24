@@ -92,7 +92,7 @@ class SendAlarmsTests(TestCase):
         self.assertEqual((discord_id, embed['title']), (self.player.discord_id, 'Končí štít'))
         self.assertIn('Čas: ', embed['description'])
         self.assertNotIn('<t:', embed['description'])
-        self.assertIn('https://kd1035.eu/reminders#budiky', embed['description'])
+        self.assertIn('https://kd1035.eu/reminders#alarms', embed['description'])
         due.refresh_from_db(), later.refresh_from_db(), missed.refresh_from_db()
         self.assertTrue(due.ok)
         self.assertIsNone(later.sent_at)
@@ -105,7 +105,7 @@ class SendAlarmsTests(TestCase):
         alarms.send_alarms(NOW)
         embed = self.dm.call_args.args[1]['embeds'][0]
         self.assertEqual(embed['title'], 'Budík')
-        self.assertIn('/cz/reminders#budiky', embed['description'])
+        self.assertIn('/cz/reminders#alarms', embed['description'])
 
         self.player.remind_discord = False
         self.player.save()

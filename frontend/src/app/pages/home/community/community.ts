@@ -22,7 +22,7 @@ import { ScrollFx } from '../../../shared/scroll-fx';
           <h2 class="title">{{ t().community.title }}</h2>
           <p class="lead">{{ t().community.text }}</p>
           <p class="more">
-            <a class="more__link" [routerLink]="i18n.path('about')" fragment="migracia">
+            <a class="more__link" [routerLink]="i18n.path('about')" fragment="migration">
               {{ t().community.migration }} <svg appIcon="arrow-right"></svg>
             </a>
           </p>

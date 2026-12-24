@@ -6,7 +6,7 @@ import { TOOLS } from './pages';
 
 test.skip(!SESSION, 'needs SESSION (run.sh --player)');
 
-const PLAYER_PAGES = ['/account', '/reminders', '/marches', '/marches?tab=hraci', '/kvk', '/cz/account', '/cz/marches', ...TOOLS, '/cz/tools'];
+const PLAYER_PAGES = ['/account', '/reminders', '/marches', '/marches?tab=players', '/kvk', '/cz/account', '/cz/marches', ...TOOLS, '/cz/tools'];
 
 for (const path of PLAYER_PAGES) {
   test(`${path} for a signed-in player @player`, async ({ page }) => {
@@ -37,6 +37,16 @@ test('the march overview lists the sample marches @player', async ({ page }) => 
   await expect(page.getByText('Arthur Pendragon').first()).toBeVisible();
 });
 
+// the query and the #sections were Slovak until 24. 12. 2026 (core/english-urls.ts)
+test('older links with a Slovak tab or section open the right place @player @journey', async ({ page }) => {
+  await open(page, '/marches?tab=ucet');
+  await expect(page).toHaveURL(/\/marches\?tab=account$/);
+  await expect(page.locator('.ov-head__share')).toBeVisible();
+  await open(page, '/reminders#budiky');
+  await expect(page).toHaveURL(/\/reminders#alarms$/);
+  await expect(page.locator('#alarms')).toBeInViewport();
+});
+
 // "Obrázok na pochválenie" (Gether 22. 12. 2026): drawn on a canvas, so only a real browser proves it
 test('the account overview makes a picture of the account @player @journey', async ({ page }) => {
   // the avatar comes from Discord's CDN, which refuses the test header X-Forwarded-For (fixtures.ts)
@@ -44,7 +54,7 @@ test('the account overview makes a picture of the account @player @journey', asy
   await page.route('https://cdn.discordapp.com/**', (route) =>
     route.fulfill({ body: avatar, contentType: 'image/png', headers: { 'Access-Control-Allow-Origin': '*' } }),
   );
-  await open(page, '/marches?tab=ucet');
+  await open(page, '/marches?tab=account');
   await page.locator('.ov-head__share').click();
   const dialog = page.locator('dialog.modal[open]');
   const picture = dialog.locator('img.picture');

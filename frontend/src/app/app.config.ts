@@ -3,6 +3,7 @@ import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalE
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import {
   ActivatedRouteSnapshot,
+  UrlSerializer,
   provideRouter,
   withComponentInputBinding,
   withInMemoryScrolling,
@@ -11,6 +12,7 @@ import {
 } from '@angular/router';
 import { routes } from './app.routes';
 import { apiRetry } from './core/api-retry';
+import { EnglishUrlSerializer } from './core/english-urls';
 import { I18n } from './core/i18n/i18n';
 import { sessionWatch } from './core/session-watch';
 
@@ -28,6 +30,8 @@ export const appConfig: ApplicationConfig = {
       withInterceptors([sessionWatch, apiRetry]),
     ),
     provideClientHydration(withEventReplay()),
+    // ?tab=hraci, #budiky… of older links
+    { provide: UrlSerializer, useClass: EnglishUrlSerializer },
     provideRouter(
       routes,
       withComponentInputBinding(),

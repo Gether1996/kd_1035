@@ -161,7 +161,7 @@ const sk = {
     acclaimBonus: 'Ručná úprava acclaimu (M, napr. 2 alebo −1,5)',
     acclaimBonusShort: 'ručná úprava',
     noMarches: 'Žiadny march sa nezapočítava.',
-    // /marches?hrac= – what the visitor may see there, the page of the marches decides
+    // /marches?player= – what the visitor may see there, the page of the marches decides
     marchesLink: 'Marche hráča',
     pair: 'Pár',
     skills: 'skilly',

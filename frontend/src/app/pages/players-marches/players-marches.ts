@@ -41,11 +41,11 @@ type Sort = 'updated' | 'count' | 'name' | 'problems';
 /**
  * /marches – two tabs (Gether 11. 10. 2026): "Prehľad marchov" = the player's own marches (the Marches component; Gether
  * 12. 10. 2026: "Moje marche" merged into it) – the plain address since 27. 10. 2026 (Gether: "prázdne /marches mi dá
- * moje marche"; the old ?tab=prehlad and ?tab=moje lead there too), "Marche hráčov" (?tab=hraci, and a link to one
- * player with ?hrac=) = the marches of the players who made them public ("aby to mali ako motiváciu"; R4 and the
+ * moje marche"; the old ?tab=overview and ?tab=moje lead there too), "Marche hráčov" (?tab=players, and a link to one
+ * player with ?player=) = the marches of the players who made them public ("aby to mali ako motiváciu"; R4 and the
  * superuser see every player's). Both
  * show each march as a card with its equipment and armaments (MarchBuild). Signed-in players only; a prerendered shell,
- * not indexed, not in the sitemap. ?hrac=<id> and the "Vyhodnocovanie" link of a card jump between a player here and
+ * not indexed, not in the sitemap. ?player=<id> and the "Vyhodnocovanie" link of a card jump between a player here and
  * their row of /evaluation (14. 10. 2026) – only a filter of what /api/marches/ already gives this visitor.
  */
 @Component({
@@ -56,20 +56,20 @@ type Sort = 'updated' | 'count' | 'name' | 'problems';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PlayersMarches {
-  /** ?tab=hraci – the players' marches; ?tab=ucet – the account at a glance (Gether 10. 11. 2026); none (or the old
-   * ?tab=prehlad / ?tab=moje) – the player's own */
+  /** ?tab=players – the players' marches; ?tab=account – the account at a glance (Gether 10. 11. 2026); none (or the old
+   * ?tab=overview / ?tab=moje) – the player's own */
   readonly tab = input<string>();
   /** ?cmd=Attila – only the players with a march of this commander (a shareable link, kept across the tabs) */
   readonly cmd = input<string>();
-  /** ?hrac=12 – only this player, opened (the link from a row of /evaluation); the own tabs drop it */
-  readonly hrac = input<string>();
+  /** ?player=12 – only this player, opened (the link from a row of /evaluation); the own tabs drop it */
+  readonly playerQuery = input<string>(undefined, { alias: 'player' });
 
   protected readonly i18n = inject(I18n);
   private readonly update = inject(SiteUpdate);
   private readonly router = inject(Router);
   /** the player's marches with their equipment and armaments – "Moje marche" merged into it (Gether 12. 10. 2026) */
-  protected readonly account = computed(() => this.tab() === 'ucet' && !this.hrac());
-  protected readonly mine = computed(() => this.tab() !== 'hraci' && !this.account() && !this.hrac());
+  protected readonly account = computed(() => this.tab() === 'account' && !this.playerQuery());
+  protected readonly mine = computed(() => this.tab() !== 'players' && !this.account() && !this.playerQuery());
   protected readonly auth = inject(Auth);
   protected readonly t = this.i18n.t;
 
@@ -99,12 +99,12 @@ export class PlayersMarches {
   });
   protected readonly players = computed(() => this.answer() ?? []);
   protected readonly commanders = computed(() => marchCommanders(this.players().flatMap((p) => p.marches)));
-  /** the player of ?hrac= (null = everyone); only looked up in what /api/marches/ gave this visitor */
+  /** the player of ?player= (null = everyone); only looked up in what /api/marches/ gave this visitor */
   protected readonly focus = computed(() => {
-    const id = Number(this.hrac());
+    const id = Number(this.playerQuery());
     return Number.isInteger(id) && id > 0 ? id : null;
   });
-  /** the player of ?hrac= when this visitor sees them – else the page says so without a name */
+  /** the player of ?player= when this visitor sees them – else the page says so without a name */
   protected readonly focused = computed(() => this.players().find((p) => p.id === this.focus()) ?? null);
   protected readonly shown = computed(() => {
     const focus = this.focus();
@@ -152,9 +152,9 @@ export class PlayersMarches {
       // also after a failed load (a phone back before its network) – the next return tries again
       if (!this.data.isLoading() && (this.data.hasValue() || this.data.error())) this.data.reload();
     });
-    // the old addresses of the own marches (?tab=prehlad, ?tab=moje – Discord messages, bookmarks) become the plain one
+    // the old addresses of the own marches (?tab=overview, ?tab=moje – Discord messages, bookmarks) become the plain one
     effect(() => {
-      if (this.tab() === 'prehlad' || this.tab() === 'moje') this.showTab(null);
+      if (this.tab() === 'overview' || this.tab() === 'moje') this.showTab(null);
     });
     // a newly chosen commander opens the players who have them – once, a card closed by hand afterwards stays closed
     // (a reload of the list on return keeps what the visitor opened and closed)
@@ -165,7 +165,7 @@ export class PlayersMarches {
       expandedFor = commander;
       if (commander) this.opened.set(new Set(untracked(this.shown).map((p) => p.id)));
     });
-    // the player of ?hrac= opens once, the same way
+    // the player of ?player= opens once, the same way
     let expandedPlayer: number | null = null;
     effect(() => {
       const player = this.focused();
@@ -178,11 +178,11 @@ export class PlayersMarches {
     inject(DestroyRef).onDestroy(() => seo.set(null));
   }
 
-  protected showTab(tab: 'hraci' | 'ucet' | null): void {
+  protected showTab(tab: 'players' | 'account' | null): void {
     // back on the players' marches after editing the own ones: the list asks again
-    if (tab === 'hraci' && (this.mine() || this.account()) && !this.data.isLoading()) this.data.reload();
-    // merged: the tabs keep ?cmd= and the commander keeps ?tab=; ?hrac= belongs to the players' tab, it would keep it open
-    const queryParams = tab === 'hraci' ? { tab } : { tab, hrac: null };
+    if (tab === 'players' && (this.mine() || this.account()) && !this.data.isLoading()) this.data.reload();
+    // merged: the tabs keep ?cmd= and the commander keeps ?tab=; ?player= belongs to the players' tab, it would keep it open
+    const queryParams = tab === 'players' ? { tab } : { tab, player: null };
     void this.router.navigate([], { queryParams, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
@@ -192,10 +192,10 @@ export class PlayersMarches {
     void this.router.navigate([], { queryParams: { cmd: name || null }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
-  /** the chip of ?hrac= removed: everyone again, without a new history entry */
+  /** the chip of ?player= removed: everyone again, without a new history entry */
   protected clearPlayer(): void {
-    // everyone of the players' tab – without ?hrac= the plain address would be the own marches
-    void this.router.navigate([], { queryParams: { hrac: null, tab: 'hraci' }, queryParamsHandling: 'merge', replaceUrl: true });
+    // everyone of the players' tab – without ?player= the plain address would be the own marches
+    void this.router.navigate([], { queryParams: { player: null, tab: 'players' }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
   /** the visitor's marches, in the whole list – a search or a filter must not take the comparison away */

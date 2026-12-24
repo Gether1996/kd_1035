@@ -22,8 +22,8 @@ from .reminders import GOLD, REMINDERS_PAGE, WINDOW, DiscordPaused, Round
 log = logging.getLogger(__name__)
 
 KEEP_SENT = timedelta(days=1)
-# /reminders#budiky
-ANCHOR = 'budiky'
+# /reminders#alarms
+ANCHOR = 'alarms'
 # the error of an alarm the worker missed (admin only)
 MISSED = 'Worker nebežal, budík sa neposlal.'
 # not a failed delivery: the player did not want it

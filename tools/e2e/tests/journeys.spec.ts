@@ -431,7 +431,7 @@ test.describe('tools', () => {
     await expect(page).toHaveURL(/commander=ivan/);
     // where the tool used to be: a button
     await open(page, '/guides');
-    await page.locator('#co-mozem-postavit').click();
+    await page.locator('#what-can-i-build').click();
     await expect(page).toHaveURL(/\/tools\/what-can-i-build$/);
     await page.locator('.tile').first().click();
     await expect(page.locator('.tile').first()).toHaveAttribute('aria-pressed', 'true');
@@ -439,7 +439,7 @@ test.describe('tools', () => {
 
   test('migration: the button on the about page opens the calculator @journey', async ({ page }) => {
     await open(page, '/about');
-    await page.locator('#migracia a[href="/tools/migration"]').click();
+    await page.locator('#migration a[href="/tools/migration"]').click();
     await page.locator('#passports-power').fill('42,5');
     await expect(page.locator('.result__number')).toContainText('15 pasov');
   });
@@ -569,6 +569,12 @@ test.describe('old addresses', () => {
     await expect(page).toHaveURL(/\/guides\/tips\/commander-reset$/);
     await expect(page.locator('h1:visible')).toContainText('Reset commandera');
 
+    // a section renamed since, opened straight from a message, on a page that does not grow afterwards
+    await page.route('**/api/links/', (route) => route.fulfill({ json: [] }));
+    await open(page, '/about#migracia');
+    await expect(page).toHaveURL(/\/about#migration$/);
+    await expect(page.locator('#migration h2')).toBeInViewport();
+
     // an old link in a guide's own text: a plain link, so the server (or, on the dev server, the app) moves it
     await page.evaluate(() => {
       const a = document.createElement('a');
@@ -578,7 +584,7 @@ test.describe('old addresses', () => {
       document.querySelector('main')!.prepend(a);
     });
     await page.locator('#old-link').evaluate((a: HTMLElement) => a.click()); // under the sticky header
-    await expect(page).toHaveURL(/\/cz\/about#migracia$/);
-    await expect(page.locator('#migracia')).toBeVisible();
+    await expect(page).toHaveURL(/\/cz\/about#migration$/);
+    await expect(page.locator('#migration')).toBeVisible();
   });
 });

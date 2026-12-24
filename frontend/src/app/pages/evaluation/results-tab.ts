@@ -91,7 +91,7 @@ export class EvalResultsTab {
   readonly publish = output<void>();
   /** ?f=fix|nopower|over of the page – a link from Discord opens the same view */
   readonly filter = input<string>();
-  /** ?hrac= of the page – this player's row opens once (and shows even when the filters would hide it) */
+  /** ?player= of the page – this player's row opens once (and shows even when the filters would hide it) */
   readonly focus = input<number | null>(null);
 
   protected readonly i18n = inject(I18n);
@@ -159,7 +159,7 @@ export class EvalResultsTab {
     effect(() => {
       if (!this.usePower() && POWER_FILTERS.has(this.filter() ?? '')) untracked(() => this.setFilterQuery(null));
     });
-    // the player of ?hrac=: shown and opened once – a row closed by hand afterwards stays closed
+    // the player of ?player=: shown and opened once – a row closed by hand afterwards stays closed
     let openedFor: number | null = null;
     effect(() => {
       const id = this.focus();
