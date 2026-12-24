@@ -1,4 +1,4 @@
-import { DEFAULT_LINEUP, PAIRS, SKINS, improvement, overall, pairFor, pairOf, skinOf } from './model';
+import { DEFAULT_LINEUP, PAIRS, SKINS, improvement, overall, pairFor, pairOf, skinOf, troopFor } from './model';
 
 /** what Davor's City Skin Comparator showed (B vs A, percent) in the videos of WarDaddyChadski (7/2026 and 12/2026) and
  * ROK with Cao (12/2026) */
@@ -86,7 +86,32 @@ describe('city skin comparator', () => {
   it('finds the pair of a player’s march in either order, else the average of its troops', () => {
     expect(pairFor('cavalry', 'Ivan IV', 'Arthur Pendragon').id).toBe('arthur-ivan');
     expect(pairFor('infantry', 'Sun Tzu Prime', 'Ivar the Boneless').id).toBe('suntzu-ivar');
-    expect(pairFor('infantry', 'Arthur Pendragon', 'Ivan IV').id).toBe('other-infantry');
+    expect(pairFor('infantry', 'Arthur Pendragon', 'Ivan IV').worth).toEqual(pairOf('other-infantry')!.worth);
     expect(pairFor('archer', 'Qin Shi Huang', '').id).toBe('other-archer');
+    expect(pairFor('cavalry', 'Somebody New', 'Achilles').id).toBe('other-cavalry');
+  });
+
+  it('knows Caesar behind anyone, and every other pair by its commanders', () => {
+    const marshal = pairFor('cavalry', 'William Marshal', 'Julius Caesar Prime');
+    expect(marshal.id).toBe('cavalry--william-marshal--julius-caesar-prime');
+    expect(marshal.commanders!.map((c) => c.name)).toEqual(['Marshal', 'Caesar Prime']);
+    expect(marshal.measured).toBe(false);
+    expect(marshal.worth).toEqual(pairOf('other-cavalry')!.worth);
+    expect(PAIRS).toContain(marshal);
+    // not in the select, made from the names; the address alone brings it back
+    const rare = pairFor('cavalry', 'Jan Žižka', 'Julius Caesar Prime');
+    expect(rare.commanders!.map((c) => c.slug)).toEqual(['jan-zizka', 'julius-caesar-prime']);
+    expect(pairOf(rare.id)).toEqual(rare);
+    expect(pairFor('cavalry', 'Hector', 'Julius Caesar Prime').troop).toBe('cavalry');
+    for (const id of ['cavalry--nobody--achilles', 'cavalry--achilles--achilles', 'siege--achilles--attila', 'cavalry--achilles', '--'])
+      expect(pairOf(id), id).toBeUndefined();
+  });
+
+  it('a mixed march has the troops of its commanders', () => {
+    expect(troopFor('leadership', 'William Marshal', 'Julius Caesar Prime')).toBe('cavalry');
+    expect(troopFor('', 'Julius Caesar Prime', 'Yi To')).toBe('infantry');
+    expect(troopFor('leadership', 'Hector', 'Julius Caesar Prime')).toBeNull();
+    expect(troopFor('conquering', 'Attila', 'William Marshal')).toBeNull();
+    expect(troopFor('archer', 'Hector', '')).toBe('archer');
   });
 });

@@ -59,7 +59,7 @@ const sk = {
   method: {
     title: 'Ako to počítame',
     text: 'Počíta sa spôsobené aj prijaté poškodenie v poli, v KvK, s plnou legendárnou výbavou a Crystal Tech. Čísla vychádzajú z City Skin Comparatora a Stats Weighting od Davora, výpočet je náš. Je to odhad: tvoja výbava, armamenty a runy výsledok trochu posunú.',
-    estimate: 'Pri pároch s „≈“ a pri zdraví pechoty a lukostrelcov je odhad hrubší.',
+    estimate: 'Pri pároch s „≈“ a pri zdraví pechoty a lukostrelcov je odhad hrubší. Pár, ku ktorému ešte nikto nezverejnil čísla (napríklad s Caesarom Prime), berieme ako priemer jeho typu jednotiek.',
     rally: 'Pre rally a garrison platia iné čísla.',
     sources: 'Zdroje',
     comparator: 'Davor: City Skin Comparator',
@@ -126,7 +126,7 @@ const cs: SkinTexts = {
   method: {
     title: 'Jak to počítáme',
     text: 'Počítá se způsobené i přijaté poškození v poli, v KvK, s plnou legendární výbavou a Crystal Tech. Čísla vycházejí z City Skin Comparatoru a Stats Weighting od Davora, výpočet je náš. Je to odhad: tvá výbava, armamenty a runy výsledek trochu posunou.',
-    estimate: 'U párů s „≈“ a u zdraví pěchoty a lukostřelců je odhad hrubší.',
+    estimate: 'U párů s „≈“ a u zdraví pěchoty a lukostřelců je odhad hrubší. Pár, ke kterému ještě nikdo nezveřejnil čísla (například s Caesarem Prime), bereme jako průměr jeho typu jednotek.',
     rally: 'Pro rally a garrison platí jiná čísla.',
     sources: 'Zdroje',
     comparator: 'Davor: City Skin Comparator',
@@ -191,7 +191,7 @@ const en: SkinTexts = {
   method: {
     title: 'How we calculate it',
     text: 'It counts both the damage dealt and taken in the open field, in KvK, with a full legendary set and Crystal Tech. The numbers come from Davor’s City Skin Comparator and Stats Weighting, the calculation is ours. It is an estimate: your gear, armaments and runes move the result a little.',
-    estimate: 'Pairs marked “≈” and the health of infantry and archers are a rougher estimate.',
+    estimate: 'Pairs marked “≈” and the health of infantry and archers are a rougher estimate. A pair nobody has published numbers for yet (with Caesar Prime, for example) counts as the average of its troop type.',
     rally: 'Rallies and garrisons have different numbers.',
     sources: 'Sources',
     comparator: 'Davor: City Skin Comparator',

@@ -34,6 +34,7 @@ import {
   pairFor,
   pairOf,
   skinOf,
+  troopFor,
 } from './model';
 import { SKIN_TEXTS } from './texts';
 
@@ -108,7 +109,12 @@ export class SkinsPage {
       skins: SKINS.filter((s) => s.troop === troop),
     })),
   );
-  protected readonly pairGroups = TROOPS.map((troop) => ({ troop, pairs: PAIRS.filter((p) => p.troop === troop) }));
+  /** the usual pairs, and those of the player's own marches that are not among them */
+  protected readonly pairGroups = computed(() => {
+    const extra = new Map(this.pairs().filter((p) => !PAIRS.includes(p)).map((p) => [p.id, p]));
+    const all = [...extra.values(), ...PAIRS];
+    return TROOPS.map((troop) => ({ troop, pairs: all.filter((p) => p.troop === troop) }));
+  });
 
   protected readonly marches = computed(() =>
     this.pairs().map((pair) => ({ pair, gain: improvement(pair, this.skinA(), this.skinB()) })),
@@ -144,9 +150,11 @@ export class SkinsPage {
   private readonly ownMarches = computed(() => (this.own.hasValue() ? this.own.value().marches : []));
   protected readonly ownLineup = computed(() =>
     this.ownMarches()
-      .filter((march) => TROOPS.includes(march.kind as Troop))
-      .slice(0, MAX_MARCHES)
-      .map((march) => pairFor(march.kind as Troop, march.primary, march.secondary).id),
+      .flatMap((march) => {
+        const troop = troopFor(march.kind, march.primary, march.secondary);
+        return troop ? [pairFor(troop, march.primary, march.secondary).id] : [];
+      })
+      .slice(0, MAX_MARCHES),
   );
   /** says so when not all of them fit in */
   protected readonly ownSkipped = computed(() => {

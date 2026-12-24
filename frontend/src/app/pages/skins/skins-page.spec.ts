@@ -109,4 +109,20 @@ describe('SkinsPage', () => {
     await settle();
     expect(Array.from(el.querySelectorAll<HTMLSelectElement>('.march__pair'), (s) => s.value)).toEqual(['arthur-ivan', 'other-archer']);
   });
+
+  it('shows own marches with Caesar and rare pairs by name, a mixed one by its commanders', async () => {
+    const { el, settle, pick, router } = await render('/nastroje/skiny', [
+      { id: 1, position: 0, kind: 'cavalry', primary: 'William Marshal', secondary: 'Julius Caesar Prime' },
+      { id: 2, position: 1, kind: 'leadership', primary: 'Selim I', secondary: 'Julius Caesar Prime' },
+    ]);
+    expect(el.textContent).not.toContain('Vyplní');
+    el.querySelector<HTMLButtonElement>('.own')!.click();
+    await settle();
+    const shown = () => Array.from(el.querySelectorAll<HTMLSelectElement>('.march__pair'), (s) => s.selectedOptions[0].textContent);
+    expect(shown()).toEqual(['Marshal / Caesar Prime ≈', 'Selim I / Caesar Prime ≈']);
+    expect(el.querySelectorAll('.march__faces img').length).toBe(4);
+    expect(router.url).toContain('m=cavalry--william-marshal--julius-caesar-prime.infantry--selim-i--julius-caesar-prime');
+    await pick(el.querySelectorAll<HTMLSelectElement>('.march__pair')[0], 'arthur-ivan');
+    expect(shown()).toEqual(['Arthur / Ivan IV', 'Selim I / Caesar Prime ≈']);
+  });
 });

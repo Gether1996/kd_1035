@@ -83,7 +83,7 @@
               [attr.aria-label]="fill(t.lineup.march, { n: i + 1 })"
               (change)="setMarch(i, pair.value)"
             >
-              @for (group of pairGroups; track group.troop) {
+              @for (group of pairGroups(); track group.troop) {
                 <optgroup [label]="t.skins.groups[group.troop]">
                   @for (p of group.pairs; track p.id) {
                     <option [value]="p.id" [selected]="p.id === march.pair.id" [attr.selected]="p.id === march.pair.id ? '' : null">{{ pairName(p) }}</option>

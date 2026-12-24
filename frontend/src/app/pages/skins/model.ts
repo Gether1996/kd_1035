@@ -7,6 +7,8 @@
  * holds them, all within 0.2 of a point); the other pairs and the health of infantry and archers come from the ratios
  * of his Stats Weighting (codexhelper.com/tools/davor_toolkit, 11/2026) on the average level of the troop type.
  */
+import { ROSTER } from './roster';
+
 export type Troop = 'cavalry' | 'infantry' | 'archer';
 export type Stat = 'attack' | 'defense' | 'health';
 
@@ -73,6 +75,7 @@ const C = {
   attila: { name: 'Attila', slug: 'attila' },
   baiqi: { name: 'Bai Qi', slug: 'bai-qi' },
   belisarius: { name: 'Belisarius Prime', slug: 'belisarius-prime' },
+  caesar: { name: 'Caesar Prime', slug: 'julius-caesar-prime' },
   cheok: { name: 'Cheok Jun-gyeong', slug: 'cheok-jun-gyeong' },
   david: { name: 'David IV', slug: 'david-iv' },
   gang: { name: 'Gang Gamchan', slug: 'gang-gamchan' },
@@ -83,6 +86,7 @@ const C = {
   ivar: { name: 'Ivar', slug: 'ivar-the-boneless' },
   joan: { name: 'Joan of Arc Prime', slug: 'joan-of-arc-prime' },
   liuche: { name: 'Liu Che', slug: 'liu-che' },
+  marshal: { name: 'Marshal', slug: 'william-marshal' },
   nevsky: { name: 'Alexander Nevsky', slug: 'alexander-nevsky' },
   philip: { name: 'Philip II', slug: 'philip-ii' },
   qin: { name: 'Qin Shi Huang', slug: 'qin-shi-huang' },
@@ -102,11 +106,11 @@ type Key = keyof typeof C;
 export interface Pair {
   id: string;
   troop: Troop;
-  /** null = "another pair" of the troop type */
+  /** null = "another pair" of the troop type, with a commander this page does not know */
   commanders: [Commander, Commander] | null;
   /** what +1% of the stat adds to the march, in percent */
   worth: Record<Stat, number>;
-  /** fitted to published results; false = estimated from the ratios of the stats */
+  /** fitted to published results; false = estimated from the ratios of the stats, or the average of the troop type */
   measured: boolean;
 }
 
@@ -133,6 +137,38 @@ function other(troop: Troop, attack: number, defense: number, health: number): P
   return { id: `other-${troop}`, troop, commanders: null, worth: { attack, defense, health }, measured: false };
 }
 
+/** pairs nobody has published numbers for count as the average of their troops */
+const AVERAGE: Record<Troop, Pair> = {
+  cavalry: other('cavalry', 0.68, 0.72, 0.81),
+  infantry: other('infantry', 0.8, 0.8, 1.1),
+  archer: other('archer', 0.93, 0.94, 1.1),
+};
+
+/** "Jan Žižka" → "jan-zizka", "Siyaj K'ak'" → "siyaj-kak": the file of the portrait (backend/guides/meta/render.py) */
+const slugify = (name: string) =>
+  name
+    .normalize('NFKD')
+    .toLowerCase()
+    .replace(/[\u0300-\u036f'’]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+const COMMANDERS = new Map<string, Commander>([
+  ...Object.values(ROSTER)
+    .flat()
+    .map((name): [string, Commander] => [slugify(name), { name, slug: slugify(name) }]),
+  ...Object.values(C).map((c): [string, Commander] => [c.slug, c]),
+]);
+const TROOP_BY_SLUG = new Map(TROOPS.flatMap((troop) => ROSTER[troop].map((name): [string, Troop] => [slugify(name), troop])));
+
+/** any two commanders (Gether 24. 12. 2026: Caesar can stand behind anyone); the id says it all, so it can be shared */
+function anyPair(troop: Troop, a: Commander, b: Commander): Pair {
+  return { ...AVERAGE[troop], id: `${troop}--${a.slug}--${b.slug}`, commanders: [a, b] };
+}
+
+/** Julius Caesar Prime behind the usual primaries – in the select for everybody; any other pair comes with own marches */
+const withCaesar = (troop: Troop, ...slugs: string[]) => slugs.map((slug) => anyPair(troop, COMMANDERS.get(slug)!, C.caesar));
+
 export const PAIRS: readonly Pair[] = [
   measured('cavalry', 'arthur', 'ivan', 0.693, 0.694, 0.722),
   measured('cavalry', 'achilles', 'gang', 0.724, 0.761, 0.859),
@@ -153,7 +189,11 @@ export const PAIRS: readonly Pair[] = [
   estimated('cavalry', 'huo', 'belisarius', 1.04, 1.24),
   estimated('cavalry', 'joan', 'arthur', 1.26, 1.18),
   estimated('cavalry', 'nevsky', 'joan', 1.03, 1),
-  other('cavalry', 0.68, 0.72, 0.81),
+  ...withCaesar(
+    'cavalry',
+    ...['achilles', 'ivan-iv', 'arthur-pendragon', 'william-marshal', 'attila', 'gang-gamchan', 'huo-qubing', 'joan-of-arc-prime'],
+  ),
+  AVERAGE.cavalry,
   measured('infantry', 'suntzu', 'ivar', 0.752, 0.758, 1.043),
   measured('infantry', 'baiqi', 'liuche', 0.864, 0.871, 1.308),
   measured('infantry', 'baiqi', 'vercingetorix', 0.776, 0.838, 1.028),
@@ -168,7 +208,11 @@ export const PAIRS: readonly Pair[] = [
   estimated('infantry', 'ragnar', 'scipio', 0.88, 1.36),
   estimated('infantry', 'liuche', 'alexander', 0.85, 1.53),
   estimated('infantry', 'liuche', 'philip', 0.77, 1.46),
-  other('infantry', 0.8, 0.8, 1.1),
+  ...withCaesar(
+    'infantry',
+    ...['sun-tzu-prime', 'yi-to', 'bai-qi', 'liu-che', 'scipio-africanus-prime', 'ivar-the-boneless', 'ragnar-lodbrok-prime'],
+  ),
+  AVERAGE.infantry,
   measured('archer', 'qin', 'yiss', 0.917, 0.877, 1.062),
   measured('archer', 'qin', 'zhuge', 0.931, 0.92, 0.897),
   measured('archer', 'alp', 'hermann', 0.944, 1.017, 1.179),
@@ -178,7 +222,8 @@ export const PAIRS: readonly Pair[] = [
   estimated('archer', 'ashurbanipal', 'yiss', 1.02, 1.54),
   estimated('archer', 'ashurbanipal', 'hermann', 1.02, 1.55),
   estimated('archer', 'shajar', 'yiss', 1.05, 1.2),
-  other('archer', 0.93, 0.94, 1.1),
+  ...withCaesar('archer', 'cleopatra-prime', 'qin-shi-huang', 'zhuge-liang', 'alp-arslan', 'ashurbanipal', 'shajar-al-durr'),
+  AVERAGE.archer,
 ];
 
 /** Davor's default lineup */
@@ -200,7 +245,15 @@ const SKIN_BY_ID = new Map(SKINS.map((s) => [s.id, s]));
 
 /** undefined = no skin */
 export const skinOf = (id: string | undefined): Skin | undefined => SKIN_BY_ID.get(id ?? '');
-export const pairOf = (id: string): Pair | undefined => PAIR_BY_ID.get(id);
+export function pairOf(id: string): Pair | undefined {
+  const known = PAIR_BY_ID.get(id);
+  if (known) return known;
+  const [troop, a, b, ...rest] = id.split('--');
+  const [first, second] = [COMMANDERS.get(a), COMMANDERS.get(b)];
+  return first && second && first !== second && !rest.length && TROOPS.includes(troop as Troop)
+    ? anyPair(troop as Troop, first, second)
+    : undefined;
+}
 
 /** the march with the skin, relative to the march without any (1) */
 function effect(pair: Pair, s: Skin | undefined): number {
@@ -219,12 +272,17 @@ export function overall(pairs: readonly Pair[], a: Skin | undefined, b: Skin | u
   return pairs.length ? sum(b) / sum(a) - 1 : 0;
 }
 
-/** "Arthur Pendragon" → "arthur-pendragon", the file of the portrait */
-const slugify = (name: string) => name.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+/** the troops of a player's march: its type; a mixed one or one without a type goes by its commanders, null = another kind */
+export function troopFor(kind: string, primary: string, secondary: string): Troop | null {
+  if (TROOPS.includes(kind as Troop)) return kind as Troop;
+  if (kind && kind !== 'leadership') return null;
+  return TROOP_BY_SLUG.get(slugify(primary)) ?? TROOP_BY_SLUG.get(slugify(secondary)) ?? null;
+}
 
 /** a player's own march (the full names of its commanders, either way round) → its pair here */
 export function pairFor(troop: Troop, primary: string, secondary: string): Pair {
-  const wanted = [slugify(primary), slugify(secondary)];
+  const [first, second] = [slugify(primary), slugify(secondary)];
+  const wanted = [first, second];
   const same = (pair: Pair) => !!pair.commanders?.every((c) => wanted.includes(c.slug));
-  return PAIRS.find((pair) => pair.troop === troop && same(pair)) ?? PAIR_BY_ID.get(`other-${troop}`)!;
+  return PAIRS.find((pair) => pair.troop === troop && same(pair)) ?? pairOf(`${troop}--${first}--${second}`) ?? AVERAGE[troop];
 }
