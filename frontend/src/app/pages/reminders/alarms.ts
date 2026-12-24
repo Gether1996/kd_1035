@@ -99,6 +99,7 @@ export class Alarms {
 
   protected toggle(): void {
     this.open.update((open) => !open);
+    this.removeFailed.set(false);
     this.error.set(null);
   }
 

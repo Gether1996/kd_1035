@@ -345,12 +345,12 @@ export class EvalSettingsTab {
   protected readonly missing = computed(() => missingPairs(this.settings(), this.players()));
   private readonly known = computed(() => new Set(this.commanders().map(fold)));
 
-  /** a name a march cannot have – the server would refuse it (the list loaded, the name filled in) */
   /** the cell of a half-filled pair: the missing commander, or the same one again */
   protected bad(row: PairRow, column: number): boolean {
     return badPair(row) && (column === 1 ? !!row[0].trim() : !row[0].trim());
   }
 
+  /** a name a march cannot have – the server would refuse it (the list loaded, the name filled in) */
   protected unknown(name: string | number): boolean {
     const text = String(name).trim();
     return !!text && this.known().size > 0 && !this.known().has(fold(text));

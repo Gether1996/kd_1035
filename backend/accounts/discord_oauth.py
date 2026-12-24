@@ -48,7 +48,7 @@ def _call(request: urllib.request.Request) -> dict:
     request.add_header('User-Agent', site.user_agent())
     request.add_header('Accept', 'application/json')
     try:
-        # per address and per read, and a sign-in makes two calls: short, so gunicorn (30 s) does not kill the worker
+        # to connect and again per read (config/outgoing.py), and a sign-in makes two calls: short, so gunicorn (30 s) does not kill the worker
         with urllib.request.urlopen(request, timeout=4) as response:
             data = json.load(response)
     except urllib.error.HTTPError as exc:

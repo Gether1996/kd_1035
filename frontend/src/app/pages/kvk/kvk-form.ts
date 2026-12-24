@@ -431,8 +431,10 @@ export class KvkForm {
       const open = () => this.key() === key && this.formOpen();
       const nameNow = this.ingameName();
       const renamed = open() && tidy(nameNow) !== name;
+      // typed in the form of another sign-up meanwhile; a cancelled form has the old name again
+      const retyped = renamed || (this.formOpen() && ![name, this.savedName()].includes(tidy(nameNow)));
       if (!this.nameLocked()) this.savedName.set(name);
-      this.ingameName.set(renamed ? nameNow : this.savedName());
+      this.ingameName.set(retyped ? nameNow : this.savedName());
       // the sign-up saved the in-game name on the player too (/account, the forum), and the survey: the header drops its red "!"
       if (this.auth.needsName() || this.auth.needsSurvey() || (this.auth.user() && !this.nameLocked() && name !== this.auth.user()?.ingame_name)) this.auth.reload();
       // the saved sign-up fills its form again: what was typed meanwhile is put back and the form stays open

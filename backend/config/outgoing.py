@@ -1,4 +1,4 @@
-"""Calls to other servers (Discord) with an end: urllib's timeout counts for every address of the name anew – five addresses
+"""Calls to other servers (Discord) that give up connecting in time: urllib's timeout counts for every address of the name anew – five addresses
 of discord.com that do not answer took 40 s, gunicorn kills the request after 30 and a message stays "sent"."""
 
 import http.client
@@ -10,6 +10,8 @@ import urllib.request
 def connect(address, timeout, source_address=None):
     """socket.create_connection, but `timeout` is for all the addresses together. Each one gets half of what is left, so one
     that does not answer leaves time for the next."""
+    if not isinstance(timeout, (int, float)):
+        return socket.create_connection(address, timeout, source_address)  # a call without a limit
     host, port = address
     end = time.monotonic() + timeout
     error: OSError = TimeoutError('timed out')
@@ -24,7 +26,7 @@ def connect(address, timeout, source_address=None):
             if source_address:
                 sock.bind(source_address)
             sock.connect(target)
-            sock.settimeout(timeout)
+            sock.settimeout(timeout)  # the answer has its own time (each read)
             return sock
         except OSError as exc:
             error = exc

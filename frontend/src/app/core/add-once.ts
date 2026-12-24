@@ -27,16 +27,23 @@ export class AddOnce<Sent, Row extends { id: number }> {
   /** `shown` = the rows the page shows */
   async add(sent: Sent, shown: readonly Row[]): Promise<Row> {
     const { post, same, change } = this.requests;
+    let before = new Set(shown.map((row) => row.id));
+    let save = () => post(sent);
     if (this.lost) {
       const there = await this.find();
-      this.lost = null;
-      if (there && same(there, sent)) return there;
+      if (there && same(there, sent)) {
+        this.lost = null;
+        return there;
+      }
       // seen in the list already: this is another one
-      if (there && !shown.some((row) => row.id === there.id)) return change(there, sent);
+      if (there && !shown.some((row) => row.id === there.id)) {
+        before = this.lost.before;
+        save = () => change(there, sent);
+      }
+      this.lost = null;
     }
-    const before = new Set(shown.map((row) => row.id));
     try {
-      return await post(sent);
+      return await save();
     } catch (error) {
       if (!maybeSaved(error)) throw error;
       this.lost = { sent, before };

@@ -52,6 +52,38 @@ describe('AddOnce', () => {
     }
   });
 
+  it('the answer to the second try may get lost too', async () => {
+    const rows: Row[] = [];
+    let id = 0;
+    let online = false;
+    const post = async (name: string) => {
+      const row = { id: ++id, name };
+      rows.push(row);
+      if (!online) throw lost();
+      return row;
+    };
+    let listed = 0;
+    const adds = new AddOnce<string, Row>({
+      post,
+      // the list answers only once in between
+      list: async () => {
+        if (!online && ++listed !== 2) throw lost();
+        return [...rows];
+      },
+      same: (row, name) => row.name === name,
+      // like an alarm: a new one instead of the old one
+      change: async (row, name) => {
+        rows.splice(rows.indexOf(rows.find((r) => r.id === row.id)!), 1);
+        return post(name);
+      },
+    });
+    await expect(adds.add('a', [])).rejects.toBeInstanceOf(HttpErrorResponse);
+    await expect(adds.add('b', [])).rejects.toBeInstanceOf(HttpErrorResponse);
+    online = true;
+    await adds.add('c', []);
+    expect(rows.map((r) => r.name)).toEqual(['c']);
+  });
+
   it('a row that was there before is not taken for the lost one, one seen in the list is not changed', async () => {
     const { rows, net, adds, shown } = setup();
     net.post = net.list = false;
