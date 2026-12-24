@@ -36,6 +36,11 @@ const textsFile = join(pack, 'texts.json');
 const texts = existsSync(textsFile) ? JSON.parse(readFileSync(textsFile, 'utf8')) : {};
 for (const lang of Object.keys(texts)) if (!site.langs.includes(lang)) throw new Error(`instance: texts.json has ${lang}, not one of langs`);
 
+// the immigration window at the end of the kingdom's KvK, from the season timeline in the game (/tools/migration)
+const kvkMigration = site.kvkMigration ?? [];
+if (kvkMigration.length && !(kvkMigration.length === 2 && kvkMigration.every((day) => /^\d{4}-\d{2}-\d{2}$/.test(day)) && kvkMigration[0] < kvkMigration[1]))
+  throw new Error('instance: "kvkMigration" must be [] or [first day, last day] (YYYY-MM-DD)');
+
 // the day the website started: /news shows only what came later, before that it stays unlinked. Older news belong to
 // KD 1035, which has no such day.
 const launched = site.launched ?? '';
@@ -48,6 +53,7 @@ const config = {
   defaultLang: site.defaultLang,
   timeZone: site.timeZone,
   kvkStart: site.kvkStart,
+  kvkMigration,
   siteName: site.siteName,
   shortName: site.shortName,
   alternateNames: site.alternateNames,
@@ -76,6 +82,8 @@ export interface InstanceConfig {
   timeZone: string;
   /** start of the next KvK (UTC) for the countdown on the home page; empty or past = no countdown */
   kvkStart: string;
+  /** [first day, day the season ends] (UTC) of the cheaper migration at the end of the kingdom's KvK; [] = not known */
+  kvkMigration: readonly string[];
   siteName: string;
   shortName: string;
   alternateNames: readonly string[];

@@ -66,7 +66,7 @@ Ten istý kód, vlastný stack a vlastná databáza ([docs/multi-kd-plan.md](doc
 tools/new-kd.sh 3000 en
 ```
 
-Začína všeobecne: návody, kalendár s eventmi, prázdna databáza, neutrálny hrad. Nič z 1035 sa doň nedostane. V `site.json` potom doplň, čo vieš: `seed` = aliancia (`{"tag": "", "name": "…"}`), vedenie a odkazy na prvý štart (alebo neskôr v admine), `kvkStart` = odpočet do KvK, `launched` = deň spustenia (Novinky ukazujú len to, čo pribudlo po ňom), `design` = predvolený dizajn (superadmin ho zmení na `/design`, [docs/dizajny.md](docs/dizajny.md)). Vlastné vety namiesto všeobecných: `texts.json` ako v `instances/kd1035/`.
+Začína všeobecne: návody, kalendár s eventmi, prázdna databáza, neutrálny hrad. Nič z 1035 sa doň nedostane. V `site.json` potom doplň, čo vieš: `seed` = aliancia (`{"tag": "", "name": "…"}`), vedenie a odkazy na prvý štart (alebo neskôr v admine), `kvkStart` = odpočet do KvK, `kvkMigration` = okno lacnejšej migrácie na konci KvK (`["2027-01-09", "2027-01-11"]`), `launched` = deň spustenia (Novinky ukazujú len to, čo pribudlo po ňom), `design` = predvolený dizajn (superadmin ho zmení na `/design`, [docs/dizajny.md](docs/dizajny.md)). Vlastné vety namiesto všeobecných: `texts.json` ako v `instances/kd1035/`.
 
 Grafika KD: `docker run --rm -v "$PWD:/work" kd1035-artgen --instance instances/kd2492 --raster --discord` (do balíka idú len súbory, ktoré sa od 1035 líšia).
 

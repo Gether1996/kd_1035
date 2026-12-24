@@ -14,7 +14,7 @@ import {
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Auth } from '../../core/auth';
-import { I18n, Page } from '../../core/i18n/i18n';
+import { I18n, Page, type GuideCategory } from '../../core/i18n/i18n';
 import { INSTANCE } from '../../core/instance';
 import { Icon } from '../icon';
 import { fold } from '../search';
@@ -44,6 +44,10 @@ interface Source {
   detail: string;
   /** the detail says the same for every source of the group – not searched */
   plain?: boolean;
+  /** leads to a tool: only for approved players and the superadmin */
+  tool?: boolean;
+  /** where the source leads who may not open the tools ('' = nowhere: not found) */
+  open?: string;
   link: string;
 }
 
@@ -97,14 +101,19 @@ export class SiteSearch {
     const query = fold(this.query().trim());
     if (query.length < 2) return [];
     const sources = this.sources();
+    // the tools are for approved players only (Gether 24. 12. 2026): nobody else finds them here; asked now, not when the
+    // search opened – the answer who is signed in can come later
+    const user = this.auth.user();
+    const tools = !!user?.approved || !!user?.is_superuser;
     return GROUPS.map((group) => ({
       group,
       hits: sources[group]
+        .filter((source) => tools || (!source.tool && source.open !== ''))
         .map((source) => ({ source, rank: rank(source, query) }))
         .filter((hit) => hit.rank !== null)
         .sort((a, b) => a.rank! - b.rank!)
         .slice(0, PER_GROUP)
-        .map((hit) => hit.source),
+        .map(({ source }) => (tools || !source.open ? source : { ...source, link: source.open })),
     })).filter((g) => g.hits.length);
   });
 
@@ -119,13 +128,11 @@ export class SiteSearch {
     const lang = this.i18n.lang();
     const cs = lang === 'cs';
     const t = this.i18n.t();
-    // the tools are for approved players only (Gether 24. 12. 2026): nobody else finds them here
-    const user = this.auth.user();
-    const tools = !!user?.approved || !!user?.is_superuser;
-    const pages: Source[] = PAGES.filter((page) => (page !== 'changelog' || INSTANCE.news) && (page !== 'tools' || tools)).map((page) => ({
+    const pages: Source[] = PAGES.filter((page) => page !== 'changelog' || INSTANCE.news).map((page) => ({
       title: this.pageTitle(page),
       detail: '',
       link: this.i18n.path(page),
+      tool: page === 'tools',
     }));
     // the sections a player looks for by name, each with the words players use for it
     const words = SEARCH_TEXTS[lang].sections;
@@ -136,8 +143,8 @@ export class SiteSearch {
       // the one tool open to everyone: for players who are not in the kingdom yet
       { title: TOOL_TEXTS[lang].items.passports.title, extra: words.passports, detail: '', link: this.i18n.path('passports') },
     );
-    if (tools) {
-      pages.push(
+    pages.push(
+      ...[
         { title: t.guides.featured.skins.title, extra: words.skins, detail: '', link: this.i18n.path('skins') },
         { title: TOOL_TEXTS[lang].items.heads.title, extra: words.heads, detail: '', link: this.i18n.path('heads') },
         { title: TOOL_TEXTS[lang].items.materials.title, extra: words.materials, detail: '', link: this.i18n.path('materials') },
@@ -146,8 +153,8 @@ export class SiteSearch {
         { title: TOOL_TEXTS[lang].items.crystal.title, extra: words.crystal, detail: '', link: this.i18n.path('crystal') },
         { title: TOOL_TEXTS[lang].items.finder.title, extra: words.finder, detail: '', link: this.i18n.path('finder') },
         { title: TOOL_TEXTS[lang].items.builder.title, extra: words.builder, detail: '', link: this.i18n.path('builder') },
-      );
-    }
+      ].map((source) => ({ ...source, tool: true })),
+    );
     this.sources.update((s) => ({ ...s, pages }));
     const tasks: Promise<void>[] = [
       firstValueFrom(this.http.get<GuideRow[]>('/api/guides/')).then((rows) =>
@@ -181,12 +188,13 @@ export class SiteSearch {
         this.set(
           'commanders',
           rows
-            // they lead to the pair finder, a tool: only for who may open it
-            .filter((c) => tools && shownCommander(c.name))
+            .filter((c) => shownCommander(c.name))
             .map((c) => ({
               title: c.name,
               detail: this.t().commanderDetail,
               plain: true,
+              // the pair finder is a tool: a visitor gets the first guide with a pair of the commander
+              open: c.entries?.[0] ? this.i18n.guidePath(c.entries[0].category, c.entries[0].slug) : '',
               link: `${this.i18n.path('finder')}?commander=${encodeURIComponent(commanderKey(c.name))}`,
             })),
         ),
@@ -292,6 +300,7 @@ interface GuideRow {
 
 interface CommanderRow {
   name: string;
+  entries?: { category: GuideCategory; slug: string }[];
 }
 
 interface EventRow {

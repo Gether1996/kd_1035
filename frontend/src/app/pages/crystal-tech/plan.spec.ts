@@ -33,6 +33,17 @@ describe('Crystal Tech (guide, Gether 2. 12. 2026)', () => {
     }
   });
 
+  it('the cards of step 3 and 9 promise what the plan really has by then', () => {
+    const levels = startLevels(TECHS);
+    const bonus = (id: string) => (levels[id] ? Math.abs(parseFloat(String(byId.get(id)!.bonus[levels[id] - 1]))) : 0);
+    PLAN.forEach((step, i) => {
+      for (const [id, level] of step) raise(byId, levels, id, level, 'infantry');
+      if (i === 2) expect(levels['crystal-center']).toBeLessThan(25);
+      if (i === 8) expect(bonus('special-concoctions-i') + bonus('special-concoctions-ii')).toBe(26);
+    });
+    for (const texts of Object.values(CRYSTAL_TECH_TEXTS)) expect(texts.plan[8].text).toMatch(/26 ?%/);
+  });
+
   it('a level costs its crystals less the discount reached before it, the requirements first', () => {
     const levels = startLevels(TECHS);
     // Research Center has no discount and starts at 1

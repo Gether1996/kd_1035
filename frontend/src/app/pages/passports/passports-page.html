@@ -53,6 +53,11 @@
           @if (lower(); as lower) {
             <p class="result__text result__note">{{ lower }}</p>
           }
+          <div class="kvk">
+            <h3 class="result__title">{{ p.kvk.result }}</h3>
+            <p class="kvk__number">{{ pages(r.kvkPages) }}</p>
+            <p class="result__text result__note">{{ kvkText(r) }}</p>
+          </div>
         } @else if (power()) {
           <p class="result__text is-error">{{ p.troopsInvalid }}</p>
         } @else if (text()) {
@@ -74,6 +79,7 @@
           <tr>
             <th scope="col">{{ p.power }}</th>
             <th scope="col">{{ p.pagesHead }}</th>
+            <th scope="col">{{ p.kvk.head }}</th>
           </tr>
         </thead>
         <tbody>
@@ -81,25 +87,43 @@
             <tr [class.is-current]="result()?.row === i">
               <td>{{ range(row) }}</td>
               <td>{{ row.pages }}</td>
+              <td>{{ row.kvkPages }}</td>
             </tr>
           }
         </tbody>
       </table>
     </section>
 
-    <section class="panel" aria-labelledby="passports-rules">
-      <header class="panel__head">
-        <h2 id="passports-rules">{{ p.rulesTitle }}</h2>
-      </header>
-      <ul class="rules">
-        @for (rule of p.rules; track rule) {
-          <li>{{ rule }}</li>
+    <div class="aside">
+      <section class="panel" aria-labelledby="passports-kvk">
+        <header class="panel__head">
+          <h2 id="passports-kvk">{{ p.kvk.title }}</h2>
+        </header>
+        @if (window(); as window) {
+          <p class="window">{{ window }}</p>
         }
-      </ul>
-      <a class="pill-btn" [routerLink]="i18n.path('about')" fragment="migracia">
-        {{ i18n.t().aboutPage.migration.title }} <svg appIcon="arrow-right"></svg>
-      </a>
-      <p class="source">{{ p.source }}</p>
-    </section>
+        <ul class="rules">
+          @for (rule of p.kvk.rules; track rule) {
+            <li>{{ rule }}</li>
+          }
+        </ul>
+        <p class="source">{{ p.kvk.source }}</p>
+      </section>
+
+      <section class="panel" aria-labelledby="passports-rules">
+        <header class="panel__head">
+          <h2 id="passports-rules">{{ p.rulesTitle }}</h2>
+        </header>
+        <ul class="rules">
+          @for (rule of p.rules; track rule) {
+            <li>{{ rule }}</li>
+          }
+        </ul>
+        <a class="pill-btn" [routerLink]="i18n.path('about')" fragment="migracia">
+          {{ i18n.t().aboutPage.migration.title }} <svg appIcon="arrow-right"></svg>
+        </a>
+        <p class="source">{{ p.source }}</p>
+      </section>
+    </div>
   </div>
 </div>

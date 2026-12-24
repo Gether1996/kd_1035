@@ -262,6 +262,13 @@ Other MGE facts on WIKI (**low/medium**, may be outdated):
 - **Which power counts:** CODEX subtracts troops in the hospital (T4 × 4, T5 × 10 power each) and adds back Hall of Heroes revived power. This means passport cost uses current power, and wounded troops in the hospital do not count. ROKG-MIG agrees: lower your power by filling the hospital, killing siege or avoiding speedups. **medium-high.**
 - **Has the table changed recently?** All 2026 sources give the same normal table. The discounted "same KvK / vacation" column is the newest element, and I found it only in the 2026 calculators.
 
+### 5a-2. The cheaper migration at the end of a KvK (24 Dec 2026, on /tools/migration since v1.87.0)
+- **What:** the discounted column of 5a, for a kingdom of the **same KvK** (any camp) in the "Immigration" window at the end of the season. High: CODEX (JS table checked 24 Dec 2026) and INFOCAT give the whole column; single rows seen in videos – Archer syndicate (30 Jun 2023, youtu.be/4m7xuyCJFt8) 51 M 25 → 12 and 100 M+ 73, Sttuu (2 Jan 2026, youtu.be/IuLCy1uakGw) 70 M 40 → 25, SealGaming (23 Aug 2026, youtu.be/pyiUOSFISZI) 55 → 47.
+- **Any camp:** medium – Archer syndicate (2023) reading the in-game rules.
+- **When:** opens at 00:00 UTC on the day the season is tallied, 2 days, until the season ends. High: the season timeline in the game (Gether's screenshot 24 Dec 2026: Immigration Begins 9 Jan, End 11 Jan 2027).
+- **How:** apply in the season menu, the kingdom approves, limited places, finish inside the window or the approval lapses. Medium: Archer syndicate reading the in-game rules, ldshop.gg (6 Aug 2026), heaven-guardian.com (30 Nov 2026).
+- **30-day cooldown does not apply, once per KvK:** low – only the 2023 video; the page says so with its year.
+
 ### 5b. Passport price
 - **Alliance shop: 600,000 alliance credits per page.** ROKG-MIG 2026, CODEX (`P*6e5`), INFOCAT (`0x927c0` = 600,000). **high.**
 - Older values (outdated):

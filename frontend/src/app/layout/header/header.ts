@@ -15,7 +15,7 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationStart, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { NavigationEnd, NavigationStart, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { SiteUpdate } from '../../core/site-update';
 import { Auth } from '../../core/auth';
 import { ForumUnreadCount } from '../../core/forum-unread';
@@ -54,6 +54,12 @@ export class Header {
   protected readonly scroll = inject(Scroll);
   protected readonly auth = inject(Auth);
   private readonly forumUnread = inject(ForumUnreadCount);
+  /** the sign-in comes back to this page; to a tool with the numbers of its shared link (?n=800), like the gate's own link */
+  private readonly url = signal('');
+  protected readonly accountLink = computed(() => {
+    const url = this.url();
+    return url.startsWith(this.i18n.path('tools') + '/') ? this.auth.accountLink(url) : this.auth.accountLink();
+  });
   protected readonly menuOpen = signal(false);
   /** the site search (Gether 3. 11. 2026) – its code loads on the first opening only (a plain dynamic import: a
    *  @defer block would bring Angular's defer runtime into the initial bundle) */
@@ -152,13 +158,14 @@ export class Header {
       if (browser) for (const el of doc.querySelectorAll('main, app-footer')) el.toggleAttribute('inert', open);
     });
     // back or forward under the open menu or search: the page behind them changes, so they give way to it
-    inject(Router)
-      .events.pipe(takeUntilDestroyed())
-      .subscribe((e) => {
-        if (!(e instanceof NavigationStart) || e.navigationTrigger !== 'popstate') return;
-        this.close();
-        this.search?.instance.close();
-      });
+    const router = inject(Router);
+    this.url.set(router.url);
+    router.events.pipe(takeUntilDestroyed()).subscribe((e) => {
+      if (e instanceof NavigationEnd) this.url.set(router.url);
+      if (!(e instanceof NavigationStart) || e.navigationTrigger !== 'popstate') return;
+      this.close();
+      this.search?.instance.close();
+    });
     // the mobile menu is hidden from 1024 px (header.scss): a tablet turned to landscape or a widened window closes
     // it, or the page under it would stay inert and unscrollable
     if (browser && typeof matchMedia === 'function') {

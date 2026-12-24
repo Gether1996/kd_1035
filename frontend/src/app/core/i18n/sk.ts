@@ -221,7 +221,7 @@ export const sk = {
       },
       crystal: {
         title: 'Crystal Tech na KvK',
-        text: 'Klikací strom výskumu s postupom krok za krokom – ako z kryštálov vyťažiť maximum aj bez veľkého míňania.',
+        text: 'Čo skúmať ako prvé, kde sú zľavy a čo preskočiť – ako z kryštálov vyťažiť maximum aj bez veľkého míňania.',
       },
       reset: {
         title: 'Reset commandera',

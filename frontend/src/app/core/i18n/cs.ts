@@ -217,7 +217,7 @@ export const cs: Dict = {
       },
       crystal: {
         title: 'Crystal Tech na KvK',
-        text: 'Klikací strom výzkumu s postupem krok za krokem – jak z krystalů vytěžit maximum i bez velkého utrácení.',
+        text: 'Co zkoumat jako první, kde jsou slevy a co přeskočit – jak z krystalů vytěžit maximum i bez velkého utrácení.',
       },
       reset: {
         title: 'Reset commandera',

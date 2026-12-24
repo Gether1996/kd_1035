@@ -54,7 +54,7 @@ const sk = {
     },
     {
       title: 'Cutting Corners II na 10',
-      text: 'Ďalších −10 %. S Research Center je to spolu −20 % – za celé KvK zhruba 17 mil. kryštálov ušetrených.',
+      text: 'Ďalších −10 %. S Research Center na 25 to bude spolu −20 % – za celé KvK zhruba 17 mil. kryštálov ušetrených.',
     },
     {
       title: 'Cultural Exchange na 15',
@@ -78,7 +78,7 @@ const sk = {
     },
     {
       title: 'Special Concoctions II na 7',
-      text: 'Spolu až −40 % z ceny liečenia. Cesta vedie cez zdravie a rýchlosť pochodu hlavných jednotiek – sem sa bežný F2P hráč dostane okolo Pass 7.',
+      text: 'Spolu −26 % z ceny liečenia (maximum oboch je −40 %). Cesta vedie cez zdravie a rýchlosť pochodu hlavných jednotiek – sem sa bežný F2P hráč dostane okolo Pass 7.',
     },
     {
       title: 'Ďalej podľa svojich pochodov',
@@ -163,7 +163,7 @@ const cs: CrystalTechTexts = {
     },
     {
       title: 'Cutting Corners II na 10',
-      text: 'Dalších −10 %. S Research Center je to celkem −20 % – za celé KvK zhruba 17 mil. krystalů ušetřených.',
+      text: 'Dalších −10 %. S Research Center na 25 to bude celkem −20 % – za celé KvK zhruba 17 mil. krystalů ušetřených.',
     },
     {
       title: 'Cultural Exchange na 15',
@@ -187,7 +187,7 @@ const cs: CrystalTechTexts = {
     },
     {
       title: 'Special Concoctions II na 7',
-      text: 'Celkem až −40 % z ceny léčení. Cesta vede přes zdraví a rychlost pochodu hlavních jednotek – sem se běžný F2P hráč dostane kolem Pass 7.',
+      text: 'Celkem −26 % z ceny léčení (maximum obou je −40 %). Cesta vede přes zdraví a rychlost pochodu hlavních jednotek – sem se běžný F2P hráč dostane kolem Pass 7.',
     },
     {
       title: 'Dál podle svých pochodů',
@@ -269,7 +269,7 @@ const en: CrystalTechTexts = {
     },
     {
       title: 'Cutting Corners II to 10',
-      text: 'Another 10% off. With Research Center that makes 20% off in total – roughly 17M crystals saved over the whole KvK.',
+      text: 'Another 10% off. With Research Center at 25 it will be 20% off in total – roughly 17M crystals saved over the whole KvK.',
     },
     {
       title: 'Cultural Exchange to 15',
@@ -293,7 +293,7 @@ const en: CrystalTechTexts = {
     },
     {
       title: 'Special Concoctions II to 7',
-      text: 'Up to 40% off healing costs in total. The path goes through health and march speed of your main troops – a regular F2P player gets here around Pass 7.',
+      text: '26% off healing costs in total (both at maximum give 40%). The path goes through health and march speed of your main troops – a regular F2P player gets here around Pass 7.',
     },
     {
       title: 'Then go by your marches',

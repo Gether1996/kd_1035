@@ -224,7 +224,7 @@ export const en: Dict = {
       },
       crystal: {
         title: 'Crystal Tech in KvK',
-        text: 'A clickable research tree with a step-by-step path – how to get the most out of crystals without spending big.',
+        text: 'What to research first, where the discounts are and what to skip – how to get the most out of crystals without spending big.',
       },
       reset: {
         title: 'Commander reset',

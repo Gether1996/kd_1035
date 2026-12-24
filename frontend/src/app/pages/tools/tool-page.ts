@@ -2,6 +2,7 @@ import { DestroyRef, Signal, computed, effect, inject } from '@angular/core';
 import { I18n, Page } from '../../core/i18n/i18n';
 import { INSTANCE } from '../../core/instance';
 import { Seo } from '../../core/seo';
+import { toolsOpen } from './tool-gate';
 
 /** The breadcrumbs and the meta tags of the page of one tool; call it where a component injects. */
 export function toolPage(
@@ -12,9 +13,11 @@ export function toolPage(
 ) {
   const i18n = inject(I18n);
   const seo = inject(Seo);
+  const tools = toolsOpen();
   const crumbs = computed(() => [
     { label: i18n.t().nav.home, link: i18n.path('home') },
-    { label: i18n.t().nav.tools, link: i18n.path('tools') },
+    // the list is closed for visitors: from the tool open to them no link leads to it
+    ...(open && !tools() ? [] : [{ label: i18n.t().nav.tools, link: i18n.path('tools') }]),
     { label: texts().title, link: i18n.path(page) },
   ]);
   effect(() => {

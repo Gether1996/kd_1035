@@ -72,6 +72,7 @@ def pack(kd: str, langs: list[str]) -> dict:
         'defaultLang': langs[0],
         'timeZone': 'Europe/Bratislava',
         'kvkStart': '',
+        'kvkMigration': [],
         'launched': date.today().isoformat(),
         'siteName': f'Kingdom {kd}',
         'shortName': f'KD {kd}',

@@ -1,7 +1,8 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { PAGE_PRICE, PassportsPage, passportsFor } from './passports-page';
+import { PAGE_PRICE, PASSPORTS, PassportsPage, passportsFor } from './passports-page';
+import { Auth } from '../../core/auth';
 import { Scroll } from '../../core/scroll';
 
 describe('passports', () => {
@@ -9,10 +10,59 @@ describe('passports', () => {
     expect(passportsFor(9_000_000).pages).toBe(1);
     expect(passportsFor(10_000_000).pages).toBe(1);
     expect(passportsFor(10_000_001).pages).toBe(2);
-    expect(passportsFor(42_500_000)).toEqual({ power: 42_500_000, pages: 15, credits: 15 * PAGE_PRICE, row: 7 });
+    expect(passportsFor(42_500_000)).toEqual({ power: 42_500_000, pages: 15, credits: 15 * PAGE_PRICE, kvkPages: 5, row: 7 });
     expect(passportsFor(250_000_000).pages).toBe(75);
     // 42.5 M − 400 000 T4 × 4 − 100 000 T5 × 10 = 39.9 M → 12 pages
     expect(passportsFor(42_500_000, { t4: 400_000, t5: 100_000 }).pages).toBe(12);
+  });
+
+  it('at the end of a KvK the pages are fewer – the rows seen in the game’s own table in three videos', () => {
+    expect(PASSPORTS.length).toBe(20);
+    expect(passportsFor(51_000_000)).toMatchObject({ pages: 25, kvkPages: 12 });
+    expect(passportsFor(70_000_000)).toMatchObject({ pages: 40, kvkPages: 25 });
+    expect(passportsFor(84_000_000)).toMatchObject({ pages: 55, kvkPages: 47 });
+    expect(passportsFor(120_000_000)).toMatchObject({ pages: 75, kvkPages: 73 });
+    PASSPORTS.forEach(([, pages, kvk], i) => {
+      expect(kvk).toBeLessThanOrEqual(pages);
+      if (i) expect(kvk).toBeGreaterThanOrEqual(PASSPORTS[i - 1][2]);
+    });
+  });
+
+  it('leads a visitor past the locked list of tools, an approved player through it', async () => {
+    const user = signal<object | null>(null);
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } },
+        { provide: Auth, useValue: { user, ready: signal(true) } },
+      ],
+    });
+    const fixture = TestBed.createComponent(PassportsPage);
+    const links = async () => {
+      await fixture.whenStable();
+      return [...(fixture.nativeElement as HTMLElement).querySelectorAll('app-page-head a, nav a')].map((a) => a.getAttribute('href'));
+    };
+    expect(await links()).not.toContain('/tools');
+    expect(await links()).toContain('/');
+    user.set({ approved: true });
+    expect(await links()).toContain('/tools');
+  });
+
+  it('shows the window of our KvK until it closes', async () => {
+    vi.useFakeTimers({ now: new Date('2027-01-10T23:59:00Z'), toFake: ['Date'] });
+    try {
+      TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } }] });
+      const text = async () => {
+        const fixture = TestBed.createComponent(PassportsPage);
+        await fixture.whenStable();
+        return (fixture.nativeElement as HTMLElement).querySelector('.window')?.textContent;
+      };
+      expect(await text()).toBe('V našom KvK: od 9. 1. 2027 (00:00 UTC) do konca sezóny 11. 1. 2027.');
+      vi.setSystemTime(new Date('2027-01-11T00:00:00Z'));
+      expect(await text()).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('keeps the power typed before the prerendered page came alive', () => {
@@ -88,6 +138,7 @@ describe('passports', () => {
     expect(result).toContain('15 pasov');
     expect(result).toMatch(/9\s000\s000 aliančných kreditov/);
     expect(result).toContain('Pri sile do 40 mil. by stačilo 12 pasov.');
+    expect(result).toMatch(/Na konci KvK ?5 pasov ?3\s000\s000 aliančných kreditov – ušetríš 10 pasov/);
     expect(el.querySelector('.is-current td')?.textContent).toContain('40');
   });
 });

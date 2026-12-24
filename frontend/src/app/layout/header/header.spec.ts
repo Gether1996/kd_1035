@@ -125,6 +125,17 @@ describe('Header account slot', () => {
     expect(links[0].textContent).toContain('Prihlásiť');
   });
 
+  it('from a tool the sign-in comes back with the numbers of the shared link, from other pages without the query', async () => {
+    const router = TestBed.inject(Router);
+    router.resetConfig([{ path: '**', children: [] }]);
+    await answer({ login_enabled: true, user: null });
+    for (const [url, next] of [['/tools/action-points?n=800', '/tools/action-points?n=800'], ['/calendar?event=5', '/calendar']]) {
+      await router.navigateByUrl(url);
+      await fixture.whenStable();
+      for (const link of loginLinks()) expect(new URL(link.href).searchParams.get('next')).toBe(next);
+    }
+  });
+
   it('has no bell any more – a visitor sees only the sign-in', async () => {
     await answer({ login_enabled: true, user: null });
     expect(el().querySelector('[href="/reminders"]')).toBeNull();

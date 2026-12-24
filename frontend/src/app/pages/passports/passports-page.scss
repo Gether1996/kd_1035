@@ -49,6 +49,33 @@
   font-size: 0.9375rem;
 }
 
+.aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(16px, 2.4vw, 24px);
+}
+
+// the cheaper migration at the end of a KvK, under the usual number
+.kvk {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.kvk__number {
+  margin: 8px 0 0;
+  color: var(--gold-100);
+  font: 700 clamp(1.5rem, 1.3rem + 1vw, 2rem) / 1.1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.window {
+  margin: 8px 0 14px;
+  color: var(--gold-100);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
 .is-error {
   color: var(--red-300);
 }
@@ -73,8 +100,20 @@
     color: var(--text-dim);
   }
 
-  td:last-child,
-  th:last-child {
+  td {
+    white-space: nowrap;
+  }
+
+  // 320 px: three columns
+  @media (max-width: 380px) {
+    th,
+    td {
+      padding-inline: 6px;
+    }
+  }
+
+  td:not(:first-child),
+  th:not(:first-child) {
     text-align: right;
   }
 

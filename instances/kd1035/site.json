@@ -5,6 +5,7 @@
   "defaultLang": "sk",
   "timeZone": "Europe/Bratislava",
   "kvkStart": "2026-11-20T00:00:00Z",
+  "kvkMigration": ["2027-01-09", "2027-01-11"],
   "siteName": "Kingdom 1035",
   "shortName": "KD 1035",
   "alternateNames": ["KD 1035", "Rise of Kingdoms KD 1035", "CZ/SK Kingdom 1035"],

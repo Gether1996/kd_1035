@@ -15,7 +15,7 @@ import { plural } from '../../reminders/format';
 
 /**
  * The next KvK starts (Gether 25. 10. 2026: "20. 11. 00 UTC"). Once it is past, the countdown hides itself, room and
- * all; for the next KvK set the new start in the kingdom's pack (instances/<id>/site.json, kvkStart, UTC) and deploy –
+ * all; for the next KvK set the new start in the kingdom's pack (instances/<id>/site.json, kvkStart, UTC; with it kvkMigration) and deploy –
  * it shows again by itself. Empty = no countdown.
  */
 export const KVK_START = INSTANCE.kvkStart;

@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, DOCUMENT, Injectable, computed, inject, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, Injectable, afterNextRender, computed, inject, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { dayMonthOfIso } from '../../core/i18n/dates';
 import { I18n } from '../../core/i18n/i18n';
+import { INSTANCE } from '../../core/instance';
 import { parseGameNumber } from '../../shared/game-number';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
@@ -10,31 +12,34 @@ import { toolPage } from '../tools/tool-page';
 import { PASSPORT_TEXTS } from './texts';
 
 /**
- * Passport Pages needed to migrate, by account power: [upper limit in millions (inclusive), pages]. Same in
+ * Passport Pages needed to migrate, by account power: [upper limit in millions (inclusive), pages, pages in the
+ * immigration window at the end of a KvK, to a kingdom of the same KvK (Gether 24. 12. 2026)]. The usual pages are the same in
  * riseofkingdomsguides.com (2. 1. 2026), codexhelper.com and infocat-rok.com (both checked 11. 10. 2026). Exactly at a
- * limit (e.g. 40 000 000) the calculators disagree by one row; we follow codexhelper (the lower row).
+ * limit (e.g. 40 000 000) the calculators disagree by one row; we follow codexhelper (the lower row). The pages at the
+ * end of a KvK: codexhelper.com (24. 12. 2026) and infocat-rok.com, and single rows in the videos of Sttuu (2. 1. 2026,
+ * 70 M: 40 → 25), SealGaming (23. 8. 2026, 80–85 M: 55 → 47) and Archer syndicate (30. 6. 2023, 51 M: 25 → 12).
  */
-export const PASSPORTS: [number, number][] = [
-  [10, 1],
-  [15, 2],
-  [20, 3],
-  [25, 4],
-  [30, 6],
-  [35, 9],
-  [40, 12],
-  [45, 15],
-  [50, 20],
-  [55, 25],
-  [60, 30],
-  [65, 35],
-  [70, 40],
-  [75, 45],
-  [80, 50],
-  [85, 55],
-  [90, 60],
-  [95, 65],
-  [100, 70],
-  [Infinity, 75],
+export const PASSPORTS: [number, number, number][] = [
+  [10, 1, 1],
+  [15, 2, 1],
+  [20, 3, 1],
+  [25, 4, 1],
+  [30, 6, 1],
+  [35, 9, 2],
+  [40, 12, 3],
+  [45, 15, 5],
+  [50, 20, 8],
+  [55, 25, 12],
+  [60, 30, 15],
+  [65, 35, 20],
+  [70, 40, 25],
+  [75, 45, 32],
+  [80, 50, 40],
+  [85, 55, 47],
+  [90, 60, 54],
+  [95, 65, 61],
+  [100, 70, 67],
+  [Infinity, 75, 73],
 ];
 /** alliance credits per Passport Page in the alliance shop (same three sources) */
 export const PAGE_PRICE = 600_000;
@@ -47,6 +52,8 @@ export interface PassportResult {
   power: number;
   pages: number;
   credits: number;
+  /** pages at the end of a KvK, to a kingdom of the same KvK */
+  kvkPages: number;
   /** index of the row in PASSPORTS */
   row: number;
 }
@@ -54,8 +61,8 @@ export interface PassportResult {
 export function passportsFor(power: number, hospital = { t4: 0, t5: 0 }): PassportResult {
   const counted = Math.max(0, power - hospital.t4 * HOSPITAL_POWER.t4 - hospital.t5 * HOSPITAL_POWER.t5);
   const row = PASSPORTS.findIndex(([limit]) => counted <= limit * 1_000_000);
-  const pages = PASSPORTS[row][1];
-  return { power: counted, pages, credits: pages * PAGE_PRICE, row };
+  const [, pages, kvkPages] = PASSPORTS[row];
+  return { power: counted, pages, credits: pages * PAGE_PRICE, kvkPages, row };
 }
 
 /** "300 000", "300,000", "300K" – empty = 0, null = not a number of troops */
@@ -88,11 +95,23 @@ export class PassportsPage {
   protected readonly i18n = inject(I18n);
   protected readonly t = computed(() => PASSPORT_TEXTS[this.i18n.lang()]);
   protected readonly crumbs = toolPage('passports', this.t, true);
-  protected readonly rows = PASSPORTS.map(([limit, pages], i) => ({
+  protected readonly rows = PASSPORTS.map(([limit, pages, kvkPages], i) => ({
     from: i ? PASSPORTS[i - 1][0] : 0,
     to: limit,
     pages,
+    kvkPages,
   }));
+
+  /** "od 9. 1. 2027 …" – the window of the kingdom's own KvK, until it closes; decided in the browser, a prerendered page
+   * would keep it after its end */
+  private readonly now = signal<number | null>(null);
+  protected readonly window = computed(() => {
+    const [from, to] = INSTANCE.kvkMigration;
+    const now = this.now();
+    if (!from || !to || now === null || now >= Date.parse(to)) return null;
+    const locale = this.i18n.locale();
+    return this.t().kvk.window.replace('{from}', dayMonthOfIso(from, locale, true)).replace('{to}', dayMonthOfIso(to, locale, true));
+  });
 
   private readonly typed = inject(PassportInput);
   private readonly early = typedEarly('passports-power');
@@ -120,6 +139,10 @@ export class PassportsPage {
     return this.t().lower.replace('{power}', this.millions(limit)).replace('{pages}', this.pages(pages));
   });
 
+  constructor() {
+    afterNextRender(() => this.now.set(Date.now()));
+  }
+
   protected type(field: 'power' | 't4' | 't5', value: string): void {
     this.typed[field] = value;
     ({ power: this.text, t4: this.t4Text, t5: this.t5Text })[field].set(value);
@@ -127,6 +150,12 @@ export class PassportsPage {
 
   protected number(n: number): string {
     return new Intl.NumberFormat(this.i18n.locale()).format(n);
+  }
+
+  protected kvkText(r: PassportResult): string {
+    const { credits, saves, same } = this.t().kvk;
+    const text = credits.replace('{n}', this.number(r.kvkPages * PAGE_PRICE));
+    return `${text} – ${r.kvkPages < r.pages ? saves.replace('{pages}', this.pages(r.pages - r.kvkPages)) : same}`;
   }
 
   /** 40 → "40 mil." */

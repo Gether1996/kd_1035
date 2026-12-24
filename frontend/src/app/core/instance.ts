@@ -14,6 +14,8 @@ export interface InstanceConfig {
   timeZone: string;
   /** start of the next KvK (UTC) for the countdown on the home page; empty or past = no countdown */
   kvkStart: string;
+  /** [first day, day the season ends] (UTC) of the cheaper migration at the end of the kingdom's KvK; [] = not known */
+  kvkMigration: readonly string[];
   siteName: string;
   shortName: string;
   alternateNames: readonly string[];
@@ -50,6 +52,10 @@ export const INSTANCE: InstanceConfig = {
   "defaultLang": "sk",
   "timeZone": "Europe/Bratislava",
   "kvkStart": "2026-11-20T00:00:00Z",
+  "kvkMigration": [
+    "2027-01-09",
+    "2027-01-11"
+  ],
   "siteName": "Kingdom 1035",
   "shortName": "KD 1035",
   "alternateNames": [

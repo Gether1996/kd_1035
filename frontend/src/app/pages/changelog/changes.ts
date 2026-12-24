@@ -26,8 +26,10 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-24',
-    version: '1.86.0',
+    version: '1.87.0',
     sk: [
+      'Kalkulačka migrácie ukáže aj lacnejšiu migráciu na konci KvK: koľko pasov treba do kráľovstva z toho istého KvK, kedy sa okno otvorí a aké sú podmienky.',
+      'Oprava: hľadanie nájde commanderov aj bez prihlásenia a otvorí návod, v ktorom sú.',
       'Adresy stránok sú po anglicky (napr. /guides, /calendar, /tools). Staré odkazy fungujú ďalej, presmerujú sa samy.',
       'Nástroje sú odteraz len pre prihlásených hráčov, ktorých schválilo vedenie. Kalkulačka migrácie ostáva pre všetkých.',
       'Všetky nástroje sú na jednom mieste: kalkulačka migrácie, Nájdi pár, Čo môžem postaviť aj strom Crystal Tech majú v Nástrojoch vlastnú stránku. Tam, kde boli predtým, nájdeš tlačidlo.',
@@ -47,6 +49,8 @@ export const CHANGES: Change[] = [
       'Požadovaný acclaim sa obnoví, keď sa vrátiš na otvorenú stránku.',
     ],
     cs: [
+      'Kalkulačka migrace ukáže i levnější migraci na konci KvK: kolik pasů je potřeba do království ze stejného KvK, kdy se okno otevře a jaké jsou podmínky.',
+      'Oprava: hledání najde commandery i bez přihlášení a otevře návod, ve kterém jsou.',
       'Adresy stránek jsou anglicky (např. /guides, /calendar, /tools). Staré odkazy fungují dál, přesměrují se samy.',
       'Nástroje jsou odteď jen pro přihlášené hráče, které schválilo vedení. Kalkulačka migrace zůstává pro všechny.',
       'Všechny nástroje jsou na jednom místě: kalkulačka migrace, Najdi pár, Co můžu postavit i strom Crystal Tech mají v Nástrojích vlastní stránku. Tam, kde byly dřív, najdeš tlačítko.',
@@ -66,6 +70,8 @@ export const CHANGES: Change[] = [
       'Požadovaný acclaim se obnoví, když se vrátíš na otevřenou stránku.',
     ],
     en: [
+      'The migration calculator also shows the cheaper migration at the end of KvK: how many passports you need for a kingdom of the same KvK, when the window opens and the conditions.',
+      'Fixed: the search finds commanders without signing in too and opens the guide they are in.',
       'The addresses of the pages are in English (e.g. /guides, /calendar, /tools). Old links keep working, they redirect on their own.',
       'The tools are now only for signed-in players approved by the leadership. The migration calculator stays open to everyone.',
       'All the tools are in one place: the migration calculator, the pair finder, What can I build and the Crystal Tech tree each have their own page in Tools. Where they used to be, there is a button.',

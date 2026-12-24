@@ -26,7 +26,7 @@ const GUIDES = [
   })),
 ];
 
-const COMMANDERS = [{ name: 'Attila' }, { name: 'Sun Tzu' }, { name: 'Cú Chulainn' }];
+const COMMANDERS = [{ name: 'Attila', entries: [{ category: 'commanderi', slug: 'pary-jazda' }] }, { name: 'Sun Tzu' }, { name: 'Cú Chulainn' }];
 
 const EVENTS = {
   occurrences: [
@@ -184,6 +184,20 @@ describe('SiteSearch (the header search)', () => {
     const list = links();
     await type('zenith skin');
     expect([...list, ...links()]).toEqual(found);
+  });
+
+  it('opened before it is known who is signed in, the search finds the tools and commanders once it is', async () => {
+    user.set(null);
+    const { type, groups, fixture } = await open();
+    await type('attila');
+    // a visitor: the guide with the pair instead of the tool; a commander of no guide is not found
+    expect(groups().find((g) => g.title === 'Commanderi')?.hits).toEqual([['Attila', '/guides/commanders/pary-jazda']]);
+    await type('sun tzu');
+    expect(groups().some((g) => g.title === 'Commanderi')).toBe(false);
+    await type('attila');
+    user.set({ approved: true });
+    await fixture.whenStable();
+    expect(groups().find((g) => g.title === 'Commanderi')?.hits).toEqual([['Attila', '/tools/pair-finder?commander=attila']]);
   });
 
   it('an event leads to its running or next run, to the last one only when nothing is ahead', async () => {
