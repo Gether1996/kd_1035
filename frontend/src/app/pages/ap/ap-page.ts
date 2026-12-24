@@ -52,7 +52,7 @@ export class ApPage {
     () => ({ n: this.n(), p: this.p(), d: this.d(), b: this.b(), f: this.f(), t: this.t() }),
     () => this.params(),
   );
-  private readonly early = Object.fromEntries(FIELDS.map((field) => [field, typedEarly(this.fieldId(field))])) as Record<Field, () => string>;
+  private readonly early = Object.fromEntries(FIELDS.map((field) => [field, typedEarly(this.fieldId(field), field === 'fort' ? DEFAULT_FORT : '')])) as Record<Field, () => string>;
   protected readonly fields = this.address.linked<Fields>(() => {
     // a repeated parameter comes as an array
     const [p0, p1, p2, p3] = String(this.p() ?? '').split('.');
@@ -60,12 +60,7 @@ export class ApPage {
     const comma = (value: string | undefined) => String(value ?? '').replace('.', this.format(1.5)[1]);
     const shared: Partial<Fields> = { now: this.n(), p0, p1, p2, p3, days: comma(this.d()), bonus: comma(this.b()), fort: this.f() || DEFAULT_FORT, target: this.t() };
     return Object.fromEntries(
-      FIELDS.map((field) => {
-        const typed = this.early[field]();
-        // the prerendered page already has the default in the field, nobody typed that
-        const text = field === 'fort' && typed === DEFAULT_FORT ? '' : typed;
-        return [field, this.cleaned(field, text || String(shared[field] ?? ''))];
-      }),
+      FIELDS.map((field) => [field, this.cleaned(field, this.early[field]() || String(shared[field] ?? ''))]),
     ) as Fields;
   });
 

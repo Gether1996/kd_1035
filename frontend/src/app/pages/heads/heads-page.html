@@ -30,9 +30,10 @@
         <span class="field__label" aria-hidden="true">{{ t.form.target }}</span>
         @for (skill of skills(); track $index; let i = $index) {
           <span class="skills__name" [class.is-locked]="!skill.now">{{ fill(t.form.skill, i + 1) }}</span>
+          <!-- attr.selected: the prerendered page has only attributes, it would show the first option until Angular starts -->
           <select #now class="select" [id]="'now-' + i" [attr.aria-label]="fill(t.form.nowOf, i + 1)" (change)="setNow(i, +now.value)">
             @for (level of nowLevels(i); track level) {
-              <option [value]="level" [selected]="level === skill.now">{{ level || t.form.locked }}</option>
+              <option [value]="level" [selected]="level === skill.now" [attr.selected]="level === skill.now ? '' : null">{{ level || t.form.locked }}</option>
             }
           </select>
           <svg appIcon="arrow-right"></svg>
@@ -46,7 +47,7 @@
           >
             @if (skill.now) {
               @for (level of levels(skill.now); track level) {
-                <option [value]="level" [selected]="level === skill.target">{{ level }}</option>
+                <option [value]="level" [selected]="level === skill.target" [attr.selected]="level === skill.target ? '' : null">{{ level }}</option>
               }
             } @else {
               <option value="0" selected>–</option>
@@ -69,6 +70,7 @@
           aria-describedby="heads-own-hint"
           [value]="heads() ?? ''"
           (input)="own.value = setHeads(own.value)"
+          (change)="save()"
         />
         <span id="heads-own-hint" class="field__hint">{{ rarity() === 'epic' ? t.form.headsHintEpic : t.form.headsHint }}</span>
       </div>

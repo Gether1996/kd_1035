@@ -5,6 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { Scroll } from '../../core/scroll';
 import { Seo } from '../../core/seo';
+import { SAVE_DELAY_MS } from '../tools/tool-address';
 import { HeadsPage } from './heads-page';
 
 describe('HeadsPage', () => {
@@ -20,6 +21,8 @@ describe('HeadsPage', () => {
     await harness.navigateByUrl(url, HeadsPage);
     const el = harness.routeNativeElement as HTMLElement;
     const settle = async () => {
+      harness.detectChanges();
+      await new Promise((done) => setTimeout(done, SAVE_DELAY_MS + 20));
       harness.detectChanges();
       await harness.fixture.whenStable();
       harness.detectChanges();
@@ -109,8 +112,20 @@ describe('HeadsPage', () => {
     expect(own.value).toBe('1500');
     own.value = '30a0';
     own.dispatchEvent(new Event('input'));
+    own.dispatchEvent(new Event('change'));
     await settle();
     expect(own.value).toBe('300');
     expect(router.url).toContain('h=300');
+  });
+
+  it('keeps the levels chosen before the page came alive, the untouched ones come from the address', async () => {
+    const early = Object.entries({ 'now-0': '3', 'now-1': '1', 'now-2': '0', 'now-3': '0', 'target-0': '5', 'target-1': '1' }).map(([id, value]) => {
+      const field = document.body.appendChild(document.createElement('input'));
+      return Object.assign(field, { id, value });
+    });
+    const { el } = await render('/nastroje/hlavy?n=1111&t=5511');
+    early.forEach((field) => field.remove());
+    const values = ['now-0', 'now-1', 'now-2', 'target-0', 'target-1'].map((id) => el.querySelector<HTMLSelectElement>(`#${id}`)!.value);
+    expect(values).toEqual(['3', '1', '1', '5', '1']);
   });
 });

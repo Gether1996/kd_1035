@@ -8,12 +8,13 @@
   <span class="bar" [attr.data-tone]="tone(gain)" aria-hidden="true"><i [style.--size]="bar(gain)"></i></span>
 </ng-template>
 
+<!-- attr.selected: the prerendered page has only attributes, it would show the first option until Angular starts -->
 <ng-template #skinOptions let-chosen>
-  <option [value]="none" [selected]="chosen === none">{{ t.skins.none }}</option>
+  <option [value]="none" [selected]="chosen === none" [attr.selected]="chosen === none ? '' : null">{{ t.skins.none }}</option>
   @for (group of skinGroups(); track $index) {
     <optgroup [label]="group.name">
       @for (skin of group.skins; track skin.id) {
-        <option [value]="skin.id" [selected]="chosen === skin.id">
+        <option [value]="skin.id" [selected]="chosen === skin.id" [attr.selected]="chosen === skin.id ? '' : null">
           {{ skinName(skin) }}{{ skinNote(skin) ? ' (' + skinNote(skin) + ')' : '' }}
         </option>
       }
@@ -75,13 +76,14 @@
             <select
               #pair
               class="select march__pair"
+              [id]="'skin-march-' + i"
               [attr.aria-label]="fill(t.lineup.march, { n: i + 1 })"
               (change)="setMarch(i, pair.value)"
             >
               @for (group of pairGroups; track group.troop) {
                 <optgroup [label]="t.skins.groups[group.troop]">
                   @for (p of group.pairs; track p.id) {
-                    <option [value]="p.id" [selected]="p.id === march.pair.id">{{ pairName(p) }}</option>
+                    <option [value]="p.id" [selected]="p.id === march.pair.id" [attr.selected]="p.id === march.pair.id ? '' : null">{{ pairName(p) }}</option>
                   }
                 </optgroup>
               }

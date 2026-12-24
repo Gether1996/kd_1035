@@ -362,6 +362,34 @@ test.describe('tools', () => {
     await expect(page.locator('#mat-iron-3')).toHaveValue('');
   });
 
+  test('a choice made while the page is still loading stays @journey', async ({ page }) => {
+    for (const [path, id, value, address] of [
+      ['/nastroje/hlavy', '#now-0', '3', /n=3100/],
+      ['/nastroje/skiny', '#skin-a', 'none', /a=none/],
+    ] as const) {
+      let start = () => {};
+      const gate = new Promise<void>((done) => (start = done));
+      await page.route(/\/main-[^/]*\.js/, async (route) => {
+        await gate;
+        await route.continue();
+      });
+      await page.goto(path, { waitUntil: 'commit' });
+      await page.locator('app-tool-share').waitFor();
+      await page.selectOption(id, value);
+      start();
+      await expect(page).toHaveURL(address);
+      await expect(page.locator(id)).toHaveValue(value);
+      await page.unrouteAll({ behavior: 'wait' });
+    }
+  });
+
+  test('heads: the tap on a quick target right after typing is not lost @journey', async ({ page }) => {
+    await open(page, '/nastroje/hlavy');
+    await page.locator('#heads-own').pressSequentially('300', { delay: 40 });
+    await page.getByRole('button', { name: '5551' }).click();
+    await expect(page).toHaveURL(/n=1110&t=5550&h=300/);
+  });
+
   test('ap: action points turned into forts, the address keeps them @journey', async ({ page }) => {
     await open(page, '/nastroje/akcne-body');
     await page.locator('#ap-now').fill('1000');

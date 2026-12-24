@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { typedEarly } from '../../shared/typed-early';
+import { toolAddress } from '../tools/tool-address';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
 import { MAX_LEVEL, RARITIES, Rarity, SKILLS, Skill, StepState, afford, aim, pairUp, parseLevels, plan, setLevel } from './model';
@@ -34,7 +35,6 @@ export class HeadsPage {
   readonly r = input<string>();
 
   protected readonly i18n = inject(I18n);
-  private readonly router = inject(Router);
 
   protected readonly x = computed(() => HEAD_TEXTS[this.i18n.lang()]);
   protected readonly crumbs = toolPage('heads', this.x);
@@ -42,18 +42,29 @@ export class HeadsPage {
   protected readonly presets = ['5111', '5511', '5551', '5555'];
   protected readonly legend: readonly StepState[] = ['done', 'need', 'maybe', 'rest', 'locked'];
 
-  protected readonly rarity = linkedSignal<Rarity>(() => (this.r() === 'epic' ? 'epic' : 'legendary'));
-  protected readonly skills = linkedSignal<Skill[]>(() => {
-    const now = parseLevels(this.n());
-    const target = parseLevels(this.t());
-    if (now) return pairUp(now, target ?? now);
-    return target ? aim(pairUp(DEFAULT_NOW, DEFAULT_NOW), target.join('')) : pairUp(DEFAULT_NOW, DEFAULT_TARGET);
+  private readonly address = toolAddress(
+    () => ({ n: this.n(), t: this.t(), h: this.h(), r: this.r() }),
+    () => this.params(),
+  );
+  /** levels chosen before the page came alive */
+  private readonly earlyNow = DEFAULT_NOW.map((level, i) => typedEarly(`now-${i}`, String(level)));
+  private readonly earlyTarget = DEFAULT_TARGET.map((level, i) => typedEarly(`target-${i}`, String(level)));
+
+  protected readonly rarity = this.address.linked<Rarity>(() => (this.r() === 'epic' ? 'epic' : 'legendary'));
+  protected readonly skills = this.address.linked<Skill[]>(() => {
+    let skills = sharedSkills(parseLevels(this.n()), parseLevels(this.t()));
+    this.earlyNow.forEach((read, i) => {
+      const level = read();
+      if (level) skills = setLevel(skills, i, Number(level));
+    });
+    const targets = this.earlyTarget.map((read) => Number(read()));
+    return skills.map((s, i) => (s.now && targets[i] >= s.now ? { ...s, target: targets[i] } : s));
   });
   /** skills opened by a quick target, not by the player */
   private readonly opened = new Set<number>();
   private readonly early = typedEarly('heads-own');
   /** null = the field is empty */
-  protected readonly heads = linkedSignal<number | null>(() => {
+  protected readonly heads = this.address.linked<number | null>(() => {
     const shared = this.h() ?? ''; // read first: a later address has to change the field
     return toHeads(this.early()) ?? (/^\d{1,5}$/.test(shared) ? Number(shared) : null);
   });
@@ -117,7 +128,6 @@ export class HeadsPage {
   /** returns what the field should show – only what is counted */
   protected setHeads(text: string): string {
     this.heads.set(toHeads(text));
-    this.save();
     return String(this.heads() ?? '');
   }
 
@@ -153,9 +163,14 @@ export class HeadsPage {
     this.save();
   }
 
-  private save(): void {
-    void this.router.navigate([], { queryParams: this.params(), replaceUrl: true });
+  protected save(): void {
+    this.address.save();
   }
+}
+
+function sharedSkills(now: number[] | null, target: number[] | null): Skill[] {
+  if (now) return pairUp(now, target ?? now);
+  return target ? aim(pairUp(DEFAULT_NOW, DEFAULT_NOW), target.join('')) : pairUp(DEFAULT_NOW, DEFAULT_TARGET);
 }
 
 function toHeads(text: string): number | null {

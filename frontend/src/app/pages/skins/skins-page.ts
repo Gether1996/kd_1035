@@ -17,6 +17,7 @@ import { I18n } from '../../core/i18n/i18n';
 import { MarchesApi } from '../../core/marches-api';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
+import { typedEarly } from '../../shared/typed-early';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
 import {
@@ -78,11 +79,22 @@ export class SkinsPage {
   protected readonly troops = TROOPS;
 
   // set at once, the address follows (like the filter of the glossary)
-  protected readonly idA = linkedSignal(() => known(this.a(), DEFAULT_A));
-  protected readonly idB = linkedSignal(() => known(this.b(), DEFAULT_B));
+  private readonly earlyA = typedEarly('skin-a', DEFAULT_A);
+  private readonly earlyB = typedEarly('skin-b', DEFAULT_B);
+  private readonly earlyMarches = DEFAULT_LINEUP.map((id, i) => typedEarly(`skin-march-${i}`, id));
+  protected readonly idA = linkedSignal(() => {
+    const shared = known(this.a(), DEFAULT_A); // read first: a later address has to change the select
+    return known(this.earlyA() || undefined, shared);
+  });
+  protected readonly idB = linkedSignal(() => {
+    const shared = known(this.b(), DEFAULT_B);
+    return known(this.earlyB() || undefined, shared);
+  });
   protected readonly lineup = linkedSignal<readonly string[]>(() => {
     const ids = String(this.m() ?? '').split(/[.,]/).filter((id) => pairOf(id));
-    return ids.length ? ids.slice(0, MAX_MARCHES) : DEFAULT_LINEUP;
+    const shared = ids.length ? ids.slice(0, MAX_MARCHES) : DEFAULT_LINEUP;
+    const early = this.earlyMarches.map((read) => read());
+    return shared.map((id, i) => (early[i] && pairOf(early[i]) ? early[i] : id));
   });
 
   protected readonly skinA = computed(() => skinOf(this.idA()));
