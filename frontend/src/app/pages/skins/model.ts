@@ -14,6 +14,10 @@ export type Stat = 'attack' | 'defense' | 'health';
 
 export const TROOPS: readonly Troop[] = ['cavalry', 'infantry', 'archer'];
 
+/** the troops of a march: one type, siege (no skin of its own), or a mix = a third of each of the three */
+export type Army = Troop | 'engineering' | 'mixed';
+export const ARMIES: readonly Army[] = [...TROOPS, 'engineering', 'mixed'];
+
 export interface Skin {
   id: string;
   /** null = the whole army */
@@ -105,9 +109,9 @@ type Key = keyof typeof C;
 
 export interface Pair {
   id: string;
-  troop: Troop;
+  troop: Army;
   /** null = "another pair" of the troop type, with a commander this page does not know */
-  commanders: [Commander, Commander] | null;
+  commanders: readonly Commander[] | null;
   /** what +1% of the stat adds to the march, in percent */
   worth: Record<Stat, number>;
   /** fitted to published results; false = estimated from the ratios of the stats, or the average of the troop type */
@@ -133,15 +137,18 @@ function estimated(troop: Troop, a: Key, b: Key, defense: number, health: number
   };
 }
 
-function other(troop: Troop, attack: number, defense: number, health: number): Pair {
+function other(troop: Army, attack: number, defense: number, health: number): Pair {
   return { id: `other-${troop}`, troop, commanders: null, worth: { attack, defense, health }, measured: false };
 }
 
 /** pairs nobody has published numbers for count as the average of their troops */
-const AVERAGE: Record<Troop, Pair> = {
+const AVERAGE: Record<Army, Pair> = {
   cavalry: other('cavalry', 0.68, 0.72, 0.81),
   infantry: other('infantry', 0.8, 0.8, 1.1),
   archer: other('archer', 0.93, 0.94, 1.1),
+  // the ratios of his siege pair (Gajah Mada + Gonzalo de Cordoba) on the average level of the other troops
+  engineering: other('engineering', 0.74, 0.89, 0.98),
+  mixed: other('mixed', 0.8, 0.82, 1),
 };
 
 /** "Jan Žižka" → "jan-zizka", "Siyaj K'ak'" → "siyaj-kak": the file of the portrait (backend/guides/meta/render.py) */
@@ -159,11 +166,13 @@ const COMMANDERS = new Map<string, Commander>([
     .map((name): [string, Commander] => [slugify(name), { name, slug: slugify(name) }]),
   ...Object.values(C).map((c): [string, Commander] => [c.slug, c]),
 ]);
-const TROOP_BY_SLUG = new Map(TROOPS.flatMap((troop) => ROSTER[troop].map((name): [string, Troop] => [slugify(name), troop])));
+const ARMY_BY_SLUG = new Map(
+  ([...TROOPS, 'engineering'] as const).flatMap((army) => ROSTER[army].map((name): [string, Army] => [slugify(name), army])),
+);
 
-/** any two commanders (Gether 24. 12. 2026: Caesar can stand behind anyone); the id says it all, so it can be shared */
-function anyPair(troop: Troop, a: Commander, b: Commander): Pair {
-  return { ...AVERAGE[troop], id: `${troop}--${a.slug}--${b.slug}`, commanders: [a, b] };
+/** any two commanders (Gether 24. 12. 2026: Caesar can stand behind anyone) or one; the id says it all, so it can be shared */
+function anyPair(troop: Army, ...commanders: Commander[]): Pair {
+  return { ...AVERAGE[troop], id: [troop, ...commanders.map((c) => c.slug)].join('--'), commanders };
 }
 
 /** Julius Caesar Prime behind the usual primaries – in the select for everybody; any other pair comes with own marches */
@@ -224,6 +233,9 @@ export const PAIRS: readonly Pair[] = [
   estimated('archer', 'shajar', 'yiss', 1.05, 1.2),
   ...withCaesar('archer', 'cleopatra-prime', 'qin-shi-huang', 'zhuge-liang', 'alp-arslan', 'ashurbanipal', 'shajar-al-durr'),
   AVERAGE.archer,
+  anyPair('engineering', COMMANDERS.get('gajah-mada')!, COMMANDERS.get('gonzalo-de-cordoba')!),
+  AVERAGE.engineering,
+  AVERAGE.mixed,
 ];
 
 /** Davor's default lineup */
@@ -235,10 +247,12 @@ export const DEFAULT_LINEUP: readonly string[] = [
   'qin-yiss',
   'alp-hermann',
 ];
-export const MAX_MARCHES = 7;
+/** as many as a player may have on /marche (MAX_MARCHES in backend/accounts/models.py) */
+export const MAX_MARCHES = 10;
 
-/** how much a march of the troop type weighs in the whole lineup (fitted to the overall results of Davor's tool) */
-const WEIGHT: Record<Troop, number> = { cavalry: 1, infantry: 0.744, archer: 0.661 };
+/** how much a march of the troop type weighs in the whole lineup (fitted to the overall results of Davor's tool; siege
+ * and a mix: the average of the three) */
+const WEIGHT: Record<Army, number> = { cavalry: 1, infantry: 0.744, archer: 0.661, engineering: 0.8, mixed: 0.8 };
 
 const PAIR_BY_ID = new Map(PAIRS.map((pair) => [pair.id, pair]));
 const SKIN_BY_ID = new Map(SKINS.map((s) => [s.id, s]));
@@ -248,17 +262,16 @@ export const skinOf = (id: string | undefined): Skin | undefined => SKIN_BY_ID.g
 export function pairOf(id: string): Pair | undefined {
   const known = PAIR_BY_ID.get(id);
   if (known) return known;
-  const [troop, a, b, ...rest] = id.split('--');
-  const [first, second] = [COMMANDERS.get(a), COMMANDERS.get(b)];
-  return first && second && first !== second && !rest.length && TROOPS.includes(troop as Troop)
-    ? anyPair(troop as Troop, first, second)
-    : undefined;
+  const [army, ...slugs] = id.split('--');
+  const commanders = slugs.flatMap((slug) => COMMANDERS.get(slug) ?? []);
+  const fine = commanders.length === slugs.length && new Set(slugs).size === slugs.length && slugs.length > 0 && slugs.length < 3;
+  return fine && ARMIES.includes(army as Army) ? anyPair(army as Army, ...commanders) : undefined;
 }
 
 /** the march with the skin, relative to the march without any (1) */
 function effect(pair: Pair, s: Skin | undefined): number {
-  if (!s || (s.troop && s.troop !== pair.troop)) return 1;
-  return 1 + (pair.worth[s.stat] * s.value) / 100;
+  const part = !s?.troop || s.troop === pair.troop ? 1 : pair.troop === 'mixed' ? 1 / 3 : 0;
+  return s ? 1 + (part * pair.worth[s.stat] * s.value) / 100 : 1;
 }
 
 /** by how much (0.05 = 5%) the march is better with `b` than with `a` */
@@ -272,17 +285,15 @@ export function overall(pairs: readonly Pair[], a: Skin | undefined, b: Skin | u
   return pairs.length ? sum(b) / sum(a) - 1 : 0;
 }
 
-/** the troops of a player's march: its type; a mixed one or one without a type goes by its commanders, null = another kind */
-export function troopFor(kind: string, primary: string, secondary: string): Troop | null {
-  if (TROOPS.includes(kind as Troop)) return kind as Troop;
-  if (kind && kind !== 'leadership') return null;
-  return TROOP_BY_SLUG.get(slugify(primary)) ?? TROOP_BY_SLUG.get(slugify(secondary)) ?? null;
+/** the troops of a player's march: its type; a mixed one, a rally, a garrison or one without a type goes by its commanders */
+export function troopFor(kind: string, primary: string, secondary: string): Army {
+  if (ARMIES.includes(kind as Army)) return kind as Army;
+  return ARMY_BY_SLUG.get(slugify(primary)) ?? ARMY_BY_SLUG.get(slugify(secondary)) ?? 'mixed';
 }
 
 /** a player's own march (the full names of its commanders, either way round) → its pair here */
-export function pairFor(troop: Troop, primary: string, secondary: string): Pair {
-  const [first, second] = [slugify(primary), slugify(secondary)];
-  const wanted = [first, second];
+export function pairFor(troop: Army, primary: string, secondary: string): Pair {
+  const wanted = [slugify(primary), slugify(secondary)].filter(Boolean);
   const same = (pair: Pair) => !!pair.commanders?.every((c) => wanted.includes(c.slug));
-  return PAIRS.find((pair) => pair.troop === troop && same(pair)) ?? pairOf(`${troop}--${first}--${second}`) ?? AVERAGE[troop];
+  return PAIRS.find((pair) => pair.troop === troop && same(pair)) ?? pairOf([troop, ...wanted].join('--')) ?? AVERAGE[troop];
 }

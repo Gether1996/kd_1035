@@ -26,9 +26,9 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-24',
-    version: '1.84.7',
+    version: '1.84.8',
     sk: [
-      'Porovnanie skinov pozná Caesara Prime za kýmkoľvek a „Vyplniť z mojich marchov“ načíta aj menej bežné páry a mix (leadership) marche.',
+      'Porovnanie skinov pozná Caesara Prime za kýmkoľvek a „Vyplniť z mojich marchov“ načíta všetky tvoje marche: aj menej bežné páry, mix, siege, rally a garrison.',
       'V Nástrojoch pribudol prepočet AP na barbarské forty: na koľko ti vystačia AP, flašky a dopĺňanie do konca týždňa.',
       'Materiály na výbavu poznajú 68 legendárnych kusov a počítajú aj Iconic stupne II až V s blueprintmi, aj pri KvK zbraniach a prilbách.',
       'Nový nástroj Ktorý armament je lepší: zadaj bonusy dvoch armamentov a pár commanderov a uvidíš, ktorý mu pomôže viac.',
@@ -44,7 +44,7 @@ export const CHANGES: Change[] = [
       'Požadovaný acclaim sa obnoví, keď sa vrátiš na otvorenú stránku.',
     ],
     cs: [
-      'Porovnání skinů zná Caesara Prime za kýmkoli a „Vyplnit z mých marchů“ načte i méně běžné páry a mix (leadership) marche.',
+      'Porovnání skinů zná Caesara Prime za kýmkoli a „Vyplnit z mých marchů“ načte všechny tvé marche: i méně běžné páry, mix, siege, rally a garrison.',
       'V Nástrojích přibyl přepočet AP na barbarské forty: na kolik ti vystačí AP, flašky a doplňování do konce týdne.',
       'Materiály na výbavu znají 68 legendárních kusů a počítají i Iconic stupně II až V s blueprinty, i u KvK zbraní a helem.',
       'Nový nástroj Který armament je lepší: zadej bonusy dvou armamentů a pár commanderů a uvidíš, který mu pomůže víc.',
@@ -60,7 +60,7 @@ export const CHANGES: Change[] = [
       'Požadovaný acclaim se obnoví, když se vrátíš na otevřenou stránku.',
     ],
     en: [
-      'The skin comparison knows Caesar Prime behind anyone, and filling in your own marches also takes less common pairs and mixed (leadership) marches.',
+      'The skin comparison knows Caesar Prime behind anyone, and filling in your own marches now takes all of them: less common pairs, mixed, siege, rally and garrison marches too.',
       'Tools now turn your action points into barbarian forts: how many your AP, potions and the refill until the week ends cover.',
       'Equipment materials now knows 68 legendary pieces and counts Iconic tiers II to V with their blueprints, KvK weapons and helmets included.',
       'New tool Which armament is better: enter the bonuses of two armaments and a commander pair to see which one helps it more.',

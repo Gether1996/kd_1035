@@ -1,10 +1,11 @@
 import type { Troop } from './model';
 
 /**
- * Every commander a field march may name, by troop type – the same list as `_TROOPS` in backend/guides/roster.py (a new
- * commander goes into both). Leadership commanders fight with the troops of the other one.
+ * Every commander a march may name, by troop type – the same list as `_TROOPS` in backend/guides/roster.py (a new
+ * commander goes into both). Leadership commanders and gatherers
+ * (integration) fight with the troops of the other one.
  */
-export const ROSTER: Record<Troop | 'leadership', readonly string[]> = {
+export const ROSTER: Record<Troop | 'engineering' | 'leadership' | 'integration', readonly string[]> = {
   cavalry: [
     'Achilles', 'Alexander Nevsky', 'Arthur Pendragon', 'Attila', 'Baibars', 'Belisarius', 'Belisarius Prime',
     'Bertrand du Guesclin', 'Cao Cao', 'Chandragupta Maurya', 'David IV', 'Gang Gamchan', 'Genghis Khan', 'Huo Qubing',
@@ -28,5 +29,13 @@ export const ROSTER: Record<Troop | 'leadership', readonly string[]> = {
     'Aethelflaed', 'Charlemagne', 'Hannibal Barca', 'Hector', 'Heraclius', 'Honda Tadakatsu', 'Julius Caesar Prime',
     'Lu Bu', 'Matthias I', 'Moctezuma I', 'Philip II', 'Suleiman I', 'Theodora', 'Trajan', 'Vercingetorix',
     'Yi Sun-sin',
+  ],
+  engineering: [
+    'Afonso de Albuquerque', 'Archimedes', 'Babur', 'Elizabeth I', 'Gajah Mada', 'Gonzalo de Cordoba', 'John Hunyadi',
+    'Margaret I', 'Mary I', 'Stephen III',
+  ],
+  integration: [
+    'Boudica', 'Casimir III', 'Constance', 'Joan of Arc', 'Lohar', 'Matilda of Flanders', 'Pepin III', 'Seondeok',
+    'Yahya ibn Khalid',
   ],
 };

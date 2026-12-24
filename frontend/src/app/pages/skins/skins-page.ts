@@ -21,6 +21,8 @@ import { typedEarly } from '../../shared/typed-early';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
 import {
+  ARMIES,
+  Army,
   DEFAULT_LINEUP,
   MAX_MARCHES,
   PAIRS,
@@ -28,7 +30,6 @@ import {
   SKINS,
   Skin,
   TROOPS,
-  Troop,
   improvement,
   overall,
   pairFor,
@@ -77,7 +78,6 @@ export class SkinsPage {
   protected readonly x = computed(() => SKIN_TEXTS[this.i18n.lang()]);
   protected readonly none = NONE;
   protected readonly max = MAX_MARCHES;
-  protected readonly troops = TROOPS;
 
   // set at once, the address follows (like the filter of the glossary)
   private readonly earlyA = typedEarly('skin-a', DEFAULT_A);
@@ -113,7 +113,7 @@ export class SkinsPage {
   protected readonly pairGroups = computed(() => {
     const extra = new Map(this.pairs().filter((p) => !PAIRS.includes(p)).map((p) => [p.id, p]));
     const all = [...extra.values(), ...PAIRS];
-    return TROOPS.map((troop) => ({ troop, pairs: all.filter((p) => p.troop === troop) }));
+    return ARMIES.map((troop) => ({ troop, pairs: all.filter((p) => p.troop === troop) }));
   });
 
   protected readonly marches = computed(() =>
@@ -146,21 +146,13 @@ export class SkinsPage {
   );
   protected readonly ranking = computed(() => (this.allSkins() ? this.ranked() : this.ranked().slice(0, SHORT_RANKING)));
 
-  /** the player's own marches as pairs of this page; the comparator knows only the three troop types */
+  /** the player's own marches as pairs of this page, all of them whatever their type (Gether 24. 12. 2026) */
   private readonly ownMarches = computed(() => (this.own.hasValue() ? this.own.value().marches : []));
   protected readonly ownLineup = computed(() =>
     this.ownMarches()
-      .flatMap((march) => {
-        const troop = troopFor(march.kind, march.primary, march.secondary);
-        return troop ? [pairFor(troop, march.primary, march.secondary).id] : [];
-      })
-      .slice(0, MAX_MARCHES),
+      .slice(0, MAX_MARCHES)
+      .map(({ kind, primary, secondary }) => pairFor(troopFor(kind, primary, secondary), primary, secondary).id),
   );
-  /** says so when not all of them fit in */
-  protected readonly ownSkipped = computed(() => {
-    const [n, all] = [this.ownLineup().length, this.ownMarches().length];
-    return n < all ? this.fill(this.x().lineup.ownSkipped, { n, all, max: MAX_MARCHES }) : '';
-  });
 
   protected readonly crumbs = toolPage('skins', this.x);
   protected readonly params = computed(() => ({ a: this.idA(), b: this.idB(), m: this.lineup().join('.') }));
@@ -253,8 +245,8 @@ export class SkinsPage {
     return `/static/guides/commanders/${slug}.webp`;
   }
 
-  protected troopIcon(troop: Troop): string {
-    return `/static/guides/specialties/${troop}.webp`;
+  protected troopIcon(troop: Army): string {
+    return `/static/guides/specialties/${troop === 'mixed' ? 'leadership' : troop}.webp`;
   }
 
   protected fill(text: string, values: Record<string, string | number>): string {

@@ -87,7 +87,8 @@ describe('city skin comparator', () => {
     expect(pairFor('cavalry', 'Ivan IV', 'Arthur Pendragon').id).toBe('arthur-ivan');
     expect(pairFor('infantry', 'Sun Tzu Prime', 'Ivar the Boneless').id).toBe('suntzu-ivar');
     expect(pairFor('infantry', 'Arthur Pendragon', 'Ivan IV').worth).toEqual(pairOf('other-infantry')!.worth);
-    expect(pairFor('archer', 'Qin Shi Huang', '').id).toBe('other-archer');
+    expect(pairFor('archer', 'Qin Shi Huang', '').id).toBe('archer--qin-shi-huang');
+    expect(pairFor('infantry', '', '').id).toBe('other-infantry');
     expect(pairFor('cavalry', 'Somebody New', 'Achilles').id).toBe('other-cavalry');
   });
 
@@ -103,15 +104,25 @@ describe('city skin comparator', () => {
     expect(rare.commanders!.map((c) => c.slug)).toEqual(['jan-zizka', 'julius-caesar-prime']);
     expect(pairOf(rare.id)).toEqual(rare);
     expect(pairFor('cavalry', 'Hector', 'Julius Caesar Prime').troop).toBe('cavalry');
-    for (const id of ['cavalry--nobody--achilles', 'cavalry--achilles--achilles', 'siege--achilles--attila', 'cavalry--achilles', '--'])
+    for (const id of ['cavalry--nobody--achilles', 'cavalry--achilles--achilles', 'siege--achilles--attila', 'cavalry', 'cavalry--', 'cavalry--achilles--attila--hector', '--'])
       expect(pairOf(id), id).toBeUndefined();
   });
 
   it('a mixed march has the troops of its commanders', () => {
     expect(troopFor('leadership', 'William Marshal', 'Julius Caesar Prime')).toBe('cavalry');
     expect(troopFor('', 'Julius Caesar Prime', 'Yi To')).toBe('infantry');
-    expect(troopFor('leadership', 'Hector', 'Julius Caesar Prime')).toBeNull();
-    expect(troopFor('conquering', 'Attila', 'William Marshal')).toBeNull();
+    expect(troopFor('leadership', 'Hector', 'Julius Caesar Prime')).toBe('mixed');
+    expect(troopFor('conquering', 'Attila', 'William Marshal')).toBe('cavalry');
+    expect(troopFor('garrison', 'Gajah Mada', '')).toBe('engineering');
+    expect(troopFor('engineering', '', '')).toBe('engineering');
     expect(troopFor('archer', 'Hector', '')).toBe('archer');
+  });
+
+  it('a skin of one troop type leaves siege alone and helps a mix by a third', () => {
+    const [siege, mix] = [pairOf('other-engineering')!, pairOf('other-mixed')!];
+    expect(improvement(siege, undefined, skinOf('ca20'))).toBe(0);
+    expect(improvement(siege, undefined, skinOf('a16'))).toBeCloseTo(0.1184, 4);
+    expect(improvement(mix, undefined, skinOf('ca20'))).toBeCloseTo(0.16 / 3, 4);
+    expect(improvement(mix, undefined, skinOf('a16'))).toBeCloseTo(0.128, 4);
   });
 });
