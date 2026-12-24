@@ -154,6 +154,7 @@ export class LocalLogin {
   }
 
   protected switchTo(mode: Mode, link = false): void {
+    if (mode === this.mode()) return;
     this.typed.set(false);
     this.mode.set(mode);
     this.message.set(null);

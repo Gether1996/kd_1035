@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { Me, Player } from '../../core/auth';
+import { Auth, Me, Player } from '../../core/auth';
 import { Scroll } from '../../core/scroll';
 import { Account } from './account';
 
@@ -54,7 +54,7 @@ describe('Signing in without Discord', () => {
   const type = (el: HTMLElement, selector: string, value: string) => {
     const input = el.querySelector<HTMLInputElement>(selector)!;
     input.value = value;
-    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new Event('input', { bubbles: true }));
   };
 
   const button = (el: HTMLElement, text: string) =>
@@ -142,6 +142,19 @@ describe('Signing in without Discord', () => {
     fixture.detectChanges();
     expect(el.querySelector('.local__form')).toBeNull();
     expect(el.textContent).toContain('Registrácia bez Discordu je teraz plná');
+  });
+
+  it('filled up meanwhile: what is typed stays', async () => {
+    const { fixture, el } = await render({ login_enabled: true, discord_login: true, signup_open: true, user: null });
+    button(el, 'Nový účet').click();
+    fixture.detectChanges();
+    type(el, '#local-name', 'Ľubo');
+    TestBed.inject(Auth)['ask']();
+    http.expectOne('/api/auth/me/').flush({ login_enabled: true, discord_login: true, signup_open: false, user: null });
+    await settle();
+    button(el, 'Nový účet').click(); // already there
+    fixture.detectChanges();
+    expect(el.querySelector<HTMLInputElement>('#local-name')?.value).toBe('Ľubo');
   });
 
   it('a new password with the code from leadership', async () => {

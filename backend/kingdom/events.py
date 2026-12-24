@@ -123,7 +123,8 @@ def run_on(event: KingdomEvent, day: date, now=None) -> datetime | None:
 def move_types(event: KingdomEvent, before: KingdomEvent, now=None) -> None:
     """After a change of the event's plan (`before` = as it was): the types and the notes (accounts.EventNote) of its
     running and coming runs go with them, in order – leadership may type the next date as the first start of an event
-    that has been running for months. A run the new plan still has keeps its type and note; so does the one running now when only the next date moves."""
+    that has been running for months. A run the new plan still has keeps its type and note; so does the one running now when
+    only the next date moves."""
     now = now or timezone.now()
     if before.irregular and before.starts_at <= now:
         return  # that date has been; the new one is another run
