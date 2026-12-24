@@ -26,6 +26,8 @@ import { EventIcon } from '../../shared/event-icon';
 import { showsClock } from '../../shared/event-time';
 import { Icon } from '../../shared/icon';
 import { focusWhenLost } from '../../shared/keep-focus';
+import { dropReload, lastAnswer } from '../../shared/last-answer';
+import { reloadOnReturn } from '../../shared/reload-on-return';
 import { fold } from '../../shared/search';
 import { EventDialog, RemindState } from '../calendar/event-dialog';
 import { Alarms } from './alarms';
@@ -63,14 +65,18 @@ export class Reminders {
 
   protected readonly data = this.api.settings(() => !this.channel());
   protected readonly channelData = this.api.channel(() => this.channel());
-  protected readonly failed = computed(() => (this.channel() ? !!this.channelData.error() : !!this.data.error()));
+  private readonly own = lastAnswer(this.data);
+  private readonly ofChannel = lastAnswer(this.channelData);
+  protected readonly failed = computed(() =>
+    this.channel() ? !!this.channelData.error() && !this.ofChannel() : !!this.data.error() && !this.own(),
+  );
   /** the channel tab: the webhook is set on the server */
-  protected readonly webhook = computed(() => (this.channelData.hasValue() ? this.channelData.value().webhook : true));
+  protected readonly webhook = computed(() => this.ofChannel()?.webhook ?? true);
   protected readonly settings = computed<ReminderSettings | null>(() => {
-    if (!this.channel()) return this.data.hasValue() ? this.data.value() : null;
-    if (!this.channelData.hasValue()) return null;
+    if (!this.channel()) return this.own() ?? null;
     // the channel has no switch of its own: the bot's parts of the page stay quiet
-    const events = this.channelData.value().events;
+    const events = this.ofChannel()?.events;
+    if (!events) return null;
     return { discord: true, discord_available: true, lang: this.i18n.lang(), events, last_delivery: null };
   });
   /** the channel tab: @everyone per event, kept current after every change */
@@ -168,6 +174,7 @@ export class Reminders {
     const first = offsets.length > 0 && !this.inChannel().has(id) && !this.usedBefore().has(id);
     if (first) this.everyone.update((map) => new Map(map).set(id, true));
     await this.api.setChannel(id, offsets, first || undefined);
+    this.dropReload();
     this.usedBefore.update((ids) => new Set(ids).add(id));
     this.inChannel.update((ids) => {
       const next = new Set(ids);
@@ -279,6 +286,12 @@ export class Reminders {
   }
 
   constructor() {
+    // times set on another device meanwhile: a change here sends the whole list and would drop them
+    reloadOnReturn(() => {
+      if (this.selectedId() !== null || this.stopping().size) return;
+      if (this.channel()) this.channelData.reload();
+      else this.data.reload();
+    });
     // closed before the save failed: the overview shows again what the server has
     this.api.undone.pipe(takeUntilDestroyed()).subscribe(({ id, offsets, channel }) => {
       if (channel !== this.channel()) return;
@@ -287,7 +300,14 @@ export class Reminders {
     });
   }
 
+  /** before and after a save: an answer asked for before it would put the old times back, and the next change send them */
+  private dropReload(): void {
+    dropReload(this.data);
+    dropReload(this.channelData);
+  }
+
   protected changed(id: number, offsets: number[] | null): void {
+    this.dropReload();
     this.chosen.update((chosen) => new Map(chosen).set(id, offsets));
   }
 
@@ -318,6 +338,7 @@ export class Reminders {
 
   /** the channel tab: @everyone on or off for the event's messages */
   protected async setEveryone(id: number, on: boolean): Promise<void> {
+    this.dropReload();
     this.everyone.update((map) => new Map(map).set(id, on));
     this.everyoneFailed.set(false);
     try {
@@ -371,6 +392,7 @@ export class Reminders {
   }
 
   protected async setDiscord(on: boolean): Promise<void> {
+    this.dropReload();
     this.discord.set(on);
     this.discordState.set(null);
     try {

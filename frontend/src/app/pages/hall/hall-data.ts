@@ -31,6 +31,8 @@ export interface HallEntry {
   custom_name?: string;
   note_sk?: string;
   note_cs?: string;
+  /** changes with every save of the place – sent back as ?seen= */
+  version?: string;
 }
 
 /** a place of an archived hall (Sieň legiend) – names and numbers as they were, no picture */

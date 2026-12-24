@@ -77,6 +77,21 @@ def shown_name(entry: HallEntry) -> str:
     return ''
 
 
+def version(entry: HallEntry | None) -> str:
+    """what the editor sends back as ?seen= – a new one with every save of the place, '' = nobody stands there"""
+    return entry.updated_at.strftime('%Y%m%d%H%M%S%f') if entry else ''
+
+
+def rewritten(request, entries: list[HallEntry | None]) -> Response | None:
+    """409 when the places changed since the editor loaded them (?seen= of each, joined by commas): a page left open
+    would put a photo on the player who stands there now, or the old one back. A request without `seen` is taken as it is
+    (the skill prepis-top-forty reads the hall right before)."""
+    seen = request.query_params.get('seen')
+    if seen is None or seen == ','.join(version(entry) for entry in entries):
+        return None
+    return Response({'detail': 'changed'}, status=409)
+
+
 def entry_data(entry: HallEntry, superuser: bool = False) -> dict:
     data = {
         'id': entry.pk,
@@ -91,7 +106,13 @@ def entry_data(entry: HallEntry, superuser: bool = False) -> dict:
     }
     if superuser:
         # what the editor fills in again
-        data |= {'player': entry.player_id, 'custom_name': entry.name, 'note_sk': entry.note_sk, 'note_cs': entry.note_cs}
+        data |= {
+            'player': entry.player_id,
+            'custom_name': entry.name,
+            'note_sk': entry.note_sk,
+            'note_cs': entry.note_cs,
+            'version': version(entry),
+        }
     return data
 
 
@@ -169,12 +190,17 @@ def hall(request):
 def place(request, category, place):
     """PUT {player?, name?, note_sk?, note_cs?}: who stands on the place (a player of the website or a name – at least
     one). The photo stays while the same person does – somebody else never gets their face. DELETE: the place empty
-    again, its photo too."""
+    again, its photo too. ?seen= (rewritten): 409 `changed`."""
     category, place = place_of(category, place)
     if refused := locked(category):
         return refused
     if request.method == 'DELETE':
-        HallEntry.objects.filter(category=category, place=place).delete()
+        with transaction.atomic():
+            entry = HallEntry.objects.select_for_update().filter(category=category, place=place).first()
+            # emptied elsewhere already: as wanted
+            if entry and (refused := rewritten(request, [entry])):
+                return refused
+            HallEntry.objects.filter(category=category, place=place).delete()
         return Response(status=204)
     serializer = EntrySerializer(data=request.data)
     if not serializer.is_valid():
@@ -191,6 +217,8 @@ def place(request, category, place):
     old = ''
     with transaction.atomic():
         before = HallEntry.objects.select_for_update().filter(category=category, place=place).first()
+        if refused := rewritten(request, [before]):
+            return refused
         # with a player the name is only how the page calls them, without one it is the person
         if before and (before.player_id != (player and player.pk) or (player is None and before.name != name)):
             old = before.photo
@@ -226,7 +254,10 @@ def ranking(request, category):
         return Response({'entries': 'photo_twice'}, status=400)
     empty = [place for place, data in enumerate(ranked, start=1) if not data]
     with transaction.atomic():
-        before = {entry.pk: entry.photo for entry in HallEntry.objects.select_for_update().filter(category=category)}
+        now = list(HallEntry.objects.select_for_update().filter(category=category).order_by('place'))
+        if refused := rewritten(request, now):
+            return refused
+        before = {entry.pk: entry.photo for entry in now}
         kept = []
         for place, data in enumerate(ranked, start=1):
             if not data:
@@ -267,8 +298,12 @@ def place_photo(request, category, place):
     category, place = place_of(category, place)
     if refused := locked(category):
         return refused
-    entry = get_object_or_404(HallEntry, category=category, place=place)
-    old = entry.photo
+    entry = HallEntry.objects.filter(category=category, place=place).first()
+    if refused := rewritten(request, [entry]):
+        return refused
+    if entry is None:
+        raise Http404
+    loaded, old = entry.updated_at, entry.photo
     if request.method == 'DELETE':
         entry.photo = ''
     else:
@@ -291,6 +326,11 @@ def place_photo(request, category, place):
         (root() / relative).write_bytes(buffer.getvalue())
         entry.photo = relative
     with transaction.atomic():
+        # another player saved here while the picture was being made: never their face
+        if not HallEntry.objects.select_for_update().filter(pk=entry.pk, updated_at=loaded).exists():
+            if entry.photo:
+                remove_photo(entry.photo)
+            return Response({'detail': 'changed'}, status=409)
         entry.save(update_fields=['photo', 'updated_at'])
     if old and old != entry.photo:
         remove_photo(old)
@@ -600,6 +640,7 @@ def forts_publish(request):
             week.week_to = picked.validated_data['week_to']
         if not week.week_from:
             return Response({'detail': 'week'}, status=400)
+        saved = HallFortsWeek.objects.values('week_from', 'week_to').get(pk=week.pk)
         url = settings.DISCORD_HALL_WEBHOOK_URL
         if not url:
             return Response({'detail': 'no_webhook'}, status=503)
@@ -609,7 +650,8 @@ def forts_publish(request):
     try:
         send(forts_payload(entries, week), url)
     except Exception as exc:
-        HallFortsWeek.objects.filter(pk=week.pk).update(published_at=None)
+        # as before, the week too: the editor compares with the one it loaded (seen_other)
+        HallFortsWeek.objects.filter(pk=week.pk).update(published_at=None, **saved)
         if not isinstance(exc, DiscordError):
             raise
         return Response({'detail': 'discord', 'uncertain': str(exc).startswith(UNCERTAIN)}, status=502)

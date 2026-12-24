@@ -5,6 +5,8 @@ import { monthStyle } from '../../core/i18n/dates';
 import { PLAYERS_TEXTS } from './texts';
 import { KINGDOM_ZONE, zoneName } from '../../core/kingdom-zone';
 import { KvkApi, PlayerFlag, ReviewerRow } from '../../core/kvk-api';
+import { dropReload, lastAnswer } from '../../shared/last-answer';
+import { reloadOnReturn } from '../../shared/reload-on-return';
 import { fold } from '../../shared/search';
 import { MarchNotices } from '../../shared/march-notices';
 import { Icon } from '../../shared/icon';
@@ -39,7 +41,7 @@ type KvkFilter = 'all' | 'any' | 'rally' | 'garrison' | 'none';
       <h2 class="panel__title panel__title--small" id="players-title">
         {{ k.title }} <span class="count">{{ activeCount() }}</span>
       </h2>
-      @if (data.hasValue()) {
+      @if (answer()) {
         <label class="auto-approve">
           <span class="auto-approve__text">
             <strong id="auto-approve-label">{{ k.auto }}</strong>
@@ -223,7 +225,7 @@ type KvkFilter = 'all' | 'any' | 'rally' | 'garrison' | 'none';
             }
           </li>
         } @empty {
-          @if (data.hasValue()) {
+          @if (answer()) {
             <li class="panel__lead">{{ players().length ? k.noMatch : k.empty }}</li>
           }
         }
@@ -249,10 +251,11 @@ export class PlayersAdmin {
   protected readonly flags: PlayerFlag[] = ['approved', 'reviewer', 'evaluation_settings', 'violations_manager', 'inactive'];
 
   protected readonly data = this.api.reviewers(() => true);
-  protected readonly players = linkedSignal<ReviewerRow[]>(() => (this.data.hasValue() ? this.data.value().players : []));
+  protected readonly answer = lastAnswer(this.data);
+  protected readonly players = linkedSignal<ReviewerRow[]>(() => this.answer()?.players ?? []);
   /** new players approved at once, no Discord message (Gether 12. 10. 2026: open for now, closed later) */
-  protected readonly autoApprove = linkedSignal(() => this.data.hasValue() && this.data.value().auto_approve);
-  protected readonly powerLocked = linkedSignal(() => this.data.hasValue() && this.data.value().power_locked);
+  protected readonly autoApprove = linkedSignal(() => !!this.answer()?.auto_approve);
+  protected readonly powerLocked = linkedSignal(() => !!this.answer()?.power_locked);
   protected readonly search = signal('');
   protected readonly access = signal<AccessFilter>('all');
   protected readonly approval = signal<ApprovalFilter>('all');
@@ -267,6 +270,11 @@ export class PlayersAdmin {
   protected readonly deleting = signal<number | null>(null);
   /** the codes for a new password created now – shown once, the server keeps only their hash */
   protected readonly codes = signal<Record<number, { code: string; until: string }>>({});
+
+  constructor() {
+    // new players come meanwhile, and the bot's button approves them
+    reloadOnReturn(() => this.data.reload());
+  }
 
   /** the superadmin counts as approved; with no switches of their own, they are in no access filter but "všetci" */
   private readonly approved = (p: ReviewerRow) => p.approved || p.superuser;
@@ -317,7 +325,7 @@ export class PlayersAdmin {
    * row away under the cursor.
    */
   private readonly rank = computed(() => {
-    const loaded = this.data.hasValue() ? this.data.value().players : [];
+    const loaded = this.answer()?.players ?? [];
     const sort = this.sort();
     const by = (a: ReviewerRow, b: ReviewerRow) =>
       sort === 'newest'
@@ -346,7 +354,7 @@ export class PlayersAdmin {
    * access filter keeps its row until the next filter change – the counts on the buttons follow at once.
    */
   private readonly filtered = linkedSignal({
-    source: () => [this.access(), this.approval(), this.showInactive(), this.data.hasValue() ? this.data.value() : null] as const,
+    source: () => [this.access(), this.approval(), this.showInactive(), this.answer()] as const,
     computation: () => new Map(untracked(this.players).map((p) => [p.id, p])),
   });
 
@@ -389,11 +397,22 @@ export class PlayersAdmin {
     return parts.join(' · ');
   }
 
+  /** a list asked for before the save would switch it back on the page */
+  private async write<T>(request: () => Promise<T>): Promise<T> {
+    dropReload(this.data);
+    try {
+      return await request();
+    } finally {
+      dropReload(this.data);
+    }
+  }
+
   protected async setAuto(box: HTMLInputElement): Promise<void> {
     const value = box.checked;
     this.failed.set(false);
     try {
-      this.autoApprove.set((await this.api.setAutoApprove(value)).auto_approve);
+      const saved = await this.write(() => this.api.setAutoApprove(value));
+      this.autoApprove.set(saved.auto_approve);
     } catch {
       this.failed.set(true);
       box.checked = !value; // the switch goes back
@@ -404,7 +423,8 @@ export class PlayersAdmin {
     const value = box.checked;
     this.failed.set(false);
     try {
-      this.powerLocked.set((await this.api.setPowerLock(value)).power_locked);
+      const saved = await this.write(() => this.api.setPowerLock(value));
+      this.powerLocked.set(saved.power_locked);
     } catch {
       this.failed.set(true);
       box.checked = !value;
@@ -415,7 +435,7 @@ export class PlayersAdmin {
     const value = box.checked;
     this.failed.set(false);
     try {
-      await this.api.setPlayer(player.id, { [flag]: value });
+      await this.write(() => this.api.setPlayer(player.id, { [flag]: value }));
       this.players.update((list) => list.map((p) => (p.id === player.id ? { ...p, [flag]: value } : p)));
       // the number of the waiting ones in the account menu
       if (flag === 'approved' || flag === 'inactive') this.waitingChanged.emit();
@@ -447,7 +467,7 @@ export class PlayersAdmin {
       return;
     }
     await this.act(async () => {
-      await gone(this.api.deleteLocal(player.id));
+      await this.write(() => gone(this.api.deleteLocal(player.id)));
       this.players.update((list) => list.filter((p) => p.id !== player.id));
       this.waitingChanged.emit();
       this.deleting.set(null);

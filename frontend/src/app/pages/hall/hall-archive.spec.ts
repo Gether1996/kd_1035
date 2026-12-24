@@ -84,6 +84,18 @@ describe('Sieň legiend', () => {
     expect(cats).toEqual([['1. Bobo 48'], ['1. Nelly 2.3B', '2. Fox 843M'], ['Maroš jazda']]);
   });
 
+  it('the days alone title a week of the forts; a KvK given its days keeps the name above them', async () => {
+    const { fixture, http, el } = setup(HallPage);
+    const days = { week_from: '2026-10-26', week_to: '2026-11-01' };
+    const week = { ...KVK3, ...days, id: 8, label: 'Ničiteľ pevností', entries: [{ ...KVK3.entries[0], category: 'forts' }] };
+    http.expectOne('/api/hall/').flush({ entries: [entry('rally', 1, 'Nelly')], archive: [{ ...KVK3, ...days }, week] });
+    await tick(fixture);
+    const boards = Array.from(el.querySelectorAll('.board')).map((b) =>
+      ['.board__title', '.board__date'].map((s) => b.querySelector(s)?.textContent?.trim() ?? ''),
+    );
+    expect(boards).toEqual([['KvK 3', '26. 10. – 1. 11. 2026'], ['26. 10. – 1. 11. 2026', '']]);
+  });
+
   it("the mascots' corner shows only with a mascot, next to the zeros or alone", async () => {
     let page = setup(HallPage);
     page.http.expectOne('/api/hall/').flush({ entries: [entry('zero', 1, 'Nelly')], archive: [] });

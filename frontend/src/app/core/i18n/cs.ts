@@ -573,6 +573,7 @@ export const cs: Dict = {
       errors: {
         name: 'Vyber hráče nebo napiš jméno.',
         photo: 'Tohle není obrázek nebo je větší než 10 MB.',
+        changed: 'Mezitím se to změnilo jinde. Teď vidíš aktuální stav – zkontroluj ho a zkus to znovu.',
         failed: 'Nepodařilo se uložit. Zkus to znovu.',
       },
     },
@@ -979,6 +980,7 @@ export const cs: Dict = {
     zones: { local: 'náš čas', utc: 'UTC' },
     other: '= {time}',
     replaces: 'Teď má termín {date} – přesune se na nový.',
+    replacesRunning: 'Právě běží (od {date}). S novým termínem hned zmizí z kalendáře – radši ho nastav, až skončí.',
     // the dates it had and a guess of the next one (Gether 7. 11. 2026)
     history: {
       title: 'Minulé termíny',

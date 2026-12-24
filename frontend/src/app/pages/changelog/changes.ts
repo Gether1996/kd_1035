@@ -26,7 +26,7 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-24',
-    version: '1.88.2',
+    version: '1.88.3',
     sk: [
       'Nový nástroj Kam s gemami: podľa toho, čo potrebuješ, poradí, v ktorých eventoch gemy minúť a kde prestať.',
       'Hlavy na skilly ukážu aj to, kedy budeš mať na cieľ dosť, podľa VIP levelu a More Than Gems.',
@@ -52,6 +52,7 @@ export const CHANGES: Change[] = [
       'Oprava: výbava marchu otvorená na počítači už pri uložení neprepíše to, čo si medzitým zmenil na mobile.',
       '„Vyplniť z marchu“ v prihláške na KvK pri marchi bez bonusov armamentov rovno otvorí výbavu, aby v nej neostala tá stará.',
       'Požadovaný acclaim sa obnoví, keď sa vrátiš na otvorenú stránku.',
+      'Oprava: Kalendár a Pripomienky sa obnovia, keď sa vrátiš na otvorenú stránku. Pripomienky nastavené na mobile už otvorená stránka na počítači neprepíše.',
     ],
     cs: [
       'Nový nástroj Kam s gemy: podle toho, co potřebuješ, poradí, ve kterých eventech gemy utratit a kde přestat.',
@@ -78,6 +79,7 @@ export const CHANGES: Change[] = [
       'Oprava: výbava marche otevřená na počítači už při uložení nepřepíše to, co sis mezitím změnil na mobilu.',
       '„Vyplnit z marche“ v přihlášce na KvK u marche bez bonusů armamentů rovnou otevře výbavu, aby v ní nezůstala ta stará.',
       'Požadovaný acclaim se obnoví, když se vrátíš na otevřenou stránku.',
+      'Oprava: Kalendář a Připomínky se obnoví, když se vrátíš na otevřenou stránku. Připomínky nastavené na mobilu už otevřená stránka na počítači nepřepíše.',
     ],
     en: [
       'New tool Where to spend gems: based on what you need, it tells you which events to spend them in and where to stop.',
@@ -103,6 +105,7 @@ export const CHANGES: Change[] = [
       'Fixed: saving a march\'s equipment left open on the computer no longer overwrites what you changed on the phone meanwhile.',
       'Filling a KvK sign-up in from a march without armament bonuses now opens the equipment, so the old one does not stay there unnoticed.',
       'The required acclaim refreshes when you come back to the open page.',
+      'Fix: the Calendar and Reminders refresh when you come back to an open page. Reminders set on your phone are no longer overwritten by a page left open on the computer.',
     ],
   },
   {

@@ -1,15 +1,19 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EnvironmentInjector, computed, inject, linkedSignal, signal } from '@angular/core';
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
 import { kingdomDay } from '../../core/kingdom-zone';
 import { UnsavedWork } from '../../core/unsaved';
 import { Icon } from '../../shared/icon';
+import { KeepFocus, focusWhenLost } from '../../shared/keep-focus';
+import { dropReload, lastAnswer } from '../../shared/last-answer';
+import { reloadOnReturn } from '../../shared/reload-on-return';
 import { StrikeMarks } from './strike-marks';
 import { fold } from '../../shared/search';
 import { plural } from '../reminders/format';
 import { VIOLATION_TEXTS } from './texts';
 import {
+  ViolationData,
   ViolationLevel,
   ViolationPlayer,
   ViolationRules,
@@ -29,7 +33,7 @@ type Filter = 'active' | 'cards' | 'all';
  */
 @Component({
   selector: 'app-violations',
-  imports: [Icon, StrikeMarks],
+  imports: [Icon, KeepFocus, StrikeMarks],
   templateUrl: './violations.html',
   styleUrl: './violations.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,12 +42,14 @@ export class Violations {
   private readonly i18n = inject(I18n);
   protected readonly x = computed(() => VIOLATION_TEXTS[this.i18n.lang()]);
   private readonly api = inject(ViolationsApi);
+  private readonly injector = inject(EnvironmentInjector);
   protected readonly data = this.api.data(() => true);
+  protected readonly answer = lastAnswer<ViolationData>(this.data);
 
   /** the rows as loaded, a card added or deleted here replaces its player's row at once */
-  protected readonly players = linkedSignal<ViolationPlayer[]>(() => (this.data.hasValue() ? this.data.value().players : []));
-  protected readonly rules = linkedSignal<ViolationRules | null>(() => (this.data.hasValue() ? this.data.value().rules : null));
-  protected readonly editRules = computed(() => this.data.hasValue() && this.data.value().edit_rules);
+  protected readonly players = linkedSignal<ViolationPlayer[]>(() => this.answer()?.players ?? []);
+  protected readonly rules = linkedSignal<ViolationRules | null>(() => this.answer()?.rules ?? null);
+  protected readonly editRules = computed(() => !!this.answer()?.edit_rules);
 
   // ---------------------------------------------------------------- the list
   protected readonly filters: Filter[] = ['active', 'cards', 'all'];
@@ -85,7 +91,7 @@ export class Violations {
   private readonly validDay = () => !!this.day() && this.day() <= this.today() && this.day() >= this.oldest();
   protected readonly reason = signal('');
   protected readonly adding = signal(false);
-  protected readonly addState = signal<'added' | 'invalid' | 'failed' | null>(null);
+  protected readonly addState = signal<'added' | 'invalid' | 'twice' | 'failed' | null>(null);
   /** who the form offers: the server takes a violation of an approved player only */
   protected readonly candidates = computed(() => this.players().filter((p) => p.approved));
   /** "Bude to 2. strike – Kick z aliancie (14 dní)" */
@@ -104,6 +110,8 @@ export class Violations {
   protected readonly savingRules = signal(false);
 
   constructor() {
+    // another manager may have written the same offence meanwhile
+    reloadOnReturn(() => this.data.reload());
     inject(UnsavedWork).watch(
       () => !!this.reason().trim() || (this.editing() && JSON.stringify(this.draft()) !== JSON.stringify(this.rules())),
     );
@@ -173,7 +181,10 @@ export class Violations {
       this.open.set(row.id);
       this.addState.set('added');
     } catch (error) {
-      this.addState.set(error instanceof HttpErrorResponse && error.status === 400 ? 'invalid' : 'failed');
+      const refused = error instanceof HttpErrorResponse && error.status === 400;
+      const twice = refused && error.error?.reason === 'twice';
+      if (twice) this.data.reload();
+      this.addState.set(twice ? 'twice' : refused ? 'invalid' : 'failed');
     } finally {
       this.adding.set(false);
     }
@@ -186,8 +197,14 @@ export class Violations {
     }
     this.deleteFailed.set(false);
     try {
-      this.replace(await this.api.remove(cardId));
+      const row = await this.api.remove(cardId);
+      this.replace(row);
       this.confirming.set(null);
+      // the button went with the violation: on to the player's next one, or the search
+      focusWhenLost(this.injector, () => [
+        document.querySelector<HTMLElement>(`#vio-cards-${row.id} .card__delete`),
+        document.querySelector<HTMLElement>('.list__search input'),
+      ]);
     } catch (error) {
       // deleted in another tab: the list as the server has it
       if (error instanceof HttpErrorResponse && error.status === 404) {
@@ -200,6 +217,7 @@ export class Violations {
   }
 
   private replace(row: ViolationPlayer): void {
+    dropReload(this.data);
     this.players.update((rows) => rows.map((p) => (p.id === row.id ? row : p)));
   }
 

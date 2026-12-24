@@ -592,6 +592,7 @@ export const sk = {
       errors: {
         name: 'Vyber hráča alebo napíš meno.',
         photo: 'Toto nie je obrázok alebo je väčší ako 10 MB.',
+        changed: 'Medzitým sa to zmenilo inde. Teraz vidíš aktuálny stav – skontroluj ho a skús to znova.',
         failed: 'Nepodarilo sa uložiť. Skús to znova.',
       },
     },
@@ -1014,6 +1015,7 @@ export const sk = {
     zones: { local: 'náš čas', utc: 'UTC' },
     other: '= {time}',
     replaces: 'Teraz má termín {date} – presunie sa na nový.',
+    replacesRunning: 'Práve beží (od {date}). S novým termínom hneď zmizne z kalendára – radšej ho nastav, keď skončí.',
     // the dates it had and a guess of the next one (Gether 7. 11. 2026)
     history: {
       title: 'Minulé termíny',

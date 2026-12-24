@@ -181,6 +181,57 @@ describe('Calendar', () => {
     every.mockRestore();
   });
 
+  it('back in the tab it asks again: a new date shows, a failed answer keeps the month, an open dialog is left alone', async () => {
+    await render({ login_enabled: true, user: null });
+    const silk = () => [...el().querySelectorAll('.strip--irregular li')].map((b) => b.textContent).join(' ');
+    const back = (at: string) => {
+      vi.setSystemTime(new Date(at));
+      document.dispatchEvent(new Event('visibilitychange'));
+      TestBed.tick();
+    };
+    const bars = el().querySelectorAll('.bar').length;
+    back('2026-10-08T13:00:00Z');
+    http.expectOne((req) => req.url === '/api/events/').flush('down', { status: 502, statusText: 'Bad Gateway' });
+    await settle();
+    expect(el().querySelectorAll('.bar').length).toBe(bars);
+    back('2026-10-08T14:00:00Z');
+    const moved = DATA.irregular!.map((e) => (e.name_sk === 'Silk Road' ? { ...e, start: '2026-10-16T18:00:00Z', end: '2026-10-16T19:00:00Z' } : e));
+    http.expectOne((req) => req.url === '/api/events/').flush({ ...DATA, irregular: moved });
+    await settle();
+    expect(silk()).toContain('16. 10.');
+    await open(bar(el().querySelector('.bar')!.textContent!.trim()));
+    back('2026-10-08T15:00:00Z');
+    http.expectNone((req) => req.url === '/api/events/');
+  });
+
+  it('a failed return keeps the reminders in the dialogs, and asks again when the signal is back', async () => {
+    vi.useFakeTimers({ now: new Date('2026-10-08T12:00:00Z'), toFake: ['Date', 'setInterval'] });
+    await render(PLAYER);
+    vi.setSystemTime(new Date('2026-10-08T13:00:00Z'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    TestBed.tick();
+    const down = () => {
+      http.expectOne((req) => req.url === '/api/events/').flush('down', { status: 502, statusText: 'Bad Gateway' });
+      http.expectOne('/api/me/reminders/').flush('down', { status: 502, statusText: 'Bad Gateway' });
+    };
+    down();
+    await settle();
+    const c = fixture.componentInstance;
+    c['selected'].set(SILK_ROAD);
+    expect(c['remind']().kind).toBe('player');
+    // saved in the dialog while the list is still down: shown when opened again
+    c['changed']({ id: 11, offsets: [60] });
+    expect(c['remind']()).toMatchObject({ event: { offsets: [60] } });
+    c['selected'].set(null);
+    await settle();
+    vi.advanceTimersByTime(60_000);
+    TestBed.tick();
+    http.expectOne((req) => req.url === '/api/events/').flush(DATA);
+    // the reminders were set by the dialog meanwhile: nothing to ask
+    http.expectNone('/api/me/reminders/');
+    await settle();
+  });
+
   it('under an open dialog it stays in the old month and moves on after it closes', async () => {
     const every = vi.spyOn(globalThis, 'setInterval');
     await render({ login_enabled: true, user: null });

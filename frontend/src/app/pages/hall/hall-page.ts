@@ -140,8 +140,9 @@ export class HallPage {
       label: archive.label,
       created_at: archive.created_at,
       // a week of the fort destroyers: the days are the title – the category under it says what it is (Gether 8. 11.
-      // 2026: "zbytočne tam je názov"); another archive ("KvK 3") its name and the day it was saved
+      // 2026: "zbytočne tam je názov"); another archive ("KvK 3") its name with the days the superadmin gave it, else the day it was saved
       week: weekRange(archive.week_from, archive.week_to, this.i18n.lang()),
+      fortsOnly: archive.entries.every((e) => e.category === 'forts'),
       date: archiveDate(archive.created_at, this.i18n.locale()),
       categories: HALL_ORDER.map((category) => ({
         category,

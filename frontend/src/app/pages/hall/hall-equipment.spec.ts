@@ -95,7 +95,7 @@ describe('the hall editor fills the best equipment from Top 5 equip', () => {
     expect(rows).toEqual(['pechota Fox', 'jazda Nelly', 'lukostrelci nikto – miesto ostane prázdne']);
 
     button('Zapísať').click();
-    const put = http.expectOne('/api/hall/equipment/');
+    const put = http.expectOne((r) => r.url === '/api/hall/equipment/');
     expect(put.request.method).toBe('PUT');
     expect(put.request.body).toEqual({
       entries: [

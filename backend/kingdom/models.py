@@ -284,7 +284,9 @@ class KingdomEvent(models.Model):
             from .events import move_types  # events.py imports this module
 
             move_types(self, before)
-        if self.irregular:
+        run = ('starts_at', 'duration_minutes', 'irregular')
+        if self.irregular and (not before or any(getattr(before, name) != getattr(self, name) for name in run)):
+            # (only when it changed: a past date deleted in the admin does not come back with the next edit of the text)
             # every date an irregular event gets is remembered (Gether 7. 11. 2026) – kingdom/history.py
             from .history import record
 

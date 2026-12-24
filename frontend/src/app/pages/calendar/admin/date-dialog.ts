@@ -99,6 +99,8 @@ export class DateDialog {
   /** "Teraz má termín pi 23. 10. 20:00 – presunie sa." */
   protected readonly replaces = computed(() => {
     const event = this.chosen();
+    if (event?.next_start && Date.parse(event.next_start) <= Date.now())
+      return this.t().replacesRunning.replace('{date}', this.when(event.next_start));
     return event?.next_start
       ? this.t().replaces.replace('{date}', this.when(event.next_start))
       : '';

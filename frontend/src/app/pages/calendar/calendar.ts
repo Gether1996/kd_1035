@@ -31,7 +31,9 @@ import { EventIcon } from '../../shared/event-icon';
 import { occurrenceShowsClock } from '../../shared/event-time';
 import { Icon } from '../../shared/icon';
 import { focusWhenLost } from '../../shared/keep-focus';
+import { lastAnswer } from '../../shared/last-answer';
 import { PageHeader } from '../../shared/page-header';
+import { reloadOnReturn } from '../../shared/reload-on-return';
 import { repeatLabel } from '../reminders/format';
 import { DateDialog } from './admin/date-dialog';
 import { eventLink, eventParams, runsOn, startsOn, validDay } from './deep-link';
@@ -129,19 +131,14 @@ export class Calendar {
     },
     () => this.version(),
   );
-  /** the days shown; the same month asked again after a change of the superadmin stays until the new one comes, so
-   * neither the page jumps nor the focus falls off the button that opened the dialog */
-  private readonly days = linkedSignal<{ month: Month | null; value: EventCalendar | null; loading: boolean }, EventCalendar | null>({
-    source: () => ({
-      month: this.month(),
-      value: this.data.hasValue() ? this.data.value() : null,
-      loading: this.data.isLoading(),
-    }),
-    computation: ({ month, value, loading }, before) =>
-      value ?? (loading && before?.source.month === month ? before.value : null),
+  /** the days shown; the same month asked again (a change of the superadmin, back in the tab) stays until the new one
+   * comes, so neither the page jumps nor the focus falls off the button that opened the dialog */
+  private readonly days = linkedSignal<{ month: Month | null; value: EventCalendar | null }, EventCalendar | null>({
+    source: () => ({ month: this.month(), value: this.data.hasValue() ? this.data.value() : null }),
+    computation: ({ month, value }, before) => value ?? (before?.source.month === month ? before.value : null),
   });
   protected readonly loaded = computed(() => this.days() !== null);
-  protected readonly failed = computed(() => !!this.data.error());
+  protected readonly failed = computed(() => !!this.data.error() && !this.loaded());
   private readonly all = computed(() => this.days()?.occurrences ?? []);
   /** the same daily event on every day says little – listed once above the grid */
   protected readonly daily = computed(() => {
@@ -182,6 +179,7 @@ export class Calendar {
   private readonly reminders = inject(RemindersApi).settings(
     () => !!this.auth.user() && !this.auth.user()!.local,
   );
+  private readonly myReminders = lastAnswer(this.reminders);
   protected readonly remind = computed<RemindState>(() => {
     const item = this.selected();
     if (!item || !this.auth.enabled()) return { kind: 'none' };
@@ -191,9 +189,8 @@ export class Calendar {
     // this event afterwards (a failed link lands on /account, which explains it)
     if (user.local)
       return { kind: 'local', linkUrl: this.auth.discordLogin() ? this.auth.linkUrl(this.returnPath(item)) : null };
-    if (this.reminders.error()) return { kind: 'error' };
-    if (!this.reminders.hasValue()) return { kind: 'loading' };
-    const s = this.reminders.value();
+    const s = this.myReminders();
+    if (!s) return { kind: this.reminders.error() ? 'error' : 'loading' };
     return {
       kind: 'player',
       // missing = the event will not run again (a finished one-off)
@@ -213,9 +210,9 @@ export class Calendar {
 
   protected readonly admin = computed(() => !!this.auth.user()?.is_superuser);
   protected readonly manage = inject(EventsAdminApi).data(() => this.admin());
-  protected readonly manageData = computed(() =>
-    this.manage.hasValue() ? this.manage.value() : null,
-  );
+  private readonly managed = lastAnswer(this.manage);
+  /** kept when asking again fails: the open editor stands on it */
+  protected readonly manageData = computed(() => (this.admin() ? (this.managed() ?? null) : null));
   /** the editor: the event as it was when opened (a reload does not reset the form), null = a new one */
   protected readonly editing = signal<{ event: ManagedEvent | null; day: string | null } | null>(
     null,
@@ -230,6 +227,13 @@ export class Calendar {
       .subscribe(({ id, offsets, channel }) => {
         if (!channel) this.changed({ id, offsets });
       });
+    // a date set or moved meanwhile, reminders changed on another device; an open dialog or form keeps what it shows
+    reloadOnReturn(() => {
+      if (!this.month() || this.selected() || this.editing() || this.dating()) return;
+      this.version.update((v) => v + 1);
+      if (this.admin()) this.manage.reload();
+      this.reminders.reload();
+    });
     afterNextRender(() => {
       const same = (a: Month, b: Month) => a.year === b.year && a.month === b.month;
       /** the month of today the calendar knows about */
@@ -245,7 +249,12 @@ export class Calendar {
           if (this.selected() || this.editing() || this.dating()) return;
           if (month && same(month, current)) this.month.set(today);
           current = today;
-        } else if (this.failed()) this.version.update((v) => v + 1); // the signal came back
+        } else {
+          // the signal came back
+          if (this.data.error()) this.version.update((v) => v + 1);
+          if (this.reminders.error()) this.reminders.reload();
+          if (this.manage.error()) this.manage.reload();
+        }
       };
       tick();
       this.month.set(monthOf(validDay(this.on()) ?? dayKey(this.now()!)));
@@ -415,11 +424,10 @@ export class Calendar {
 
   /** keeps the copy of the player's reminders current, so the dialog shows the choice when opened again */
   protected changed({ id, offsets }: { id: number; offsets: number[] | null }): void {
-    if (!this.reminders.hasValue()) return;
-    this.reminders.value.update((s) => ({
-      ...s,
-      events: s.events.map((e) => (e.id === id ? { ...e, offsets } : e)),
-    }));
+    const s = this.myReminders();
+    if (!s) return;
+    // sets it also after a failed reload, and drops an answer older than this change
+    this.reminders.value.set({ ...s, events: s.events.map((e) => (e.id === id ? { ...e, offsets } : e)) });
   }
 
   // ---------------------------------------------------------------- template helpers
@@ -439,17 +447,19 @@ export class Calendar {
   /** an irregular event as the dialog shows it: its next date, or "ďalší termín oznámime" */
   protected irregularItem(event: IrregularEvent): PublicEvent | Occurrence {
     const { start, end, ...base } = event;
-    return start ? { ...base, start, end, repeat_days: 0, irregular: true } : base;
+    // over while the page was open: its next date is not known yet
+    const over = !!start && Date.parse(end ?? start) <= (this.now()?.getTime() ?? 0);
+    return start && !over ? { ...base, start, end, repeat_days: 0, irregular: true } : base;
   }
 
   /** "po 5. 10. – po 12. 10.", "so 10. 10. 20:00", "Prebieha · do po 12. 10.", "termín oznámime" */
   protected irregularWhen(event: IrregularEvent): string {
-    if (!event.start) return this.t().reminders.noDate;
+    const item = this.irregularItem(event);
+    if (!event.start || !('start' in item)) return this.t().reminders.noDate;
     const c = this.t().calendar;
     const locale = this.i18n.locale();
     const first = dayKey(new Date(event.start));
     const last = event.end ? dayKey(new Date(event.end)) : first;
-    const item = this.irregularItem(event) as Occurrence;
     if (this.running(item)) return `${c.running} · ${c.until.replace('{date}', shortDay(last, locale))}`;
     if (this.timed(item)) return `${shortDay(first, locale)} ${this.clock(event.start)}`;
     return first === last ? shortDay(first, locale) : `${shortDay(first, locale)} – ${shortDay(last, locale)}`;

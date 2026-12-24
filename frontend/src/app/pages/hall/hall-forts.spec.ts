@@ -27,6 +27,7 @@ const entry = (category: HallEntry['category'], place: number, name: string, cou
   count,
   player: null,
   custom_name: name,
+  version: 'v1',
 });
 
 function setup(component: Type<unknown>, superuser = true) {
@@ -96,7 +97,7 @@ describe('Ničiteľ pevností – the week (Gether 7. 11. 2026)', () => {
     expect(el.querySelector('.week__status')?.textContent?.trim()).toBe('26. 10. – 1. 11. 2026 · Zatiaľ nezverejnené.');
     // a save of a place empties its old reason
     el.querySelector<HTMLFormElement>('[aria-labelledby="hall-edit-forts"] form.slot')!.dispatchEvent(new Event('submit'));
-    const save = http.expectOne('/api/hall/forts/1/');
+    const save = http.expectOne((r) => r.url === '/api/hall/forts/1/');
     expect(save.request.body).toEqual({ player: null, name: 'Nelly', note_sk: '', note_cs: '', count: '200' });
     save.flush(entry('forts', 1, 'Nelly', '200'));
   });
@@ -223,18 +224,49 @@ describe('Ničiteľ pevností – the week (Gether 7. 11. 2026)', () => {
     Object.defineProperty(file, 'files', { value: [new File(['x'], 'b.png', { type: 'image/png' })] });
     file.dispatchEvent(new Event('change'));
     http.expectNone('/api/hall/rally/1/photo/');
-    const put = http.expectOne('/api/hall/rally/1/');
+    const put = http.expectOne((r) => r.url === '/api/hall/rally/1/');
     expect(put.request.body.name).toBe('Boris');
     put.flush(entry('rally', 1, 'Boris'));
     await tick(fixture);
-    http.expectOne('/api/hall/rally/1/photo/').flush({ ...entry('rally', 1, 'Boris'), photo: '/p.webp' });
+    http.expectOne((r) => r.url === '/api/hall/rally/1/photo/').flush({ ...entry('rally', 1, 'Boris'), photo: '/p.webp' });
     await tick(fixture);
     // taking the photo away keeps what is typed
     typeIn(el, '#rally-1-name', 'Cyril');
     el.querySelector<HTMLButtonElement>('[aria-labelledby="hall-edit-rally"] .slot__icon-btn')!.click();
-    http.expectOne('/api/hall/rally/1/photo/').flush(entry('rally', 1, 'Boris'));
+    http.expectOne((r) => r.url === '/api/hall/rally/1/photo/').flush(entry('rally', 1, 'Boris'));
     await tick(fixture);
     expect(el.querySelector<HTMLInputElement>('#rally-1-name')!.value).toBe('Cyril');
+  });
+
+  it('a place rewritten elsewhere is not written over: shown as it is now, what is typed at the others stays', async () => {
+    const { fixture, http, el } = await editor({ from: null, to: null, published_at: null, webhook: true });
+    typeIn(el, '#forts-1-count', '250');
+    typeIn(el, '#rally-1-name', 'Fox');
+    el.querySelector<HTMLFormElement>('[aria-labelledby="hall-edit-rally"] form.slot')!.dispatchEvent(new Event('submit'));
+    const put = http.expectOne((r) => r.url === '/api/hall/rally/1/');
+    expect(put.request.params.get('seen')).toBe('v1');
+    put.flush({ detail: 'changed' }, { status: 409, statusText: 'Conflict' });
+    await tick(fixture);
+    http.expectOne('/api/hall/').flush({
+      entries: [entry('forts', 1, 'Nelly', '200'), { ...entry('rally', 1, 'Bobo'), version: 'v2' }],
+      archive: [],
+      places: PLACES,
+      forts_week: { from: null, to: null, published_at: null, webhook: true },
+    });
+    await tick(fixture);
+    expect(el.querySelector<HTMLInputElement>('#rally-1-name')!.value).toBe('Bobo');
+    expect(el.querySelector<HTMLInputElement>('#forts-1-count')!.value).toBe('250');
+    expect(el.querySelector('[aria-labelledby="hall-edit-rally"] .slot__state')?.textContent).toContain('Medzitým sa to zmenilo inde');
+  });
+
+  it('a double submit of a place sends it once', async () => {
+    const { fixture, http, el } = await editor({ from: null, to: null, published_at: null, webhook: true });
+    typeIn(el, '#rally-1-name', 'Fox');
+    const form = el.querySelector<HTMLFormElement>('[aria-labelledby="hall-edit-rally"] form.slot')!;
+    form.dispatchEvent(new Event('submit'));
+    form.dispatchEvent(new Event('submit'));
+    http.expectOne((r) => r.url === '/api/hall/rally/1/').flush({ ...entry('rally', 1, 'Fox'), version: 'v2' });
+    await tick(fixture);
   });
 
   it('a double click archives the hall once', async () => {

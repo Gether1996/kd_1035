@@ -143,6 +143,47 @@ class Hall(HallBase):
         self.assertTrue(self.put(self.as_admin, url, {'name': 'Malkom', 'count': '3'}).json()['photo'])
         self.assertEqual(len(list(folder.iterdir())), 1)
 
+    def test_a_page_left_open_does_not_write_over_a_place_changed_elsewhere(self):
+        url = '/api/hall/rally/1/'
+        token = {'HTTP_X_CSRFTOKEN': self.as_admin.token}
+        old = self.put(self.as_admin, f'{url}?seen=', {'player': self.nelly.pk}).json()['version']
+        new = self.put(self.as_admin, f'{url}?seen={old}', {'name': 'Bobo'}).json()['version']
+        self.assertNotEqual(old, new)
+        for refused in (
+            self.put(self.as_admin, f'{url}?seen={old}', {'player': self.nelly.pk, 'count': '2'}),
+            self.put(self.as_admin, f'{url}?seen=', {'name': 'Fox'}),
+            self.put(self.as_admin, f'/api/hall/rally/?seen={old}', {'entries': [{'name': 'Fox'}]}),
+            self.as_admin.post(f'{url}photo/?seen={old}', {'photo': jpeg()}, **token),
+            self.as_admin.delete(f'{url}photo/?seen={old}', **token),
+            self.as_admin.delete(f'{url}?seen={old}', **token),
+        ):
+            self.assertEqual((refused.status_code, refused.json()), (409, {'detail': 'changed'}))
+        entry = HallEntry.objects.get(category='rally')
+        self.assertEqual((entry.name, entry.player, entry.photo), ('Bobo', None, ''))
+        # a photo is a new version too; one who loaded the place now goes on, emptied twice is fine
+        shot = self.as_admin.post(f'{url}photo/?seen={new}', {'photo': jpeg()}, **token).json()
+        for _ in range(2):
+            self.assertEqual(self.as_admin.delete(f'{url}?seen={shot["version"]}', **token).status_code, 204)
+        self.assertEqual(self.as_admin.post(f'{url}photo/?seen={new}', {'photo': jpeg()}, **token).status_code, 409)
+        # nobody but the superadmin gets the versions
+        self.put(self.as_admin, url, {'name': 'Bobo'})
+        self.assertNotIn('version', self.as_nelly.get('/api/hall/').json()['entries'][0])
+
+    def test_a_photo_never_lands_on_who_was_saved_while_it_was_being_made(self):
+        url = '/api/hall/rally/1/'
+        self.put(self.as_admin, url, {'player': self.nelly.pk})
+        make = hall.ImageOps.exif_transpose
+
+        def meanwhile(image):
+            self.put(self.as_admin, url, {'name': 'Bobo'})
+            return make(image)
+
+        with mock.patch.object(hall.ImageOps, 'exif_transpose', side_effect=meanwhile):
+            late = self.as_admin.post(f'{url}photo/', {'photo': jpeg()}, HTTP_X_CSRFTOKEN=self.as_admin.token)
+        self.assertEqual((late.status_code, late.json()), (409, {'detail': 'changed'}))
+        self.assertEqual(HallEntry.objects.get(category='rally').photo, '')
+        self.assertEqual(list((Path(self.media.name) / 'hall').iterdir()), [])
+
     def test_the_whole_ranking_at_once_photos_move_with_their_players(self):
         """/prepis-top-forty (Gether 29. 10. 2026): a new week's fort destroyers from a screenshot of the game"""
         for place, name in enumerate(['Fox', 'Malkom', 'Gether'], start=1):

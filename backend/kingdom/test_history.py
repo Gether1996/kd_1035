@@ -63,6 +63,18 @@ class EventDateHistoryTests(TestCase):
         regular.save()
         self.assertEqual(self.dates(regular), [])
 
+    def test_a_date_deleted_from_the_history_stays_deleted(self, now):
+        self.silk.starts_at = utc(2026, 10, 9, 18)
+        self.silk.save()
+        now.return_value = utc(2026, 10, 15, 12)
+        EventDate.objects.all().delete()  # the admin, or init_instance of a new kingdom
+        self.silk.message = 'Nový text'
+        self.silk.save()
+        self.assertEqual(self.dates(), [])
+        self.silk.duration_minutes = 120
+        self.silk.save()
+        self.assertEqual(self.dates(), [(utc(2026, 10, 9, 18), utc(2026, 10, 9, 20))])
+
     def test_the_usual_gap_and_a_guess_of_the_next_date(self, now):
         self.assertEqual(history.summary(self.silk), {'dates': [], 'every_days': None, 'guess': None})
         for start in (utc(2026, 8, 14, 18), utc(2026, 9, 11, 18)):

@@ -598,6 +598,7 @@ export const en: Dict = {
       errors: {
         name: 'Pick a player or type a name.',
         photo: 'This is not an image or it is larger than 10 MB.',
+        changed: 'This was changed elsewhere in the meantime. This is how it is now – check it and try again.',
         failed: 'Could not save. Try again.',
       },
     },
@@ -1020,6 +1021,7 @@ export const en: Dict = {
     zones: { local: 'our time', utc: 'UTC' },
     other: '= {time}',
     replaces: 'Its current date is {date} – it will move to the new one.',
+    replacesRunning: 'It is running now (since {date}). A new date takes it off the calendar at once – better set it when it ends.',
     // the dates it had and a guess of the next one
     history: {
       title: 'Past dates',

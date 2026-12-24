@@ -59,6 +59,7 @@ export const VIOLATION_TEXTS = {
       submit: 'Pridať priestupok',
       added: 'Priestupok je pridaný.',
       invalid: 'Vyber hráča, dátum (najviac {n} dní dozadu, nie v budúcnosti) a napíš dôvod.',
+      twice: 'Tento priestupok už hráč má – rovnaký deň aj dôvod.',
       failed: 'Priestupok sa nepodarilo pridať. Skús to znova.',
     },
     list: {
@@ -134,6 +135,7 @@ export const VIOLATION_TEXTS = {
       submit: 'Přidat přestupek',
       added: 'Přestupek je přidaný.',
       invalid: 'Vyber hráče, datum (nejvýš {n} dní zpátky, ne v budoucnosti) a napiš důvod.',
+      twice: 'Tenhle přestupek už hráč má – stejný den i důvod.',
       failed: 'Přestupek se nepodařilo přidat. Zkus to znovu.',
     },
     list: {
@@ -209,6 +211,7 @@ export const VIOLATION_TEXTS = {
       submit: 'Add violation',
       added: 'Violation added.',
       invalid: 'Choose a player, a date (at most {n} days ago, not in the future) and write a reason.',
+      twice: 'The player already has this violation – same day and reason.',
       failed: 'Could not add the violation. Try again.',
     },
     list: {

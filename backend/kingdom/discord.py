@@ -194,9 +194,13 @@ def deliver(notification: EventNotification, retry: bool = False) -> bool:
         post(notification)
     except DiscordError as exc:
         log.warning('Discord notification %s failed: %s', notification.pk, exc)
-        if retry and exc.temporary:
+        # sent early by hand while Discord was down: the message still goes at its own time
+        ahead = notification.send_at > timezone.now()
+        if exc.temporary and (retry or ahead):
             rows.update(status=EventNotification.Status.PENDING, sent_at=None, error=str(exc))
-            raise Busy(str(exc)) from exc
+            if retry:
+                raise Busy(str(exc)) from exc
+            return False
         rows.update(status=EventNotification.Status.FAILED, sent_at=None, error=str(exc))
         return False
     except Exception as exc:

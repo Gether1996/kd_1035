@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { PlayersAdmin } from './players-admin';
 
 const settle = async (fixture: { detectChanges(): void }) => {
@@ -54,6 +54,22 @@ describe('PlayersAdmin – the power lock and players without Discord', () => {
     expect(changed).toBe(0);
     await flip(0); // approved
     expect(changed).toBe(1);
+  });
+
+  it('a list asked for by the click that came back to the window does not switch a save back', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const { fixture, http, el } = await open();
+    vi.setSystemTime(Date.now() + 60_000);
+    document.dispatchEvent(new Event('visibilitychange'));
+    TestBed.tick();
+    const old = http.expectOne('/api/kvk/reviewers/');
+    const box = el.querySelector<HTMLInputElement>('[aria-labelledby="power-lock-label"]')!;
+    box.click();
+    expect(old.cancelled).toBe(true);
+    http.expectOne((r) => r.method === 'PUT').flush({ power_locked: true });
+    await settle(fixture);
+    expect(box.checked).toBe(true);
+    vi.useRealTimers();
   });
 
   it('gives a code for a new password and deletes a waiting player on the second click', async () => {

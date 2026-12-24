@@ -47,7 +47,7 @@ interface Draft {
   count: string;
 }
 
-type Problem = 'name' | 'photo' | 'failed';
+type Problem = 'name' | 'photo' | 'failed' | 'changed';
 
 /** "Načítať z Top 5 equip": nothing yet, loading, the winners to confirm, nobody has any equipment, failed */
 type EquipmentLoad = 'idle' | 'loading' | 'preview' | 'empty' | 'failed';
@@ -184,10 +184,7 @@ export class HallAdmin {
 
   constructor() {
     inject(UnsavedWork).watch(() =>
-      Object.keys(this.drafts()).some((key) => {
-        const at = key.lastIndexOf('-');
-        return this.unsaved(key.slice(0, at) as HallCategory, Number(key.slice(at + 1)));
-      }),
+      Object.keys(this.drafts()).some((key) => this.dirty(key)),
     );
     if (isPlatformBrowser(inject(PLATFORM_ID))) void this.load();
   }
@@ -215,12 +212,22 @@ export class HallAdmin {
     return `${category}-${place}`;
   }
 
+  private dirty(key: string): boolean {
+    const at = key.lastIndexOf('-');
+    return this.unsaved(key.slice(0, at) as HallCategory, Number(key.slice(at + 1)));
+  }
+
   protected range(category: HallCategory): number[] {
     return Array.from({ length: this.places()?.[category] ?? 0 }, (_, i) => i + 1);
   }
 
   protected entry(category: HallCategory, place: number): HallEntry | undefined {
     return this.entries().find((e) => e.category === category && e.place === place);
+  }
+
+  /** the place as this page shows it: the server refuses to write over one changed elsewhere meanwhile */
+  private seenPlace(category: HallCategory, place: number): { params: { seen: string } } {
+    return { params: { seen: this.entry(category, place)?.version ?? '' } };
   }
 
   protected draft(category: HallCategory, place: number): Draft {
@@ -267,7 +274,7 @@ export class HallAdmin {
         note_sk: '',
         note_cs: '',
         count: d.count.trim(),
-      }),
+      }, this.seenPlace(category, place)),
     );
     this.store(entry);
     // what was typed while the answer was on its way stays, unsaved
@@ -286,7 +293,7 @@ export class HallAdmin {
     const key = this.key(category, place);
     this.confirm.set(null);
     await this.run(key, async () => {
-      await firstValueFrom(this.http.delete(`/api/hall/${category}/${place}/`));
+      await firstValueFrom(this.http.delete(`/api/hall/${category}/${place}/`, this.seenPlace(category, place)));
       this.entries.update((list) => list.filter((e) => !(e.category === category && e.place === place)));
       this.drafts.update((d) => {
         const { [key]: _gone, ...rest } = d;
@@ -308,13 +315,15 @@ export class HallAdmin {
     form.append('photo', file);
     await this.run(key, async () => {
       if (first) await this.put(category, place);
-      this.store(await firstValueFrom(this.http.post<HallEntry>(`/api/hall/${category}/${place}/photo/`, form)));
+      const url = `/api/hall/${category}/${place}/photo/`;
+      this.store(await firstValueFrom(this.http.post<HallEntry>(url, form, this.seenPlace(category, place))));
     });
   }
 
   protected async removePhoto(category: HallCategory, place: number): Promise<void> {
     await this.run(this.key(category, place), async () => {
-      this.store(await firstValueFrom(this.http.delete<HallEntry>(`/api/hall/${category}/${place}/photo/`)));
+      const url = `/api/hall/${category}/${place}/photo/`;
+      this.store(await firstValueFrom(this.http.delete<HallEntry>(url, this.seenPlace(category, place))));
     });
   }
 
@@ -362,7 +371,14 @@ export class HallAdmin {
       };
     });
     await this.run('equipment', async () => {
-      const saved = await firstValueFrom(this.http.put<{ entries: HallEntry[] }>('/api/hall/equipment/', { entries }));
+      const seen = this.entries()
+        .filter((e) => e.category === 'equipment')
+        .sort((a, b) => a.place - b.place)
+        .map((e) => e.version ?? '')
+        .join(',');
+      const saved = await firstValueFrom(
+        this.http.put<{ entries: HallEntry[] }>('/api/hall/equipment/', { entries }, { params: { seen } }),
+      );
       this.entries.update((list) => [...list.filter((e) => e.category !== 'equipment'), ...saved.entries]);
       this.drafts.update((d) => {
         const rest = Object.fromEntries(Object.entries(d).filter(([key]) => !key.startsWith('equipment-')));
@@ -600,18 +616,48 @@ export class HallAdmin {
     }
   }
 
+  /** the hall as it is now; what is typed stays only at places nobody touched, never at the refused one */
+  private async reloadPlaces(refused: string): Promise<void> {
+    try {
+      const hall = await firstValueFrom(this.http.get<HallData>('/api/hall/'));
+      const versions = (list: HallEntry[]) => new Map(list.map((e) => [this.key(e.category, e.place), e.version]));
+      const before = versions(this.entries());
+      const now = versions(hall.entries);
+      const typed = Object.entries(this.drafts()).filter(
+        ([key]) => key !== refused && before.get(key) === now.get(key) && this.dirty(key),
+      );
+      this.entries.set(hall.entries);
+      this.archives.set(hall.archive ?? []);
+      this.drafts.set({
+        ...Object.fromEntries(hall.entries.map((e) => [this.key(e.category, e.place), this.draftOf(e)])),
+        ...Object.fromEntries(typed),
+      });
+      // the picked week stays unless the forts were posted or archived
+      if (hall.forts_week && (hall.forts_week.published_at ?? null) !== (this.week()?.published_at ?? null)) this.setWeek(hall.forts_week);
+    } catch {
+      // the message says enough
+    }
+  }
+
   private problem(key: string, problem: Problem): void {
     this.problems.update((p) => ({ ...p, [key]: problem }));
   }
 
   /** one request of a place at a time; its problem shown under its form */
   private async run(key: string, request: () => Promise<void>): Promise<void> {
+    // a double click: the second one would send the version the first one just replaced
+    if (this.busy() === key) return;
     this.busy.set(key);
     this.saved.set(null);
     this.problems.update(({ [key]: _old, ...rest }) => rest);
     try {
       await request();
     } catch (err) {
+      // rewritten, posted or archived elsewhere meanwhile: shown as it is now
+      if (err instanceof HttpErrorResponse && err.status === 409) {
+        await this.reloadPlaces(key);
+        return this.problem(key, 'changed');
+      }
       const photo = err instanceof HttpErrorResponse && err.status === 400 && err.error?.photo;
       const name = err instanceof HttpErrorResponse && err.status === 400 && err.error?.name;
       this.problem(key, photo ? 'photo' : name ? 'name' : 'failed');

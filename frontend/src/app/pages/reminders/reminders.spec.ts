@@ -226,6 +226,43 @@ describe('Reminders on /reminders', () => {
     expect(tiles(el).map((tile) => text(tile.querySelector('.tile__name')))).toEqual(['Silk Road']);
   });
 
+  it('back in the tab it takes over the times set on another device – not under an open dialog', async () => {
+    const { fixture, el } = await render();
+    const back = (at: string) => {
+      vi.setSystemTime(new Date(at));
+      document.dispatchEvent(new Event('visibilitychange'));
+      TestBed.tick();
+    };
+    const count = mine(el).length;
+    back('2026-10-08T13:00:00Z');
+    http.expectOne('/api/me/reminders/').flush('down', { status: 502, statusText: 'Bad Gateway' });
+    await fixture.whenStable();
+    expect(mine(el).length).toBe(count); // no signal yet: the list stays
+    back('2026-10-08T14:00:00Z');
+    const events = SETTINGS.events.map((e) => ({ ...e, offsets: [60] }));
+    http.expectOne('/api/me/reminders/').flush({ ...SETTINGS, events });
+    await fixture.whenStable();
+    expect(mine(el).length).toBe(events.length);
+    tiles(el)[0].click();
+    await fixture.whenStable();
+    back('2026-10-08T15:00:00Z');
+    http.expectNone('/api/me/reminders/');
+  });
+
+  it('a change drops the answer asked for before it – it would bring the old times back', async () => {
+    const { fixture, el } = await render();
+    tiles(el)[0].click();
+    await fixture.whenStable();
+    fixture.componentInstance['data'].reload(); // sent by the return, the dialog opened before it answered
+    TestBed.tick();
+    const old = http.expectOne('/api/me/reminders/');
+    fixture.componentInstance['changed'](SETTINGS.events[0].id, [60, 15]);
+    expect(old.cancelled).toBe(true);
+    await fixture.whenStable();
+    const event = fixture.componentInstance['events']().find((e) => e.id === SETTINGS.events[0].id)!;
+    expect(event.offsets).toEqual([60, 15]);
+  });
+
   it('a reminder that could not be saved does not stay in the overview', async () => {
     const { fixture, el } = await render();
     tiles(el)[2].click();

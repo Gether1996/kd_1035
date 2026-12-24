@@ -194,6 +194,17 @@ class DiscordTests(TestCase):
         n.refresh_from_db()
         self.assertEqual(n.status, EventNotification.Status.FAILED)
 
+    def test_sent_early_by_hand_while_discord_is_down_it_still_goes_at_its_time(self):
+        n = self.make(minutes_ago=-240)
+        for error, status in (
+            (discord.DiscordError('503', temporary=True), EventNotification.Status.PENDING),
+            (discord.DiscordError(discord.UNCERTAIN), EventNotification.Status.FAILED),
+        ):
+            with mock.patch.object(discord, 'post', side_effect=error):
+                self.assertFalse(discord.deliver(n))
+            n.refresh_from_db()
+            self.assertEqual((n.status, n.sent_at), (status, None))
+
     def test_a_row_sent_or_deleted_meanwhile_is_not_sent_again(self):
         n = self.make()
         EventNotification.objects.filter(pk=n.pk).update(status=EventNotification.Status.SENT)

@@ -20,6 +20,7 @@ first again; past the last strike the last one again. The player's standing: the
 import logging
 from datetime import date, timedelta
 
+from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -199,7 +200,11 @@ def violations(request):
         player = Player.objects.filter(pk=data['player'], approved=True, user__is_active=True).first()
         if player is None:
             return Response({'player': 'unknown'}, status=400)
-        Violation.objects.create(player=player, day=data['day'], reason=data['reason'], added_by=player_of(request.user))
+        # two managers with the list open: the same offence written twice would be two strikes
+        with transaction.atomic():
+            if any(c.reason.casefold() == data['reason'].casefold() for c in player.violations.filter(day=data['day'])):
+                return Response({'reason': 'twice'}, status=400)
+            Violation.objects.create(player=player, day=data['day'], reason=data['reason'], added_by=player_of(request.user))
         log.info('Violation for player %s by user %s', player.pk, request.user.pk)
         return Response(player_data(player, rules, today), status=status.HTTP_201_CREATED)
 

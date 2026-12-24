@@ -1,7 +1,7 @@
 @let x = this.x();
-@if (data.error()) {
+@if (data.error() && !answer()) {
   <p class="state">{{ x.error }}</p>
-} @else if (!data.hasValue()) {
+} @else if (!answer()) {
   <div class="placeholder" aria-hidden="true"></div>
 } @else {
   <div class="vio">
@@ -11,7 +11,7 @@
         <div class="panel__head">
           <h2 class="panel__title" id="vio-rules"><svg appIcon="scale"></svg>{{ x.rules.title }}</h2>
           @if (editRules() && !editing()) {
-            <button type="button" class="pill-btn pill-btn--quiet" (click)="startEdit()">
+            <button type="button" class="pill-btn pill-btn--quiet rules__edit" (click)="startEdit()">
               <svg appIcon="pencil"></svg>{{ x.rules.edit }}
             </button>
           }
@@ -36,7 +36,7 @@
           <p class="rules__summary">{{ summary(r) }}</p>
           <p class="rules__keep">{{ keep(r) }}</p>
         } @else if (draft(); as d) {
-          <form class="rules__form" novalidate (submit)="saveRules($event)">
+          <form class="rules__form" appKeepFocus="textarea" [focusBack]="['.rules__edit']" novalidate (submit)="saveRules($event)">
             <label class="field">
               <span class="field__label">{{ x.rules.description }}</span>
               <textarea class="input rules__textarea" rows="4" maxlength="2000" [value]="d.description" (input)="setDescription($any($event.target).value)"></textarea>
@@ -136,7 +136,7 @@
           <button type="submit" class="btn btn--gold" [disabled]="adding()">{{ x.add.submit }}</button>
         </div>
       </form>
-      <p class="state-line" role="status" [class.is-error]="addState() === 'invalid' || addState() === 'failed'">
+      <p class="state-line" role="status" [class.is-error]="!!addState() && addState() !== 'added'">
         @if (addState(); as s) {
           {{ x.add[s].replace('{n}', '' + rules()?.keep_days) }}
         }

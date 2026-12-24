@@ -7,6 +7,7 @@ from django.test import override_settings
 from kingdom.discord import UNCERTAIN, DiscordError
 
 from . import hall
+from .hall import forts_entries, shown_name
 from .models import HallEntry, HallFortsWeek
 from .test_hall import HallBase, jpeg
 
@@ -185,6 +186,14 @@ class FortsWeekTests(HallBase):
             self.assertEqual((failed.status_code, failed.json()), (502, {'detail': 'discord', 'uncertain': uncertain}))
             # not locked – it can be tried again
             self.assertIsNone(self.week()['published_at'])  # claimed before the post, given back
+        # the week picked but never saved too: the editor still shows the saved one and may try again at once
+        seen = {'week': '2026-10-26', 'entries': [[e.place, shown_name(e), e.count] for e in forts_entries()]}
+        again = {'week_from': '2026-11-02', 'week_to': '2026-11-08', 'seen': seen}
+        with mock.patch('accounts.hall.send', side_effect=DiscordError('Discord odpovedal 500')):
+            self.assertEqual(self.post(self.as_admin, '/api/hall/forts/publish/', again).status_code, 502)
+        self.assertEqual(self.week()['from'], '2026-10-26')
+        with mock.patch('accounts.hall.send'):
+            self.assertEqual(self.post(self.as_admin, '/api/hall/forts/publish/', again).json()['from'], '2026-11-02')
 
     def test_the_avatar_is_discords_never_the_photo_of_the_hall(self):
         from .hall import forts_payload

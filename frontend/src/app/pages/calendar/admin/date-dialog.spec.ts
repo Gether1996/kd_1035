@@ -74,6 +74,11 @@ describe('DateDialog – the dates an irregular event had (Gether 7. 11. 2026)',
     expect(el.querySelector('.history__guess')).toBeNull();
   });
 
+  it('a new date during the run says it takes the running one off the calendar', () => {
+    const { el } = render(null, { next_start: new Date(Date.now() - 3_600_000).toISOString() });
+    expect(text(el)).toContain('Práve beží (od');
+  });
+
   it('one date: no gap, no guess', () => {
     const { el } = render({ dates: ['2026-10-09T18:00:00Z'], every_days: null, guess: null });
     expect(text(el.querySelector('.history__dates'))).toBe('9. 10. 2026');

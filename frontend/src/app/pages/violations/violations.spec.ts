@@ -177,6 +177,23 @@ describe('Violations – the Správa tab (Gether 18. 11. 2026)', () => {
     expect(Array.from(el.querySelectorAll('.row__name'), text)).toEqual(['Nelly']);
   });
 
+  it('the same offence written by another manager meanwhile is refused and the list loaded again', async () => {
+    const { answer, el, fixture, http } = await render();
+    const select = el.querySelector<HTMLSelectElement>('.add select')!;
+    select.value = '1';
+    select.dispatchEvent(new Event('change'));
+    const reason = el.querySelector<HTMLInputElement>('.add__reason input')!;
+    reason.value = 'MGE';
+    reason.dispatchEvent(new Event('input'));
+    el.querySelector<HTMLFormElement>('.add__form')!.dispatchEvent(new Event('submit'));
+    http.expectOne((r) => r.method === 'POST').flush({ reason: 'twice' }, { status: 400, statusText: '' });
+    await tick(fixture);
+    http.expectOne('/api/violations/').flush(answer);
+    await tick(fixture);
+    expect(text(el.querySelector('.add .state-line'))).toBe('Tento priestupok už hráč má – rovnaký deň aj dôvod.');
+    expect(el.querySelector<HTMLInputElement>('.add__reason input')!.value).toBe('MGE');
+  });
+
   it('adds a violation with the strike it will get, deletes one on the second click', async () => {
     vi.useFakeTimers({ now: new Date('2026-11-18T11:00:00Z'), toFake: ['Date'] }); // the day typed below is within a year
     const { answer, el, fixture, http } = await render();

@@ -93,6 +93,9 @@ class ViolationTests(TestCase):
         self.assertEqual((second['level'], second['penalty_until']), (2, '2026-12-02'))
         gone = self.client.delete(f'/api/violations/{second["cards"][0]["id"]}/')
         self.assertEqual(gone.json()['level'], 1)
+        # the same offence written by two managers is one strike
+        twice = self.post({'player': self.nelly.pk, 'day': '2026-11-17', 'reason': 'prestrelil mge'})
+        self.assertEqual((twice.status_code, twice.json()), (400, {'reason': 'twice'}))
         # not in the future, not for an unknown or unapproved player, a reason is needed
         self.assertEqual(self.post({'player': self.nelly.pk, 'day': '2026-11-19', 'reason': 'x'}).status_code, 400)
         waiting = make_player('9', approved=False)
