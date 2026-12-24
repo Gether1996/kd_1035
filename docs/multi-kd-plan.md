@@ -2,7 +2,7 @@
 
 <!-- doc-size: tier C – budget 400 lines / 10k tokens – now 172 lines / ~5.5k tokens on 2026-12-19 -->
 
-Stav: **schválený plán, nič z toho nie je v kóde** (19. 12. 2026, v1.71.2). Cieľ: tá istá kódová základňa nasadená ako ďalší Docker stack pre iné KD (kamarát Gethera) v angličtine. Ktoré jazyky stack ukazuje, sa nastavuje per inštancia. kd1035.eu sa nesmie zmeniť (URL, dáta, správanie).
+Stav: **postavené** (plán schválený 19. 12. 2026, čo je hotové, je v sekcii Stav). Cieľ: tá istá kódová základňa nasadená ako ďalší Docker stack pre iné KD (kamarát Gethera) v angličtine. Ktoré jazyky stack ukazuje, sa nastavuje per inštancia. kd1035.eu sa nesmie zmeniť (URL, dáta, správanie).
 
 ## 0. Rozhodnutia Gethera (19. 12. 2026)
 
@@ -32,10 +32,10 @@ Oproti plánu nižšie (sekcia 3) je jednoduchšie: **v `.env` je len `KD_INSTAN
   - Novinky: `launched` v `site.json` = deň spustenia; web ukáže len to, čo vyšlo po ňom a má riadky v jeho jazyku, dovtedy odkaz v pätičke, hľadaní a sitemap chýba.
   - Názvy podľa `id` balíka: `localStorage` (`storageKey()`), cookie fóra, prefix záloh, User-Agent bota.
   - Nový balík: `tools/new-kd.sh <číslo> <jazyky>` (README → Ďalšie kráľovstvo).
-- **DB:** stĺpce `_en` (návody, eventy, typy eventov, vedenie; migrácie len pridávajú), `_sk` ostáva povinný. Meta návody sa ukladajú v EN len na anglickom webe. `Alliance.tag` môže byť prázdny (Looney Tunes ešte nemá tag – karta ukáže meno, zástava iniciály).
+- **DB:** stĺpce `_en` (návody, eventy, typy eventov, vedenie; migrácie len pridávajú), `_sk` ostáva povinný. Meta návody sa ukladajú v EN len na anglickom webe. `Alliance.tag` môže byť prázdny (karta vtedy ukáže meno, zástava iniciály).
 - **Prvý štart iného KD:** `manage.py init_instance` (entrypoint) zmaže seed 1035 z migrácie 0002 – aj keď balík nemá `seed` –, založí alianciu, vedenie a odkazy zo `seed` a preloží predvolený text eventov do jazyka KD.
 - **Grafika:** `generate.py --instance instances/kd2492` (číslo, praporce namiesto vlajok SK/CZ, tagline); v balíku len súbory odlišné od 1035.
-- **Ostáva od Gethera:** tag aliancie, vedenie (mená, funkcie, Discord ID), odkazy (Discord, Facebook), dátum KvK (`kvkStart` v `site.json`), Discord aplikácia a webhooky pre kd2492.eu, DNS + Caddy, `.env` (README → Ďalšie kráľovstvo).
+- **Ostáva od Gethera:** odkazy (Discord, Facebook), dátum KvK (`kvkStart` v `site.json`), Discord aplikácia a webhooky pre kd2492.eu, DNS + Caddy, `.env` (README → Ďalšie kráľovstvo).
 - **Vedome nedotiahnuté:** admin je po slovensky; Sieň slávy zapisuje dôvody len SK/CZ (na webe sa nezobrazujú); video „Smrťák: RoK…“ ostáva ako zdroj návodu.
 
 ## 1. Architektúra

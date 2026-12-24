@@ -140,7 +140,7 @@ Produkčný webhook patrí **iba do `.env` na serveri**. Do vývojového `.env` 
 
 ### Opakovaný event (napr. každý týždeň)
 
-**Šablóna:** `docker compose exec -u app backend python manage.py seed_event_templates` založí neaktívne koncepty bežnej rotácie (MGE, Ark of Osiris, Wheel, Esmeralda, Hunt for History, Holy Knight's Treasure, More Than Gems, Alliance Mobilization). Dátumy sú odhad podľa rokcentral.com – v admine ich over (najmä Alliance Mobilization nemá zdroj), uprav časy pripomienok a zaškrtni **aktívny**.
+**Šablóna:** `docker compose exec -u app backend python manage.py seed_event_templates` založí neaktívne koncepty bežnej rotácie (MGE, Ark of Osiris, Wheel, Hunt for History, Holy Knight's Treasure, More Than Gems). Dátumy sú odhad podľa rokcentral.com – v admine ich over, uprav časy pripomienok a zaškrtni **aktívny**. Nepravidelné eventy (aj Alliance Mobilization) založí rovno aktívne.
 
 **Nepravidelný event** (Silk Road, Shadow Legion…): zaškrtni **nepravidelný** a opakovanie nechaj 0. Hráči ho na webe vidia aj bez termínu („Ďalší termín oznámime“) a môžu si nastaviť pripomienky vopred. Keď ho naplánujete, v admine zmeň **prvý začiatok** na nový dátum a čas a ulož – pripomienky prídu všetkým, ktorí si ho vybrali. Šablóna zakladá Silk Road, Shadow Legion a Karuak Boss; ďalšie pridáš rovnako.
 
@@ -149,7 +149,7 @@ Admin → **Eventy kráľovstva → Pridať** (zakladaj ich priamo v produkčnom
 1. **Názov** (SK, voliteľne CZ) a **text na Discord**. V texte môžeš použiť `{name}`, `{start}` (dátum a čas), `{relative}` („o 2 hodiny“), `{end}` (koniec). Discord ukáže časy každému v jeho časovom pásme.
 2. **Prvý začiatok** (čas v Bratislave), **trvanie**, **opakovať každých** N dní (0 = raz, 1 = denne, 7 = týždenne, 14 = každé 2 týždne), voliteľne **do** (vrátane).
 3. **Čas sa drží v:** *UTC* pre herné eventy (u nás sa po zmene letného/zimného času posunú o hodinu), *Europe/Bratislava* pre veci podľa nášho času.
-4. **Pripomienky:** zaškrtni, kedy pred začiatkom poslať správu (1 deň … pri začiatku). Voliteľne vlastné **ID roly** na ping.
+4. **Pripomienky:** zaškrtni, kedy pred začiatkom poslať správu (1 deň … pri začiatku). Voliteľne vlastné **ID roly** na ping. Do kanála chodia, len keď je zaškrtnuté aj **posielať na Discord** (na začiatku vypnuté).
 5. Ulož. Tabuľka **Najbližšie termíny** ukáže 5 ďalších termínov a časy pripomienok (Bratislava aj UTC).
 
 Worker vytvára pripomienky 48 h vopred, nájdeš ich v **Discord notifikácie** (filter podľa eventu). Jednu pripomienku zrušíš akciou **Zrušiť (neposielať)**, späť ju vrátiš akciou **Znova naplánovať** (funguje pre zrušené a chybné, odoslané nikdy nepošle znova). Po úprave eventu sa jeho budúce naplánované pripomienky vytvoria nanovo (ručné úpravy v nich sa stratia, odoslané a zrušené ostanú). Bez `DISCORD_WEBHOOK_URL` sa pripomienky neplánujú.
@@ -210,7 +210,7 @@ Kanálové pripomienky cez webhook (vyššie) fungujú ďalej nezávisle od týc
 
 ## Kalendár eventov (/kalendar)
 
-Záložka **Kalendár** v hornej lište ukazuje mesiac s eventmi – časy v pásme návštevníka aj v UTC. Zobrazí sa každý event, ktorý je v admine **aktívny** a má **zobraziť na webe**; nepravidelné bez termínu sú v bloku „Ďalší termín oznámime“. Klik na event otvorí detail s návodom a prihlásený hráč si tam rovno zapne pripomienky (rovnako ako v Môj účet). Nič ďalšie sa nenastavuje – stačí mať eventy v admine (napr. zapnúť koncepty zo šablóny).
+Záložka **Kalendár** v hornej lište ukazuje mesiac s eventmi – časy v pásme návštevníka aj v UTC. Zobrazí sa každý event, ktorý je v admine **aktívny** a má **zobraziť na webe**; nepravidelné bez termínu sú v bloku „Ďalší termín oznámime“. Klik na event otvorí detail s návodom a prihlásený hráč si tam rovno zapne pripomienky (rovnako ako na `/pripomienky`). Nič ďalšie sa nenastavuje – stačí mať eventy v admine (napr. zapnúť koncepty zo šablóny).
 
 ## Testy
 

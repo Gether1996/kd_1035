@@ -108,12 +108,12 @@ Scenáre pre `kd-qa-tester` aj pre ručné klikanie. **A** = pokryté automatick
 **O – O nás**: O1 kalkulačka migrácie (čísla s čiarkou, T4/T5), O2 Kontaktovať (Discord / kopírovanie mena), O3 kroky migrácie.
 
 **P – hráč** (`test_session`, `--new` = neschválený bez súhlasu s podmienkami)
-- P1 `/ucet`: meno v hre (max. 32, prázdne = zmazať), odhlásenie. Nikdy nepotvrdzuj zmazanie účtu.
+- P1 `/ucet`: meno v hre (max. 32, prázdne web odmietne), odhlásenie. Nikdy nepotvrdzuj zmazanie účtu.
 - P2 `/pripomienky`: výber eventu, časy, vlastný čas; kanál Discord.
 - P3 `/marche`: pridanie a úprava marchu na telefóne – typ, commanderi, výbava, armamenty, Detail.
 - P4 `/kvk`: prihláška rally/garrison; P5 nový hráč: dialóg podmienok, čakanie na schválenie.
 
-**S – superadmin** (`--superuser`): S1 správa eventov v kalendári („+“, editor, Termín), S2 sekcia Hráči na `/ucet` (prepínače, filtre), S3 `/vyhodnocovanie`.
+**S – superadmin** (`--superuser`): S1 správa eventov v kalendári („+“, editor, Termín), S2 Hráči na `/hraci` (prepínače, filtre), S3 `/vyhodnocovanie`.
 
 **R – odolnosť**: R1 (A) web bez API – sekcie zmiznú, nič nespadne; R2 offline po načítaní; R3 lišta „Web má novú verziu“ po novom builde.
 

@@ -9,7 +9,7 @@ import { Reveal } from '../../shared/reveal';
 /**
  * "Ochrana údajov" – what the site stores about visitors and signed-in players, who sees it, third parties,
  * how long it is kept and how to delete it. Must match the code: every new personal-data field, cookie,
- * third party or retention change updates `privacyPage` in both dictionaries and `validFrom`.
+ * third party or retention change updates `privacyPage` in sk.ts, cs.ts and en.ts and `validFrom`.
  */
 @Component({
   selector: 'app-privacy',
@@ -26,6 +26,6 @@ export class Privacy {
     { label: this.t().nav.privacy, link: this.i18n.path('privacy') },
   ]);
   // same date format in Slovak and Czech; change both when the page changes
-  private readonly since = '2026-12-23';
+  private readonly since = '2026-12-24';
   protected readonly validFrom = computed(() => ({ iso: this.since, text: dayMonthOfIso(this.since, this.i18n.locale(), true) }));
 }

@@ -21,6 +21,7 @@ Nová verzia sa nasadzuje v **oboch** priečinkoch na serveri: `git pull && dock
 
 ## 3. Rozhodnutia, ktoré čakajú na teba
 
+- **Pravidlo v CLAUDE.md o Ochrane údajov** hovorí len o `sk.ts` a `cs.ts`. Stránka je aj v `en.ts` a KD 2492 ukazuje iba tú – doplniť do pravidla aj `en.ts`? (Autopilot pravidlá nemení.)
 - **Priestupok zmazaný uprostred série strikov:** keď hráč porušuje pravidlá tak často, že sa strike nestihne vynulovať, a prvý priestupok série je starší než „Uchovať priestupky“ (predvolene 365 dní), worker ho zmaže a z 3. striku sa stane 2. S predvolenými pravidlami treba rok bez prestávky, s krátkym uchovávaním stačia týždne. Oprava = priestupky platnej série nemazať, kým strike platí, čiže ich uchovať dlhšie, než dnes sľubuje Ochrana údajov (zmena textu a dátumu) – áno/nie.
 - **Discord odpovie 500/502/504 na správu do kanála:** dnes sa posiela znova (`docs/eventy.md`), lebo väčšinou neprešla. Zriedka však prejsť mohla a @everyone by prišlo dvakrát. Druhá možnosť je neopakovať ju, potom sa však správa pri výpadku Discordu stratí. Odporúčame nechať tak – áno/nie.
 - **Predvolené tresty priestupkov na novom webe:** `/priestupky` na KD 2492 hneď od začiatku ukazuje hráčom tresty podľa 1035 (1. strike týždeň kick z aliancie, 2. dva týždne, 3. zero), aj keď ich tam vedenie nenastavilo. Odporúčame na nových weboch začať bez trestov (hráč uvidí „pravidlá ešte nie sú nastavené“) a tieto len ponúknuť pri úprave – áno/nie. Dovtedy ich uprav v Správe na `/priestupky`.
