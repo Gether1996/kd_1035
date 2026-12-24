@@ -41,7 +41,7 @@ GETHER = (PerKingdom(
 
 GUIDES = [
     {
-        'slug': 'speedupy-za-nepotrebne-siege',
+        'slug': 'speedups-from-spare-siege-units',
         'title': t('Speedupy za nepotrebné siege jednotky', 'Speedupy za nepotřebné siege jednotky',
                    'Speedups from siege units you don’t need'),
         'blocks': [
@@ -99,7 +99,7 @@ GUIDES = [
     {
         # confirmed in game by Gether (10. 10. 2026): the account with 90 %+ of the damage gets the full rewards;
         # his split: main 210k + farm 15k, or farm 20k + main 240k; the fort level does not matter
-        'slug': 'maximum-speedupov-z-fortov',
+        'slug': 'maximum-speedups-from-forts',
         'specialty': 'barbarian-fort',
         'title': t('Maximum speedupov z fortov s vlastnou farmou', 'Maximum speedupů z fortů s vlastní farmou',
                    'Maximum speedups from forts with your own farm'),
@@ -152,7 +152,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'speedupy-na-one-mans-trash',
+        'slug': 'one-mans-trash-speedups',
         'title': t('Stavebné a výskumné speedupy na tréningové', 'Stavební a výzkumné speedupy na tréninkové',
                    'Building and research speedups into training speedups'),
         'blocks': [
@@ -197,7 +197,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 't4-na-zasobu',
+        'slug': 'stockpile-t4-troops',
         'title': t('Trénuj T4 do zásoby, na T5 ich vylepši', 'Trénuj T4 do zásoby, na T5 je vylepši',
                    'Stockpile T4, upgrade them to T5'),
         'blocks': [
@@ -237,7 +237,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'narodeninovy-balik-lilith-pass',
+        'slug': 'lilith-pass-birthday-pack',
         'title': t('Narodeninový balík zadarmo cez Lilith Pass', 'Narozeninový balíček zdarma přes Lilith Pass',
                    'Free birthday pack through Lilith Pass'),
         'blocks': [
@@ -276,7 +276,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'nastavenia-boja-bez-misklikov',
+        'slug': 'battle-settings-without-misclicks',
         'title': t('Nastavenia boja bez omylných klikov', 'Nastavení boje bez omylných kliků',
                    'Combat settings that prevent misclicks'),
         'blocks': [
@@ -318,7 +318,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'skryte-pity-vo-vybave-a-armamentoch',
+        'slug': 'hidden-pity-in-equipment-and-armaments',
         'title': t('Skryté pity vo výbave a armamentoch', 'Skryté pity ve výbavě a armamentech',
                    'Hidden pity in equipment and armaments'),
         'blocks': [
@@ -361,7 +361,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'arms-training-vyssie-skore',
+        'slug': 'arms-training-higher-score',
         'title': t('Arms Training: vyššie skóre aj bez veľkého rozšírenia', 'Arms Training: vyšší skóre i bez velkého rozšíření',
                    'Arms Training: a higher score even without a big expansion'),
         'blocks': [
@@ -453,7 +453,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'armament-skusobne-rerolly',
+        'slug': 'armament-test-rerolls',
         'title': t('Lacné rerolly na nepotrebnom armamente', 'Levné rerolly na nepotřebném armamentu',
                    'Cheap rerolls on an armament you don’t need'),
         'blocks': [
@@ -494,7 +494,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'pred-migraciou',
+        'slug': 'before-migration',
         'title': t('Pred migráciou: na čo nezabudnúť', 'Před migrací: na co nezapomenout',
                    'Before migrating: what not to forget'),
         'blocks': [
@@ -536,7 +536,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'speedupy-ktore-hraci-prehliadaju',
+        'slug': 'overlooked-speedups',
         'title': t('Speedupy, ktoré hráči prehliadajú', 'Speedupy, které hráči přehlížejí',
                    'Speedups players overlook'),
         'blocks': [
@@ -569,7 +569,7 @@ GUIDES = [
     {
         # Gether 24. 11. 2026: "zdroj Smrťáka a to jeho video môžeš použiť" – his video (02/2025) and his newer advice on
         # the KD 1035 Discord (11/2026); commander names checked on rokstats.online, items in guides/armory.json
-        'slug': 'armady-na-zber',
+        'slug': 'gathering-marches',
         'specialty': 'gathering',
         'title': t('Ako nastaviť armády na zber', 'Jak nastavit armády na těžbu', 'How to set up gathering marches'),
         'blocks': [
@@ -764,7 +764,7 @@ GUIDES = [
         # (Chadski 30. 11. 2026, Chisgule 7. 12. 2026; transcripts in tools/youtube/out) and Lilith's posts on X: the last
         # Rites of Renewal ran 23. 1.–6. 2. 2026 in SoC kingdoms only, the return was announced at the Paris gathering.
         # The rules are last time's (one commander, 100 gems a sculpture) – both videos assume they stay.
-        'slug': 'reset-commandera',
+        'slug': 'commander-reset',
         'title': t('Reset commandera: koho resetovať a kam dať zlaté hlavy',
                    'Reset commandera: koho resetovat a kam dát zlaté hlavy',
                    'Commander reset: whom to reset and where to put the gold heads'),

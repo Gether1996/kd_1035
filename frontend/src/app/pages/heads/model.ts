@@ -5,7 +5,7 @@
  * third and fourth. So most targets have one exact price; where luck stays, there is a best and a worst case with the lock
  * used well – exact too, no averages (nobody has published the odds). Costs: Heaven Guardian (16. 12. 2026) and Packsify
  * (3. 12. 2026), the same numbers; 690 for a whole legendary commander also matches Gether's screenshot of a reset
- * (84 + 606, guide reset-commandera).
+ * (84 + 606, guide commander-reset).
  */
 export type Rarity = 'legendary' | 'epic';
 

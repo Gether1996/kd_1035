@@ -67,6 +67,20 @@ describe('Guide pages', () => {
     expect(TestBed.inject(DOCUMENT).title).toBe('Táto stránka neexistuje | KD 1035');
   });
 
+  it('moves an old Slovak address of a guide to the English one', async () => {
+    const go = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(GuidePage);
+    fixture.componentRef.setInput('category', 'commanders');
+    fixture.componentRef.setInput('slug', 'pary-pre-jazdu');
+    fixture.detectChanges();
+    // the server finds the guide also by its old slug (backend/guides/slugs.py)
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/guides/pary-pre-jazdu/')
+      .flush({ slug: 'cavalry-pairs', category: 'commanderi', specialty: '', specialty_icon: null, title_sk: 'Páry', title_cs: '', excerpt_sk: '', excerpt_cs: '', html_sk: '<p>x</p>', html_cs: '', updated_at: '2026-12-01T00:00:00Z' });
+    await settle(fixture);
+    expect(go).toHaveBeenCalledWith('/guides/commanders/cavalry-pairs', { replaceUrl: true });
+  });
+
   it('keeps an unknown category out of search results and offers a way home', async () => {
     const fixture = TestBed.createComponent(GuideList);
     fixture.componentRef.setInput('category', 'neexistuje');
@@ -121,8 +135,8 @@ describe('Guide pages', () => {
       const el = await open((req) =>
         req.flush([
           summary('mge', 'eventy'),
-          summary('pary-pre-jazdu', 'commanderi'),
-          summary('pary-pre-rally', 'commanderi'),
+          summary('cavalry-pairs', 'commanderi'),
+          summary('rally-pairs', 'commanderi'),
         ]),
       );
       const groups = [...el.querySelectorAll('.group')].map((group) => [
@@ -132,7 +146,7 @@ describe('Guide pages', () => {
       ]);
       // fixed category order, a category without guides is left out
       expect(groups).toEqual([
-        ['Commanderi', '/guides/commanders', ['/guides/commanders/pary-pre-jazdu', '/guides/commanders/pary-pre-rally']],
+        ['Commanderi', '/guides/commanders', ['/guides/commanders/cavalry-pairs', '/guides/commanders/rally-pairs']],
         ['Eventy', '/guides/events', ['/guides/events/mge']],
       ]);
       expect(TestBed.inject(DOCUMENT).title).toBe('Návody pre Rise of Kingdoms · KD 1035 CZ/SK');
@@ -144,7 +158,7 @@ describe('Guide pages', () => {
 
     it('searches titles and intros without diacritics and filters by specialty chips', async () => {
       const guides = [
-        { ...summary('pary-pre-jazdu', 'commanderi'), title_sk: 'Páry pre jazdu', title_cs: 'Páry pro jízdu', specialty: 'cavalry', specialty_icon: '/static/guides/specialties/cavalry.webp' },
+        { ...summary('cavalry-pairs', 'commanderi'), title_sk: 'Páry pre jazdu', title_cs: 'Páry pro jízdu', specialty: 'cavalry', specialty_icon: '/static/guides/specialties/cavalry.webp' },
         { ...summary('garrison', 'commanderi'), title_sk: 'Páry na garrison', specialty: 'garrison', specialty_icon: '/static/guides/specialties/garrison.webp' },
         { ...summary('ark', 'eventy'), title_sk: 'Ark of Osiris', excerpt_sk: 'Bitka aliancií o artefakt.' },
       ];
@@ -161,7 +175,7 @@ describe('Guide pages', () => {
       // the Czech title and the intro count, without diacritics; every word must match
       fixture.componentRef.setInput('q', 'JIZDU');
       await fixture.whenStable();
-      expect(found()).toEqual(['/guides/commanders/pary-pre-jazdu']);
+      expect(found()).toEqual(['/guides/commanders/cavalry-pairs']);
       expect(el.querySelector('.group')).toBeNull();
       expect(el.querySelector('.results__count')?.textContent).toContain('1 návod');
       fixture.componentRef.setInput('q', 'bitka artefakt');
@@ -174,13 +188,13 @@ describe('Guide pages', () => {
       fixture.componentRef.setInput('q', undefined);
       fixture.componentRef.setInput('typ', 'garrison,cavalry');
       await fixture.whenStable();
-      expect(found()).toEqual(['/guides/commanders/pary-pre-jazdu', '/guides/commanders/garrison']);
+      expect(found()).toEqual(['/guides/commanders/cavalry-pairs', '/guides/commanders/garrison']);
       expect([...el.querySelectorAll<HTMLInputElement>('.search__chips input')].map((i) => i.checked)).toEqual([true, true]);
     });
 
     describe('typing', () => {
       const guides = [
-        { ...summary('pary-pre-jazdu', 'commanderi'), title_sk: 'Páry pre jazdu', specialty: 'cavalry', specialty_icon: '/c.webp' },
+        { ...summary('cavalry-pairs', 'commanderi'), title_sk: 'Páry pre jazdu', specialty: 'cavalry', specialty_icon: '/c.webp' },
         summary('mge', 'eventy'),
       ];
       const found = (el: HTMLElement) => [...el.querySelectorAll('.results a.row')].map((a) => a.getAttribute('href'));
@@ -193,7 +207,7 @@ describe('Guide pages', () => {
         field.value = 'jazdu';
         field.dispatchEvent(new Event('input'));
         TestBed.tick();
-        expect(found(el)).toEqual(['/guides/commanders/pary-pre-jazdu']);
+        expect(found(el)).toEqual(['/guides/commanders/cavalry-pairs']);
         // a chip clicked before the address caught up keeps the text in it
         el.querySelector<HTMLInputElement>('.search__chips input')!.click();
         TestBed.tick();
@@ -209,7 +223,7 @@ describe('Guide pages', () => {
         try {
           const el = await open((req) => req.flush(guides));
           expect(el.querySelector<HTMLInputElement>('#guide-search')!.value).toBe('jazdu');
-          expect(found(el)).toEqual(['/guides/commanders/pary-pre-jazdu']);
+          expect(found(el)).toEqual(['/guides/commanders/cavalry-pairs']);
         } finally {
           early.remove();
         }
@@ -312,7 +326,7 @@ describe('Guide pages', () => {
     });
     TestBed.inject(HttpTestingController)
       .expectOne('/api/guides/')
-      .flush([guide('pary-pre-jazdu', 'cavalry'), guide('pary-pre-rally', 'conquering'), guide('pary-pre-f2p', '')]);
+      .flush([guide('cavalry-pairs', 'cavalry'), guide('rally-pairs', 'conquering'), guide('pary-pre-f2p', '')]);
     await settle(fixture);
 
     const rows = (fixture.nativeElement as HTMLElement).querySelectorAll('.row');
@@ -328,7 +342,7 @@ describe('Guide pages', () => {
 
   describe('end of a guide', () => {
     const detail = {
-      ...summary('pary-pre-jazdu', 'commanderi'),
+      ...summary('cavalry-pairs', 'commanderi'),
       specialty: 'cavalry',
       title_sk: 'Páry pre jazdu',
       html_sk: '<p>Úvod.</p><img src="/uploads/rally.webp" alt="">',
@@ -343,10 +357,10 @@ describe('Guide pages', () => {
     async function open(list: (req: ReturnType<HttpTestingController['expectOne']>) => void) {
       const fixture = TestBed.createComponent(GuidePage);
       fixture.componentRef.setInput('category', 'commanders');
-      fixture.componentRef.setInput('slug', 'pary-pre-jazdu');
+      fixture.componentRef.setInput('slug', 'cavalry-pairs');
       fixture.detectChanges();
       const http = TestBed.inject(HttpTestingController);
-      http.expectOne('/api/guides/pary-pre-jazdu/').flush(detail);
+      http.expectOne('/api/guides/cavalry-pairs/').flush(detail);
       list(http.expectOne('/api/guides/'));
       await settle(fixture);
       return fixture;
@@ -355,12 +369,12 @@ describe('Guide pages', () => {
     it('links up to three related guides, the same specialty first and never the guide itself', async () => {
       const fixture = await open((req) =>
         req.flush([
-          listed('ako-skladat-pary-commanderov', 'commanderi'),
-          listed('pary-pre-jazdu', 'commanderi', 'cavalry'),
-          listed('pary-pre-pechotu', 'commanderi', 'infantry'),
-          listed('pary-pre-rally', 'commanderi', 'conquering'),
+          listed('how-to-pair-commanders', 'commanderi'),
+          listed('cavalry-pairs', 'commanderi', 'cavalry'),
+          listed('infantry-pairs', 'commanderi', 'infantry'),
+          listed('rally-pairs', 'commanderi', 'conquering'),
           listed('mge', 'eventy'),
-          listed('vybava-pre-jazdu', 'vybava', 'cavalry'),
+          listed('cavalry-equipment', 'vybava', 'cavalry'),
         ]),
       );
       const el = fixture.nativeElement as HTMLElement;
@@ -368,9 +382,9 @@ describe('Guide pages', () => {
       expect(related?.querySelector('h2')?.textContent).toContain('Súvisiace návody');
       const rows = [...(related?.querySelectorAll('a.row') ?? [])];
       expect(rows.map((a) => a.getAttribute('href'))).toEqual([
-        '/guides/equipment/vybava-pre-jazdu',
-        '/guides/commanders/ako-skladat-pary-commanderov',
-        '/guides/commanders/pary-pre-pechotu',
+        '/guides/equipment/cavalry-equipment',
+        '/guides/commanders/how-to-pair-commanders',
+        '/guides/commanders/infantry-pairs',
       ]);
       expect(rows[0].querySelector('.row__eyebrow')?.textContent).toContain('Výbava');
       expect(rows[0].querySelector('img.row__specialty')?.getAttribute('src')).toBe(
@@ -419,7 +433,7 @@ describe('Guide pages', () => {
       const button = el.querySelector<HTMLButtonElement>('.guide-actions button')!;
       expect(button.textContent).toContain('Kopírovať odkaz');
       button.click();
-      expect(writeText).toHaveBeenCalledWith(`${location.origin}/guides/commanders/pary-pre-jazdu`);
+      expect(writeText).toHaveBeenCalledWith(`${location.origin}/guides/commanders/cavalry-pairs`);
       await fixture.whenStable();
       expect(el.querySelector('[role="status"]')?.textContent).toContain('Odkaz skopírovaný');
       expect(el.querySelector('.manual-link')).toBeNull();
@@ -433,7 +447,7 @@ describe('Guide pages', () => {
       el.querySelector<HTMLButtonElement>('.guide-actions button')!.click();
       await fixture.whenStable();
       const input = el.querySelector<HTMLInputElement>('.manual-link input');
-      expect(input?.value).toBe(`${location.origin}/guides/commanders/pary-pre-jazdu`);
+      expect(input?.value).toBe(`${location.origin}/guides/commanders/cavalry-pairs`);
       expect(input?.readOnly).toBe(true);
       expect(el.querySelector('[role="status"]')?.textContent?.trim()).toBe('');
     });

@@ -38,7 +38,7 @@ SITUATION = ['what', 'accessory', 'why']
 
 GUIDES = [
     {
-        'slug': 'zaklady-vybavy-a-craftovania',
+        'slug': 'equipment-and-crafting-basics',
         'title': t('Základy výbavy a craftovania', 'Základy výbavy a craftění', 'Equipment and crafting basics'),
         'blocks': [
             ('p', t(
@@ -141,7 +141,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'vybava-pre-jazdu',
+        'slug': 'cavalry-equipment',
         'specialty': 'cavalry',
         'title': t('Výbava pre jazdu', 'Výbava pro jízdu', 'Cavalry equipment'),
         'blocks': [
@@ -218,7 +218,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'vybava-pre-pechotu',
+        'slug': 'infantry-equipment',
         'specialty': 'infantry',
         'title': t('Výbava pre pechotu', 'Výbava pro pěchotu', 'Infantry equipment'),
         'blocks': [
@@ -300,7 +300,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'vybava-pre-lukostrelcov',
+        'slug': 'archer-equipment',
         'specialty': 'archer',
         'title': t('Výbava pre lukostrelcov', 'Výbava pro lučištníky', 'Archer equipment'),
         'blocks': [
@@ -376,7 +376,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'vybava-pre-leadership',
+        'slug': 'leadership-equipment',
         'specialty': 'leadership',
         'title': t('Výbava pre leadership a mix', 'Výbava pro leadership a mix', 'Leadership and mixed equipment'),
         'blocks': [
@@ -424,7 +424,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'najlepsie-doplnky',
+        'slug': 'best-accessories',
         'title': t('Najlepšie doplnky (accessories)', 'Nejlepší doplňky (accessories)', 'Best accessories'),
         'blocks': [
             ('p', t(
@@ -487,7 +487,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'vybava-pre-f2p',
+        'slug': 'f2p-equipment',
         'title': t('Výbava pre F2P a začiatok hry', 'Výbava pro F2P a začátek hry', 'F2P and early-game equipment'),
         'blocks': [
             ('p', t(

@@ -5,7 +5,7 @@ from xml.sax.saxutils import escape
 
 from django.conf import settings
 from django.db.models import Max
-from django.http import HttpResponse, HttpResponsePermanentRedirect
+from django.http import Http404, HttpResponse, HttpResponsePermanentRedirect
 from django.shortcuts import render
 from django.utils import timezone
 from django.utils.cache import patch_vary_headers
@@ -22,6 +22,7 @@ from .commander_index import commander_index
 from .models import Guide, category_segment
 from .roster import march_commanders
 from .serializers import GuideDetailSerializer, GuideListSerializer
+from .slugs import published
 
 # Pages of the Angular app (the same English paths in every language; the default language at the root, the others under their
 # prefix – /cz on KD 1035, config/site.py)
@@ -97,6 +98,12 @@ class GuideDetail(RetrieveAPIView):
     serializer_class = GuideDetailSerializer
     queryset = Guide.objects.filter(is_published=True)
     lookup_field = 'slug'
+
+    def get_object(self):
+        guide = published(Guide.objects, self.kwargs['slug'])
+        if guide is None:
+            raise Http404
+        return guide
 
 
 class SiteStatus(APIView):
@@ -180,7 +187,7 @@ def link_preview(request, path):
     match = GUIDE_PATH.match(rest)
     prefix = site.prefix(lang)
     origin = settings.SITE_URL or f'{request.scheme}://{request.get_host()}'
-    guide = Guide.objects.filter(is_published=True, slug=match[2]).first() if match else None
+    guide = published(Guide.objects, match[2]) if match else None
 
     site_title, site_description = site_meta(lang)
     if not guide:
@@ -215,13 +222,13 @@ def guide_page(request, path):
     /[cz/]guides/<category>/<slug> here with SSI on (frontend/nginx/default.conf.template): the template includes the
     deployed shell (guide-shell/<lang>.head.html and .tail.html, frontend/scripts/guide-shell.mjs) around the
     title, description, canonical, hreflang, Open Graph and JSON-LD that the app's Seo service sets in the browser.
-    An unknown or hidden guide is a real 404 with noindex; a guide moved to another category redirects (301).
+    An unknown or hidden guide is a real 404 with noindex; a guide on its old address (another category, a Slovak slug) redirects (301).
     """
     lang, rest = site.split_path(path)
     match = GUIDE_PATH.match(rest)
     prefix = site.prefix(lang)
     origin = settings.SITE_URL or f'{request.scheme}://{request.get_host()}'
-    guide = Guide.objects.filter(is_published=True, slug=match[2]).first() if match else None
+    guide = published(Guide.objects, match[2]) if match else None
     text = GUIDE_PAGE_TEXT[lang]
     instance = site.instance()
     graph = [
@@ -251,7 +258,7 @@ def guide_page(request, path):
         )
         status = 404
     else:
-        if match[1] != category_segment(guide.category):
+        if (match[1], match[2]) != (category_segment(guide.category), guide.slug):
             moved = HttpResponsePermanentRedirect(prefix + guide.get_absolute_url())
             # browsers keep a 301 for good – a guide moved back would then redirect in a circle
             moved['Cache-Control'] = 'no-cache'

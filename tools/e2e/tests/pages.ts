@@ -8,7 +8,7 @@ export const PUBLIC = [
   '/guides/events',
   '/guides/tips',
   // rendered in the browser from the API (RenderMode.Client); an auto-updated guide, so it exists on every database
-  '/guides/commanders/pary-pre-jazdu',
+  '/guides/commanders/cavalry-pairs',
   '/calendar',
   // the one tool open to everyone
   '/tools/migration',

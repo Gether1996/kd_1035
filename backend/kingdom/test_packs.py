@@ -77,11 +77,11 @@ class PlainKingdomTests(TestCase):
             for field, value in guide.items():
                 self.assertIsNone(ONLY_1035.search(str(value)), f'{guide["slug"]}.{field}')
         html = {guide['slug']: guide['html_sk'] for guide in rendered_guides()}
-        self.assertIn('Overené v hre', html['maximum-speedupov-z-fortov'])
+        self.assertIn('Overené v hre', html['maximum-speedups-from-forts'])
         # the screenshots of a rally without the tag [CS35]
         figures = {name for text in html.values() for name in re.findall(r'figures/(fort-rally[\w-]+)', text)}
         self.assertEqual(figures, {'fort-rally-main-zaklada-general', 'fort-rally-farma-zaklada-general'})
-        self.assertIn('len v kráľovstvách Season of Conquest.', html['reset-commandera'])
+        self.assertIn('len v kráľovstvách Season of Conquest.', html['commander-reset'])
 
     def test_the_events_do_not_name_kd1035(self):
         call_command('seed_initial_events', stdout=StringIO())
@@ -139,6 +139,6 @@ class HomeKingdomTests(TestCase):
         self.assertEqual(self.client.get('/api/reactions/brana-8/').status_code, 200)
         self.assertIn('/news</loc>', self.client.get('/sitemap.xml').content.decode())
         html = {guide['slug']: guide for guide in rendered_guides()}
-        self.assertIn('Gether, R4 KD 1035 – overené v hre', html['maximum-speedupov-z-fortov']['html_sk'])
-        self.assertIn('Season of Conquest – to je aj KD 1035.', html['reset-commandera']['html_sk'])
-        self.assertIn('Season of Conquest – to je i KD 1035.', html['reset-commandera']['html_cs'])
+        self.assertIn('Gether, R4 KD 1035 – overené v hre', html['maximum-speedups-from-forts']['html_sk'])
+        self.assertIn('Season of Conquest – to je aj KD 1035.', html['commander-reset']['html_sk'])
+        self.assertIn('Season of Conquest – to je i KD 1035.', html['commander-reset']['html_cs'])

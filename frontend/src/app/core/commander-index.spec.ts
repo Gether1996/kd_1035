@@ -13,18 +13,18 @@ const entry = (slug: string, role: CommanderEntry['role'], partners: string[]): 
 });
 
 const COMMANDER_INDEX: IndexedCommander[] = [
-  { ...pic('Achilles'), entries: [entry('pary-pre-jazdu', 'secondary', ['Attila'])] },
+  { ...pic('Achilles'), entries: [entry('cavalry-pairs', 'secondary', ['Attila'])] },
   {
     ...pic('Attila'),
     entries: [
-      entry('pary-pre-jazdu', 'primary', ['Achilles']),
-      entry('pary-pre-rally', 'primary', ['Achilles', 'William Marshal']),
+      entry('cavalry-pairs', 'primary', ['Achilles']),
+      entry('rally-pairs', 'primary', ['Achilles', 'William Marshal']),
       // a KvK1 partner in a F2P line-up: hidden, no pair link for it
-      entry('pary-pre-f2p-a-zaciatok', 'primary', ['Sun Tzu']),
+      entry('f2p-and-beginner-pairs', 'primary', ['Sun Tzu']),
     ],
   },
-  { ...pic('Sun Tzu Prime'), entries: [entry('pary-pre-pechotu', 'primary', [])] },
-  { ...pic('Sun Tzu'), entries: [entry('pary-pre-f2p-a-zaciatok', 'solo', [])] },
+  { ...pic('Sun Tzu Prime'), entries: [entry('infantry-pairs', 'primary', [])] },
+  { ...pic('Sun Tzu'), entries: [entry('f2p-and-beginner-pairs', 'solo', [])] },
 ];
 
 describe('pairGuideLink', () => {
@@ -33,17 +33,17 @@ describe('pairGuideLink', () => {
   it('links a pair of a guide to its first guide', () => {
     expect(link('Attila', 'Achilles')).toEqual({
       kind: 'pair',
-      slug: 'pary-pre-jazdu',
+      slug: 'cavalry-pairs',
       category: 'commanderi',
-      title_sk: 'Návod pary-pre-jazdu',
-      title_cs: 'Návod CZ pary-pre-jazdu',
+      title_sk: 'Návod cavalry-pairs',
+      title_cs: 'Návod CZ cavalry-pairs',
     });
-    expect(link('Attila', 'William Marshal')).toMatchObject({ kind: 'pair', slug: 'pary-pre-rally' });
+    expect(link('Attila', 'William Marshal')).toMatchObject({ kind: 'pair', slug: 'rally-pairs' });
   });
 
   it('counts the guides\' "anyone" partner when the exact pair is not there', () => {
-    expect(link('Sun Tzu Prime', 'Lu Bu')).toMatchObject({ kind: 'pair', slug: 'pary-pre-pechotu' });
-    expect(link('Sun Tzu Prime')).toMatchObject({ kind: 'pair', slug: 'pary-pre-pechotu' });
+    expect(link('Sun Tzu Prime', 'Lu Bu')).toMatchObject({ kind: 'pair', slug: 'infantry-pairs' });
+    expect(link('Sun Tzu Prime')).toMatchObject({ kind: 'pair', slug: 'infantry-pairs' });
   });
 
   it('links a known primary in another pair to the finder with it chosen', () => {
@@ -59,7 +59,7 @@ describe('pairGuideLink', () => {
     const english: IndexedCommander[] = [
       {
         ...pic('Attila'),
-        entries: [{ ...entry('pary-pre-jazdu', 'primary', ['Achilles']), title_en: 'Commander pairs for cavalry', context_en: 'cavalry' }],
+        entries: [{ ...entry('cavalry-pairs', 'primary', ['Achilles']), title_en: 'Commander pairs for cavalry', context_en: 'cavalry' }],
       },
     ];
     expect(pairsOf(english)[0].guides[0]).toMatchObject({ title_en: 'Commander pairs for cavalry', context_en: 'cavalry' });

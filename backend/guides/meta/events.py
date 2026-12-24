@@ -34,7 +34,7 @@ STTUU_PASS = ('Sttuu: I Saved Everything for This KvK (07/2026, YouTube)', YT + 
 
 GUIDES = [
     {
-        'slug': 'kalendar-eventov',
+        'slug': 'event-calendar',
         'title': t('Kalendár eventov a čo si šetriť', 'Kalendář eventů a co si šetřit', 'Event calendar and what to save'),
         'blocks': [
             ('p', t(
@@ -202,7 +202,7 @@ GUIDES = [
     },
     {
         # KvK 1–3 of a young kingdom; from the 4th KvK on see 'season-of-conquest' (Gether, 10. 10. 2026)
-        'slug': 'priprava-na-kvk',
+        'slug': 'kvk-preparation',
         'title': t('Príprava na KvK 1, 2 a 3', 'Příprava na KvK 1, 2 a 3', 'Preparing for KvK 1, 2 and 3'),
         'blocks': [
             ('p', t(
@@ -889,7 +889,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'nove-eventy-2025-2026',
+        'slug': 'new-events-2025-2026',
         'title': t('Nové eventy 2025–2026', 'Nové eventy 2025–2026', 'New events 2025–2026'),
         'blocks': [
             ('p', t(

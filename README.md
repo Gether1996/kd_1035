@@ -86,11 +86,11 @@ Grafika KD: `docker run --rm -v "$PWD:/work" kd1035-artgen --instance instances/
    **Prístupové logy v proxy nezapínaj** (v Caddy žiadna direktíva `log`, v Nginx Proxy Manager / Traefik vypnutý access log). Stránka Ochrana údajov sľubuje, že IP adresy návštevníkov neukladáme – logy kontajnerov sú bez IP a majú najviac 3 × 10 MB na službu.
 4. **Kontrola:** https://kd1035.eu, https://www.kd1035.eu (presmeruje), https://kd1035.eu/sitemap.xml (adresy začínajú `https://kd1035.eu`), https://kd1035.eu/admin/. Náhľad odkazu na návod (tak ho vidí Discord):
    ```bash
-   curl -s -A 'Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)' https://kd1035.eu/guides/commanders/pary-pre-jazdu | grep og:
+   curl -s -A 'Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)' https://kd1035.eu/guides/commanders/cavalry-pairs | grep og:
    ```
    Detail návodu tak, ako ho dostane Google (titulok návodu, nie úvodu):
    ```bash
-   curl -s https://kd1035.eu/cz/guides/commanders/pary-pre-jazdu | grep -E '<title>|canonical'
+   curl -s https://kd1035.eu/cz/guides/commanders/cavalry-pairs | grep -E '<title>|canonical'
    ```
 5. **Google:** [Search Console](https://search.google.com/search-console) → pridaj doménu `kd1035.eu` (overenie TXT záznamom v DNS) → Sitemaps → `https://kd1035.eu/sitemap.xml`.
 

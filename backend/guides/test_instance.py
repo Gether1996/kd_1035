@@ -71,7 +71,7 @@ class EnglishSeoTests(TestCase):
         Guide.objects.all().delete()
         self.guide = Guide.objects.create(
             category='commanderi',
-            slug='pary-pre-jazdu',
+            slug='cavalry-pairs',
             title_sk='Páry pre jazdu',
             title_en='Cavalry pairs',
             html_sk='<p>Najlepšie páry.</p>',
@@ -81,12 +81,12 @@ class EnglishSeoTests(TestCase):
     @override_settings(SITE_URL='https://kd2492.test')
     def test_sitemap_has_one_language_without_alternates(self):
         xml = self.client.get('/sitemap.xml').content.decode()
-        self.assertIn('<loc>https://kd2492.test/guides/commanders/pary-pre-jazdu</loc>', xml)
+        self.assertIn('<loc>https://kd2492.test/guides/commanders/cavalry-pairs</loc>', xml)
         self.assertNotIn('/cz/', xml)
         self.assertNotIn('hreflang', xml)
 
     def test_guide_page_in_english(self):
-        response = self.client.get('/api/guide-page/guides/commanders/pary-pre-jazdu')
+        response = self.client.get('/api/guide-page/guides/commanders/cavalry-pairs')
         html = response.content.decode()
         self.assertEqual(response.status_code, 200)
         self.assertIn('<!--# include virtual="/guide-shell/en.head.html" -->', html)
@@ -105,7 +105,7 @@ class EnglishSeoTests(TestCase):
         self.assertIn('This page does not exist | KD 2492', response.content.decode())
 
     def test_link_preview(self):
-        html = self.client.get('/api/link-preview/guides/commanders/pary-pre-jazdu').content.decode()
+        html = self.client.get('/api/link-preview/guides/commanders/cavalry-pairs').content.decode()
         self.assertIn('<meta property="og:title" content="Cavalry pairs">', html)
         self.assertIn('<meta property="og:site_name" content="Kingdom 2492">', html)
         self.assertNotIn('1035', html)

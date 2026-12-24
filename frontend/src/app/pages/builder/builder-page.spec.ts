@@ -22,20 +22,20 @@ const entry = (slug: string, role: CommanderEntry['role'], partners: string[], c
 });
 
 const INDEX: IndexedCommander[] = [
-  { ...pic('Achilles'), entries: [entry('pary-pre-jazdu', 'secondary', ['Attila'])] },
+  { ...pic('Achilles'), entries: [entry('cavalry-pairs', 'secondary', ['Attila'])] },
   {
     ...pic('Attila'),
     entries: [
-      entry('pary-pre-jazdu', 'primary', ['Achilles']),
-      entry('pary-pre-rally', 'primary', ['Achilles'], 'jazda'),
+      entry('cavalry-pairs', 'primary', ['Achilles']),
+      entry('rally-pairs', 'primary', ['Achilles'], 'jazda'),
       // alternatives: two pairs
-      entry('pary-pre-rally', 'primary', ['William Marshal', 'Subutai'], 'jazda'),
+      entry('rally-pairs', 'primary', ['William Marshal', 'Subutai'], 'jazda'),
     ],
   },
-  { ...pic('Subutai'), entries: [entry('pary-pre-rally', 'secondary', ['Attila'], 'jazda')] },
-  { ...pic('Sun Tzu'), entries: [entry('pary-pre-f2p-a-zaciatok', 'solo', [], 'KvK1')] },
-  { ...pic('Sun Tzu Prime'), entries: [entry('pary-pre-pechotu', 'primary', [])] },
-  { ...pic('William Marshal'), entries: [entry('pary-pre-rally', 'secondary', ['Attila'], 'jazda')] },
+  { ...pic('Subutai'), entries: [entry('rally-pairs', 'secondary', ['Attila'], 'jazda')] },
+  { ...pic('Sun Tzu'), entries: [entry('f2p-and-beginner-pairs', 'solo', [], 'KvK1')] },
+  { ...pic('Sun Tzu Prime'), entries: [entry('infantry-pairs', 'primary', [])] },
+  { ...pic('William Marshal'), entries: [entry('rally-pairs', 'secondary', ['Attila'], 'jazda')] },
 ];
 
 describe('pairs of the guides', () => {
@@ -48,7 +48,7 @@ describe('pairs of the guides', () => {
       'attila+subutai',
       'sun-tzu-prime+',
     ]);
-    expect(pairs[0].guides.map((g) => g.slug)).toEqual(['pary-pre-jazdu', 'pary-pre-rally']);
+    expect(pairs[0].guides.map((g) => g.slug)).toEqual(['cavalry-pairs', 'rally-pairs']);
   });
 
   it('needs both commanders; "anyone" only the primary; a solo commander is no pair', () => {

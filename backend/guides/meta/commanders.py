@@ -87,7 +87,7 @@ MS_ELIZABETH = mr_siege('Elizabeth Exceeded Expectations: Best Pairings (06/2026
 # source) or in this set with the reason and the guide (test MentionCoverageTests; a stale entry fails it too).
 MENTION_ONLY = frozenset(
     {
-        # reset-commandera: whom to reset or keep in the commander reset event, not a field pair (Chisgule 12/2026)
+        # commander-reset: whom to reset or keep in the commander reset event, not a field pair (Chisgule 12/2026)
         'Amanitore',
         'Constantine I',
         'Dido',
@@ -98,8 +98,8 @@ MENTION_ONLY = frozenset(
         'Moctezuma I',
         'Ramesses II',
         'Theodora',
-        'Archimedes',  # pary-pre-siege: a tip (worth it only with 4–5 siege marches), the sources give him no pair
-        'Cheok Jun-gyeong',  # priprava-na-kvk: KvK report pair with Pyrrhus, who has no portrait and no pair source
+        'Archimedes',  # siege-pairs: a tip (worth it only with 4–5 siege marches), the sources give him no pair
+        'Cheok Jun-gyeong',  # kvk-preparation: KvK report pair with Pyrrhus, who has no portrait and no pair source
         'Trajan',  # sunset-canyon, golden-kingdom: leadership tank of these events only, not a field pair
         'William Wallace',  # ceroli-crisis: single-target boss nuker of that event, named without a partner
     }
@@ -110,7 +110,7 @@ WITH_TROOPS = ['primary', 'secondary', 'troops', 'why']
 
 GUIDES = [
     {
-        'slug': 'ako-skladat-pary-commanderov',
+        'slug': 'how-to-pair-commanders',
         'verified': '2026-12',
         'title': t('Ako skladať páry commanderov', 'Jak skládat páry commanderů', 'How to build commander pairs'),
         'blocks': [
@@ -173,7 +173,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'pary-pre-jazdu',
+        'slug': 'cavalry-pairs',
         'specialty': 'cavalry',
         'verified': '2026-12',
         'title': t('Páry commanderov pre jazdu', 'Páry commanderů pro jízdu', 'Commander pairs for cavalry'),
@@ -255,7 +255,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'pary-pre-pechotu',
+        'slug': 'infantry-pairs',
         'specialty': 'infantry',
         'verified': '2026-12',
         'title': t('Páry commanderov pre pechotu', 'Páry commanderů pro pěchotu', 'Commander pairs for infantry'),
@@ -358,7 +358,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'pary-pre-lukostrelcov',
+        'slug': 'archer-pairs',
         'specialty': 'archer',
         'verified': '2026-12',
         'title': t('Páry commanderov pre lukostrelcov', 'Páry commanderů pro lučištníky', 'Commander pairs for archers'),
@@ -437,7 +437,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'pary-pre-siege',
+        'slug': 'siege-pairs',
         'specialty': 'engineering',
         'title': t('Páry commanderov pre siege', 'Páry commanderů pro siege', 'Commander pairs for siege'),
         'blocks': [
@@ -487,7 +487,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'pary-pre-garrison',
+        'slug': 'garrison-pairs',
         'specialty': 'garrison',
         'verified': '2026-11',
         'title': t('Páry commanderov pre garrison', 'Páry commanderů pro garrison', 'Commander pairs for garrison'),
@@ -560,7 +560,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'pary-pre-rally',
+        'slug': 'rally-pairs',
         'specialty': 'conquering',
         'title': t('Páry commanderov pre rally', 'Páry commanderů pro rally', 'Commander pairs for rally'),
         'blocks': [
@@ -612,7 +612,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'pary-na-barbarov-a-pevnosti',
+        'slug': 'barbarian-and-fort-pairs',
         'specialty': 'peacekeeping',
         'title': t('Páry commanderov na barbarov a pevnosti', 'Páry commanderů na barbary a pevnosti',
                    'Commander pairs for barbarians and forts'),
@@ -668,7 +668,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'pary-pre-f2p-a-zaciatok',
+        'slug': 'f2p-and-beginner-pairs',
         'title': t('Páry commanderov pre F2P a začiatok hry', 'Páry commanderů pro F2P a začátek hry', 'Commander pairs for F2P and early game'),
         'blocks': [
             ('p', t(
@@ -713,7 +713,7 @@ GUIDES = [
         ],
     },
     {
-        'slug': 'pary-na-zber-surovin',
+        'slug': 'gathering-pairs',
         'specialty': 'gathering',
         'title': t('Páry commanderov na zber surovín', 'Páry commanderů na sběr surovin', 'Commander pairs for gathering'),
         'blocks': [

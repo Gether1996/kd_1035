@@ -22,6 +22,7 @@ from .meta.sync import rendered_guides, sync_guides
 from .models import Guide
 from .sanitize import clean_html
 from .serializers import GuideDetailSerializer
+from .slugs import MOVED
 
 
 class SanitizeTests(TestCase):
@@ -353,15 +354,15 @@ class MetaSyncTests(TestCase):
 
     def test_updates_only_auto_guides(self):
         sync_guides()
-        Guide.objects.filter(slug='pary-pre-jazdu').update(html_sk='<p>stará meta</p>')
-        Guide.objects.filter(slug='pary-pre-pechotu').update(html_sk='<p>môj text</p>', auto_update=False)
+        Guide.objects.filter(slug='cavalry-pairs').update(html_sk='<p>stará meta</p>')
+        Guide.objects.filter(slug='infantry-pairs').update(html_sk='<p>môj text</p>', auto_update=False)
         self.assertEqual(sync_guides()['updated'], 1)
-        self.assertNotEqual(Guide.objects.get(slug='pary-pre-jazdu').html_sk, '<p>stará meta</p>')
-        self.assertEqual(Guide.objects.get(slug='pary-pre-pechotu').html_sk, '<p>môj text</p>')
+        self.assertNotEqual(Guide.objects.get(slug='cavalry-pairs').html_sk, '<p>stará meta</p>')
+        self.assertEqual(Guide.objects.get(slug='infantry-pairs').html_sk, '<p>môj text</p>')
 
     def test_a_new_position_alone_keeps_the_update_date(self):
         sync_guides()
-        guide = Guide.objects.get(slug='pary-na-zber-surovin')
+        guide = Guide.objects.get(slug='gathering-pairs')
         Guide.objects.filter(pk=guide.pk).update(order=guide.order + 1)  # as if a guide before it was dropped
         self.assertEqual(sync_guides()['updated'], 0)
         moved = Guide.objects.get(pk=guide.pk)
@@ -372,12 +373,12 @@ class MetaSyncTests(TestCase):
         self.assertEqual(
             dict(Guide.objects.filter(is_published=True).exclude(specialty='').values_list('slug', 'specialty')),
             {
-                'pary-pre-jazdu': 'cavalry', 'pary-pre-pechotu': 'infantry', 'pary-pre-lukostrelcov': 'archer',
-                'pary-pre-siege': 'engineering', 'pary-pre-garrison': 'garrison',
-                'pary-pre-rally': 'conquering', 'pary-na-barbarov-a-pevnosti': 'peacekeeping',
-                'pary-na-zber-surovin': 'gathering', 'vybava-pre-jazdu': 'cavalry', 'vybava-pre-pechotu': 'infantry',
-                'vybava-pre-lukostrelcov': 'archer', 'vybava-pre-leadership': 'leadership',
-                'maximum-speedupov-z-fortov': 'barbarian-fort', 'armady-na-zber': 'gathering',
+                'cavalry-pairs': 'cavalry', 'infantry-pairs': 'infantry', 'archer-pairs': 'archer',
+                'siege-pairs': 'engineering', 'garrison-pairs': 'garrison',
+                'rally-pairs': 'conquering', 'barbarian-and-fort-pairs': 'peacekeeping',
+                'gathering-pairs': 'gathering', 'cavalry-equipment': 'cavalry', 'infantry-equipment': 'infantry',
+                'archer-equipment': 'archer', 'leadership-equipment': 'leadership',
+                'maximum-speedups-from-forts': 'barbarian-fort', 'gathering-marches': 'gathering',
                 'crystal-tech': 'crystal',
             },
         )  # fmt: skip
@@ -385,14 +386,18 @@ class MetaSyncTests(TestCase):
     def test_migration_sets_specialties_and_keeps_the_date(self):
         migration = importlib.import_module('guides.migrations.0007_guide_specialty')
         sync_guides()
+        # as before migration 0022: the guides stood on their Slovak addresses
+        old = {new: slug for slug, new in MOVED.items()}
+        for guide in Guide.objects.filter(slug__in=old):
+            Guide.objects.filter(pk=guide.pk).update(slug=old[guide.slug])
         # the migration knows the specialties of the meta modules (and of guides dropped from them later)
         # tips and the siege guide (11. 10. 2026) came later – their icon is set by the sync itself; a deployed
         # migration is never edited
         later = {'pary-pre-siege'}
         meta = {
-            g['slug']: g['specialty']
+            old.get(g['slug'], g['slug']): g['specialty']
             for g in rendered_guides()
-            if g['specialty'] and g['category'] != 'tipy' and g['slug'] not in later
+            if g['specialty'] and g['category'] != 'tipy' and old.get(g['slug']) not in later
         }
         self.assertEqual({slug: s for slug, s in migration.SPECIALTIES.items() if slug in meta}, meta)
         Guide.objects.update(specialty='')  # as before the migration
@@ -405,10 +410,37 @@ class MetaSyncTests(TestCase):
         self.assertEqual(Guide.objects.get(slug='pary-pre-f2p-a-zaciatok').specialty, '')
         self.assertEqual(dict(Guide.objects.values_list('slug', 'updated_at')), before)
 
+    def test_every_meta_guide_has_an_english_address(self):
+        slugs = {g['slug'] for g in rendered_guides()}
+        self.assertEqual(slugs & set(MOVED), set())
+        # a guide dropped from the meta stays in the table, hidden
+        self.assertEqual(set(MOVED.values()) - slugs, {'leadership-pairs'})
+        self.assertEqual(len(set(MOVED.values())), len(MOVED))
+
+    def test_migration_gives_english_addresses_and_keeps_the_date(self):
+        migration = importlib.import_module('guides.migrations.0022_english_slugs')
+        Guide.objects.all().delete()
+        for slug in ('pary-pre-jazdu', 'reset-commandera', 'commander-reset', 'moj-navod'):
+            Guide.objects.create(category='tipy', slug=slug, title_sk=slug, html_sk='<p>x</p>')
+        event = KingdomEvent.objects.create(
+            name_sk='Event', starts_at=datetime(2026, 12, 1, tzinfo=UTC), guide=Guide.objects.get(slug='pary-pre-jazdu')
+        )
+        before = dict(Guide.objects.values_list('pk', 'updated_at'))
+        for _ in range(2):  # a second run changes nothing
+            migration.rename(django_apps, None)
+            # an address already taken, and a guide written by hand, stay as they are
+            self.assertEqual(
+                set(Guide.objects.values_list('slug', flat=True)),
+                {'cavalry-pairs', 'reset-commandera', 'commander-reset', 'moj-navod'},
+            )
+        self.assertEqual(dict(Guide.objects.values_list('pk', 'updated_at')), before)
+        event.refresh_from_db()
+        self.assertEqual(event.guide.slug, 'cavalry-pairs')
+
     def test_hand_written_guide_with_the_same_slug_is_left_alone(self):
-        Guide.objects.create(category='vybava', slug='vybava-pre-jazdu', title_sk='Môj set', html_sk='<p>môj</p>')
+        Guide.objects.create(category='vybava', slug='cavalry-equipment', title_sk='Môj set', html_sk='<p>môj</p>')
         sync_guides()
-        self.assertEqual(Guide.objects.get(slug='vybava-pre-jazdu').title_sk, 'Môj set')
+        self.assertEqual(Guide.objects.get(slug='cavalry-equipment').title_sk, 'Môj set')
 
     def test_auto_guide_dropped_from_the_content_is_unpublished(self):
         Guide.objects.create(category='vybava', slug='stary-navod', title_sk='x', html_sk='<p>x</p>', auto_update=True)
@@ -498,7 +530,7 @@ class CommanderIndexTests(TestCase):
         self.assertEqual(ivan['icon'], '/static/guides/commanders/ivan-iv.webp')
         self.assertIn(
             {
-                'slug': 'pary-pre-jazdu',
+                'slug': 'cavalry-pairs',
                 'category': 'commanderi',
                 'title_sk': 'Páry commanderov pre jazdu',
                 'title_cs': 'Páry commanderů pro jízdu',
@@ -513,8 +545,8 @@ class CommanderIndexTests(TestCase):
         )
         # the context is the troops column of a pair table or the label of a line-up
         contexts = {(e['slug'], e['context_sk'], e['context_cs']) for e in self.entries('Ivan IV')}
-        self.assertIn(('ako-skladat-pary-commanderov', 'Jazda – pole', 'Jízda – pole'), contexts)
-        self.assertIn(('pary-pre-jazdu', 'Tri bez Attilu', 'Tři bez Attily'), contexts)
+        self.assertIn(('how-to-pair-commanders', 'Jazda – pole', 'Jízda – pole'), contexts)
+        self.assertIn(('cavalry-pairs', 'Tri bez Attilu', 'Tři bez Attily'), contexts)
 
     def test_every_commander_has_a_portrait_and_entries(self):
         index = commander_index.commander_index()
@@ -535,18 +567,18 @@ class CommanderIndexTests(TestCase):
 
     def test_a_pair_repeated_in_a_line_up_is_listed_once(self):
         arthur = [(e['slug'], e['role'], e['partners'][0]['name']) for e in self.entries('Arthur Pendragon')]
-        self.assertEqual(arthur.count(('pary-pre-jazdu', 'primary', 'Ivan IV')), 1)
+        self.assertEqual(arthur.count(('cavalry-pairs', 'primary', 'Ivan IV')), 1)
 
     def test_hidden_or_hand_edited_guides_drop_out(self):
         def slugs():
             return {e['slug'] for item in commander_index.commander_index() for e in item['entries']}
 
-        self.assertIn('pary-pre-rally', slugs())
+        self.assertIn('rally-pairs', slugs())
         with self.assertNumQueries(1):  # cached: only the published slugs are read
             slugs()
-        Guide.objects.filter(slug='pary-pre-rally').update(is_published=False)
-        Guide.objects.filter(slug='pary-pre-pechotu').update(auto_update=False)
-        self.assertEqual(slugs() & {'pary-pre-rally', 'pary-pre-pechotu'}, set())
+        Guide.objects.filter(slug='rally-pairs').update(is_published=False)
+        Guide.objects.filter(slug='infantry-pairs').update(auto_update=False)
+        self.assertEqual(slugs() & {'rally-pairs', 'infantry-pairs'}, set())
         self.assertNotIn('Nebuchadnezzar II', [item['name'] for item in commander_index.commander_index()])
 
     def test_a_pair_row_without_both_commanders_fails_loudly(self):
@@ -649,7 +681,7 @@ class MarchCommanderTests(TestCase):
 
     def test_a_hidden_or_hand_edited_siege_guide_keeps_its_commanders_pickable(self):
         for change in ({'is_published': False}, {'is_published': True, 'auto_update': False}):
-            Guide.objects.filter(slug='pary-pre-siege').update(**change)
+            Guide.objects.filter(slug='siege-pairs').update(**change)
             picked = {item['name'] for item in roster.march_commanders() if item['pick']}
             self.assertLessEqual({'Gonzalo de Cordoba', 'Gajah Mada'}, picked)
 
@@ -854,7 +886,7 @@ class LinkPreviewTests(TestCase):
             category='commanderi',
             title_sk='Páry pre jazdu',
             title_cs='Páry pro jízdu',
-            slug='pary-pre-jazdu',
+            slug='cavalry-pairs',
             html_sk='<h2>Úvod</h2><p>Najlepšie páry <b>pre jazdu</b>.</p>',
             html_cs='<p>Nejlepší páry pro jízdu.</p>',
         )
@@ -864,14 +896,14 @@ class LinkPreviewTests(TestCase):
         return response, response.content.decode()
 
     def test_slovak_guide(self):
-        response, html = self.preview('guides/commanders/pary-pre-jazdu')
+        response, html = self.preview('guides/commanders/cavalry-pairs')
         self.assertEqual(response.status_code, 200)
         self.assertIn('<html lang="sk">', html)
         self.assertIn('<title>Páry pre jazdu | KD 1035</title>', html)
         self.assertIn('<meta property="og:title" content="Páry pre jazdu">', html)
         self.assertIn('<meta property="og:description" content="Najlepšie páry pre jazdu.">', html)
         self.assertIn('<meta name="description" content="Najlepšie páry pre jazdu.">', html)
-        self.assertIn('<meta property="og:url" content="http://testserver/guides/commanders/pary-pre-jazdu">', html)
+        self.assertIn('<meta property="og:url" content="http://testserver/guides/commanders/cavalry-pairs">', html)
         self.assertIn('<meta property="og:image" content="http://testserver/og-image.jpg">', html)
         self.assertIn('<meta property="og:type" content="article">', html)
         self.assertIn('<meta property="og:locale" content="sk_SK">', html)
@@ -882,31 +914,31 @@ class LinkPreviewTests(TestCase):
         self.assertIn('User-Agent', response['Vary'])
 
     def test_czech_guide(self):
-        response, html = self.preview('cz/guides/commanders/pary-pre-jazdu/')
+        response, html = self.preview('cz/guides/commanders/cavalry-pairs/')
         self.assertEqual(response.status_code, 200)
         self.assertIn('<html lang="cs">', html)
         self.assertIn('<meta property="og:title" content="Páry pro jízdu">', html)
         self.assertIn('<meta property="og:description" content="Nejlepší páry pro jízdu.">', html)
         self.assertIn('<meta property="og:locale" content="cs_CZ">', html)
-        self.assertIn('<link rel="canonical" href="http://testserver/cz/guides/commanders/pary-pre-jazdu">', html)
+        self.assertIn('<link rel="canonical" href="http://testserver/cz/guides/commanders/cavalry-pairs">', html)
 
     def test_czech_falls_back_to_slovak_title_and_excerpt(self):
         Guide.objects.filter(pk=self.guide.pk).update(title_cs='', html_cs='')
-        response, html = self.preview('cz/guides/commanders/pary-pre-jazdu')
+        response, html = self.preview('cz/guides/commanders/cavalry-pairs')
         self.assertEqual(response.status_code, 200)
         self.assertIn('<meta property="og:title" content="Páry pre jazdu">', html)
         self.assertIn('<meta property="og:description" content="Najlepšie páry pre jazdu.">', html)
         self.assertIn('<meta property="og:locale" content="cs_CZ">', html)
 
     def test_moved_guide_points_to_its_current_category(self):
-        _, html = self.preview('guides/equipment/pary-pre-jazdu')
-        self.assertIn('<link rel="canonical" href="http://testserver/guides/commanders/pary-pre-jazdu">', html)
+        _, html = self.preview('guides/equipment/cavalry-pairs')
+        self.assertIn('<link rel="canonical" href="http://testserver/guides/commanders/cavalry-pairs">', html)
 
     def test_title_and_excerpt_are_escaped(self):
         Guide.objects.filter(pk=self.guide.pk).update(
             title_sk='<script>alert(1)</script> "páry"', html_sk='<p>A &lt;b&gt; &amp; "B"</p>'
         )
-        _, html = self.preview('guides/commanders/pary-pre-jazdu')
+        _, html = self.preview('guides/commanders/cavalry-pairs')
         self.assertNotIn('<script>', html)
         self.assertNotIn('<b>', html)
         self.assertIn('content="&lt;script&gt;alert(1)&lt;/script&gt; &quot;páry&quot;"', html)
@@ -915,7 +947,7 @@ class LinkPreviewTests(TestCase):
 
     def test_unpublished_or_unknown_guide_is_a_generic_404(self):
         Guide.objects.filter(pk=self.guide.pk).update(is_published=False)
-        for path in ('guides/commanders/pary-pre-jazdu', 'guides/commanders/neexistuje'):
+        for path in ('guides/commanders/cavalry-pairs', 'guides/commanders/neexistuje'):
             with self.subTest(path):
                 response, html = self.preview(path)
                 self.assertEqual(response.status_code, 404)
@@ -942,9 +974,9 @@ class LinkPreviewTests(TestCase):
 
     @override_settings(SITE_URL='https://kd1035.test')
     def test_urls_use_site_url(self):
-        _, html = self.preview('cz/guides/commanders/pary-pre-jazdu')
-        self.assertIn('<link rel="canonical" href="https://kd1035.test/cz/guides/commanders/pary-pre-jazdu">', html)
-        self.assertIn('<meta property="og:url" content="https://kd1035.test/cz/guides/commanders/pary-pre-jazdu">', html)
+        _, html = self.preview('cz/guides/commanders/cavalry-pairs')
+        self.assertIn('<link rel="canonical" href="https://kd1035.test/cz/guides/commanders/cavalry-pairs">', html)
+        self.assertIn('<meta property="og:url" content="https://kd1035.test/cz/guides/commanders/cavalry-pairs">', html)
         self.assertIn('<meta property="og:image" content="https://kd1035.test/og-image.jpg">', html)
 
 
@@ -957,7 +989,7 @@ class GuidePageTests(TestCase):
             category='commanderi',
             title_sk='Páry pre jazdu',
             title_cs='Páry pro jízdu',
-            slug='pary-pre-jazdu',
+            slug='cavalry-pairs',
             html_sk='<h2>Úvod</h2><p>Najlepšie páry <b>pre jazdu</b>.</p>',
             html_cs='<p>Nejlepší páry pro jízdu.</p>',
         )
@@ -970,7 +1002,7 @@ class GuidePageTests(TestCase):
         return json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html)[1])
 
     def test_slovak_guide(self):
-        response, html = self.page('guides/commanders/pary-pre-jazdu')
+        response, html = self.page('guides/commanders/cavalry-pairs')
         self.assertEqual(response.status_code, 200)
         # the deployed shell around the guide's tags, in the language of the address
         self.assertTrue(html.startswith('<!--# include virtual="/guide-shell/sk.head.html" -->'))
@@ -979,14 +1011,14 @@ class GuidePageTests(TestCase):
         self.assertIn('<meta name="description" content="Najlepšie páry pre jazdu.">', html)
         self.assertIn('<meta property="og:title" content="Páry pre jazdu | KD 1035">', html)
         self.assertIn('<meta property="og:description" content="Najlepšie páry pre jazdu.">', html)
-        self.assertIn('<meta property="og:url" content="http://testserver/guides/commanders/pary-pre-jazdu">', html)
+        self.assertIn('<meta property="og:url" content="http://testserver/guides/commanders/cavalry-pairs">', html)
         self.assertIn('<meta property="og:image" content="http://testserver/og-image.jpg">', html)
         self.assertIn('<meta property="og:locale" content="sk_SK">', html)
-        self.assertIn('<link rel="canonical" href="http://testserver/guides/commanders/pary-pre-jazdu">', html)
-        self.assertIn('<link rel="alternate" hreflang="sk" href="http://testserver/guides/commanders/pary-pre-jazdu">', html)
-        self.assertIn('<link rel="alternate" hreflang="cs" href="http://testserver/cz/guides/commanders/pary-pre-jazdu">', html)
+        self.assertIn('<link rel="canonical" href="http://testserver/guides/commanders/cavalry-pairs">', html)
+        self.assertIn('<link rel="alternate" hreflang="sk" href="http://testserver/guides/commanders/cavalry-pairs">', html)
+        self.assertIn('<link rel="alternate" hreflang="cs" href="http://testserver/cz/guides/commanders/cavalry-pairs">', html)
         self.assertIn(
-            '<link rel="alternate" hreflang="x-default" href="http://testserver/guides/commanders/pary-pre-jazdu">', html
+            '<link rel="alternate" hreflang="x-default" href="http://testserver/guides/commanders/cavalry-pairs">', html
         )
         self.assertNotIn('robots', html)
         crumbs = next(n for n in self.json_ld(html)['@graph'] if n['@type'] == 'BreadcrumbList')['itemListElement']
@@ -996,7 +1028,7 @@ class GuidePageTests(TestCase):
                 ('Domov', 'http://testserver/'),
                 ('Návody', 'http://testserver/guides'),
                 ('Commanderi', 'http://testserver/guides/commanders'),
-                ('Páry pre jazdu', 'http://testserver/guides/commanders/pary-pre-jazdu'),
+                ('Páry pre jazdu', 'http://testserver/guides/commanders/cavalry-pairs'),
             ],
         )
         self.assertEqual(response['Cache-Control'], 'no-cache')
@@ -1005,7 +1037,7 @@ class GuidePageTests(TestCase):
         self.assertFalse(response.has_header('X-Robots-Tag'))
 
     def test_czech_guide(self):
-        response, html = self.page('cz/guides/commanders/pary-pre-jazdu/')
+        response, html = self.page('cz/guides/commanders/cavalry-pairs/')
         self.assertEqual(response.status_code, 200)
         self.assertTrue(html.startswith('<!--# include virtual="/guide-shell/cs.head.html" -->'))
         self.assertIn('<!--# include virtual="/guide-shell/cs.tail.html" -->', html)
@@ -1013,8 +1045,8 @@ class GuidePageTests(TestCase):
         self.assertIn('<meta name="description" content="Nejlepší páry pro jízdu.">', html)
         self.assertIn('<meta property="og:locale" content="cs_CZ">', html)
         self.assertIn('<meta property="og:locale:alternate" content="sk_SK">', html)
-        self.assertIn('<link rel="canonical" href="http://testserver/cz/guides/commanders/pary-pre-jazdu">', html)
-        self.assertIn('<link rel="alternate" hreflang="sk" href="http://testserver/guides/commanders/pary-pre-jazdu">', html)
+        self.assertIn('<link rel="canonical" href="http://testserver/cz/guides/commanders/cavalry-pairs">', html)
+        self.assertIn('<link rel="alternate" hreflang="sk" href="http://testserver/guides/commanders/cavalry-pairs">', html)
         crumbs = next(n for n in self.json_ld(html)['@graph'] if n['@type'] == 'BreadcrumbList')['itemListElement']
         self.assertEqual(
             [c['name'] for c in crumbs], ['Domů', 'Návody', 'Commandeři', 'Páry pro jízdu']
@@ -1023,20 +1055,35 @@ class GuidePageTests(TestCase):
 
     def test_czech_falls_back_to_slovak_title_and_excerpt(self):
         Guide.objects.filter(pk=self.guide.pk).update(title_cs='', html_cs='')
-        _, html = self.page('cz/guides/commanders/pary-pre-jazdu')
+        _, html = self.page('cz/guides/commanders/cavalry-pairs')
         self.assertIn('<title>Páry pre jazdu | KD 1035</title>', html)
         self.assertIn('<meta name="description" content="Najlepšie páry pre jazdu.">', html)
 
     def test_moved_guide_redirects_to_its_current_category(self):
-        response = self.client.get('/api/guide-page/cz/guides/equipment/pary-pre-jazdu')
+        response = self.client.get('/api/guide-page/cz/guides/equipment/cavalry-pairs')
         self.assertEqual(response.status_code, 301)
-        self.assertEqual(response['Location'], '/cz/guides/commanders/pary-pre-jazdu')
+        self.assertEqual(response['Location'], '/cz/guides/commanders/cavalry-pairs')
         self.assertEqual(response['Cache-Control'], 'no-cache')  # it may move back
+
+    def test_the_old_slovak_address_redirects_to_the_english_one(self):
+        for old, new in (
+            ('cz/guides/commanders/pary-pre-jazdu', '/cz/guides/commanders/cavalry-pairs'),
+            ('guides/tips/pary-pre-jazdu', '/guides/commanders/cavalry-pairs'),
+        ):
+            response = self.client.get(f'/api/guide-page/{old}')
+            self.assertEqual((response.status_code, response['Location']), (301, new))
+        # the app gets the guide with its new address, a preview bot its meta with the new canonical
+        self.assertEqual(self.client.get('/api/guides/pary-pre-jazdu/').json()['slug'], 'cavalry-pairs')
+        html = self.client.get('/api/link-preview/guides/commanders/pary-pre-jazdu').content.decode()
+        self.assertIn('<link rel="canonical" href="http://testserver/guides/commanders/cavalry-pairs">', html)
+        Guide.objects.filter(pk=self.guide.pk).update(is_published=False)
+        self.assertEqual(self.page('guides/commanders/pary-pre-jazdu')[0].status_code, 404)
+        self.assertEqual(self.client.get('/api/guides/pary-pre-jazdu/').status_code, 404)
 
     def test_unpublished_or_unknown_guide_is_a_404_with_noindex(self):
         Guide.objects.filter(pk=self.guide.pk).update(is_published=False)
         for path, lang, title in (
-            ('guides/commanders/pary-pre-jazdu', 'sk', 'Táto stránka neexistuje | KD 1035'),
+            ('guides/commanders/cavalry-pairs', 'sk', 'Táto stránka neexistuje | KD 1035'),
             ('guides/commanders/neexistuje', 'sk', 'Táto stránka neexistuje | KD 1035'),
             ('cz/guides/tips/neexistuje', 'cs', 'Tato stránka neexistuje | KD 1035'),
             ('cz/guides/commanders', 'cs', 'Tato stránka neexistuje | KD 1035'),
@@ -1057,7 +1104,7 @@ class GuidePageTests(TestCase):
         Guide.objects.filter(pk=self.guide.pk).update(
             title_sk='</script><!--# include virtual="/x" --> "páry"', html_sk='<p>A &lt;b&gt; &amp; "B"</p>'
         )
-        _, html = self.page('guides/commanders/pary-pre-jazdu')
+        _, html = self.page('guides/commanders/cavalry-pairs')
         # only the two includes of the template reach nginx's SSI, and nothing closes the JSON-LD script early
         self.assertEqual(html.count('<!--#'), 2)
         self.assertEqual(html.count('</script>'), 1)
@@ -1068,8 +1115,8 @@ class GuidePageTests(TestCase):
 
     @override_settings(SITE_URL='https://kd1035.test')
     def test_urls_use_site_url(self):
-        _, html = self.page('cz/guides/commanders/pary-pre-jazdu')
-        self.assertIn('<link rel="canonical" href="https://kd1035.test/cz/guides/commanders/pary-pre-jazdu">', html)
+        _, html = self.page('cz/guides/commanders/cavalry-pairs')
+        self.assertIn('<link rel="canonical" href="https://kd1035.test/cz/guides/commanders/cavalry-pairs">', html)
         self.assertIn('<meta property="og:image" content="https://kd1035.test/og-image.jpg">', html)
         self.assertEqual(self.json_ld(html)['@graph'][0]['url'], 'https://kd1035.test/')
 
@@ -1160,9 +1207,9 @@ class GuideDateTests(SimpleTestCase):
     def test_a_guide_checked_later_than_its_module_says_so(self):
         """Gether 17. 11. 2026: the infantry guide had the November pairs under "Stav k októbru 2026" """
         html = {g['slug']: g['html_sk'] for g in rendered_guides([commanders])}
-        self.assertIn('Stav k decembru 2026', html['pary-pre-pechotu'])
-        self.assertIn('Stav k novembru 2026', html['pary-pre-garrison'])
-        self.assertIn('Stav k októbru 2026', html['pary-pre-siege'])
+        self.assertIn('Stav k decembru 2026', html['infantry-pairs'])
+        self.assertIn('Stav k novembru 2026', html['garrison-pairs'])
+        self.assertIn('Stav k októbru 2026', html['siege-pairs'])
 
 
 class CaesarCleopatraPrimeTests(TestCase):

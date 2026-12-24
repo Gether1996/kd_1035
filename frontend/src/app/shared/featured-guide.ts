@@ -8,7 +8,7 @@ import { Icon } from './icon';
 const CARDS = [
   { key: 'crystal', slug: 'crystal-tech', img: '/img/crystal-tech/crystal.webp', width: 88, height: 96, portrait: false },
   // Gether 9. 12. 2026: "ten návod daj potom ako druhý pod crystal návod, čiže budú dva highlighted"
-  { key: 'reset', slug: 'reset-commandera', img: '/img/guides/reset-commander.webp', width: 96, height: 96, portrait: true },
+  { key: 'reset', slug: 'commander-reset', img: '/img/guides/reset-commander.webp', width: 96, height: 96, portrait: true },
 ] as const;
 
 /**

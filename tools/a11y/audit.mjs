@@ -24,7 +24,7 @@ const PUBLIC = [
   '/about',
   '/guides',
   '/guides/commanders',
-  '/guides/commanders/pary-pre-jazdu',
+  '/guides/commanders/cavalry-pairs',
   '/guides/tips',
   '/tools',
   '/tools/crystal-tech',

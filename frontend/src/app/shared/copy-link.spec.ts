@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { CopyLinkStatus, copyLink, copyText } from './copy-link';
 
 describe('copyLink', () => {
-  const url = 'https://kd1035.eu/guides/commanders/pary-pre-jazdu';
+  const url = 'https://kd1035.eu/guides/commanders/cavalry-pairs';
 
   function stubNavigator(clipboard?: { writeText: (text: string) => Promise<void> }, share?: (data: ShareData) => Promise<void>) {
     vi.stubGlobal('navigator', { ...(clipboard ? { clipboard } : {}), ...(share ? { share } : {}) });

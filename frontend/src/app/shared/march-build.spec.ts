@@ -20,8 +20,8 @@ const entry = (slug: string, partners: string[]): CommanderEntry => ({
   context_cs: '',
 });
 const INDEX: IndexedCommander[] = [
-  { ...pic('Attila'), entries: [entry('pary-pre-jazdu', ['Achilles'])] },
-  { ...pic('Sun Tzu'), entries: [entry('pary-pre-f2p-a-zaciatok', ['Attila'])] },
+  { ...pic('Attila'), entries: [entry('cavalry-pairs', ['Achilles'])] },
+  { ...pic('Sun Tzu'), entries: [entry('f2p-and-beginner-pairs', ['Attila'])] },
 ];
 
 const march = (id: number, primary: string, secondary: string): March => ({ id, position: id, kind: 'cavalry', primary, secondary });
@@ -70,7 +70,7 @@ describe('MarchBuild – the link to our guides', () => {
   it('links the pair to its guide, a known primary to the finder, nothing for a hidden or unknown one', async () => {
     const links = await render((http) => http.expectOne('/api/commanders/').flush(INDEX));
     expect(links).toEqual([
-      ['Návod k páru', '/guides/commanders/pary-pre-jazdu'],
+      ['Návod k páru', '/guides/commanders/cavalry-pairs'],
       ['Páry pre Attila', '/tools/pair-finder?commander=attila'],
       null,
       null,
@@ -81,7 +81,7 @@ describe('MarchBuild – the link to our guides', () => {
     await TestBed.inject(Router).navigateByUrl('/cz/marches');
     const links = await render((http) => http.expectOne('/api/commanders/').flush(INDEX));
     expect(links.slice(0, 2)).toEqual([
-      ['Návod k páru', '/cz/guides/commanders/pary-pre-jazdu'],
+      ['Návod k páru', '/cz/guides/commanders/cavalry-pairs'],
       ['Páry pro Attila', '/cz/tools/pair-finder?commander=attila'],
     ]);
   });

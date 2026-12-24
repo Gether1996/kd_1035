@@ -275,13 +275,13 @@ test.describe('production server', () => {
   test('the sitemap lists the guides and robots.txt points at it @journey', async ({ request }) => {
     const sitemap = await request.get('/sitemap.xml');
     expect(sitemap.ok()).toBe(true);
-    expect(await sitemap.text()).toContain('/guides/commanders/pary-pre-jazdu');
+    expect(await sitemap.text()).toContain('/guides/commanders/cavalry-pairs');
     const robots = await request.get('/robots.txt');
     expect(await robots.text()).toMatch(/Sitemap: https?:\/\/[^/\s]+\/sitemap\.xml/);
   });
 
   test('a Discord link preview shows the guide title @journey', async ({ request }) => {
-    const preview = await request.get('/guides/commanders/pary-pre-jazdu', { headers: { 'User-Agent': 'Discordbot/2.0' } });
+    const preview = await request.get('/guides/commanders/cavalry-pairs', { headers: { 'User-Agent': 'Discordbot/2.0' } });
     expect(preview.ok()).toBe(true);
     expect(await preview.text()).toMatch(/<meta property="og:title" content="Páry commanderov pre jazdu/);
   });
@@ -289,8 +289,8 @@ test.describe('production server', () => {
   test('a guide page has its own meta before any JavaScript, SK and CZ @journey', async ({ request }) => {
     // guide pages are rendered in the browser; Django puts their head into the app shell (nginx SSI)
     for (const [path, lang, title] of [
-      ['/guides/commanders/pary-pre-jazdu', 'sk', 'Páry commanderov pre jazdu'],
-      ['/cz/guides/commanders/pary-pre-jazdu', 'cs', 'Páry commanderů pro jízdu'],
+      ['/guides/commanders/cavalry-pairs', 'sk', 'Páry commanderov pre jazdu'],
+      ['/cz/guides/commanders/cavalry-pairs', 'cs', 'Páry commanderů pro jízdu'],
     ]) {
       const response = await request.get(path);
       expect(response.status(), path).toBe(200);
@@ -300,7 +300,7 @@ test.describe('production server', () => {
       expect(html).not.toContain('Slovenské a české kráľovstvo v Rise of Kingdoms</title>');
       expect(html).toMatch(/<meta name="description" content="[^"]{20,}">/);
       expect(html).toMatch(new RegExp(`<link rel="canonical" href="https?://[^"]+${path}">`));
-      expect(html).toMatch(/<link rel="alternate" hreflang="cs" href="https?:\/\/[^"]+\/cz\/guides\/commanders\/pary-pre-jazdu">/);
+      expect(html).toMatch(/<link rel="alternate" hreflang="cs" href="https?:\/\/[^"]+\/cz\/guides\/commanders\/cavalry-pairs">/);
       expect(html).toMatch(new RegExp(`<meta property="og:title" content="${title}`));
       expect(html).not.toContain('__SITE_ORIGIN__');
       expect(html).not.toContain('<!--#');
@@ -309,7 +309,7 @@ test.describe('production server', () => {
   });
 
   test('a guide page still renders in the browser @journey', async ({ page }) => {
-    await open(page, '/cz/guides/commanders/pary-pre-jazdu');
+    await open(page, '/cz/guides/commanders/cavalry-pairs');
     await expect(page.locator('h1')).toContainText('Páry commanderů pro jízdu');
     await expect(page).toHaveTitle(/Páry commanderů pro jízdu/);
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
@@ -521,6 +521,7 @@ test.describe('old addresses', () => {
     ['/navody', '/guides'],
     ['/navody/vybava/', '/guides/equipment'],
     ['/cz/navody/commanderi/pary-pre-jazdu', '/cz/guides/commanders/pary-pre-jazdu'],
+    ['/cz/guides/commanders/pary-pre-jazdu', '/cz/guides/commanders/cavalry-pairs'],
     ['/navody/tipy/crystal-tech', '/guides/tips/crystal-tech'],
     ['/nastroje', '/tools'],
     ['/nastroje/akcne-body?n=800', '/tools/action-points?n=800'],
@@ -562,6 +563,11 @@ test.describe('old addresses', () => {
     await expect(page).toHaveURL(/\/guides\/equipment$/);
     await expect(page.locator('h1:visible')).toHaveCount(1);
     await expect(page.locator('app-not-found-links')).toHaveCount(0);
+
+    // the guide's own part of the address too, on the dev server through the app
+    await open(page, '/navody/tipy/reset-commandera');
+    await expect(page).toHaveURL(/\/guides\/tips\/commander-reset$/);
+    await expect(page.locator('h1:visible')).toContainText('Reset commandera');
 
     // an old link in a guide's own text: a plain link, so the server (or, on the dev server, the app) moves it
     await page.evaluate(() => {

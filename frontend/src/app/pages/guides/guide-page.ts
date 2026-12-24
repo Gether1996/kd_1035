@@ -175,8 +175,8 @@ export class GuidePage {
       }
       const g = this.guide();
       if (!g) return;
-      // a guide moved to another category in the admin → correct address
-      if (categorySegment(g.category) !== this.category()) {
+      // moved to another category in the admin, or opened on its old Slovak address (guides/slugs.py) → correct address
+      if (categorySegment(g.category) !== this.category() || g.slug !== this.slug()) {
         router.navigateByUrl(this.i18n.guidePath(g.category, g.slug), { replaceUrl: true });
         return;
       }

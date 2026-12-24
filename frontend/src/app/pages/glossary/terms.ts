@@ -45,7 +45,7 @@ export const TERMS: Term[] = [
     sk: 'Sezóna, v ktorej proti sebe na spoločnej mape bojuje niekoľko kráľovstiev.',
     cs: 'Sezóna, ve které proti sobě na společné mapě bojuje několik království.',
     en: 'A season in which several kingdoms fight each other on a shared map.',
-    guide: { category: 'eventy', slug: 'priprava-na-kvk' },
+    guide: { category: 'eventy', slug: 'kvk-preparation' },
   },
   {
     id: 'soc',
@@ -124,7 +124,7 @@ export const TERMS: Term[] = [
     sk: 'Presun účtu do iného kráľovstva za pasy (Passport Pages). Ich počet závisí od sily účtu.',
     cs: 'Přesun účtu do jiného království za pasy (Passport Pages). Jejich počet závisí na síle účtu.',
     en: 'Moving your account to another kingdom with passports (Passport Pages). How many you need depends on the account’s power.',
-    guide: { category: 'tipy', slug: 'pred-migraciou' },
+    guide: { category: 'tipy', slug: 'before-migration' },
   },
 
   // ---------------------------------------------------------------- battle
@@ -135,7 +135,7 @@ export const TERMS: Term[] = [
     sk: 'Spoločný útok viacerých hráčov pod vedením jedného rally leadera, napr. na pevnosť alebo mesto.',
     cs: 'Společný útok více hráčů pod vedením jednoho rally leadera, např. na pevnost nebo město.',
     en: 'A joint attack of several players led by one rally leader, e.g. on a fort or a city.',
-    guide: { category: 'commanderi', slug: 'pary-pre-rally' },
+    guide: { category: 'commanderi', slug: 'rally-pairs' },
   },
   {
     id: 'garrison',
@@ -144,7 +144,7 @@ export const TERMS: Term[] = [
     sk: 'Obrana mesta alebo aliančnej budovy. Do garrisonu posielajú spojenci svoje jednotky.',
     cs: 'Obrana města nebo alianční budovy. Do garrisonu posílají spojenci své jednotky.',
     en: 'The defense of a city or an alliance building. Allies send their troops into the garrison.',
-    guide: { category: 'commanderi', slug: 'pary-pre-garrison' },
+    guide: { category: 'commanderi', slug: 'garrison-pairs' },
   },
   {
     id: 'march',
@@ -153,7 +153,7 @@ export const TERMS: Term[] = [
     sk: 'Jedna armáda na mape – primárny a sekundárny commander s jednotkami.',
     cs: 'Jedna armáda na mapě – primární a sekundární commander s jednotkami.',
     en: 'One army on the map – a primary and a secondary commander with troops.',
-    guide: { category: 'commanderi', slug: 'ako-skladat-pary-commanderov' },
+    guide: { category: 'commanderi', slug: 'how-to-pair-commanders' },
   },
   {
     id: 'open-field',
@@ -265,7 +265,7 @@ export const TERMS: Term[] = [
     sk: 'Akčné body na útoky na barbarov a ich pevnosti. Postupne sa dopĺňajú.',
     cs: 'Akční body na útoky na barbary a jejich pevnosti. Postupně se doplňují.',
     en: 'Action points for attacking barbarians and their forts. They refill over time.',
-    guide: { category: 'commanderi', slug: 'pary-na-barbarov-a-pevnosti' },
+    guide: { category: 'commanderi', slug: 'barbarian-and-fort-pairs' },
   },
   {
     id: 'speedup',
@@ -274,7 +274,7 @@ export const TERMS: Term[] = [
     sk: 'Zrýchlenie stavby, výskumu, výcviku alebo liečenia. Univerzálne platia na všetko.',
     cs: 'Zrychlení stavby, výzkumu, výcviku nebo léčení. Univerzální platí na všechno.',
     en: 'Speeds up building, research, training or healing. Universal ones work for everything.',
-    guide: { category: 'tipy', slug: 'speedupy-ktore-hraci-prehliadaju' },
+    guide: { category: 'tipy', slug: 'overlooked-speedups' },
   },
   {
     id: 'f2p',
@@ -284,7 +284,7 @@ export const TERMS: Term[] = [
     sk: 'Hráč, ktorý do hry neinvestuje peniaze. Opak je P2W alebo „whale“ (veľryba).',
     cs: 'Hráč, který do hry neinvestuje peníze. Opak je P2W nebo „whale“ (velryba).',
     en: 'A player who does not spend money on the game. The opposite is P2W or a “whale”.',
-    guide: { category: 'commanderi', slug: 'pary-pre-f2p-a-zaciatok' },
+    guide: { category: 'commanderi', slug: 'f2p-and-beginner-pairs' },
   },
   {
     id: 'farm',
@@ -301,7 +301,7 @@ export const TERMS: Term[] = [
     sk: 'Primárny commander vedie armádu a dáva jej talenty, sekundárny pridáva svoje skilly.',
     cs: 'Primární commander vede armádu a dává jí talenty, sekundární přidává své skilly.',
     en: 'The primary commander leads the army and gives it talents, the secondary adds their skills.',
-    guide: { category: 'commanderi', slug: 'ako-skladat-pary-commanderov' },
+    guide: { category: 'commanderi', slug: 'how-to-pair-commanders' },
   },
   {
     id: 'equipment',
@@ -310,7 +310,7 @@ export const TERMS: Term[] = [
     sk: 'Výbava commandera, ktorú vyrobíš v kováčskej dielni (Blacksmith) z materiálov.',
     cs: 'Výbava commandera, kterou vyrobíš v kovárně (Blacksmith) z materiálů.',
     en: 'Commander gear you craft at the Blacksmith from materials.',
-    guide: { category: 'vybava', slug: 'zaklady-vybavy-a-craftovania' },
+    guide: { category: 'vybava', slug: 'equipment-and-crafting-basics' },
   },
 
   // ---------------------------------------------------------------- alliance

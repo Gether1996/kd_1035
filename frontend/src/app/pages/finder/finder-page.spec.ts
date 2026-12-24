@@ -22,20 +22,20 @@ const entry = (slug: string, role: CommanderEntry['role'], partners: string[], c
 });
 
 const INDEX: IndexedCommander[] = [
-  { ...pic('Achilles'), entries: [entry('pary-pre-jazdu', 'secondary', ['Attila'])] },
+  { ...pic('Achilles'), entries: [entry('cavalry-pairs', 'secondary', ['Attila'])] },
   {
     ...pic('Attila'),
     entries: [
-      entry('pary-pre-jazdu', 'primary', ['Achilles']),
-      entry('pary-pre-jazdu', 'primary', ['William Marshal'], 'Tri armády'),
-      entry('pary-pre-rally', 'primary', ['William Marshal'], 'jazda'),
-      entry('pary-pre-rally', 'secondary', ['Subutai'], 'jazda'),
+      entry('cavalry-pairs', 'primary', ['Achilles']),
+      entry('cavalry-pairs', 'primary', ['William Marshal'], 'Tri armády'),
+      entry('rally-pairs', 'primary', ['William Marshal'], 'jazda'),
+      entry('rally-pairs', 'secondary', ['Subutai'], 'jazda'),
     ],
   },
-  { ...pic('Sun Quan'), entries: [entry('pary-pre-f2p-a-zaciatok', 'solo', [], 'KvK1')] },
+  { ...pic('Sun Quan'), entries: [entry('f2p-and-beginner-pairs', 'solo', [], 'KvK1')] },
   // epic and KvK1 – never offered (core/hidden-commanders.ts)
-  { ...pic('Sun Tzu'), entries: [entry('pary-pre-f2p-a-zaciatok', 'solo', [], 'KvK1')] },
-  { ...pic('Sun Tzu Prime'), entries: [entry('pary-pre-pechotu', 'primary', [])] },
+  { ...pic('Sun Tzu'), entries: [entry('f2p-and-beginner-pairs', 'solo', [], 'KvK1')] },
+  { ...pic('Sun Tzu Prime'), entries: [entry('infantry-pairs', 'primary', [])] },
 ];
 
 describe('FinderPage', () => {
@@ -177,8 +177,8 @@ describe('FinderPage', () => {
       g.querySelector('.card__context')?.textContent?.trim(),
     ]);
     expect(marshal).toEqual([
-      ['/guides/commanders/pary-pre-jazdu', 'Návod pary-pre-jazdu', '· Tri armády'],
-      ['/guides/commanders/pary-pre-rally', 'Návod pary-pre-rally', '· jazda'],
+      ['/guides/commanders/cavalry-pairs', 'Návod cavalry-pairs', '· Tri armády'],
+      ['/guides/commanders/rally-pairs', 'Návod rally-pairs', '· jazda'],
     ]);
     expect(cards[1].querySelector('img')?.getAttribute('src')).toBe('/static/guides/commanders/william-marshal.webp');
     expect(el.querySelector('[role="status"]')?.textContent).toContain('Attila: 3 odporúčania');

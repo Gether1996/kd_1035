@@ -347,7 +347,7 @@ describe('Header active item', () => {
   const cases: [string, string[]][] = [
     ['/guides', guides],
     ['/guides/commanders', guides],
-    ['/guides/commanders/pary-pre-jazdu', guides],
+    ['/guides/commanders/cavalry-pairs', guides],
     ['/cz/guides/events', ['nav__link /cz/guides Návody true', 'drawer__link /cz/guides Návody true']],
     ['/about', ['nav__link /about O nás page', 'drawer__link /about O nás page']],
     ['/calendar', ['nav__link /calendar Kalendár page', 'drawer__link /calendar Kalendár page']],
