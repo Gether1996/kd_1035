@@ -44,7 +44,7 @@
       <h2 class="result__title">{{ t.result.title }}</h2>
       <strong class="result__number" [attr.data-tone]="tone(total())">{{ percent(total()) }}</strong>
       <ng-container *ngTemplateOutlet="gainBar; context: { $implicit: total() }" />
-      <p class="result__text">{{ verdict() }} {{ partial() }}</p>
+      <p class="result__text">{{ verdict() }} {{ split() }}</p>
     </div>
   </section>
 

@@ -402,6 +402,21 @@ test.describe('tools', () => {
     expect(new URL(page.url()).search).toBe('');
   });
 
+  test('a number survives a tap on a link right from its field, and a reload with the cursor in it @journey', async ({ page }) => {
+    await open(page, '/nastroje/akcne-body?n=1000');
+    await page.locator('#ap-p3').fill('12');
+    await page.locator('.notes a[href*="/navody/"]').first().click();
+    await expect(page).toHaveURL(/\/navody\//);
+    await page.goBack();
+    await expect(page.locator('#ap-p3')).toHaveValue('12');
+    await page.locator('#ap-days').fill('2');
+    await expect(page).toHaveURL(/d=2/);
+    await expect(page.locator('#ap-days')).toBeFocused();
+    await page.reload();
+    await expect(page.locator('#ap-days')).toHaveValue('2');
+    await expect(page.locator('#ap-p3')).toHaveValue('12');
+  });
+
   test('heads: the tap on a quick target right after typing is not lost @journey', async ({ page }) => {
     await open(page, '/nastroje/hlavy');
     await page.locator('#heads-own').pressSequentially('300', { delay: 40 });

@@ -31,7 +31,8 @@ const sk = {
     muchBetter: 'Nový skin je citeľne lepší.',
     worse: 'Nový skin je o niečo horší.',
     muchWorse: 'Nový skin je citeľne horší.',
-    partial: 'Pomôže {n} z {all} marchov, ostatným nedá nič.',
+    even: 'V súčte to vyjde skoro rovnako, jednotlivé marche sa však zmenia.',
+    split: { all: 'Marche: {list}.', plus: 'silnejšie', minus: 'slabšie', zero: 'bez zmeny' },
   },
   lineup: {
     title: 'Tvoje marche',
@@ -96,7 +97,8 @@ const cs: SkinTexts = {
     muchBetter: 'Nový skin je citelně lepší.',
     worse: 'Nový skin je o něco horší.',
     muchWorse: 'Nový skin je citelně horší.',
-    partial: 'Pomůže {n} z {all} marchů, ostatním nedá nic.',
+    even: 'V součtu to vyjde skoro stejně, jednotlivé marche se ale změní.',
+    split: { all: 'Marche: {list}.', plus: 'silnější', minus: 'slabší', zero: 'beze změny' },
   },
   lineup: {
     title: 'Tvoje marche',
@@ -159,7 +161,8 @@ const en: SkinTexts = {
     muchBetter: 'The new skin is clearly better.',
     worse: 'The new skin is slightly worse.',
     muchWorse: 'The new skin is clearly worse.',
-    partial: 'It helps {n} of {all} marches and gives the others nothing.',
+    even: 'Overall it comes out about even, but the single marches change.',
+    split: { all: 'Marches: {list}.', plus: 'stronger', minus: 'weaker', zero: 'unchanged' },
   },
   lineup: {
     title: 'Your marches',

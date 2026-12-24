@@ -4,6 +4,7 @@ Udržiava ho workflow `kd-improve` (fáza Backlog). Stav k 19. 10. 2026 – v1.3
 
 ## Hotové
 
+- **24. 12. 2026 – v1.84.3 (autopilot, kontrola nástrojov):** Porovnanie skinov hneď pri otvorení tvrdilo „rozdiel neucítiš“, hoci marche sa menili o 6 až 10 % – verdikt „rovnaké“ len keď sa nezmení žiadny march, počty silnejších a slabších podľa skutočného zisku; AP: odpoveď aj na samotný cieľ a dopĺňanie bez chyby o 1 AP; Materiály: hlásenie limitu 16 kusov, blueprint berie až Iconic II–V. Číslo sa uloží aj po sekunde bez písania (obnovenie stránky s kurzorom v políčku) a pri ťuknutí z políčka rovno na odkaz ešte do opúšťanej adresy (`toolAddress`). Nevyriešené: späť v prehliadači do sekundy od písania.
 - **24. 12. 2026 – v1.84.2 (autopilot):** kalkulačka migrácie strácala T4/T5 zadané pred hydratáciou a zatvorila otvorenú časť; prepnutie jazyka hneď po písaní v nástroji nestratí číslo (`toolAddress`). Preverené všetky verejné stránky (políčka vyplnené pred štartom Angularu, Chromium aj WebKit).
 - **24. 12. 2026 – v1.84.1 (autopilot):** výber zo zoznamu pred hydratáciou sa v Hlavách a Skinoch vracal na predvoľbu (`typedEarly(id, initial)`) a prerender ukazoval prvú možnosť (`[attr.selected]`); Hlavy používajú spoločné `toolAddress()`.
 - **24. 12. 2026 – v1.84.0 (autopilot, zameranie na nástroje):** nástroj Na koľko fortov máš AP (`/nastroje/akcne-body`).

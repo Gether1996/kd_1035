@@ -45,7 +45,14 @@ describe('SkinsPage', () => {
     expect(el.querySelector('.own')).toBeNull();
     expect(gains(el)).toEqual(['+8,4 %', '+10,5 %', '−5,7 %', '−6,5 %', '−6,6 %', '−7,5 %']);
     expect(total(el)).toMatch(/^\+0,[1-3] %$/);
-    expect(el.querySelector('.result__text')!.textContent).toContain('2 z 6 marchov');
+    expect(el.querySelector('.result__text')!.textContent).toBe('V súčte to vyjde skoro rovnako, jednotlivé marche sa však zmenia. Marche: silnejšie 2, slabšie 4.');
+  });
+
+  it('counts the marches by what the change does to them, not by the troops of the skin', async () => {
+    const { el, pick } = await render('/nastroje/skiny?a=ca20&b=cd10');
+    expect(el.querySelector('.result__text')!.textContent).toBe('Nový skin je citeľne horší. Marche: slabšie 2, bez zmeny 4.');
+    await pick(el.querySelector('#skin-a')!, 'cd10');
+    expect(el.querySelector('.result__text')!.textContent!.trim()).toBe('Vybral si dvakrát to isté.');
   });
 
   it('takes the choice from the address, drops what it does not know, and writes changes back', async () => {

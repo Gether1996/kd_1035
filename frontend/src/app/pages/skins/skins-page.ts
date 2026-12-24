@@ -119,17 +119,19 @@ export class SkinsPage {
     const r = this.x().result;
     const gain = this.total();
     if (this.idA() === this.idB()) return r.same;
-    if (Math.abs(gain) < 0.005) return r.equal;
+    if (this.marches().every((march) => Math.abs(march.gain) < 0.005)) return r.equal;
+    if (Math.abs(gain) < 0.005) return r.even;
     if (gain > 0) return gain < 0.02 ? r.better : r.muchBetter;
     return gain > -0.02 ? r.worse : r.muchWorse;
   });
-  /** a skin of one troop type: how many of the marches it helps */
-  protected readonly partial = computed(() => {
-    const troop = this.skinB()?.troop;
-    if (!troop) return '';
-    const pairs = this.pairs();
-    const n = pairs.filter((pair) => pair.troop === troop).length;
-    return n === pairs.length ? '' : this.fill(this.x().result.partial, { n, all: pairs.length });
+  /** how many marches get stronger and weaker, when it is not the same for all of them */
+  protected readonly split = computed(() => {
+    const { split } = this.x().result;
+    const tones = this.marches().map((march) => this.tone(march.gain));
+    const counts = (['plus', 'minus', 'zero'] as const)
+      .map((tone) => ({ tone, n: tones.filter((t) => t === tone).length }))
+      .filter(({ n }) => n);
+    return counts.length < 2 ? '' : this.fill(split.all, { list: counts.map(({ tone, n }) => `${split[tone]} ${n}`).join(', ') });
   });
 
   protected readonly allSkins = signal(false);

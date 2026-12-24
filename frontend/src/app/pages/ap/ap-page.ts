@@ -71,7 +71,7 @@ export class ApPage {
     const potions = [p0, p1, p2, p3].map(number);
     const plan = { now: number(now), potions, days: this.days(), bonus: number(bonus), fort: number(fort), target: number(target) };
     const result = forts(plan);
-    if (!result.total || !plan.fort) return null;
+    if ((!result.total && !plan.target) || !plan.fort) return null;
     const days = plan.days;
     return { ...result, now: plan.now, target: plan.target, aDay: days > 1 ? Math.floor(result.forts / days) : 0 };
   });
@@ -96,6 +96,7 @@ export class ApPage {
   protected set(field: Field, text: string): string {
     const value = this.cleaned(field, text);
     this.fields.update((fields) => ({ ...fields, [field]: value }));
+    this.address.typed();
     return value;
   }
 

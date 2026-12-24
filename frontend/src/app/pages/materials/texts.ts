@@ -33,6 +33,7 @@ const sk = {
     add: 'Pridať legendárny kus',
     choose: 'Vyber kus výbavy…',
     addButton: 'Pridať',
+    full: 'Naraz sa dá spočítať najviac {n} kusov.',
     slots: { weapon: 'Zbraň', helmet: 'Prilba', chest: 'Brnenie', gloves: 'Rukavice', legs: 'Nohavice', boots: 'Topánky', accessory: 'Doplnok' },
     remove: 'Odobrať {name}',
     step: '{name} – vyrobiť alebo Iconic',
@@ -56,7 +57,7 @@ const sk = {
   },
   tips: {
     title: 'Pred výrobou',
-    text: 'Výroba aj každý Iconic stupeň berú okrem materiálov celý blueprint. Materiály rôznych typov sa spájať nedajú, preto truhly na výber otváraj až nakoniec, na to, čo naozaj chýba.',
+    text: 'Výroba aj Iconic II až V berú okrem materiálov celý blueprint. Materiály rôznych typov sa spájať nedajú, preto truhly na výber otváraj až nakoniec, na to, čo naozaj chýba.',
     guide: 'Ktorú výbavu vyrobiť',
   },
   method: {
@@ -101,6 +102,7 @@ const cs: MaterialTexts = {
     add: 'Přidat legendární kus',
     choose: 'Vyber kus výbavy…',
     addButton: 'Přidat',
+    full: 'Najednou se dá spočítat nejvýš {n} kusů.',
     slots: { weapon: 'Zbraň', helmet: 'Helma', chest: 'Brnění', gloves: 'Rukavice', legs: 'Kalhoty', boots: 'Boty', accessory: 'Doplněk' },
     remove: 'Odebrat {name}',
     step: '{name} – vyrobit nebo Iconic',
@@ -124,7 +126,7 @@ const cs: MaterialTexts = {
   },
   tips: {
     title: 'Před výrobou',
-    text: 'Výroba i každý Iconic stupeň berou kromě materiálů celý blueprint. Materiály různých typů se spojovat nedají, proto truhly na výběr otevírej až nakonec, na to, co opravdu chybí.',
+    text: 'Výroba i Iconic II až V berou kromě materiálů celý blueprint. Materiály různých typů se spojovat nedají, proto truhly na výběr otevírej až nakonec, na to, co opravdu chybí.',
     guide: 'Kterou výbavu vyrobit',
   },
   method: {
@@ -167,6 +169,7 @@ const en: MaterialTexts = {
     add: 'Add a legendary piece',
     choose: 'Pick a piece of equipment…',
     addButton: 'Add',
+    full: 'It adds up {n} pieces at most.',
     slots: { weapon: 'Weapon', helmet: 'Helmet', chest: 'Chest', gloves: 'Gloves', legs: 'Legs', boots: 'Boots', accessory: 'Accessory' },
     remove: 'Remove {name}',
     step: '{name} – craft or Iconic',
@@ -190,7 +193,7 @@ const en: MaterialTexts = {
   },
   tips: {
     title: 'Before you craft',
-    text: 'Crafting and every Iconic tier also take a whole blueprint. Materials of different types don’t combine, so open choice chests last, for what’s really missing.',
+    text: 'Crafting and Iconic II to V also take a whole blueprint. Materials of different types don’t combine, so open choice chests last, for what’s really missing.',
     guide: 'Which equipment to craft',
   },
   method: {

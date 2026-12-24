@@ -72,6 +72,9 @@ export class MaterialsPage {
     parseCounts(this.x(), TYPES.length).map((n, i) => digits(this.earlyOwn[i]()) || n),
   );
 
+  protected readonly full = computed(() => this.picked().length >= MAX_ITEMS);
+  protected readonly maxItems = MAX_ITEMS;
+
   protected readonly empty = computed(() => ROWS.every((row) => this.counts()[row].every((n) => !n)));
   /** each type and the chests crafted on their own */
   protected readonly crafted = computed(() => {
@@ -134,17 +137,19 @@ export class MaterialsPage {
   /** returns what the field should show – only what is counted (also setOwn) */
   protected setCount(row: Row, tier: number, text: string): string {
     this.counts.update((counts) => ({ ...counts, [row]: counts[row].map((n, i) => (i === tier ? digits(text) : n)) }));
+    this.address.typed();
     return String(this.counts()[row][tier] || '');
   }
 
   protected setOwn(index: number, text: string): string {
     this.own.update((own) => own.map((n, i) => (i === index ? digits(text) : n)));
+    this.address.typed();
     return String(this.own()[index] || '');
   }
 
   protected pick(id: string): void {
     const [piece] = parsePieces(id);
-    if (!piece || this.picked().length >= MAX_ITEMS) return;
+    if (!piece || this.full()) return;
     this.picked.update((picked) => [...picked, piece]);
     this.save();
   }

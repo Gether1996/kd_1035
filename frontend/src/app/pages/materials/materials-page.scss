@@ -26,8 +26,8 @@
     text-align: center;
     font-variant-numeric: tabular-nums;
 
-    // six digits have to fit a 320 px phone
-    @media (max-width: 380px) {
+    // six digits have to fit a 320 px phone; an iPhone (375 px) zooms into a field under 16 px
+    @media (max-width: 360px) {
       padding: 0 1px;
       font-size: 0.875rem;
     }

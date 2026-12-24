@@ -15,6 +15,7 @@ describe('action points for forts', () => {
     // 1 AP in 45 s = 80 an hour = 1920 a day
     expect(forts({ ...plan, days: 1 }).fromRefill).toBe(1920);
     expect(forts({ ...plan, days: 5, bonus: 10 }).fromRefill).toBe(10_560);
+    expect(forts({ ...plan, days: 12.5, bonus: 15 }).fromRefill).toBe(27_600);
   });
 
   it('says what a target still needs', () => {

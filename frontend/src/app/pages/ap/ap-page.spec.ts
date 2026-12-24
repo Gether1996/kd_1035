@@ -58,6 +58,12 @@ describe('ApPage', () => {
     expect(router.url).toBe('/nastroje/akcne-body?n=1000&p=.2&d=2.5&f=300');
   });
 
+  it('answers a target alone: all of its AP is missing', async () => {
+    const { el } = await render('/nastroje/akcne-body?t=40&f=300');
+    expect(text(el, '.result__number')).toBe('0 fortov');
+    expect(text(el, '.verdict')).toBe('Na cieľ ti chýba 12 000 AP. To je 120 flašiek po 100 AP.');
+  });
+
   it('opens a shared plan and says what the target still needs', async () => {
     const { el, type } = await render('/nastroje/akcne-body?n=500&p=...1&f=290&t=14&d=0.5');
     expect(text(el, '.result__number')).toBe('8 fortov');

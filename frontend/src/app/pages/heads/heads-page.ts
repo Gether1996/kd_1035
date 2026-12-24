@@ -128,6 +128,7 @@ export class HeadsPage {
   /** returns what the field should show – only what is counted */
   protected setHeads(text: string): string {
     this.heads.set(toHeads(text));
+    this.address.typed();
     return String(this.heads() ?? '');
   }
 

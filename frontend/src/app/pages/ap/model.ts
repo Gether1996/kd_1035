@@ -38,7 +38,8 @@ export interface Result {
 
 export function forts({ now, potions, days, bonus, fort, target }: Plan): Result {
   const fromPotions = POTIONS.reduce((sum, size, i) => sum + size * (potions[i] ?? 0), 0);
-  const fromRefill = Math.floor(days * REFILL_A_DAY * (1 + bonus / 100));
+  // 12.5 days with 15% are exactly 27 600, in binary a hair less
+  const fromRefill = Math.floor(days * REFILL_A_DAY * (1 + bonus / 100) + 1e-6);
   const total = now + fromPotions + fromRefill;
   return {
     fromPotions,

@@ -124,6 +124,13 @@ describe('MaterialsPage', () => {
     expect(el.querySelectorAll('.picked li').length).toBe(2);
   });
 
+  it('says when no more pieces fit', async () => {
+    const url = (n: number) => '/nastroje/materialy?g=' + Array(n).fill('horn-of-fury').join('.');
+    const { el } = await render(url(16));
+    expect(el.querySelectorAll('.picked li').length).toBe(16);
+    expect(text(el, '.goal__form > .field__hint')).toBe('Naraz sa dá spočítať najviac 16 kusov.');
+  });
+
   it('ignores nonsense in the address', async () => {
     const { el } = await render('/nastroje/materialy?l=abc&i=-5&c=1e9&g=nothing.hope-cloak&x=a');
     expect(text(el, '.result__number')).toContain('0');

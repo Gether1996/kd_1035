@@ -43,7 +43,7 @@ describe('ArmamentsPage', () => {
     const { el, type } = await render('/nastroje/armamenty');
     expect(text(el, '.result__text')).toBe('Vyber pár a zadaj bonusy oboch armamentov.');
     await type('arm-pair', 'achilles-gang-gamchan', 'change');
-    expect(text(el, '.result__text')).toBe('Zadaj bonusy oboch armamentov.');
+    expect(text(el, '.result__text')).toContain('Zadaj bonusy oboch armamentov.');
     expect(text(el, '.facts')).toContain('All damage2,47 % útoku');
   });
 

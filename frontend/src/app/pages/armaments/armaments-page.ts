@@ -96,6 +96,7 @@ export class ArmamentsPage {
   protected setBonus(side: Side, stat: Stat, text: string): void {
     this.typing.set({ id: this.fieldId(side, stat), text });
     this.bonuses[side].update((bonuses) => ({ ...bonuses, [stat]: parsePercent(text) }));
+    this.address.typed();
   }
 
   protected save(): void {
