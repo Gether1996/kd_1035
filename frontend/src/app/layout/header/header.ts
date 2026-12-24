@@ -194,7 +194,10 @@ export class Header {
         this.search = null;
         this.searchOpen.set(false);
         // the burger when it came from the phone menu (now closed), else the button or field it came from
-        (this.searchOpener?.isConnected && this.searchOpener.offsetParent ? this.searchOpener : this.burger()?.nativeElement)?.focus();
+        // (the closed menu is only `visibility: hidden`, its button still has an offsetParent)
+        const opener = this.searchOpener;
+        const visible = opener?.isConnected && opener.offsetParent && !opener.closest('#mobile-menu');
+        (visible ? opener : this.burger()?.nativeElement)?.focus();
         this.searchOpener = null;
       });
     } catch {

@@ -100,7 +100,7 @@ def send_alarms(now=None) -> int:
             if exc.temporary or exc.token:
                 Alarm.objects.filter(pk=alarm.pk).update(sent_at=None)
                 log.warning('Discord unavailable, alarms wait for the next tick: %s', exc)
-                if in_round.stops(exc):
+                if in_round.stops(exc, alarm.player_id):
                     raise DiscordPaused from exc
                 continue
             alarm.error = str(exc)[:300]

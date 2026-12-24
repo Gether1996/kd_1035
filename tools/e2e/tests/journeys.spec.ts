@@ -51,6 +51,14 @@ test.describe('navigation', () => {
     await expect(page.locator('#mobile-menu')).not.toHaveClass(/is-open/);
     await expect(burger).toBeFocused(); // the focus goes back to the button
 
+    // the search opened from the menu gives it back too (its own button is in the closed menu)
+    await burger.click();
+    await page.locator('.drawer__search').click();
+    await expect(page.locator('app-site-search input')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('app-site-search')).toHaveCount(0);
+    await expect(burger).toBeFocused();
+
     await burger.click();
     await page.locator('#mobile-menu').getByRole('link', { name: 'Kalendár' }).click();
     await expect(page).toHaveURL(/\/kalendar$/);

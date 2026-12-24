@@ -59,6 +59,9 @@
         <button type="button" class="pill-btn own" (click)="useOwn()">
           <svg appIcon="swords"></svg> {{ t.lineup.own }}
         </button>
+        @if (ownSkipped(); as skipped) {
+          <p class="panel__hint">{{ skipped }}</p>
+        }
       }
 
       <ol class="marches">

@@ -72,17 +72,19 @@ TEXTS = {
 
 class Round:
     """A round of messages to several players: an error of Discord's server with one of them (it can last) lets the
-    others through, the second one in a row – or a rate limit, no answer – stops the round until the next tick."""
+    others through, another player failing right after – or a rate limit, no answer – stops the round until the next
+    tick. Two messages of the same player are one failure: they come first in every tick, the others would never get
+    theirs."""
 
     def __init__(self):
-        self.failed = False
+        self.failed: int | None = None
 
-    def stops(self, exc: discord_bot.BotError) -> bool:
-        before, self.failed = self.failed, True
-        return before or not exc.server
+    def stops(self, exc: discord_bot.BotError, player_id: int) -> bool:
+        before, self.failed = self.failed, player_id
+        return before not in (None, player_id) or not exc.server
 
     def went(self) -> None:
-        self.failed = False
+        self.failed = None
 
 
 class DiscordPaused(Exception):
@@ -211,7 +213,7 @@ def send_personal_reminders(now=None) -> int:
                 attempted += deliver(player, event, start, last)
                 in_round.went()
             except DiscordPaused as paused:
-                if in_round.stops(paused.__cause__):
+                if in_round.stops(paused.__cause__, player.pk):
                     # the rest waits for the next tick (still inside WINDOW)
                     return attempted
                 continue

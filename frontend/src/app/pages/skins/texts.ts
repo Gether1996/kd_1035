@@ -42,6 +42,7 @@ const sk = {
     add: 'Pridať march',
     reset: 'Predvolené',
     own: 'Vyplniť z mojich marchov',
+    ownSkipped: 'Vyplní {n} z {all}: najviac {max} a len jazdu, pechotu a lukostrelcov.',
     other: { cavalry: 'Iný pár – jazda', infantry: 'Iný pár – pechota', archer: 'Iný pár – lukostrelci' },
   },
   ranking: {
@@ -108,6 +109,7 @@ const cs: SkinTexts = {
     add: 'Přidat march',
     reset: 'Výchozí',
     own: 'Vyplnit z mých marchů',
+    ownSkipped: 'Vyplní {n} z {all}: nejvýš {max} a jen jízdu, pěchotu a lukostřelce.',
     other: { cavalry: 'Jiný pár – jízda', infantry: 'Jiný pár – pěchota', archer: 'Jiný pár – lukostřelci' },
   },
   ranking: {
@@ -172,6 +174,7 @@ const en: SkinTexts = {
     add: 'Add a march',
     reset: 'Default',
     own: 'Fill in from my marches',
+    ownSkipped: 'Fills in {n} of {all}: {max} at most, only cavalry, infantry and archers.',
     other: { cavalry: 'Another pair – cavalry', infantry: 'Another pair – infantry', archer: 'Another pair – archers' },
   },
   ranking: {

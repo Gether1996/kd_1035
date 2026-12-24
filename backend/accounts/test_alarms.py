@@ -154,6 +154,16 @@ class SendAlarmsTests(TestCase):
         self.assertEqual(self.dm.call_count, 2)
         self.assertEqual(Alarm.objects.filter(sent_at=None).count(), 3)
 
+    def test_two_alarms_of_the_failing_player_do_not_hold_up_the_others(self):
+        self.alarm(-4)
+        self.alarm(-3)
+        other = self.alarm(-2, player=make_player('51'))
+        broken = discord_bot.BotError('500', temporary=True, server=True)
+        self.dm.side_effect = lambda target, message: (_ for _ in ()).throw(broken) if target == self.player.discord_id else None
+        self.assertEqual(alarms.send_alarms(NOW), 3)
+        other.refresh_from_db()
+        self.assertTrue(other.ok)
+
     def test_temporary_error_waits_blocked_is_logged(self):
         alarm = self.alarm(-1)
         self.dm.side_effect = discord_bot.BotError('429', temporary=True)

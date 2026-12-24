@@ -1,7 +1,7 @@
 import { DOCUMENT, Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { GuardsCheckEnd, NavigationError, NavigationStart, Router } from '@angular/router';
-import { I18n } from './i18n/i18n';
+import { DEFAULT_LANG, I18n } from './i18n/i18n';
 import { storageKey } from './storage';
 import { agreedToLeave } from './unsaved';
 
@@ -47,7 +47,8 @@ export class SiteUpdate {
       if (e instanceof NavigationStart) {
         // a newer build: another page loads from the server instead of the old bundle; a query change on the same
         // page (guide search typed letter by letter, the commander finder) stays, nothing typed is lost
-        const other = pathOf(e.url) !== pathOf(this.router.url);
+        // (nor the other language of the same page: it takes over what is typed – the profile, a tool)
+        const other = this.pageOf(e.url) !== this.pageOf(this.router.url);
         this.fresh = e.navigationTrigger === 'imperative' && this.available() && other ? e.url : null;
         if (!this.available()) this.check();
       } else if (e instanceof GuardsCheckEnd) {
@@ -82,9 +83,14 @@ export class SiteUpdate {
 
   /** the bar's button – asks first when something is not saved */
   reload(): void {
+    if (this.mayDrop()) this.leave(() => this.restart());
+  }
+
+  /** nothing typed would be lost, or the visitor agrees to it */
+  private mayDrop(): boolean {
     // the forms answer the same question as when the tab closes; asked here, because Safari on iPhone never does
     const unsaved = !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
-    if (!unsaved || confirm(this.i18n.t().leaveUnsaved)) this.leave(() => this.restart());
+    return !unsaved || confirm(this.i18n.t().leaveUnsaved);
   }
 
   /** a lazy part of the page (search, a dialog) did not load: after a deploy the bar says why at once */
@@ -103,10 +109,16 @@ export class SiteUpdate {
     location.reload();
   }
 
+  /** the page of an address, in whichever language */
+  private pageOf(url: string): string {
+    return pathOf(this.i18n.inLang(url, DEFAULT_LANG));
+  }
+
   /** a lazy page failed to load: a deploy removed its chunk or a request dropped – the page loads fresh (a browser
    * may remember a failed chunk until then); offline (the server does not answer) the visitor stays put */
   private async afterMissingChunk(url: string): Promise<void> {
-    if (await this.check(true)) this.reloadOnce(url);
+    // the other language of a page takes over what is typed there, but its dictionary may be gone with the old build
+    if ((await this.check(true)) && this.mayDrop()) this.leave(() => this.reloadOnce(url));
   }
 
   private reloadOnce(url: string): void {

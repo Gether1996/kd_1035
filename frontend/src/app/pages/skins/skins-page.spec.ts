@@ -104,6 +104,7 @@ describe('SkinsPage', () => {
       { id: 2, position: 1, kind: 'engineering', primary: 'Gajah Mada', secondary: '' },
       { id: 3, position: 2, kind: 'archer', primary: 'Artemisia I', secondary: '' },
     ]);
+    expect(el.textContent).toContain('Vyplní 2 z 3: najviac 7 a len jazdu, pechotu a lukostrelcov.');
     el.querySelector<HTMLButtonElement>('.own')!.click();
     await settle();
     expect(Array.from(el.querySelectorAll<HTMLSelectElement>('.march__pair'), (s) => s.value)).toEqual(['arthur-ivan', 'other-archer']);

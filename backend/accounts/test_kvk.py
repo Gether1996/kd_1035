@@ -981,6 +981,17 @@ class NewcomerTests(TestCase):
         self.assertEqual(announce_new_players(), 0)
         self.assertEqual([c.args[0] for c in self.send.call_args_list], ['1', '2'])
 
+    @override_settings(DISCORD_ADMIN_IDS=['1', '2'])
+    def test_an_admin_who_may_have_got_it_does_not_get_it_again(self):
+        self.newbie(ingame_name='Nelly1035')
+        self.send.side_effect = [
+            discord_bot.BotError(discord_bot.UNCERTAIN_MESSAGE),
+            discord_bot.BotError('500', temporary=True, server=True),
+        ]
+        self.assertEqual(announce_new_players(), 1)
+        self.assertEqual(announce_new_players(), 0)
+        self.assertEqual([c.args[0] for c in self.send.call_args_list], ['1', '2'])
+
 
 @override_settings(DISCORD_BOT_TOKEN='bot', SITE_URL='https://kd1035.eu')
 class WelcomeTests(KvkTestCase):

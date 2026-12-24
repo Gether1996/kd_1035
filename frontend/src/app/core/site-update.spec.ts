@@ -58,6 +58,9 @@ describe('SiteUpdate', () => {
     const go = vi.spyOn(update as unknown as { go(url: string): void }, 'go').mockImplementation(() => {});
     await router.navigateByUrl('/navody?q=sun');
     expect(go).not.toHaveBeenCalled();
+    // the other language of the page takes over what is typed there, a full load would lose it
+    await router.navigateByUrl('/cz/navody');
+    expect(go).not.toHaveBeenCalled();
     await router.navigateByUrl('/kalendar');
     expect(go).toHaveBeenCalledWith('/kalendar');
   });
@@ -95,6 +98,28 @@ describe('SiteUpdate', () => {
     sure.mockClear();
     update.reload();
     expect([sure.mock.calls.length, restart.mock.calls.length]).toEqual([0, 2]);
+  });
+
+  it('asks before a page whose chunk is gone loads fresh and drops what is typed', async () => {
+    const { update } = setup('main-OLD123.js', 'main-NEW456.js');
+    const router = TestBed.inject(Router);
+    const gone = () => Promise.reject(new TypeError('Failed to fetch dynamically imported module: /chunk-OLD.js'));
+    router.resetConfig([{ path: 'cz/ucet', loadComponent: gone }, { path: '**', children: [] }]);
+    await router.navigateByUrl('/ucet');
+    const go = vi.spyOn(update as unknown as { go(url: string): void }, 'go').mockImplementation(() => {});
+    const sure = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const end = askBeforeUnload();
+    try {
+      await router.navigateByUrl('/cz/ucet').catch(() => {});
+      await vi.waitFor(() => expect(sure).toHaveBeenCalledTimes(1));
+      expect(go).not.toHaveBeenCalled();
+      sure.mockReturnValue(true);
+      await router.navigateByUrl('/cz/ucet').catch(() => {});
+      await vi.waitFor(() => expect(go).toHaveBeenCalledWith('/cz/ucet'));
+    } finally {
+      end();
+      sessionStorage.clear();
+    }
   });
 
   it('a part of the page a deploy removed brings the bar back', async () => {

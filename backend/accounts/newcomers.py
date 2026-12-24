@@ -114,8 +114,9 @@ def announce_new_players(now: datetime | None = None) -> int:
                 discord_bot.send_dm(target, message(player))
                 sent = True
             except discord_bot.BotError as exc:
-                if exc.temporary and not sent:
-                    # nobody has it yet: the next tick tries again (with more admins, one who got it never gets it twice)
+                if exc.temporary and not sent and not maybe:
+                    # nobody has it yet: the next tick tries again (with more admins, one who got it – or may have –
+                    # never gets it twice)
                     Player.objects.filter(pk=player.pk).update(announced=False)
                     log.warning('Discord unavailable, the new player waits for the next tick: %s', exc)
                     raise DiscordPaused from exc
@@ -194,7 +195,7 @@ def send_welcomes(now: datetime | None = None) -> int:
             if exc.temporary or exc.token:
                 Player.objects.filter(pk=player.pk).update(welcome_due=True)
                 log.warning('Discord unavailable, the welcome waits for the next tick: %s', exc)
-                if in_round.stops(exc):
+                if in_round.stops(exc, player.pk):
                     raise DiscordPaused from exc
                 continue
             log.info('Welcome of player %s not sent: %s', player.pk, 'DMs closed' if exc.blocked else exc)

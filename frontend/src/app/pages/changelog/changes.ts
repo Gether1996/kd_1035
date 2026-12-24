@@ -26,7 +26,7 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-24',
-    version: '1.84.3',
+    version: '1.84.4',
     sk: [
       'V Nástrojoch pribudol prepočet AP na barbarské forty: na koľko ti vystačia AP, flašky a dopĺňanie do konca týždňa.',
       'Materiály na výbavu poznajú 68 legendárnych kusov a počítajú aj Iconic stupne II až V s blueprintmi, aj pri KvK zbraniach a prilbách.',
@@ -36,6 +36,8 @@ export const CHANGES: Change[] = [
       'Porovnanie skinov povie, koľko tvojich marchov skin posilní a koľko oslabí.',
       'Oprava: Hlavy na skilly, Porovnanie skinov a kalkulačka migrácie si nechajú aj to, čo zadáš ešte počas načítavania stránky.',
       'Oprava: keď v nástroji prepneš jazyk hneď po napísaní čísla, číslo ostane. Ostane aj vtedy, keď ťukneš rovno na odkaz a vrátiš sa.',
+      'Oprava: keď medzitým vyšla nová verzia webu, prepnutie jazyka už nezahodí neuložený profil na Môj účet bez otázky.',
+      'Ochrana údajov presnejšie píše, čo si pamätá tvoj prehliadač.',
     ],
     cs: [
       'V Nástrojích přibyl přepočet AP na barbarské forty: na kolik ti vystačí AP, flašky a doplňování do konce týdne.',
@@ -46,6 +48,8 @@ export const CHANGES: Change[] = [
       'Porovnání skinů řekne, kolik tvých marchů skin posílí a kolik oslabí.',
       'Oprava: Hlavy na skilly, Porovnání skinů a kalkulačka migrace si nechají i to, co zadáš ještě během načítání stránky.',
       'Oprava: když v nástroji přepneš jazyk hned po napsání čísla, číslo zůstane. Zůstane i tehdy, když ťukneš rovnou na odkaz a vrátíš se.',
+      'Oprava: když mezitím vyšla nová verze webu, přepnutí jazyka už nezahodí neuložený profil na Můj účet bez otázky.',
+      'Ochrana údajů přesněji píše, co si pamatuje tvůj prohlížeč.',
     ],
     en: [
       'Tools now turn your action points into barbarian forts: how many your AP, potions and the refill until the week ends cover.',
@@ -56,6 +60,7 @@ export const CHANGES: Change[] = [
       'The skin comparison says how many of your marches a skin makes stronger and how many weaker.',
       'Fixed: Heads for skills, the skin comparison and the migration calculator keep what you enter while the page is still loading.',
       'Fixed: a number typed into a tool stays when you tap a link right after it and come back.',
+      'The privacy page says more precisely what your browser remembers.',
     ],
   },
   {

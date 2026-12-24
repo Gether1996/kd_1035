@@ -141,12 +141,17 @@ export class SkinsPage {
   protected readonly ranking = computed(() => (this.allSkins() ? this.ranked() : this.ranked().slice(0, SHORT_RANKING)));
 
   /** the player's own marches as pairs of this page; the comparator knows only the three troop types */
-  protected readonly ownLineup = computed(() => {
-    const marches = this.own.hasValue() ? this.own.value().marches : [];
-    return marches
+  private readonly ownMarches = computed(() => (this.own.hasValue() ? this.own.value().marches : []));
+  protected readonly ownLineup = computed(() =>
+    this.ownMarches()
       .filter((march) => TROOPS.includes(march.kind as Troop))
       .slice(0, MAX_MARCHES)
-      .map((march) => pairFor(march.kind as Troop, march.primary, march.secondary).id);
+      .map((march) => pairFor(march.kind as Troop, march.primary, march.secondary).id),
+  );
+  /** says so when not all of them fit in */
+  protected readonly ownSkipped = computed(() => {
+    const [n, all] = [this.ownLineup().length, this.ownMarches().length];
+    return n < all ? this.fill(this.x().lineup.ownSkipped, { n, all, max: MAX_MARCHES }) : '';
   });
 
   protected readonly crumbs = toolPage('skins', this.x);
