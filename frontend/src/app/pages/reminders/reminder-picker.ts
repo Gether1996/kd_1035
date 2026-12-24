@@ -171,6 +171,7 @@ export class ReminderPicker {
     if (this.stored?.id !== id) this.stored = { id, offsets: this.offsets() };
     this.offsets.set([...offsets].sort((a, b) => leadOrder(b) - leadOrder(a)));
     this.invalid.set(false);
+    if (!offsets.length) this.waiting = null; // switched off: the fields go, and what was typed in them
     const times = this.offsets().length ? this.offsets() : null;
     // an output of a destroyed component cannot emit
     if (this.destroyed) this.api.late.next({ id, offsets: times });

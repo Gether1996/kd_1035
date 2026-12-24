@@ -95,29 +95,31 @@
 <dialog #picker class="modal modal--wide picker" (close)="pickerClosed()" [attr.aria-labelledby]="idPrefix() + '-picker-title'">
   @if (picking(); as slot) {
     <div class="modal__body">
-      <header class="modal__head">
-        <div class="modal__heading">
-          <h2 class="modal__title" [id]="idPrefix() + '-picker-title'">{{ m.slots[slot] }}</h2>
-          @if (heading()) {
-            <p class="modal__eyebrow">{{ heading() }}</p>
-          }
+      <div class="picker__top">
+        <header class="modal__head">
+          <div class="modal__heading">
+            <h2 class="modal__title" [id]="idPrefix() + '-picker-title'">{{ m.slots[slot] }}</h2>
+            @if (heading()) {
+              <p class="modal__eyebrow">{{ heading() }}</p>
+            }
+          </div>
+          <button type="button" class="modal__close" [attr.aria-label]="i18n.t().kvk.close" (click)="closePicker()">
+            <svg appIcon="x"></svg>
+          </button>
+        </header>
+        <div class="field picker__search">
+          <label class="sr-only" [for]="idPrefix() + '-picker-search'">{{ m.search }}</label>
+          <input
+            #q
+            [id]="idPrefix() + '-picker-search'"
+            class="input"
+            type="search"
+            autocomplete="off"
+            [placeholder]="m.search"
+            [value]="search()"
+            (input)="search.set(q.value)"
+          />
         </div>
-        <button type="button" class="modal__close" [attr.aria-label]="i18n.t().kvk.close" (click)="closePicker()">
-          <svg appIcon="x"></svg>
-        </button>
-      </header>
-      <div class="field picker__search">
-        <label class="sr-only" [for]="idPrefix() + '-picker-search'">{{ m.search }}</label>
-        <input
-          #q
-          [id]="idPrefix() + '-picker-search'"
-          class="input"
-          type="search"
-          autocomplete="off"
-          [placeholder]="m.search"
-          [value]="search()"
-          (input)="search.set(q.value)"
-        />
       </div>
       <div class="picker-list">
         @if (d[slot]) {

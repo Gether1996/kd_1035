@@ -184,25 +184,55 @@ img.tile__box {
   overflow-y: auto;
 }
 
-// a phone, also on its side: one scroll, the search stays above it. The sheet has its full height from the start, so
-// the field does not move while the results change and the keyboard does not cover it
+.picker__top {
+  display: grid;
+  gap: 20px;
+}
+
+// a phone, also on its side: one scroll, the title with the X and the search stay above it. The sheet has its full
+// height from the start, so the field does not move while the results change and the keyboard does not cover it
 @media (max-width: 599px), (max-height: 500px) {
   .picker {
     height: 92dvh;
   }
 
-  .picker__search {
+  .picker__top {
     position: sticky;
     top: 0;
     z-index: 1;
-    padding-block: 8px;
-    margin-block: -8px;
+    gap: 12px;
+    padding-block: 12px 8px;
+    margin-block: -12px -8px;
     background: var(--bg-raised);
   }
 
   .picker-list {
     max-height: none;
     overflow: visible;
+  }
+}
+
+// on its side the search and the X share one row
+@media (max-height: 500px) {
+  .picker__top {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+
+    .modal__head {
+      order: 1;
+    }
+
+    .modal__heading {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .modal__close {
+      margin: 0;
+    }
   }
 }
 

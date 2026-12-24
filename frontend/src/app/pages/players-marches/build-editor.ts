@@ -540,10 +540,10 @@ export class BuildEditor {
 
   /** the second tap of a double tap on the same place, when the first one moved another button there */
   private dropSecondTap(event: MouseEvent): void {
-    const target = event.target as Element;
+    const target = (event.target as Element).closest('label, button, a, input, select');
     const last = this.lastTap;
-    // detail 0 = the keyboard or a script
-    if (!event.detail || (last && last.target.closest('label')?.contains(target))) return;
+    // detail 0 = the keyboard or a script; a tap beside the controls moved nothing
+    if (!event.detail || !target) return;
     const same = !!last && event.timeStamp - last.at < 400 && Math.hypot(event.clientX - last.x, event.clientY - last.y) < 24;
     if (same && !last.target.contains(target) && !target.contains(last.target)) {
       event.preventDefault();

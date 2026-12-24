@@ -214,7 +214,7 @@ export class Marches {
   }
 
   protected edit(march: March): void {
-    if (this.draft()) return;
+    if (this.draft()) return this.toDraft();
     this.start({ id: march.id, ...armyDraft(march) });
   }
 

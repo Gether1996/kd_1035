@@ -78,3 +78,17 @@
   }
 }
 
+// three languages and more: the flags alone until there is room for the labels too
+@media (max-width: 1439px) {
+  .lang.is-many {
+    --w: 40px;
+
+    .lang__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+}

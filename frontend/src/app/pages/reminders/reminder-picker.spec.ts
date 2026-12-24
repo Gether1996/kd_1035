@@ -233,7 +233,7 @@ describe('ReminderPicker', () => {
     expect(el.querySelector('.chips')).toBeNull();
   });
 
-  it('a time typed in but not added is saved when the picker closes – never into the channel', async () => {
+  it('a time typed in but not added is saved when the picker closes', async () => {
     const type = (el: HTMLElement, hours: string) => {
       const field = el.querySelectorAll<HTMLInputElement>('.unit__input')[1];
       field.value = hours;
@@ -246,6 +246,22 @@ describe('ReminderPicker', () => {
     fixture.destroy();
     expect(flush([120, 10]).body).toEqual({ offsets: [120, 10] });
     expect(late).toEqual([{ id: expect.any(Number), offsets: [120, 10] }]);
+  });
+
+  it('a typed time does not come back once the reminder was switched off', async () => {
+    const { fixture, el } = await render({ offsets: [10] });
+    const field = el.querySelectorAll<HTMLInputElement>('.unit__input')[1];
+    field.value = '2';
+    field.dispatchEvent(new Event('input'));
+    const toggle = el.querySelector<HTMLInputElement>('.switch')!;
+    toggle.click();
+    flush(null);
+    await fixture.whenStable();
+    toggle.click();
+    flush([10]);
+    await fixture.whenStable();
+    fixture.destroy();
+    TestBed.inject(HttpTestingController).verify(); // nothing more is sent
   });
 
   it('a removed own time hands the focus to the next one, then to the button that adds a time', async () => {

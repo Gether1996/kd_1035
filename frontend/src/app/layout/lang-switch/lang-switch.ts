@@ -10,7 +10,7 @@ import { LANGS } from '../../core/i18n/langs';
   selector: 'app-lang-switch',
   imports: [RouterLink],
   template: `
-    <div class="lang" role="group" [attr.aria-label]="i18n.t().nav.language" [style.--langs]="options.length" [style.--active]="active()">
+    <div class="lang" role="group" [attr.aria-label]="i18n.t().nav.language" [class.is-many]="options.length > 2" [style.--langs]="options.length" [style.--active]="active()">
       <span class="lang__thumb" aria-hidden="true"></span>
       @for (option of options; track option.lang) {
         <a

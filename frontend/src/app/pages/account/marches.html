@@ -59,7 +59,6 @@
               <button
                 type="button"
                 class="pill-btn pill-btn--quiet march__build"
-                [attr.aria-disabled]="!!draft() || null"
                 (click)="draft() ? toDraft() : builds.open(march, $event)"
               >
                 <svg appIcon="swords"></svg>{{ built(march) ? m.build.change : m.build.edit }}
@@ -71,7 +70,6 @@
                   class="icon-btn march__edit"
                   [attr.aria-label]="m.editMarch + ': ' + m.march.replace('{n}', '' + march.position)"
                   [title]="m.editMarch"
-                  [attr.aria-disabled]="!!draft() || null"
                   (click)="edit(march)"
                 >
                   <svg appIcon="pencil"></svg>

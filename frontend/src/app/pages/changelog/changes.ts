@@ -26,8 +26,11 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-24',
-    version: '1.88.14',
+    version: '1.88.15',
     sk: [
+      'Na mobile políčko pri hľadaní a výbere commandera už neskáče a výsledky ostanú nad klávesnicou.',
+      'Výbava na mobile: ťuknutie na zvolenú formáciu ju už nezruší, dvojité ťuknutie nevyberie niečo iné a keď chýbajú percentá, ukáže sa, ktoré treba doplniť.',
+      'Vlastný čas pripomienky sa uloží, aj keď zabudneš na „+“, a budík rozumie aj 90 minútam.',
       'Pri novom marchi ťa web upozorní raz, čo treba doplniť, a v Požadovanom acclaime napíše, prečo tam ešte nie si.',
       'Oprava: bot pri prehodených commanderoch radí formáciu pre toho, kto má viesť, a do eventu píše „o 2 dni“, nie „o 1 deň 23 h“.',
       'Oprava: keď sa pri ukladaní nového marchu alebo budíka stratí spojenie, druhý pokus z neho už nespraví dva.',
@@ -67,6 +70,9 @@ export const CHANGES: Change[] = [
       'Hľadanie nájde event aj podľa jeho typu a podľa českého názvu.',
     ],
     cs: [
+      'Na mobilu políčko při hledání a výběru commandera už neskáče a výsledky zůstanou nad klávesnicí.',
+      'Výbava na mobilu: ťuknutí na zvolenou formaci ji už nezruší, dvojité ťuknutí nevybere něco jiného a když chybí procenta, ukáže se, která je třeba doplnit.',
+      'Vlastní čas připomínky se uloží, i když zapomeneš na „+“, a budík rozumí i 90 minutám.',
       'U nového marche tě web upozorní jednou, co je třeba doplnit, a v Požadovaném acclaimu napíše, proč tam ještě nejsi.',
       'Oprava: bot u prohozených commanderů radí formaci pro toho, kdo má vést, a do eventu píše „za 2 dny“, ne „za 1 den 23 h“.',
       'Oprava: když se při ukládání nového marche nebo budíku ztratí spojení, druhý pokus z něj už neudělá dva.',
@@ -106,6 +112,9 @@ export const CHANGES: Change[] = [
       'Hledání najde event i podle jeho typu a podle slovenského názvu.',
     ],
     en: [
+      'On a phone the field no longer jumps when you search or pick a commander, and the results stay above the keyboard.',
+      'Equipment on a phone: tapping the chosen formation no longer clears it, a double tap no longer picks something else, and a missing percentage is shown right away.',
+      'Your own reminder time is saved even if you forget the “+”, and an alarm understands 90 minutes too.',
       'A new march is flagged once with what to fill in, and Required acclaim says why you are not in it yet.',
       'Fixed: with swapped commanders the bot names the formation of the one who should lead, and it says “in 2 days”, not “in 1 day 23 h”.',
       'Fixed: when the connection drops while a new march or alarm is being saved, trying again no longer makes two of it.',

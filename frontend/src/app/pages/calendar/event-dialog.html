@@ -96,14 +96,17 @@
       <section class="remind" aria-labelledby="remind-title">
         @if ((r.kind === 'player' || r.kind === 'channel') && r.event; as choice) {
           @let ch = t().reminders.channel;
-          <app-reminder-picker
-            [event]="choice"
-            [saver]="r.saver"
-            describedBy="event-dialog-title"
-            (changed)="changed.emit({ id: choice.id, offsets: $event })"
-          >
-            <h3 class="remind__title" id="remind-title">{{ r.kind === 'channel' ? ch.title : c.remind.title }}</h3>
-          </app-reminder-picker>
+          <!-- its own picker for every event: a typed time must not move on to another one -->
+          @for (one of [choice]; track one.id) {
+            <app-reminder-picker
+              [event]="one"
+              [saver]="r.saver"
+              describedBy="event-dialog-title"
+              (changed)="changed.emit({ id: one.id, offsets: $event })"
+            >
+              <h3 class="remind__title" id="remind-title">{{ r.kind === 'channel' ? ch.title : c.remind.title }}</h3>
+            </app-reminder-picker>
+          }
           @if (r.kind === 'channel') {
             @if (choice.offsets?.length) {
               <label class="everyone">
