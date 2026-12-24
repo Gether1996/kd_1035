@@ -9,6 +9,8 @@ Gether 23. 12. 2026: „sprav na to nejakú sekciu tools, časom tam môžeme pr
 4. Výpočet oddelene od komponentu (`model.ts`) s testom na overené čísla. Stav v adrese, aby sa dal poslať odkazom.
 5. Pod nástrojom zdroje a čo výpočet zanedbáva. Cudzí nástroj nekopírujeme: vlastný kód, čísla s uvedením autora.
 
+**Nástroj býva len v `/nastroje`** (Gether 24. 12. 2026): iná stránka má naň iba tlačidlo. Z návodov a z `/o-nas` sa vo v1.85.0 presunuli Crystal Tech (`pages/crystal-tech/`), Nájdi pár (`pages/finder/`), Čo môžem postaviť (`pages/builder/`; detaily všetkých troch v `docs/navody.md`) a Kalkulačka migrácie (`pages/passports/`; sila sa zámerne neukladá do adresy). Tlačidlá na `/navody` majú staré kotvy `#najdi-par` a `#co-mozem-postavit`, `/o-nas#migracia` ostáva.
+
 Spoločné diely v `pages/tools/`: `toolPage(page, texts)` (omrvinky + SEO), `toolAddress()` (stav v adrese pri textových políčkach: uloží o 300 ms, aby prechod stránky nezjedol ťuknutie na tlačidlo, a vlastná adresa neprepíše rozpísané), `<app-tool-share>` (Kopírovať odkaz), `_tool.scss`. Každé políčko aj `<select>` potrebuje `typedEarly('<id>', '<predvoľba>')`, inak hydratácia zmaže, čo hráč stihol vybrať. Predvoľba `<select>`, ktorá nie je prvá možnosť, potrebuje aj `[attr.selected]` – samotné `[selected]` sa do prerenderu nedostane a stránka na chvíľu ukáže prvú. Stav, ktorý závisí od adresy, viaž cez `[attr.data-…]` alebo `[class.x]`, nie `[class]="…"` – hydratácia prerendrovanej stránky nechá pri `[class]` starú triedu (zdieľaný odkaz mal farby predvoľby; e2e „a shared address of a tool“).
 
 ## Hlavy na skilly (`/nastroje/hlavy`, `pages/heads/`)

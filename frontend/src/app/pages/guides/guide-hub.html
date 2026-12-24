@@ -91,19 +91,11 @@
       <a [routerLink]="i18n.path('glossary')">{{ t.glossary.link }}</a>
     </p>
 
-    <!-- its own chunk (bundle budget); a shared link with ?commander= loads it right away; #najdi-par (a march card's
-         "Páry pre …") is on the placeholder and then on the finder itself -->
-    @defer (on viewport; when !!commander()) {
-      <app-commander-finder [commander]="commander()" />
-    } @placeholder {
-      <div class="finder-placeholder" id="najdi-par" aria-hidden="true"></div>
-    }
-
-    @defer (on viewport) {
-      <app-my-commanders />
-    } @placeholder {
-      <div class="finder-placeholder finder-placeholder--builder" aria-hidden="true"></div>
-    }
+    <!-- the tools about commanders; the ids: links from before they moved to /nastroje (24. 12. 2026) -->
+    <p class="hub-tools">
+      <a class="pill-btn" id="najdi-par" [routerLink]="i18n.path('finder')"><svg appIcon="swords"></svg> {{ tools().finder.title }}</a>
+      <a class="pill-btn" id="co-mozem-postavit" [routerLink]="i18n.path('builder')"><svg appIcon="users"></svg> {{ tools().builder.title }}</a>
+    </p>
 
     @if (guides.failed()) {
       <p class="state">{{ t.guides.error }}</p>

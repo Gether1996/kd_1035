@@ -146,9 +146,14 @@ describe('SiteSearch (the header search)', () => {
     const { type, groups } = await open();
     const pages = () => groups().find((g) => g.title === 'Stránky')?.hits;
     await type('migracia');
-    expect(pages()).toEqual([['Migrácia do KD 1035', '/o-nas#migracia']]);
+    expect(pages()).toEqual([
+      ['Migrácia do KD 1035', '/o-nas#migracia'],
+      ['Kalkulačka migrácie', '/nastroje/migracia'],
+    ]);
     await type('pasy');
-    expect(pages()?.[0][1]).toBe('/o-nas#migracia');
+    expect(pages()?.[0][1]).toBe('/nastroje/migracia');
+    await type('crystal tech');
+    expect(pages()?.[0][1]).toBe('/nastroje/crystal-tech');
     await type('vedenie');
     expect(pages()).toEqual([['Aliancia', '/#alliance']]);
     await type('discord');
@@ -233,13 +238,13 @@ describe('SiteSearch (the header search)', () => {
   it('commanders lead to the pair finder, hidden ones are left out', async () => {
     const { el, type, groups } = await open();
     await type('attila');
-    expect(groups()).toContainEqual({ title: 'Commanderi', hits: [['Attila', '/navody?commander=attila#najdi-par']] });
+    expect(groups()).toContainEqual({ title: 'Commanderi', hits: [['Attila', '/nastroje/par?commander=attila']] });
     await type('sun tzu');
     expect(groups().find((g) => g.title === 'Commanderi')).toBeUndefined();
     await type('xyzxyz');
     expect(text(el.querySelector('#site-search-status'))).toBe('Nič sme nenašli.');
     await type('cu chul');
-    expect(groups()).toContainEqual({ title: 'Commanderi', hits: [['Cú Chulainn', '/navody?commander=cu-chulainn#najdi-par']] });
+    expect(groups()).toContainEqual({ title: 'Commanderi', hits: [['Cú Chulainn', '/nastroje/par?commander=cu-chulainn']] });
   });
 
   it('a source that fails is left out, the others still answer; nothing found says so', async () => {

@@ -71,7 +71,7 @@ export async function open(page: Page, path: string): Promise<Response | null> {
 }
 
 /**
- * Scrolls through the page once and back to the top: `@defer (on viewport)` blocks (commander finder…) load only when
+ * Scrolls through the page once and back to the top: `@defer (on viewport)` blocks load only when
  * they come into view.
  */
 export async function scrollThrough(page: Page): Promise<void> {

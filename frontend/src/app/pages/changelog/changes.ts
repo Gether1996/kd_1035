@@ -26,8 +26,9 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-24',
-    version: '1.84.8',
+    version: '1.85.0',
     sk: [
+      'Všetky nástroje sú na jednom mieste: kalkulačka migrácie, Nájdi pár, Čo môžem postaviť aj strom Crystal Tech majú v Nástrojoch vlastnú stránku. Tam, kde boli predtým, nájdeš tlačidlo.',
       'Porovnanie skinov pozná Caesara Prime za kýmkoľvek a „Vyplniť z mojich marchov“ načíta všetky tvoje marche: aj menej bežné páry, mix, siege, rally a garrison.',
       'V Nástrojoch pribudol prepočet AP na barbarské forty: na koľko ti vystačia AP, flašky a dopĺňanie do konca týždňa.',
       'Materiály na výbavu poznajú 68 legendárnych kusov a počítajú aj Iconic stupne II až V s blueprintmi, aj pri KvK zbraniach a prilbách.',
@@ -44,6 +45,7 @@ export const CHANGES: Change[] = [
       'Požadovaný acclaim sa obnoví, keď sa vrátiš na otvorenú stránku.',
     ],
     cs: [
+      'Všechny nástroje jsou na jednom místě: kalkulačka migrace, Najdi pár, Co můžu postavit i strom Crystal Tech mají v Nástrojích vlastní stránku. Tam, kde byly dřív, najdeš tlačítko.',
       'Porovnání skinů zná Caesara Prime za kýmkoli a „Vyplnit z mých marchů“ načte všechny tvé marche: i méně běžné páry, mix, siege, rally a garrison.',
       'V Nástrojích přibyl přepočet AP na barbarské forty: na kolik ti vystačí AP, flašky a doplňování do konce týdne.',
       'Materiály na výbavu znají 68 legendárních kusů a počítají i Iconic stupně II až V s blueprinty, i u KvK zbraní a helem.',
@@ -60,6 +62,7 @@ export const CHANGES: Change[] = [
       'Požadovaný acclaim se obnoví, když se vrátíš na otevřenou stránku.',
     ],
     en: [
+      'All the tools are in one place: the migration calculator, the pair finder, What can I build and the Crystal Tech tree each have their own page in Tools. Where they used to be, there is a button.',
       'The skin comparison knows Caesar Prime behind anyone, and filling in your own marches now takes all of them: less common pairs, mixed, siege, rally and garrison marches too.',
       'Tools now turn your action points into barbarian forts: how many your AP, potions and the refill until the week ends cover.',
       'Equipment materials now knows 68 legendary pieces and counts Iconic tiers II to V with their blueprints, KvK weapons and helmets included.',

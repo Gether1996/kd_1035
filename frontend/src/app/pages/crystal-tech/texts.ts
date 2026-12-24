@@ -1,9 +1,19 @@
 /**
- * The texts of the Crystal Tech tree in the guide (Gether 2. 12. 2026) – in the widget's own chunk, not in sk.ts/cs.ts,
+ * The texts of the Crystal Tech tree (Gether 2. 12. 2026; /nastroje/crystal-tech) – in the page's own chunk, not in sk.ts/cs.ts,
  * so the initial bundle does not carry them (like the glossary). Tech names stay in English as in the game.
  */
 const sk = {
-  title: 'Postup krok za krokom',
+  page: {
+    title: 'Crystal Tech krok za krokom',
+    intro: 'Strom výskumu na KvK s cenami v kryštáloch a poradie, v ktorom sa oplatí skúmať.',
+    seo: {
+      title: 'Crystal Tech: strom výskumu a postup – Rise of Kingdoms',
+      description:
+        'Klikací strom Crystal Tech na KvK v Rise of Kingdoms: postup krok za krokom pre pechotu, jazdu, lukostrelcov aj siege, ceny v kryštáloch, bonusy a podmienky výskumov.',
+    },
+    guide: 'Rady ku Crystal Tech v návode',
+  },
+  title: 'Postup výskumu',
   hint: 'Vyber svoje hlavné jednotky a klikni na krok – strom ukáže, ktoré výskumy a na aký level. Klik na výskum ukáže detail.',
   troops: { label: 'Hlavné jednotky', infantry: 'Pechota', archer: 'Lukostrelci', cavalry: 'Jazda', siege: 'Siege' },
   steps: 'Kroky',
@@ -103,7 +113,17 @@ const sk = {
 export type CrystalTechTexts = typeof sk;
 
 const cs: CrystalTechTexts = {
-  title: 'Postup krok za krokem',
+  page: {
+    title: 'Crystal Tech krok za krokem',
+    intro: 'Strom výzkumu na KvK s cenami v krystalech a pořadí, ve kterém se vyplatí zkoumat.',
+    seo: {
+      title: 'Crystal Tech: strom výzkumu a postup – Rise of Kingdoms',
+      description:
+        'Klikací strom Crystal Tech na KvK v Rise of Kingdoms: postup krok za krokem pro pěchotu, jízdu, lukostřelce i siege, ceny v krystalech, bonusy a podmínky výzkumů.',
+    },
+    guide: 'Rady ke Crystal Tech v návodu',
+  },
+  title: 'Postup výzkumu',
   hint: 'Vyber své hlavní jednotky a klikni na krok – strom ukáže, které výzkumy a na jaký level. Klik na výzkum ukáže detail.',
   troops: { label: 'Hlavní jednotky', infantry: 'Pěchota', archer: 'Lučištníci', cavalry: 'Jízda', siege: 'Siege' },
   steps: 'Kroky',
@@ -199,7 +219,17 @@ const cs: CrystalTechTexts = {
 };
 
 const en: CrystalTechTexts = {
-  title: 'Step by step',
+  page: {
+    title: 'Crystal Tech step by step',
+    intro: 'The KvK research tree with its crystal costs and the order worth researching in.',
+    seo: {
+      title: 'Crystal Tech: research tree and order – Rise of Kingdoms',
+      description:
+        'A clickable Crystal Tech tree for KvK in Rise of Kingdoms: a step-by-step order for infantry, cavalry, archers and siege, crystal costs, bonuses and requirements.',
+    },
+    guide: 'Crystal Tech advice in our guide',
+  },
+  title: 'Research order',
   hint: 'Pick your main troops and click a step – the tree shows which technologies to research and to what level. Click a technology to see its details.',
   troops: { label: 'Main troops', infantry: 'Infantry', archer: 'Archers', cavalry: 'Cavalry', siege: 'Siege' },
   steps: 'Steps',

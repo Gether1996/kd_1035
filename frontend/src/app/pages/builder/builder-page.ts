@@ -7,16 +7,22 @@ import {
   afterNextRender,
   computed,
   inject,
+  linkedSignal,
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
 import { storageKey } from '../../core/storage';
 import { Icon } from '../../shared/icon';
+import { PageHeader } from '../../shared/page-header';
 import { fold } from '../../shared/search';
+import { typedEarly } from '../../shared/typed-early';
 import { CommanderRef, IndexedCommander, Pair, commanderKey, pairsOf } from '../../core/commander-index';
 import { shownCommander } from '../../core/hidden-commanders';
 import { pick } from '../../core/i18n/pick';
+import { TOOL_TEXTS } from '../tools/texts';
+import { toolPage } from '../tools/tool-page';
+import { BUILDER_TEXTS } from './texts';
 
 /** The owned commanders (their keys) – only in this browser, never sent anywhere (privacy page). */
 export const OWNED_KEY = storageKey('commanders');
@@ -51,21 +57,23 @@ export function plan(pairs: Pair[], owned: ReadonlySet<string>): { ready: Pair[]
 }
 
 /**
- * /navody: "Čo môžem postaviť" – the player ticks the commanders they own and sees the pairs of our guides they can
+ * /nastroje/co-mozem-postavit (until 24. 12. 2026 on /navody) – the player ticks the commanders they own and sees the pairs of our guides they can
  * field right away, plus the commanders that would open the most new pairs. No advice of our own: only the guides'
- * pairs. The choice stays in this browser (localStorage). Deferred in the hub (bundle budget); hidden when the API fails.
+ * pairs. The choice stays in this browser (localStorage), so the page has no address of it to share.
  */
 @Component({
-  selector: 'app-my-commanders',
-  imports: [RouterLink, Icon],
-  templateUrl: './my-commanders.html',
-  styleUrls: ['./commander-finder.scss', './my-commanders.scss'],
+  selector: 'app-builder-page',
+  imports: [RouterLink, Icon, PageHeader],
+  templateUrl: './builder-page.html',
+  styleUrls: ['../finder/finder-page.scss', './builder-page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MyCommanders {
+export class BuilderPage {
   protected readonly i18n = inject(I18n);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  protected readonly t = computed(() => this.i18n.t().builder);
+  protected readonly t = computed(() => BUILDER_TEXTS[this.i18n.lang()]);
+  protected readonly crumbs = toolPage('builder', this.t);
+  protected readonly finder = computed(() => TOOL_TEXTS[this.i18n.lang()].items.finder.title);
 
   protected readonly data = httpResource<IndexedCommander[]>(() => (this.isBrowser ? '/api/commanders/' : undefined));
   /** without the gatherers and the KvK1 / KvK2 commanders (core/hidden-commanders.ts) */
@@ -78,7 +86,7 @@ export class MyCommanders {
   );
 
   protected readonly owned = signal<ReadonlySet<string>>(new Set());
-  protected readonly filter = signal('');
+  protected readonly filter = linkedSignal(typedEarly('builder-filter'));
 
   protected readonly shown = computed(() => {
     const query = fold(this.filter());

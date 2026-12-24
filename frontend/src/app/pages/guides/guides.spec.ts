@@ -263,21 +263,13 @@ describe('Guide pages', () => {
       expect(el.querySelector('.group')).toBeNull();
     });
 
-    it('loads the commander finder when it scrolls into view, or at once for a link with ?commander=', async () => {
+    it('leads to the tools about commanders, also from their old anchors', async () => {
       const el = await open((req) => req.flush([]));
-      // jsdom never reports the viewport (no IntersectionObserver callbacks): only the placeholder
-      expect(el.querySelector('app-commander-finder')).toBeNull();
-      expect(el.querySelector('.finder-placeholder')).not.toBeNull();
-
-      const shared = TestBed.createComponent(GuideHub);
-      shared.componentRef.setInput('commander', 'attila');
-      // the block's chunk is imported asynchronously
-      await vi.waitFor(() => {
-        shared.detectChanges();
-        expect(shared.nativeElement.querySelector('app-commander-finder')).not.toBeNull();
-      });
-      TestBed.tick();
-      TestBed.inject(HttpTestingController).expectOne('/api/commanders/').flush([]);
+      const links = Array.from(el.querySelectorAll('.hub-tools a'), (a) => [a.id, a.getAttribute('href'), a.textContent?.trim()]);
+      expect(links).toEqual([
+        ['najdi-par', '/nastroje/par', 'Nájdi pár pre commandera'],
+        ['co-mozem-postavit', '/nastroje/co-mozem-postavit', 'Čo môžem postaviť'],
+      ]);
     });
   });
 

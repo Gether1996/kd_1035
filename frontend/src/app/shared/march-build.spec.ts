@@ -71,7 +71,7 @@ describe('MarchBuild – the link to our guides', () => {
     const links = await render((http) => http.expectOne('/api/commanders/').flush(INDEX));
     expect(links).toEqual([
       ['Návod k páru', '/navody/commanderi/pary-pre-jazdu'],
-      ['Páry pre Attila', '/navody?commander=attila#najdi-par'],
+      ['Páry pre Attila', '/nastroje/par?commander=attila'],
       null,
       null,
     ]);
@@ -82,7 +82,7 @@ describe('MarchBuild – the link to our guides', () => {
     const links = await render((http) => http.expectOne('/api/commanders/').flush(INDEX));
     expect(links.slice(0, 2)).toEqual([
       ['Návod k páru', '/cz/navody/commanderi/pary-pre-jazdu'],
-      ['Páry pro Attila', '/cz/navody?commander=attila#najdi-par'],
+      ['Páry pro Attila', '/cz/nastroje/par?commander=attila'],
     ]);
   });
 

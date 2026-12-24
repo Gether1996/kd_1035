@@ -425,6 +425,29 @@ test.describe('tools', () => {
     await expect(page.locator('#ap-p3')).toHaveValue('12');
   });
 
+  test('the finder: an old shared address opens it, a choice stays in the address @journey', async ({ page }) => {
+    await open(page, '/cz/navody?commander=attila');
+    await expect(page).toHaveURL(/\/cz\/nastroje\/par\?commander=attila$/);
+    await expect(page.locator('#finder-input')).toHaveValue('Attila');
+    await expect(page.locator('.cards .card').first()).toBeVisible();
+    await page.locator('#finder-input').fill('ivan');
+    await page.locator('#finder-options [role=option]').first().click();
+    await expect(page).toHaveURL(/commander=ivan/);
+    // where the tool used to be: a button
+    await open(page, '/navody');
+    await page.locator('#co-mozem-postavit').click();
+    await expect(page).toHaveURL(/\/nastroje\/co-mozem-postavit$/);
+    await page.locator('.tile').first().click();
+    await expect(page.locator('.tile').first()).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('migration: the button on the about page opens the calculator @journey', async ({ page }) => {
+    await open(page, '/o-nas');
+    await page.locator('#migracia a[href="/nastroje/migracia"]').click();
+    await page.locator('#passports-power').fill('42,5');
+    await expect(page.locator('.result__number')).toContainText('15 pasov');
+  });
+
   test('heads: the tap on a quick target right after typing is not lost @journey', async ({ page }) => {
     await open(page, '/nastroje/hlavy');
     await page.locator('#heads-own').pressSequentially('300', { delay: 40 });

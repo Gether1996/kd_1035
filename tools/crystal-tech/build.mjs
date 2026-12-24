@@ -3,13 +3,13 @@
 // (rok-technology-simulator.netlify.app, by InfoCat) – the same data the guide links to. Game art (the tech icons) with
 // Gether's consent, like the item icons of the guides.
 //
-// Writes frontend/src/app/pages/guides/crystal-tech/tree.ts and frontend/public/img/crystal-tech/*.webp.
+// Writes frontend/src/app/pages/crystal-tech/tree.ts and frontend/public/img/crystal-tech/*.webp.
 // Run in Docker from the repository root (no local Node needed):
 //   docker run --rm -v "$PWD:/work" -w /work node:22-alpine node tools/crystal-tech/build.mjs
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 const SITE = 'https://rok-technology-simulator.netlify.app/';
-const OUT_TS = 'frontend/src/app/pages/guides/crystal-tech/tree.ts';
+const OUT_TS = 'frontend/src/app/pages/crystal-tech/tree.ts';
 const OUT_IMG = 'frontend/public/img/crystal-tech';
 
 const text = async (url) => (await fetch(url)).text();

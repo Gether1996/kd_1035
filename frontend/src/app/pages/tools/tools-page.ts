@@ -11,8 +11,6 @@ interface Tool {
   key: ToolKey;
   icon: IconName;
   link: string;
-  /** a tool that lives inside another page */
-  fragment?: string;
   isNew?: boolean;
 }
 
@@ -30,7 +28,7 @@ interface Tool {
       <ul class="tools">
         @for (tool of tools(); track tool.key) {
           <li>
-            <a class="tool" [routerLink]="tool.link" [fragment]="tool.fragment">
+            <a class="tool" [routerLink]="tool.link">
               <span class="tool__icon"><svg [appIcon]="tool.icon"></svg></span>
               <span class="tool__body">
                 <strong class="tool__title">{{ t.items[tool.key].title }}</strong>
@@ -59,10 +57,10 @@ export class ToolsPage {
     { key: 'materials', icon: 'scale', link: this.i18n.path('materials') },
     { key: 'armaments', icon: 'shield', link: this.i18n.path('armaments') },
     { key: 'ap', icon: 'flame', link: this.i18n.path('ap'), isNew: true },
-    { key: 'crystal', icon: 'gem', link: this.i18n.guidePath('tipy', 'crystal-tech') },
-    { key: 'finder', icon: 'swords', link: this.i18n.path('guideHub'), fragment: 'najdi-par' },
-    { key: 'builder', icon: 'users', link: this.i18n.path('guideHub'), fragment: 'co-mozem-postavit' },
-    { key: 'passports', icon: 'map', link: this.i18n.path('about'), fragment: 'migracia' },
+    { key: 'crystal', icon: 'gem', link: this.i18n.path('crystal') },
+    { key: 'finder', icon: 'swords', link: this.i18n.path('finder') },
+    { key: 'builder', icon: 'users', link: this.i18n.path('builder') },
+    { key: 'passports', icon: 'map', link: this.i18n.path('passports') },
   ]);
 
   protected readonly crumbs = computed(() => [

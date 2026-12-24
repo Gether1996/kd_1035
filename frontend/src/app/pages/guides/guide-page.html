@@ -34,18 +34,10 @@
           <app-guide-events [events]="events()" />
         }
       }
-      @if (slug() === 'zenith-of-power') {
+      @if (tool(); as tool) {
         <div class="guide-tool">
-          <a class="pill-btn" [routerLink]="i18n.path('skins')">
-            <svg appIcon="castle"></svg> {{ t.guides.featured.skins.cta }}
-          </a>
+          <a class="pill-btn" [routerLink]="tool.link"><svg [appIcon]="tool.icon"></svg> {{ tool.label }}</a>
         </div>
-      }
-      @if (slug() === crystalTechSlug) {
-        <!-- its own chunk: the tree with its data and texts (bundle budget) -->
-        @defer (on immediate) {
-          <app-crystal-tech />
-        }
       }
       <div #prose class="prose" [innerHTML]="content()" (click)="zoom($event)"></div>
     </div>

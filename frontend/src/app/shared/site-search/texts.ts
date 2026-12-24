@@ -14,7 +14,7 @@ export const SEARCH_TEXTS = {
     commanderDetail: 'Páry v našich návodoch',
     /** also searched: what players call the sections of the pages */
     sections: {
-      migration: 'presťahovanie prestup pasy passport pages kalkulačka',
+      migration: 'presťahovanie prestup',
       alliance: 'vedenie kontakt vodca leader R4 R5',
       community: 'discord facebook pozvánka odkaz pridať sa',
       skins: 'zenith of power skin mesta téma city theme kalkulačka comparator',
@@ -22,6 +22,10 @@ export const SEARCH_TEXTS = {
       materials: 'koža železná ruda eben kosti leather iron ore ebony truhly crafting výroba výbavy kováč',
       armaments: 'armamenty formácia bonusy útok obrana zdravie all damage inscriptions porovnanie',
       ap: 'akčné body action points flašky potiony barbari pevnosti forty rally',
+      crystal: 'kryštály výskum strom KvK simulátor research tree season coins',
+      finder: 'dvojice kombinácie s kým spárovať pary combo',
+      builder: 'moji commanderi páry dvojice čo mám',
+      passports: 'pasy passport pages prestup presťahovanie sila aliančné kredity',
     },
     groups: { pages: 'Stránky', guides: 'Návody', glossary: 'Slovník pojmov', commanders: 'Commanderi', events: 'Eventy' },
   },
@@ -37,7 +41,7 @@ export const SEARCH_TEXTS = {
     commanderDetail: 'Páry v našich návodech',
     /** also searched: what players call the sections of the pages */
     sections: {
-      migration: 'přestěhování přestup pasy passport pages kalkulačka',
+      migration: 'přestěhování přestup',
       alliance: 'vedení kontakt vůdce leader R4 R5',
       community: 'discord facebook pozvánka odkaz přidat se',
       skins: 'zenith of power skin města téma city theme kalkulačka comparator',
@@ -45,6 +49,10 @@ export const SEARCH_TEXTS = {
       materials: 'kůže železná ruda eben kosti leather iron ore ebony truhly crafting výroba výbavy kovář',
       armaments: 'armamenty formace bonusy útok obrana zdraví all damage inscriptions porovnání',
       ap: 'akční body action points flašky potiony barbaři pevnosti forty rally',
+      crystal: 'krystaly výzkum strom KvK simulátor research tree season coins',
+      finder: 'dvojice kombinace s kým spárovat combo',
+      builder: 'moji commandeři páry dvojice co mám',
+      passports: 'pasy passport pages přestup přestěhování síla alianční kredity',
     },
     groups: { pages: 'Stránky', guides: 'Návody', glossary: 'Slovník pojmů', commanders: 'Commandeři', events: 'Eventy' },
   },
@@ -60,7 +68,7 @@ export const SEARCH_TEXTS = {
     commanderDetail: 'Pairs in our guides',
     /** also searched: what players call the sections of the pages */
     sections: {
-      migration: 'migrate moving transfer passport pages calculator',
+      migration: 'migrate moving transfer',
       alliance: 'leadership contact leader officers R4 R5',
       community: 'discord facebook invite link join us',
       skins: 'zenith of power skin city theme calculator comparator',
@@ -68,6 +76,10 @@ export const SEARCH_TEXTS = {
       materials: 'leather iron ore ebony animal bone choice chests crafting equipment blacksmith mats',
       armaments: 'armaments formation bonuses attack defense health all damage inscriptions compare',
       ap: 'action points potions barbarian forts fort rally',
+      crystal: 'crystals research order KvK simulator season coins',
+      finder: 'pairs pairing combo who with',
+      builder: 'my commanders pairs roster',
+      passports: 'passport pages migrate transfer moving power alliance credits',
     },
     groups: { pages: 'Pages', guides: 'Guides', glossary: 'Glossary', commanders: 'Commanders', events: 'Events' },
   },

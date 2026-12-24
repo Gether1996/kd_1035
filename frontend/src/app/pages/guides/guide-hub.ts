@@ -9,8 +9,7 @@ import { PageHeader } from '../../shared/page-header';
 import { Reveal } from '../../shared/reveal';
 import { fold } from '../../shared/search';
 import { typedEarly } from '../../shared/typed-early';
-import { CommanderFinder } from './commander-finder';
-import { MyCommanders } from './my-commanders';
+import { TOOL_TEXTS } from '../tools/texts';
 
 /**
  * /navody – every published guide on one page, grouped by category. Above them a search (titles in every
@@ -20,14 +19,12 @@ import { MyCommanders } from './my-commanders';
  */
 @Component({
   selector: 'app-guide-hub',
-  imports: [RouterLink, RouterLinkActive, FeaturedGuide, Icon, PageHeader, Reveal, CommanderFinder, MyCommanders],
+  imports: [RouterLink, RouterLinkActive, FeaturedGuide, Icon, PageHeader, Reveal],
   templateUrl: './guide-hub.html',
   styleUrl: './guides.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GuideHub {
-  /** ?commander= – the commander chosen in "Nájdi pár pre commandera" */
-  readonly commander = input<string>();
   /** ?q= – the search */
   readonly q = input<string>();
   /** ?typ= – the chosen specialties, comma separated */
@@ -38,6 +35,7 @@ export class GuideHub {
   protected readonly i18n = inject(I18n);
   protected readonly guides = inject(GuidesApi);
   protected readonly categories = GUIDE_CATEGORIES;
+  protected readonly tools = computed(() => TOOL_TEXTS[this.i18n.lang()].items);
 
   /** categories with at least one guide, in the fixed order */
   protected readonly groups = computed(() =>

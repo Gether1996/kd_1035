@@ -36,7 +36,7 @@
   <!-- one row under the names: our guides of the pair (or the pairs of the primary in the finder on /navody), the buttons -->
   <div class="mb__bar">
     @if (guideLink(); as link) {
-      <a class="mb__guide" [routerLink]="link.path" [queryParams]="link.query" [fragment]="link.fragment" [attr.title]="link.title">
+      <a class="mb__guide" [routerLink]="link.path" [queryParams]="link.query" [attr.title]="link.title">
         <svg appIcon="handshake"></svg>{{ link.text }}
       </a>
     }

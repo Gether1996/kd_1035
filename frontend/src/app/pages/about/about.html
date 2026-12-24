@@ -40,8 +40,10 @@
           </li>
         }
       </ol>
+      <a class="pill-btn calculator" [routerLink]="i18n.path('passports')">
+        <svg appIcon="map"></svg> {{ page.migration.calculator }}
+      </a>
     </div>
-    <app-passports />
   </section>
 
   <div class="cta" appReveal>

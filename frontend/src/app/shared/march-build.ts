@@ -27,8 +27,6 @@ import { formatBonus, overCapText, statLabel, statRows } from './stat-label';
 import { pick } from '../core/i18n/pick';
 
 let nextId = 0;
-/** "Nájdi pár pre commandera" on /navody (pages/guides/guide-hub.html) */
-const FINDER = 'najdi-par';
 
 /**
  * One march with its build on /marche (Gether 12. 10. 2026: our own layout, not a copy of meta-rok, as little text as
@@ -201,7 +199,7 @@ export class MarchBuild {
   });
 
   /**
-   * "Návod k páru" to the guide of the march's pair, else "Páry pre Attila" to the finder on /navody with the primary
+   * "Návod k páru" to the guide of the march's pair, else "Páry pre Attila" to the finder in the tools with the primary
    * chosen (3. 11. 2026) – only our public guides, never the evaluation's pair table; nothing while the index loads or
    * when it failed
    */
@@ -212,10 +210,10 @@ export class MarchBuild {
     if (!link) return null;
     const t = this.t().guideLink;
     if (link.kind === 'commander') {
-      return { text: t.commander.replace('{commander}', link.name), path: this.i18n.path('guideHub'), query: { commander: link.key }, fragment: FINDER, title: null };
+      return { text: t.commander.replace('{commander}', link.name), path: this.i18n.path('finder'), query: { commander: link.key }, title: null };
     }
     const title = pick(link, 'title', this.i18n.lang());
-    return { text: t.pair, path: this.i18n.guidePath(link.category, link.slug), query: null, fragment: undefined, title };
+    return { text: t.pair, path: this.i18n.guidePath(link.category, link.slug), query: null, title };
   });
 
   /** the own march with no item or no armament at all: a red link opens the editor on that tab */

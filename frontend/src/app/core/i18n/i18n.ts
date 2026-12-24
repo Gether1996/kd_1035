@@ -27,6 +27,10 @@ export type Page =
   | 'materials'
   | 'armaments'
   | 'ap'
+  | 'crystal'
+  | 'finder'
+  | 'builder'
+  | 'passports'
   | 'kvk'
   | 'playersMarches'
   | 'evaluation'
@@ -74,6 +78,10 @@ const FIXED_PATHS = {
   materials: '/nastroje/materialy',
   armaments: '/nastroje/armamenty',
   ap: '/nastroje/akcne-body',
+  crystal: '/nastroje/crystal-tech',
+  finder: '/nastroje/par',
+  builder: '/nastroje/co-mozem-postavit',
+  passports: '/nastroje/migracia',
   kvk: '/kvk',
   playersMarches: '/marche',
   evaluation: '/vyhodnocovanie',

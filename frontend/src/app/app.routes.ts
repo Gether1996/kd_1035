@@ -4,6 +4,7 @@ import { About } from './pages/about/about';
 import { leaveEvaluation } from './pages/evaluation/leave-guard';
 import { Home } from './pages/home/home';
 import { leaveUnsaved } from './core/unsaved';
+import { finderMoved } from './pages/finder/moved';
 import { leaveAccount } from './pages/account/leave-guard';
 import { leaveKvk } from './pages/kvk/leave-guard';
 import { NotFound } from './pages/not-found/not-found';
@@ -79,10 +80,19 @@ const pages = (): Routes => [
   { path: 'nastroje/materialy', loadComponent: () => import('./pages/materials/materials-page').then((m) => m.MaterialsPage) },
   { path: 'nastroje/armamenty', loadComponent: () => import('./pages/armaments/armaments-page').then((m) => m.ArmamentsPage) },
   { path: 'nastroje/akcne-body', loadComponent: () => import('./pages/ap/ap-page').then((m) => m.ApPage) },
+  // moved from the guides and /o-nas, which keep a button (Gether 24. 12. 2026: "nech je to v rámci tools")
+  { path: 'nastroje/crystal-tech', loadComponent: () => import('./pages/crystal-tech/crystal-page').then((m) => m.CrystalPage) },
+  { path: 'nastroje/par', loadComponent: () => import('./pages/finder/finder-page').then((m) => m.FinderPage) },
+  { path: 'nastroje/co-mozem-postavit', loadComponent: () => import('./pages/builder/builder-page').then((m) => m.BuilderPage) },
+  { path: 'nastroje/migracia', loadComponent: () => import('./pages/passports/passports-page').then((m) => m.PassportsPage) },
   // what is new on the website, linked from the version in the footer (Slim 30. 10. 2026)
   { path: 'novinky', loadComponent: () => import('./pages/changelog/changelog').then((m) => m.Changelog) },
   // guides too
-  { path: 'navody', loadComponent: () => import('./pages/guides/guide-hub').then((m) => m.GuideHub) },
+  {
+    path: 'navody',
+    loadComponent: () => import('./pages/guides/guide-hub').then((m) => m.GuideHub),
+    canActivate: [finderMoved],
+  },
   { path: 'navody/:category', loadComponent: () => import('./pages/guides/guide-list').then((m) => m.GuideList) },
   {
     path: 'navody/:category/:slug',

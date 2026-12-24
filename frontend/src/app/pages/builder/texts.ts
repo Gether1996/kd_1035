@@ -1,0 +1,76 @@
+/** The texts of /nastroje/co-mozem-postavit – with the page, not in sk.ts/cs.ts/en.ts (the initial bundle). */
+const sk = {
+  title: 'Čo môžem postaviť',
+  intro: 'Označ commanderov, ktorých máš, a uvidíš páry z našich návodov, ktoré vieš hneď postaviť.',
+  seo: {
+    title: 'Čo postaviť z commanderov, ktorých máš – Rise of Kingdoms',
+    description:
+      'Označ svojich commanderov v Rise of Kingdoms a uvidíš páry, ktoré z nich vieš hneď postaviť, a ktorý commander ti pridá najviac nových.',
+  },
+  error: 'Commanderov sa nepodarilo načítať. Skús to znova o chvíľu.',
+  filter: 'Hľadať commandera',
+  listLabel: 'Commanderi z návodov',
+  noMatch: 'Takého commandera tu nemáme – ponúkame len meta commanderov.',
+  owned: { one: '{n} označený commander', few: '{n} označení commanderi', other: '{n} označených commanderov' },
+  clear: 'Zrušiť výber',
+  saved: 'Výber si pamätá iba tento prehliadač.',
+  start: 'Začni tým, že označíš aspoň jedného commandera.',
+  ready: 'Vieš postaviť',
+  none: 'Z označených commanderov zatiaľ nevieš postaviť žiadny pár z našich návodov.',
+  anyone: 'ktokoľvek',
+  missing: 'Chýba ti jeden commander',
+  missingIntro: 'S týmito commandermi by si mal najviac nových párov.',
+  unlocks: { one: 'pridá {n} pár', few: 'pridá {n} páry', other: 'pridá {n} párov' },
+};
+
+export type BuilderTexts = typeof sk;
+
+const cs: BuilderTexts = {
+  title: 'Co můžu postavit',
+  intro: 'Označ commandery, které máš, a uvidíš páry z našich návodů, které můžeš hned postavit.',
+  seo: {
+    title: 'Co postavit z commanderů, které máš – Rise of Kingdoms',
+    description:
+      'Označ své commandery v Rise of Kingdoms a uvidíš páry, které z nich můžeš hned postavit, a který commander ti přidá nejvíc nových.',
+  },
+  error: 'Commandery se nepodařilo načíst. Zkus to znovu za chvíli.',
+  filter: 'Hledat commandera',
+  listLabel: 'Commandeři z návodů',
+  noMatch: 'Takového commandera tu nemáme – nabízíme jen meta commandery.',
+  owned: { one: '{n} označený commander', few: '{n} označení commandeři', other: '{n} označených commanderů' },
+  clear: 'Zrušit výběr',
+  saved: 'Výběr si pamatuje jen tento prohlížeč.',
+  start: 'Začni tím, že označíš aspoň jednoho commandera.',
+  ready: 'Můžeš postavit',
+  none: 'Z označených commanderů zatím nepostavíš žádný pár z našich návodů.',
+  anyone: 'kdokoli',
+  missing: 'Chybí ti jeden commander',
+  missingIntro: 'S těmito commandery bys měl nejvíc nových párů.',
+  unlocks: { one: 'přidá {n} pár', few: 'přidá {n} páry', other: 'přidá {n} párů' },
+};
+
+const en: BuilderTexts = {
+  title: 'What can I build',
+  intro: 'Mark the commanders you have and see the pairs from our guides you can build right away.',
+  seo: {
+    title: 'What to build from the commanders you have – Rise of Kingdoms',
+    description:
+      'Mark your Rise of Kingdoms commanders and see the pairs you can build right away, and which commander would add the most new ones.',
+  },
+  error: 'Could not load the commanders. Try again in a moment.',
+  filter: 'Search commander',
+  listLabel: 'Commanders from guides',
+  noMatch: 'That commander is not offered here – only the meta ones are.',
+  owned: { one: '{n} commander marked', few: '{n} commanders marked', other: '{n} commanders marked' },
+  clear: 'Clear selection',
+  saved: 'Only this browser remembers your selection.',
+  start: 'Start by marking at least one commander.',
+  ready: 'You can build',
+  none: 'With the marked commanders you cannot build any pair from our guides yet.',
+  anyone: 'anyone',
+  missing: 'You are one commander short',
+  missingIntro: 'These commanders would give you the most new pairs.',
+  unlocks: { one: 'adds {n} pair', few: 'adds {n} pairs', other: 'adds {n} pairs' },
+};
+
+export const BUILDER_TEXTS = { sk, cs, en };

@@ -17,10 +17,16 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { GuideCategory, I18n } from '../../core/i18n/i18n';
 import { Icon } from '../../shared/icon';
+import { PageHeader } from '../../shared/page-header';
 import { fold } from '../../shared/search';
+import { typedEarly } from '../../shared/typed-early';
 import { CommanderEntry, CommanderRef, IndexedCommander, commanderKey } from '../../core/commander-index';
 import { shownCommander } from '../../core/hidden-commanders';
 import { pick } from '../../core/i18n/pick';
+import { TOOL_TEXTS } from '../tools/texts';
+import { toolPage } from '../tools/tool-page';
+import { ToolShare } from '../tools/tool-share';
+import { FINDER_TEXTS } from './texts';
 
 type Role = CommanderEntry['role'];
 
@@ -34,25 +40,27 @@ interface Card {
 const ROLES: Role[] = ['primary', 'secondary', 'solo'];
 
 /**
- * /navody: "Nájdi pár pre commandera" – a combobox of every commander of the commander guides and, for the chosen
- * one, the pairs those guides recommend (as primary, as secondary, alone). Deferred in the hub (bundle budget); the
- * choice is kept in ?commander=. Hidden when the API fails.
+ * /nastroje/par (until 24. 12. 2026 on /navody): "Nájdi pár pre commandera" – a combobox of every commander of the
+ * commander guides and, for the chosen one, the pairs those guides recommend (as primary, as secondary, alone). The
+ * choice is kept in ?commander=; the old address /navody?commander= leads here (moved.ts).
  */
 @Component({
-  selector: 'app-commander-finder',
-  imports: [RouterLink, Icon],
-  templateUrl: './commander-finder.html',
-  styleUrl: './commander-finder.scss',
+  selector: 'app-finder-page',
+  imports: [RouterLink, Icon, PageHeader, ToolShare],
+  templateUrl: './finder-page.html',
+  styleUrl: './finder-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CommanderFinder {
-  /** ?commander= of the hub */
+export class FinderPage {
+  /** ?commander= */
   readonly commander = input<string>();
 
   protected readonly i18n = inject(I18n);
   private readonly router = inject(Router);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  protected readonly t = computed(() => this.i18n.t().finder);
+  protected readonly t = computed(() => FINDER_TEXTS[this.i18n.lang()]);
+  protected readonly crumbs = toolPage('finder', this.t);
+  protected readonly builder = computed(() => TOOL_TEXTS[this.i18n.lang()].items.builder.title);
   protected readonly roles = ROLES;
 
   protected readonly data = httpResource<IndexedCommander[]>(() => (this.isBrowser ? '/api/commanders/' : undefined));
@@ -65,8 +73,12 @@ export class CommanderFinder {
     const key = this.commander();
     return (key && this.all().find((c) => commanderKey(c.name) === key)) || null;
   });
+  private readonly early = typedEarly('finder-input');
   /** the text in the field; a choice (also one from the address) writes its name there */
-  protected readonly query = linkedSignal(() => this.selected()?.name ?? '');
+  protected readonly query = linkedSignal(() => {
+    const name = this.selected()?.name ?? '';
+    return this.early() || name;
+  });
   protected readonly open = signal(false);
   /** index of the highlighted option (aria-activedescendant): the chosen commander in the whole list, the first one in a filtered one */
   protected readonly active = linkedSignal<IndexedCommander[], number>({
@@ -107,6 +119,7 @@ export class CommanderFinder {
       return { role, cards: [...cards.values()] };
     }).filter((group) => group.cards.length);
   });
+  protected readonly shared = computed<Record<string, string>>(() => ({ commander: this.commander() ?? '' }));
   protected readonly count = computed(() => {
     const n = this.groups().reduce((sum, group) => sum + group.cards.length, 0);
     const forms = this.t().count;

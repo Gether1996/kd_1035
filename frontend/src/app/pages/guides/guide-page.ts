@@ -23,9 +23,9 @@ import { GUIDE_CATEGORIES, GuideCategory, I18n } from '../../core/i18n/i18n';
 import { Seo } from '../../core/seo';
 import { Breadcrumbs } from '../../shared/breadcrumbs';
 import { CopyLinkStatus } from '../../shared/copy-link';
-import { Icon } from '../../shared/icon';
+import { Icon, IconName } from '../../shared/icon';
 import { NotFoundLinks, notFoundMeta } from '../../shared/not-found';
-import { CrystalTechTree } from './crystal-tech/crystal-tech';
+import { TOOL_TEXTS } from '../tools/texts';
 import { GuideEvents } from './guide-events';
 import { relatedGuides } from './related';
 import { INSTANCE } from '../../core/instance';
@@ -33,7 +33,7 @@ import { INSTANCE } from '../../core/instance';
 /** /navody/:category/:slug – one guide; its HTML comes from the admin. */
 @Component({
   selector: 'app-guide-page',
-  imports: [RouterLink, Breadcrumbs, CrystalTechTree, GuideEvents, Icon, NotFoundLinks],
+  imports: [RouterLink, Breadcrumbs, GuideEvents, Icon, NotFoundLinks],
   templateUrl: './guide-page.html',
   styleUrl: './guides.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,8 +43,6 @@ export class GuidePage {
   readonly category = input.required<string>();
   readonly slug = input.required<string>();
 
-  /** the guide with the clickable Crystal Tech tree above its text (only the literal here: the tree is deferred) */
-  protected readonly crystalTechSlug = 'crystal-tech';
   protected readonly i18n = inject(I18n);
   protected readonly guides = inject(GuidesApi);
   private readonly sanitizer = inject(DomSanitizer);
@@ -69,6 +67,17 @@ export class GuidePage {
   protected readonly title = computed(() => {
     const g = this.guide();
     return g ? this.guides.title(g) : '';
+  });
+  /** the guide's own tool in /nastroje – a button above the text */
+  protected readonly tool = computed<{ link: string; icon: IconName; label: string } | null>(() => {
+    switch (this.slug()) {
+      case 'zenith-of-power':
+        return { link: this.i18n.path('skins'), icon: 'castle', label: this.i18n.t().guides.featured.skins.cta };
+      case 'crystal-tech':
+        return { link: this.i18n.path('crystal'), icon: 'gem', label: TOOL_TEXTS[this.i18n.lang()].items.crystal.title };
+      default:
+        return null;
+    }
   });
   /** events linked to the guide with their next run – the "V kalendári" card (older API: none) */
   protected readonly events = computed(() => this.guide()?.events ?? []);

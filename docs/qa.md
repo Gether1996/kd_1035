@@ -105,7 +105,7 @@ Scenáre pre `kd-qa-tester` aj pre ručné klikanie. **A** = pokryté automatick
 - K2 (A) Dialóg eventu: otvorí, Esc/zatvoriť, fokus späť, odkaz `?event=` sa dá zdieľať; na mobile spodný panel celý viditeľný.
 - K3 Prihlásený hráč: pripomienky v dialógu (časy, vlastný čas dni/h/min).
 
-**O – O nás**: O1 kalkulačka migrácie (čísla s čiarkou, T4/T5), O2 Kontaktovať (Discord / kopírovanie mena), O3 kroky migrácie.
+**O – O nás**: O1 tlačidlo na kalkulačku migrácie `/nastroje/migracia` (čísla s čiarkou, T4/T5), O2 Kontaktovať (Discord / kopírovanie mena), O3 kroky migrácie.
 
 **P – hráč** (`test_session`, `--new` = neschválený bez súhlasu s podmienkami)
 - P1 `/ucet`: meno v hre (max. 32, prázdne web odmietne), odhlásenie. Nikdy nepotvrdzuj zmazanie účtu.

@@ -1,9 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { CommanderEntry, IndexedCommander, commanderKey, pairsOf } from '../../core/commander-index';
-import { MyCommanders, OWNED_KEY, plan } from './my-commanders';
+import { BuilderPage, OWNED_KEY, plan } from './builder-page';
+import { Scroll } from '../../core/scroll';
+import { Seo } from '../../core/seo';
 
 const pic = (name: string) => ({ name, icon: `/static/guides/commanders/${commanderKey(name)}.webp` });
 const entry = (slug: string, role: CommanderEntry['role'], partners: string[], context = ''): CommanderEntry => ({
@@ -61,16 +64,16 @@ describe('pairs of the guides', () => {
   });
 });
 
-describe('MyCommanders', () => {
+describe('BuilderPage', () => {
   beforeEach(() => {
     localStorage.clear();
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } }, { provide: Seo, useValue: { set: () => undefined } }],
     });
   });
 
   async function render() {
-    const fixture = TestBed.createComponent(MyCommanders);
+    const fixture = TestBed.createComponent(BuilderPage);
     fixture.detectChanges();
     TestBed.inject(HttpTestingController).expectOne('/api/commanders/').flush(INDEX);
     await fixture.whenStable();

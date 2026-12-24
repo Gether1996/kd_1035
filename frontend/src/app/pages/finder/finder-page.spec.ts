@@ -1,9 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { CommanderFinder } from './commander-finder';
+import { FinderPage } from './finder-page';
 import { CommanderEntry, IndexedCommander, commanderKey } from '../../core/commander-index';
+import { Scroll } from '../../core/scroll';
+import { Seo } from '../../core/seo';
 
 const pic = (name: string) => ({ name, icon: `/static/guides/commanders/${commanderKey(name)}.webp` });
 const entry = (slug: string, role: CommanderEntry['role'], partners: string[], context = ''): CommanderEntry => ({
@@ -34,17 +37,17 @@ const INDEX: IndexedCommander[] = [
   { ...pic('Sun Tzu Prime'), entries: [entry('pary-pre-pechotu', 'primary', [])] },
 ];
 
-describe('CommanderFinder', () => {
+describe('FinderPage', () => {
   beforeEach(() => {
     // jsdom has no layout: the highlighted option is scrolled into the list's view
     Element.prototype.scrollIntoView = vi.fn();
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } }, { provide: Seo, useValue: { set: () => undefined } }],
     });
   });
 
   async function render(commander?: string, fail = false) {
-    const fixture = TestBed.createComponent(CommanderFinder);
+    const fixture = TestBed.createComponent(FinderPage);
     if (commander) fixture.componentRef.setInput('commander', commander);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fixture.detectChanges();
@@ -185,15 +188,27 @@ describe('CommanderFinder', () => {
     expect(prime.el.querySelector('.card__name')?.textContent?.trim()).toBe('ktokoľvek');
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } }, { provide: Seo, useValue: { set: () => undefined } }],
     });
     const { el } = await render('sun-quan');
     expect(el.querySelector('.result__role')?.textContent).toContain('Na koho sa sústrediť');
     expect(el.querySelector('.card__guide')?.textContent).toContain('KvK1');
   });
 
-  it('hides itself when the API fails', async () => {
+  it('says so when the API fails', async () => {
     const { el } = await render(undefined, true);
     expect(el.querySelector('.finder')).toBeNull();
+    expect(el.querySelector('.state')?.textContent).toContain('Commanderov sa nepodarilo načítať');
+  });
+
+  it('keeps what was typed before the prerendered page came alive', async () => {
+    const early = Object.assign(document.createElement('input'), { id: 'finder-input', value: 'att' });
+    document.body.prepend(early);
+    try {
+      const { input } = await render();
+      expect(input!.value).toBe('att');
+    } finally {
+      early.remove();
+    }
   });
 });

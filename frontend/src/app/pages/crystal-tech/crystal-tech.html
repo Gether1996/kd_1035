@@ -93,7 +93,6 @@
           [class.is-selected]="selected() === n.tech.id"
           [style.left.px]="n.left"
           [style.top.px]="n.top"
-          [attr.aria-label]="n.tech.name + ', ' + levelText(n.level, n.tech.max)"
           [attr.aria-pressed]="selected() === n.tech.id"
           (click)="pick(n.tech.id)"
         >

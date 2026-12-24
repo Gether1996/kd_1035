@@ -1,0 +1,105 @@
+@let p = t();
+
+<app-page-header [compact]="true" [crumbs]="crumbs()" [title]="p.title" [intro]="p.intro" />
+
+<div class="container content">
+  <div class="columns">
+    <section class="panel form" aria-labelledby="passports-form">
+      <header class="panel__head">
+        <h2 id="passports-form">{{ p.form }}</h2>
+      </header>
+      <div class="field">
+        <label class="field__label" for="passports-power">{{ p.power }}</label>
+        <input
+          #powerInput
+          id="passports-power"
+          class="input"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          [placeholder]="p.powerPlaceholder"
+          [value]="text()"
+          [attr.aria-invalid]="(text() && !power()) || null"
+          aria-describedby="passports-power-hint"
+          (input)="type('power', powerInput.value)"
+        />
+        <p class="field__hint" id="passports-power-hint">{{ p.powerHint }}</p>
+      </div>
+      <details id="passports-hospital" class="hospital" [open]="hospital">
+        <summary>{{ p.hospital }}</summary>
+        <p class="field__hint">{{ p.hospitalHint }}</p>
+        <div class="troops">
+          <div class="field">
+            <label class="field__label" for="passports-t4">{{ p.t4 }}</label>
+            <input #t4Input id="passports-t4" class="input" type="text" autocomplete="off" placeholder="0" [value]="t4Text()" [attr.aria-invalid]="t4() === null || null" (input)="type('t4', t4Input.value)" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="passports-t5">{{ p.t5 }}</label>
+            <input #t5Input id="passports-t5" class="input" type="text" autocomplete="off" placeholder="0" [value]="t5Text()" [attr.aria-invalid]="t5() === null || null" (input)="type('t5', t5Input.value)" />
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="panel" aria-labelledby="passports-result">
+      <div class="result" role="status">
+        <h2 id="passports-result" class="result__title">{{ p.result }}</h2>
+        @if (result(); as r) {
+          <p class="result__number">{{ pages(r.pages) }}</p>
+          <p class="result__text">{{ p.credits.replace('{n}', number(r.credits)) }}</p>
+          @if (t4() || t5()) {
+            <p class="result__text result__note">{{ p.counted.replace('{n}', number(r.power)) }}</p>
+          }
+          @if (lower(); as lower) {
+            <p class="result__text result__note">{{ lower }}</p>
+          }
+        } @else if (power()) {
+          <p class="result__text is-error">{{ p.troopsInvalid }}</p>
+        } @else if (text()) {
+          <p class="result__text is-error">{{ p.invalid }}</p>
+        } @else {
+          <p class="result__text">{{ p.empty }}</p>
+        }
+      </div>
+    </section>
+  </div>
+
+  <div class="columns">
+    <section class="panel" aria-labelledby="passports-table">
+      <header class="panel__head">
+        <h2 id="passports-table">{{ p.table }}</h2>
+      </header>
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">{{ p.power }}</th>
+            <th scope="col">{{ p.pagesHead }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows; track row.to; let i = $index) {
+            <tr [class.is-current]="result()?.row === i">
+              <td>{{ range(row) }}</td>
+              <td>{{ row.pages }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" aria-labelledby="passports-rules">
+      <header class="panel__head">
+        <h2 id="passports-rules">{{ p.rulesTitle }}</h2>
+      </header>
+      <ul class="rules">
+        @for (rule of p.rules; track rule) {
+          <li>{{ rule }}</li>
+        }
+      </ul>
+      <a class="pill-btn" [routerLink]="i18n.path('about')" fragment="migracia">
+        {{ i18n.t().aboutPage.migration.title }} <svg appIcon="arrow-right"></svg>
+      </a>
+      <p class="source">{{ p.source }}</p>
+    </section>
+  </div>
+</div>
