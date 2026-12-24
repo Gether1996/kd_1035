@@ -414,9 +414,16 @@ test.describe('tools', () => {
     await expect(page.locator('#ap-p3')).toHaveValue('12');
   });
 
-  test('the finder: an old shared address opens it, a choice stays in the address @journey @player', async ({ page }) => {
+  // as a visitor: a signed-in player is moved to the language of the profile (app.ts), the test player's is SK
+  test('the finder: an old shared address keeps its language @journey', async ({ page }) => {
     await open(page, '/cz/guides?commander=attila');
     await expect(page).toHaveURL(/\/cz\/tools\/pair-finder\?commander=attila$/);
+    await expect(page.locator('app-tool-gate .gate')).toBeVisible();
+  });
+
+  test('the finder: an old shared address opens it, a choice stays in the address @journey @player', async ({ page }) => {
+    await open(page, '/guides?commander=attila');
+    await expect(page).toHaveURL(/\/tools\/pair-finder\?commander=attila$/);
     await expect(page.locator('#finder-input')).toHaveValue('Attila');
     await expect(page.locator('.cards .card').first()).toBeVisible();
     await page.locator('#finder-input').fill('ivan');

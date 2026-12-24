@@ -11,6 +11,8 @@ for (const path of both([...PUBLIC, ...ACCOUNT])) {
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     await expect(page.locator('h1:visible'), 'one visible h1').toHaveCount(1);
     await expect(page.locator('h1:visible')).not.toBeEmpty();
+    // while a page loaded on demand hydrates, its noindex is away for a moment – a busy machine saw just that
+    if (ACCOUNT.some((p) => path.endsWith(p))) await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     const head = await page.evaluate(() => ({
       title: document.title.trim(),
       description: document.querySelector('meta[name="description"]')?.getAttribute('content') ?? '',
