@@ -130,7 +130,7 @@ GUIDES = [
                 {'stage': t('Tréning', 'Trénink', 'Training'),
                  'points': t('T1 5, T2 10, T3 20, T4 40, T5 100 za jednotku. Vylepšenie jednotky dá len rozdiel medzi tiermi.',
                              'T1 5, T2 10, T3 20, T4 40, T5 100 za jednotku. Vylepšení jednotky dá jen rozdíl mezi tiery.',
-                             'T1 5, T2 10, T3 20, T4 40, T5,100 per unit. Upgrading a unit only gives the difference between tiers.')},
+                             'T1 5, T2 10, T3 20, T4 40, T5 100 per unit. Upgrading a unit only gives the difference between tiers.')},
                 {'stage': t('Barbari', 'Barbaři', 'Barbarians'),
                  'points': t('Viac za vyšší level. Ráta sa každý zúčastnený pochod, 5 pochodov na jedného barbara dá asi 5× viac.',
                              'Víc za vyšší level. Počítá se každý zúčastněný pochod, 5 pochodů na jednoho barbara dá asi 5× víc.',

@@ -134,13 +134,13 @@ const TABS: Tab[] = ['settings', 'results', 'overview', 'equipment'];
                   {{ x.neverSaved }}
                 }
               </p>
-              <button type="button" class="pill-btn" [disabled]="!dirty() || saving()" (click)="save()">
+              <button type="button" class="pill-btn" [attr.aria-disabled]="(!dirty() || saving()) || null" (click)="save()">
                 {{ saving() ? x.saving : x.save }}
               </button>
-              <button type="button" class="pill-btn pill-btn--quiet" [disabled]="!dirty() || saving()" (click)="discard()">
+              <button type="button" class="pill-btn pill-btn--quiet" [attr.aria-disabled]="(!dirty() || saving()) || null" (click)="discard()">
                 {{ x.discard }}
               </button>
-              <button type="button" class="pill-btn pill-btn--quiet" [disabled]="saving()" (click)="defaults()">{{ x.defaults }}</button>
+              <button type="button" class="pill-btn pill-btn--quiet" [attr.aria-disabled]="(saving()) || null" (click)="defaults()">{{ x.defaults }}</button>
             </div>
           } @else {
             <app-eval-results
@@ -380,6 +380,8 @@ export class EvaluationPage {
    * and, when this page did not touch it, as it is now.
    */
   protected async save(): Promise<void> {
+    // aria-disabled, not disabled: the button keeps the focus once there is nothing left to save
+    if (!this.dirty() || this.saving()) return;
     this.saving.set(true);
     this.wrote();
     this.failed.set(false);
@@ -413,6 +415,7 @@ export class EvaluationPage {
   }
 
   protected discard(): void {
+    if (!this.dirty() || this.saving()) return;
     this.draft.set(this.saved());
     this.failed.set(false);
     this.unknownNames.set([]);
@@ -422,6 +425,7 @@ export class EvaluationPage {
   /** the default variables – the pair table and the formations stay (they have no default in the code) – saved only
    * with "Uložiť" */
   protected defaults(): void {
+    if (this.saving()) return;
     this.draft.set(normalizeSettings(null, this.draft().pairs.rows, this.draft().formations.byCommander));
   }
 

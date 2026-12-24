@@ -98,15 +98,16 @@ export interface NoticePlayer {
               }
             </ul>
             <div class="notices__actions">
-              <button type="button" class="pill-btn" [disabled]="!picked().size || sending() || !d.bot" (click)="send()">
+              <button type="button" class="pill-btn" [attr.aria-disabled]="!picked().size || sending() || !d.bot || null" (click)="send()">
                 <svg appIcon="send"></svg>{{ k.send.replace('{n}', '' + picked().size) }}
               </button>
-              <p class="notices__state" role="status">{{ result() }}</p>
             </div>
           }
         } @else {
           <p class="notices__lead" aria-busy="true">{{ k.loading }}</p>
         }
+        <!-- outside the list, which is loaded again after sending: a screen reader reads out what happened -->
+        <p class="notices__state" role="status">{{ result() }}</p>
       </div>
     </dialog>
   `,
@@ -261,9 +262,10 @@ export class MarchNotices {
     this.dialog().nativeElement.close();
   }
 
-  private async load(): Promise<void> {
+  /** `keep` = the list stays on screen until the new one is here */
+  private async load(keep = false): Promise<void> {
     this.failed.set(false);
-    this.data.set(null);
+    if (!keep) this.data.set(null);
     try {
       const data = await firstValueFrom(this.http.get<{ bot: boolean; players: NoticePlayer[] }>('/api/marches/notices/'));
       this.data.set(data);
@@ -285,12 +287,13 @@ export class MarchNotices {
 
   protected async send(): Promise<void> {
     const k = this.t();
+    if (!this.picked().size || this.sending() || !this.data()?.bot) return;
     this.sending.set(true);
     try {
       const { queued } = await firstValueFrom(
         this.http.post<{ queued: number }>('/api/marches/notices/', { players: [...this.picked()] }),
       );
-      await this.load();
+      await this.load(true);
       this.result.set(k.queued.replace('{n}', String(queued)));
     } catch {
       this.result.set(k.failed);

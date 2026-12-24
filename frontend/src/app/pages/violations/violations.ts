@@ -5,7 +5,7 @@ import { monthStyle } from '../../core/i18n/dates';
 import { kingdomDay } from '../../core/kingdom-zone';
 import { UnsavedWork } from '../../core/unsaved';
 import { Icon } from '../../shared/icon';
-import { KeepFocus, focusWhenLost } from '../../shared/keep-focus';
+import { KeepFocus, focusWhenLost, nextInPlace, showInvalid } from '../../shared/keep-focus';
 import { dropReload, lastAnswer } from '../../shared/last-answer';
 import { reloadOnReturn } from '../../shared/reload-on-return';
 import { StrikeMarks } from './strike-marks';
@@ -88,7 +88,7 @@ export class Violations {
   protected oldest(): string {
     return addDays(this.today(), -(this.rules()?.keep_days ?? 3650));
   }
-  private readonly validDay = () => !!this.day() && this.day() <= this.today() && this.day() >= this.oldest();
+  protected readonly validDay = () => !!this.day() && this.day() <= this.today() && this.day() >= this.oldest();
   protected readonly reason = signal('');
   protected readonly adding = signal(false);
   protected readonly addState = signal<'added' | 'invalid' | 'twice' | 'failed' | null>(null);
@@ -171,6 +171,7 @@ export class Violations {
     this.addState.set(null);
     if (!player || !reason || !this.validDay()) {
       this.addState.set('invalid');
+      showInvalid(this.injector, event.target as HTMLElement);
       return;
     }
     if (this.adding()) return;
@@ -249,7 +250,9 @@ export class Violations {
   }
 
   protected removeLevel(i: number): void {
+    const next = nextInPlace(this.injector, '.rules__remove', '.rules__add');
     this.draft.update((d) => (d && d.levels.length > 1 ? { ...d, levels: d.levels.filter((_, j) => j !== i) } : d));
+    next();
   }
 
   /** a violation deleted while its strike still holds would end the strike early (the server refuses it too) */
@@ -280,6 +283,7 @@ export class Violations {
       this.rulesState.set('keepShort');
       return;
     }
+    if (this.savingRules()) return;
     this.savingRules.set(true);
     try {
       const saved = await this.api.saveRules({

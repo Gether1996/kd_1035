@@ -98,7 +98,7 @@ describe('Reactions under "Múdrosť kráľovstva"', () => {
     const { el } = await render({ name: 'Gether', is_superuser: true }, { like: 2, heart: 0, mine: [], who });
     const box = el.querySelector('.reactions__who')!;
     expect(box.querySelector('summary')?.textContent?.trim()).toBe('Kto reagoval');
-    expect([...box.querySelectorAll('p')].map((p) => p.textContent?.trim())).toEqual(['Boris CzF, Nelly', 'zatiaľ nikto']);
+    expect([...box.querySelectorAll('p')].map((p) => p.textContent?.trim())).toEqual(['Páči sa mi: Boris CzF, Nelly', 'Srdiečko: zatiaľ nikto']);
   });
 
   it('nothing when the API fails – the picture alone', async () => {

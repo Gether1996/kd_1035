@@ -63,7 +63,7 @@
         }
       </div>
       @if (error('icon'); as e) {
-        <p class="field__error">{{ e }}</p>
+        <p class="field__error" id="ev-err-icon">{{ e }}</p>
       }
     </fieldset>
 
@@ -91,7 +91,7 @@
               min="1"
               step="1"
               [value]="every()"
-              [attr.aria-invalid]="!!error('repeat_days') || null"
+              [attr.aria-invalid]="!!error('repeat_days') || null" [attr.aria-describedby]="error('repeat_days') ? 'ev-err-repeat_days' : null"
               (input)="every.set($any($event.target).value)"
             />
             @for (days of repeatPresets; track days) {
@@ -106,7 +106,7 @@
             }
           </div>
           @if (error('repeat_days'); as e) {
-            <p class="field__error">{{ e }}</p>
+            <p class="field__error" id="ev-err-repeat_days">{{ e }}</p>
           }
         </div>
         <div class="field">
@@ -116,12 +116,11 @@
             class="input"
             type="date"
             [value]="until()"
-            aria-describedby="ev-until-hint"
-            [attr.aria-invalid]="!!error('until') || null"
+            [attr.aria-invalid]="!!error('until') || null" [attr.aria-describedby]="error('until') ? 'ev-err-until' : 'ev-until-hint'"
             (input)="until.set($any($event.target).value)"
           />
           @if (error('until'); as e) {
-            <p class="field__error">{{ e }}</p>
+            <p class="field__error" id="ev-err-until">{{ e }}</p>
           } @else {
             <p class="field__hint" id="ev-until-hint">{{ a.untilHint }}</p>
           }
@@ -138,7 +137,7 @@
           [attr.aria-label]="a.day"
           [required]="k !== 'irregular'"
           [value]="date()"
-          [attr.aria-invalid]="!!error('starts_at') || null"
+          [attr.aria-invalid]="!!error('starts_at') || null" [attr.aria-describedby]="error('starts_at') ? 'ev-err-starts_at' : null"
           (input)="date.set($any($event.target).value)"
         />
         <input
@@ -147,7 +146,7 @@
           [attr.aria-label]="a.time"
           required
           [value]="time()"
-          [attr.aria-invalid]="!!error('starts_at') || null"
+          [attr.aria-invalid]="!!error('starts_at') || null" [attr.aria-describedby]="error('starts_at') ? 'ev-err-starts_at' : null"
           (input)="time.set($any($event.target).value)"
         />
         <div class="segmented" role="group" [attr.aria-label]="a.basis">
@@ -163,7 +162,7 @@
         </div>
       </div>
       @if (error('starts_at'); as e) {
-        <p class="field__error">{{ e }}</p>
+        <p class="field__error" id="ev-err-starts_at">{{ e }}</p>
       } @else if (other()) {
         <p class="field__hint start__other">{{ other() }}</p>
       }
@@ -182,7 +181,7 @@
             step="1"
             placeholder="0"
             [value]="durDays()"
-            [attr.aria-invalid]="!!error('duration_minutes') || null"
+            [attr.aria-invalid]="!!error('duration_minutes') || null" [attr.aria-describedby]="error('duration_minutes') ? 'ev-err-duration_minutes' : null"
             (input)="durDays.set($any($event.target).value)"
           />
           <span>{{ i18n.t().reminders.units.days }}</span>
@@ -196,7 +195,7 @@
             step="1"
             placeholder="0"
             [value]="durHours()"
-            [attr.aria-invalid]="!!error('duration_minutes') || null"
+            [attr.aria-invalid]="!!error('duration_minutes') || null" [attr.aria-describedby]="error('duration_minutes') ? 'ev-err-duration_minutes' : null"
             (input)="durHours.set($any($event.target).value)"
           />
           <span>{{ i18n.t().reminders.units.hours }}</span>
@@ -210,14 +209,14 @@
             step="1"
             placeholder="0"
             [value]="durMinutes()"
-            [attr.aria-invalid]="!!error('duration_minutes') || null"
+            [attr.aria-invalid]="!!error('duration_minutes') || null" [attr.aria-describedby]="error('duration_minutes') ? 'ev-err-duration_minutes' : null"
             (input)="durMinutes.set($any($event.target).value)"
           />
           <span>{{ i18n.t().reminders.units.minutes }}</span>
         </label>
       </div>
       @if (error('duration_minutes'); as e) {
-        <p class="field__error">{{ e }}</p>
+        <p class="field__error" id="ev-err-duration_minutes">{{ e }}</p>
       } @else {
         <p class="field__hint">{{ a.durationHint }}</p>
       }
@@ -236,7 +235,7 @@
         />
       </div>
       @if (notify()) {
-        <div class="chips" role="group" aria-labelledby="ev-discord">
+        <div class="chips" role="group" aria-labelledby="ev-discord" [attr.aria-describedby]="error('reminders') ? 'ev-err-reminders' : null">
           @for (minutes of reminderChoices(); track minutes) {
             <label class="chip">
               <input
@@ -266,11 +265,11 @@
         }
       }
       @if (error('reminders'); as e) {
-        <p class="field__error">{{ e }}</p>
+        <p class="field__error" id="ev-err-reminders">{{ e }}</p>
       }
     </div>
 
-    <fieldset class="field">
+    <fieldset class="field" [attr.aria-describedby]="error('player_reminders') ? 'ev-err-player_reminders' : null">
       <legend class="field__label">{{ a.playerTimes }}</legend>
       <div class="chips">
         @for (minutes of playerChoices(); track minutes) {
@@ -289,7 +288,7 @@
         }
       </div>
       @if (error('player_reminders'); as e) {
-        <p class="field__error">{{ e }}</p>
+        <p class="field__error" id="ev-err-player_reminders">{{ e }}</p>
       } @else {
         <p class="field__hint">{{ a.playerTimesHint }}</p>
       }
@@ -343,13 +342,12 @@
             class="input textarea"
             rows="4"
             maxlength="3000"
-            aria-describedby="ev-message-hint"
-            [attr.aria-invalid]="!!error('message') || null"
+            [attr.aria-invalid]="!!error('message') || null" [attr.aria-describedby]="error('message') ? 'ev-err-message' : 'ev-message-hint'"
             [value]="message()"
             (input)="message.set($any($event.target).value)"
           ></textarea>
           @if (error('message'); as e) {
-            <p class="field__error">{{ e }}</p>
+            <p class="field__error" id="ev-err-message">{{ e }}</p>
           } @else {
             <p class="field__hint" id="ev-message-hint">{{ a.messageHint }}</p>
           }
@@ -361,13 +359,12 @@
             class="input"
             inputmode="numeric"
             maxlength="24"
-            aria-describedby="ev-role-hint"
-            [attr.aria-invalid]="!!error('mention_role_id') || null"
+            [attr.aria-invalid]="!!error('mention_role_id') || null" [attr.aria-describedby]="error('mention_role_id') ? 'ev-err-mention_role_id' : 'ev-role-hint'"
             [value]="roleId()"
             (input)="roleId.set($any($event.target).value)"
           />
           @if (error('mention_role_id'); as e) {
-            <p class="field__error">{{ e }}</p>
+            <p class="field__error" id="ev-err-mention_role_id">{{ e }}</p>
           } @else {
             <p class="field__hint" id="ev-role-hint">{{ a.roleHint }}</p>
           }
@@ -390,7 +387,7 @@
             type="button"
             class="danger"
             [class.is-armed]="confirming()"
-            [disabled]="busy()"
+            [attr.aria-disabled]="busy() || null"
             (click)="$event.detail > 1 || remove()"
           >
             <svg appIcon="trash-2"></svg> {{ confirming() ? a.confirmDelete : a.delete }}
@@ -404,7 +401,7 @@
         <button type="button" class="pill-btn pill-btn--quiet" (click)="discard()">
           {{ a.cancel }}
         </button>
-        <button type="submit" class="btn btn--gold" [disabled]="busy()">
+        <button type="submit" class="btn btn--gold" [attr.aria-disabled]="busy() || null">
           {{ event() ? a.save : a.create }}
         </button>
       </div>

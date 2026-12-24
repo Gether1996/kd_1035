@@ -40,7 +40,7 @@
               type="button"
               class="chip__remove"
               [attr.aria-label]="r.remove + ': ' + label(minutes)"
-              (click)="toggleTime(minutes)"
+              (click)="removeOwn(minutes)"
             >
               <svg appIcon="x"></svg>
             </button>
@@ -108,7 +108,7 @@
           </button>
         </div>
       </fieldset>
-      <p class="own__hint" [id]="'own-hint-' + id" [class.is-error]="invalid()">
+      <p class="own__hint" role="status" [id]="'own-hint-' + id" [class.is-error]="invalid()">
         @if (invalid()) {
           {{ r.invalid }}
         } @else if (full()) {

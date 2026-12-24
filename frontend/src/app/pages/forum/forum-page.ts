@@ -215,17 +215,34 @@ export class ForumPage {
     });
 
     // the list, or the thread – loaded again whenever the address changes
+    let left: number | null | undefined;
     effect(() => {
       const id = this.threadId();
       if (!this.isBrowser) return;
+      const before = left;
+      left = id;
       untracked(() => {
         this.error.set(null);
         this.confirm.set(null);
         this.editing.set(null);
         this.replyTo.set(null);
         this.opened = Date.now();
-        if (id) void this.loadThread(id);
-        else void this.loadList();
+        const loaded = id ? this.loadThread(id) : this.loadList();
+        // not on the page's own first load: the link pressed is gone, the keyboard goes on from what came instead –
+        // the thread's title, or in the list the thread just left
+        if (before === undefined) return;
+        void loaded.then(() => {
+          if (this.threadId() !== id) return;
+          focusWhenLost(
+            this.injector,
+            () => [
+              id ? document.getElementById('forum-thread-title') : document.querySelector<HTMLElement>(`.thread[href$="thread=${before}"]`),
+              document.querySelector<HTMLElement>(id ? '.back' : '.bar .pill-btn'),
+            ],
+            // a thread opens at its new messages (loadThread); the row left is scrolled to when it is off the screen
+            { preventScroll: !!id },
+          );
+        });
       });
     });
   }

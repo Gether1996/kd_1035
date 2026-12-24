@@ -114,6 +114,9 @@ export class EventDialog {
     const v = this.variant();
     return v ? eventName(v, this.i18n.lang()) : '';
   });
+  protected typeName(v: EventVariant): string {
+    return eventName(v, this.i18n.lang());
+  }
   protected readonly maxReward = computed(() => {
     const v = this.variant();
     return pick(v, 'max_reward', this.i18n.lang());

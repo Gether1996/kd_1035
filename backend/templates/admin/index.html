@@ -35,12 +35,13 @@
         {% else %}<strong>Worker ešte nezapísal stav</strong>{% endif %}
       </td>
     </tr>
-    <tr class="{% if o.backup.state != 'ok' %}kd-warn{% endif %}">
+    <tr class="{% if o.backup.state != 'ok' or o.backup.error %}kd-warn{% endif %}">
       <th scope="row">Posledná záloha</th>
       <td>
         {% if o.backup.at %}pred {{ o.backup.age }} <span class="kd-quiet">· {{ o.backup.at|date:"j. n. Y H:i" }}{% if o.backup.file %} · {{ o.backup.file }}{% endif %}</span>
           {% if o.backup.state == 'old' %}<br><strong>Záloha je staršia, ako má byť</strong> (každých {{ o.backup_interval }} dní){% endif %}
         {% else %}<strong>Žiadna záloha</strong>{% endif %}
+        {% if o.backup.error %}<br><strong>Posledný pokus zlyhal:</strong> {{ o.backup.error }}{% endif %}
       </td>
     </tr>
     <tr>

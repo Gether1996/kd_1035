@@ -195,6 +195,7 @@ export class DateDialog {
   }
 
   private async run(call: () => Promise<unknown>): Promise<void> {
+    if (this.busy()) return;
     this.busy.set(true);
     this.error.set('');
     try {

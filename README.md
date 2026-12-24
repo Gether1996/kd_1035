@@ -146,10 +146,10 @@ Produkčný webhook patrí **iba do `.env` na serveri**. Do vývojového `.env` 
 
 Admin → **Eventy kráľovstva → Pridať** (zakladaj ich priamo v produkčnom admine):
 
-1. **Názov** (SK, voliteľne CZ) a **text na Discord**. V texte môžeš použiť `{name}`, `{start}` (dátum a čas), `{relative}` („o 2 hodiny“), `{end}` (koniec). Discord ukáže časy každému v jeho časovom pásme.
+1. **Názov** (SK, voliteľne CZ) a **text na Discord**. V texte môžeš použiť `{name}`, `{start}` (dátum a čas), `{relative}` („o 2 hodiny“), `{end}` (koniec). Časy sú vypísané v časovom pásme kráľovstva (anglické správy ho aj pomenujú).
 2. **Prvý začiatok** (čas v Bratislave), **trvanie**, **opakovať každých** N dní (0 = raz, 1 = denne, 7 = týždenne, 14 = každé 2 týždne), voliteľne **do** (vrátane).
 3. **Čas sa drží v:** *UTC* pre herné eventy (u nás sa po zmene letného/zimného času posunú o hodinu), *Europe/Bratislava* pre veci podľa nášho času.
-4. **Pripomienky:** zaškrtni, kedy pred začiatkom poslať správu (1 deň … pri začiatku). Voliteľne vlastné **ID roly** na ping. Do kanála chodia, len keď je zaškrtnuté aj **posielať na Discord** (na začiatku vypnuté).
+4. **Pripomienky:** napíš, kedy pred začiatkom poslať správu – minúty alebo `18:00` deň predtým, oddelené čiarkou (napr. `18:00, 10`). Voliteľne vlastné **ID roly** na ping. Do kanála chodia, len keď je zaškrtnuté aj **posielať na Discord** (na začiatku vypnuté).
 5. Ulož. Tabuľka **Najbližšie termíny** ukáže 5 ďalších termínov a časy pripomienok (Bratislava aj UTC).
 
 Worker vytvára pripomienky 48 h vopred, nájdeš ich v **Discord notifikácie** (filter podľa eventu). Jednu pripomienku zrušíš akciou **Zrušiť (neposielať)**, späť ju vrátiš akciou **Znova naplánovať** (funguje pre zrušené a chybné, odoslané nikdy nepošle znova). Po úprave eventu sa jeho budúce naplánované pripomienky vytvoria nanovo (ručné úpravy v nich sa stratia, odoslané a zrušené ostanú). Bez `DISCORD_WEBHOOK_URL` sa pripomienky neplánujú.

@@ -202,3 +202,10 @@ button.gear__tile {
     transition: none;
   }
 }
+
+// the frame is a background, which the system's colours would take away
+@media (forced-colors: active) {
+  button.gear__tile:is(:focus-visible, .is-selected) {
+    background: Highlight;
+  }
+}

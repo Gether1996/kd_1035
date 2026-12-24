@@ -14,7 +14,7 @@ import {
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Auth } from '../../core/auth';
-import { GUIDE_CATEGORIES, I18n, Page, categorySegment, type GuideCategory } from '../../core/i18n/i18n';
+import { ENABLED_LANGS, GUIDE_CATEGORIES, I18n, Page, categorySegment, type GuideCategory } from '../../core/i18n/i18n';
 import { INSTANCE } from '../../core/instance';
 import { Icon } from '../icon';
 import { fold } from '../search';
@@ -253,6 +253,13 @@ export class SiteSearch {
         // one hit per event: the running or next run; a run that is over (the newest one) is left only for an event
         // with nothing ahead
         const seen = new Set<number>();
+        // found by its other name too: the other language of the website, the types of an event (Ark, MGE…)
+        const names = new Map<number, Set<string>>();
+        for (const e of [...runs, ...(near.irregular ?? [])]) {
+          const own = names.get(e.id) ?? new Set<string>();
+          for (const row of [e, e.variant]) if (row) for (const l of ENABLED_LANGS) own.add(pick(row, 'name', l));
+          names.set(e.id, own);
+        }
         const events = [...runs.filter((e) => !over(e)), ...(near.irregular ?? []), ...runs.filter(over).reverse()].filter(
           (e) => !seen.has(e.id) && seen.add(e.id),
         );
@@ -260,6 +267,7 @@ export class SiteSearch {
           'events',
           events.map((e) => ({
             title: pick(e, 'name', lang),
+            extra: [...(names.get(e.id) ?? [])].join(' '),
             detail: e.start ? new Intl.DateTimeFormat(this.i18n.locale(), { day: 'numeric', month: monthStyle(this.i18n.locale()) }).format(new Date(e.start)) : '',
             link: `${this.i18n.path('calendar')}${eventLink(e, now)}`,
           })),
@@ -343,6 +351,7 @@ interface EventRow {
   name_en?: string;
   start?: string | null;
   end?: string | null;
+  variant?: { name_sk: string; name_cs: string; name_en?: string } | null;
 }
 
 interface EventsRow {

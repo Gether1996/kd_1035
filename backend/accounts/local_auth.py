@@ -167,6 +167,7 @@ def sign_up(request):
         log.warning('Sign-up without Discord throttled')
         return refuse('throttled', status=429)
 
+    hashed = make_password(password)  # slow on purpose – not while the transaction keeps the database locked
     with transaction.atomic():
         if waiting() >= PENDING_CAP:
             log.warning('Sign-up without Discord closed: %s players wait for the approval', PENDING_CAP)
@@ -176,8 +177,7 @@ def sign_up(request):
         if not SignupThrottle().allow_request(request, None):
             log.warning('Sign-up without Discord throttled')
             return refuse('throttled', status=429)
-        user = User(username=f'local_{secrets.token_hex(8)}', first_name=name[:150])
-        user.set_password(password)
+        user = User(username=f'local_{secrets.token_hex(8)}', first_name=name[:150], password=hashed)
         user.save()
         try:
             # never approved at once – auto-approve is for Discord players; no bot DMs reach them

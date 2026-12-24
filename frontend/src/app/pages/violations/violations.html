@@ -87,11 +87,11 @@
             </ol>
             <div class="rules__actions">
               @if (d.levels.length < 10) {
-                <button type="button" class="pill-btn pill-btn--quiet" (click)="addLevel()"><svg appIcon="plus"></svg>{{ x.rules.addLevel }}</button>
+                <button type="button" class="pill-btn pill-btn--quiet rules__add" (click)="addLevel()"><svg appIcon="plus"></svg>{{ x.rules.addLevel }}</button>
               }
               <span class="rules__spacer"></span>
               <button type="button" class="pill-btn pill-btn--quiet" (click)="editing.set(false); rulesState.set(null)">{{ x.rules.cancel }}</button>
-              <button type="submit" class="btn btn--gold" [disabled]="savingRules()">{{ x.rules.save }}</button>
+              <button type="submit" class="btn btn--gold" [attr.aria-disabled]="savingRules() || null">{{ x.rules.save }}</button>
             </div>
           </form>
         }
@@ -109,7 +109,7 @@
       <form class="add__form" novalidate (submit)="add($event)">
         <label class="field add__player">
           <span class="field__label">{{ x.add.player }}</span>
-          <select class="select" (change)="player.set(+$any($event.target).value || null); addState.set(null)">
+          <select class="select" [attr.aria-invalid]="(addState() === 'invalid' && !player()) || null" aria-describedby="vio-add-state" (change)="player.set(+$any($event.target).value || null); addState.set(null)">
             <option value="" [selected]="!player()">{{ x.add.choose }}</option>
             @for (p of candidates(); track p.id) {
               <option [value]="p.id" [selected]="player() === p.id">{{ p.name }}</option>
@@ -118,7 +118,7 @@
         </label>
         <label class="field add__day">
           <span class="field__label">{{ x.add.day }}</span>
-          <input class="input" type="date" [min]="oldest()" [max]="today()" [value]="day()" (input)="picked.set($any($event.target).value); addState.set(null)" />
+          <input class="input" type="date" [attr.aria-invalid]="(addState() === 'invalid' && !validDay()) || null" aria-describedby="vio-add-state" [min]="oldest()" [max]="today()" [value]="day()" (input)="picked.set($any($event.target).value); addState.set(null)" />
         </label>
         <label class="field add__reason">
           <span class="field__label">{{ x.add.reason }}</span>
@@ -126,6 +126,8 @@
             class="input"
             type="text"
             maxlength="300"
+            [attr.aria-invalid]="(addState() === 'invalid' && !reason().trim()) || null"
+            aria-describedby="vio-add-state"
             [placeholder]="x.add.reasonPlaceholder"
             [value]="reason()"
             (input)="reason.set($any($event.target).value); addState.set(null)"
@@ -136,7 +138,7 @@
           <button type="submit" class="btn btn--gold" [attr.aria-disabled]="adding() || null">{{ x.add.submit }}</button>
         </div>
       </form>
-      <p class="state-line" role="status" [class.is-error]="!!addState() && addState() !== 'added'">
+      <p class="state-line" id="vio-add-state" role="status" [class.is-error]="!!addState() && addState() !== 'added'">
         @if (addState(); as s) {
           {{ x.add[s].replace('{n}', '' + rules()?.keep_days) }}
         }

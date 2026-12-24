@@ -152,7 +152,7 @@ class EventIcsTests(TestCase):
         self.assertIn('SUMMARY:MGE – Lučištníci\r\n', text)
         self.assertIn(f'/cz/calendar?event={mge.pk}&on=2026-10-12', text)
         # the file name stays ASCII
-        self.assertIn('filename="kd1035-mge-lukostrelci-2026-10-12.ics"', response['Content-Disposition'])
+        self.assertIn('filename="kd1035-mge-lucistnici-2026-10-12.ics"', response['Content-Disposition'])
 
     def test_irregular_run_only_while_ahead_or_running(self, _now):
         karuak = make_event(

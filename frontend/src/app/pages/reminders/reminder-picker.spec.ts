@@ -226,6 +226,20 @@ describe('ReminderPicker', () => {
     expect(el.querySelector('.chips')).toBeNull();
   });
 
+  it('a removed own time hands the focus to the next one, then to the button that adds a time', async () => {
+    const { fixture, el } = await render({ offsets: [1800, 1440, 10] });
+    document.body.appendChild(el);
+    for (const [left, next] of [[[1800, 10], '.chip__remove'], [[10], '.own__add']] as const) {
+      const button = el.querySelector<HTMLButtonElement>('.chip__remove')!;
+      button.focus();
+      button.click();
+      flush([...left]);
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(el.querySelector(next));
+    }
+    el.remove();
+  });
+
   it('at most five times', async () => {
     const { fixture, el } = await render({ offsets: [100, 90, 80, 70, 10] });
     const hour = el.querySelectorAll<HTMLInputElement>('.chip input')[1];

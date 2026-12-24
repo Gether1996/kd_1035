@@ -51,8 +51,9 @@ export function localMessage(t: ReturnType<I18n['t']>['account']['local'], error
               autocomplete="username"
               autocapitalize="off"
               spellcheck="false"
-              [attr.aria-describedby]="mode() === 'signup' ? 'local-name-hint' : null"
-              (input)="message.set(null)"
+              [attr.aria-describedby]="describe('name', mode() === 'signup' && 'local-name-hint')"
+              [attr.aria-invalid]="wrong() === 'name' || null"
+                (input)="message.set(null); wrong.set(null)"
             />
             @if (mode() === 'signup') {
               <p class="field__hint" id="local-name-hint">{{ l.nameHint }}</p>
@@ -70,7 +71,9 @@ export function localMessage(t: ReturnType<I18n['t']>['account']['local'], error
               autocapitalize="characters"
               spellcheck="false"
               placeholder="ABCD-EFGH"
-              (input)="message.set(null)"
+              [attr.aria-describedby]="describe('code', false)"
+              [attr.aria-invalid]="wrong() === 'code' || null"
+                (input)="message.set(null); wrong.set(null)"
             />
           </div>
           <div class="field">
@@ -83,8 +86,9 @@ export function localMessage(t: ReturnType<I18n['t']>['account']['local'], error
                 maxlength="128"
                 [type]="shown() ? 'text' : 'password'"
                 [attr.autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'"
-                [attr.aria-describedby]="mode() === 'login' ? null : 'local-password-hint'"
-                (input)="message.set(null)"
+                [attr.aria-describedby]="describe('password', mode() !== 'login' && 'local-password-hint')"
+                [attr.aria-invalid]="wrong() === 'password' || null"
+                (input)="message.set(null); wrong.set(null)"
               />
               <button
                 type="button"
@@ -112,7 +116,7 @@ export function localMessage(t: ReturnType<I18n['t']>['account']['local'], error
           <button type="submit" class="btn" [class.btn--gold]="!auth.discordLogin()" [class.btn--ghost]="auth.discordLogin()" [attr.aria-disabled]="busy() || null">
             <svg [appIcon]="mode() === 'reset' ? 'key-round' : 'log-in'"></svg> {{ l.submit[mode()] }}
           </button>
-          <p class="local__state is-error" role="status">{{ message() }}</p>
+          <p class="local__state is-error" id="local-state" role="status">{{ message() }}</p>
         </form>
       }
       @if (mode() === 'reset') {
@@ -137,12 +141,20 @@ export class LocalLogin {
   protected readonly busy = signal(false);
   protected readonly shown = signal(false);
   protected readonly message = signal<string | null>(null);
+  /** the field the message is about */
+  protected readonly wrong = signal<'name' | 'code' | 'password' | null>(null);
   /** the server refuses a sign-up posted a moment after the form appeared */
   private opened = Date.now();
+
+  /** what is read with a field: why it was refused, its hint */
+  protected describe(field: 'name' | 'code' | 'password', hint: string | false): string | null {
+    return [this.wrong() === field && 'local-state', hint].filter(Boolean).join(' ') || null;
+  }
 
   protected switchTo(mode: Mode, link = false): void {
     this.mode.set(mode);
     this.message.set(null);
+    this.wrong.set(null);
     // the link leaves with its form: on to the first field of the other one
     if (link) document.getElementById('local-name')?.focus();
   }
@@ -158,14 +170,16 @@ export class LocalLogin {
     if (this.busy()) return;
     const mode = this.mode();
     const t = this.t();
-    const missing = !name.value.trim() ? name : !code.value.trim() && mode === 'reset' ? code : !password.value ? password : null;
+    const missing = !name.value.trim() ? 'name' : !code.value.trim() && mode === 'reset' ? 'code' : !password.value ? 'password' : null;
     if (missing) {
       this.message.set(t.errors.required);
-      missing.focus();
+      this.wrong.set(missing);
+      ({ name, code, password })[missing].focus();
       return;
     }
     this.busy.set(true);
     this.message.set(null);
+    this.wrong.set(null);
     try {
       if (mode === 'signup') {
         await this.auth.signUp({
@@ -183,8 +197,9 @@ export class LocalLogin {
     } catch (error) {
       const refused = error as LocalAuthError;
       this.message.set(localMessage(t, refused, mode));
-      if (refused.detail === 'password') password.focus();
-      else if (refused.detail === 'name' || refused.detail === 'name_taken') name.focus();
+      const field = refused.detail === 'password' ? 'password' : refused.detail === 'name' || refused.detail === 'name_taken' ? 'name' : null;
+      this.wrong.set(field);
+      if (field) ({ name, password })[field].focus();
       // signed in in another tab meanwhile: the page moves on
       if (refused.detail === 'full' || refused.detail === 'signed_in') this.auth.reload();
     } finally {
@@ -206,7 +221,7 @@ export class LocalLogin {
       <form class="password__form" novalidate (submit)="submit($event, current, next)">
         <div class="field">
           <label class="field__label" for="password-current">{{ l.current }}</label>
-          <input #current id="password-current" class="input" type="password" maxlength="128" autocomplete="current-password" (input)="state.set(null)" />
+          <input #current id="password-current" class="input" type="password" maxlength="128" autocomplete="current-password" [attr.aria-invalid]="wrong() === 'current' || null" [attr.aria-describedby]="wrong() === 'current' ? 'password-state' : null" (input)="state.set(null); wrong.set(null)" />
         </div>
         <div class="field">
           <label class="field__label" for="password-new">{{ l.newPassword }}</label>
@@ -217,13 +232,14 @@ export class LocalLogin {
             type="password"
             maxlength="128"
             autocomplete="new-password"
-            aria-describedby="password-new-hint"
-            (input)="state.set(null)"
+            [attr.aria-invalid]="wrong() === 'next' || null"
+            [attr.aria-describedby]="(wrong() === 'next' ? 'password-state ' : '') + 'password-new-hint'"
+            (input)="state.set(null); wrong.set(null)"
           />
           <p class="field__hint" id="password-new-hint">{{ l.passwordHint }}</p>
         </div>
         <button type="submit" class="btn btn--ghost" [attr.aria-disabled]="busy() || null">{{ l.save }}</button>
-        <p class="local__state" role="status" [class.is-error]="state()?.error">{{ state()?.text }}</p>
+        <p class="local__state" id="password-state" role="status" [class.is-error]="state()?.error">{{ state()?.text }}</p>
       </form>
     </details>
   `,
@@ -236,6 +252,7 @@ export class PasswordForm {
   protected readonly t = computed(() => this.i18n.t().account.local);
   protected readonly busy = signal(false);
   protected readonly state = signal<{ text: string; error: boolean } | null>(null);
+  protected readonly wrong = signal<'current' | 'next' | null>(null);
 
   protected async submit(event: Event, current: HTMLInputElement, next: HTMLInputElement): Promise<void> {
     event.preventDefault();
@@ -243,7 +260,7 @@ export class PasswordForm {
     const t = this.t();
     if (!current.value || !next.value) {
       this.state.set({ text: t.errors.required, error: true });
-      (current.value ? next : current).focus();
+      this.point(current.value ? 'next' : 'current', current, next);
       return;
     }
     this.busy.set(true);
@@ -255,9 +272,15 @@ export class PasswordForm {
     } catch (error) {
       const refused = error as LocalAuthError;
       this.state.set({ text: localMessage(t, refused, 'change'), error: true });
-      (refused.detail === 'current' ? current : next).focus();
+      this.point(refused.detail === 'current' ? 'current' : 'next', current, next);
     } finally {
       this.busy.set(false);
     }
+  }
+
+  /** marks the refused field and goes to it */
+  private point(field: 'current' | 'next', current: HTMLInputElement, next: HTMLInputElement): void {
+    this.wrong.set(field);
+    ({ current, next })[field].focus();
   }
 }

@@ -12,6 +12,7 @@ from kingdom.permissions import SuperuserOnlyAdmin
 
 from .armory import armory
 from .formations import MAX_PER_COMMANDER
+from .meta import MODULES
 from .models import CommanderFormation, CommanderPair, Guide, GuideImage
 from .pairs import check_rows, known_name, merge_pairs, pair_rows, parse_lines, replace_pairs
 
@@ -33,6 +34,13 @@ def _content_edited(form) -> bool:
 
 # set by the meta modules like the content, but changing them does not stop the updates (guides/meta/sync.py)
 META_FIELDS = {'category', 'specialty', 'slug', 'order'}
+# changed right in the list of the guides – not the content
+LIST_FIELDS = {'is_published', 'order'}
+
+
+def _meta_slugs() -> set[str]:
+    """The guides the meta modules write – only these can be updated automatically."""
+    return {guide['slug'] for module in MODULES for guide in module.GUIDES}
 
 
 class GuideImageInline(admin.TabularInline):
@@ -63,7 +71,7 @@ class GuideImageInline(admin.TabularInline):
 class GuideAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
     list_display = ['title_sk', 'category', 'specialty', 'is_published', 'auto_update', 'order', 'updated_at']
     list_display_links = ['title_sk']
-    list_editable = ['is_published', 'order']
+    list_editable = sorted(LIST_FIELDS)
     list_filter = ['category', 'specialty', 'is_published', 'auto_update']
     search_fields = ['title_sk', 'title_cs', 'html_sk']
     prepopulated_fields = {'slug': ['title_sk']}
@@ -90,6 +98,14 @@ class GuideAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
         if change and obj.auto_update and 'auto_update' not in form.changed_data and _content_edited(form):
             obj.auto_update = False
             messages.info(request, 'Návod bol upravený ručne, automatická aktualizácia mety je preň vypnutá.')
+        elif obj.auto_update and (not change or 'auto_update' in form.changed_data) and obj.slug not in _meta_slugs():
+            # the next update would hide it as a guide dropped from the meta modules (guides/meta/sync.py)
+            obj.auto_update = False
+            messages.warning(
+                request,
+                f'Návod „{obj.title_sk}“ sa nedá aktualizovať automaticky, nie je medzi návodmi, ktoré píše aktualizácia '
+                'mety. Voľba ostala vypnutá, inak by sa pri ďalšom štarte webu skryl.',
+            )
         elif change and obj.auto_update and META_FIELDS & set(form.changed_data):
             messages.warning(
                 request,
@@ -97,6 +113,10 @@ class GuideAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
                 'mety. Pri ďalšom štarte webu sa vrátia pôvodné (pri zmenenej adrese sa tento návod skryje a vznikne '
                 'nový na pôvodnej). Ak majú ostať tvoje, vypni „aktualizovať automaticky“.',
             )
+        if change and form.changed_data and set(form.changed_data) <= LIST_FIELDS:
+            # hidden, shown or moved in the list: the text is the same, so "Aktualizované" keeps its date
+            Guide.objects.filter(pk=obj.pk).update(**{field: getattr(obj, field) for field in form.changed_data})
+            return
         super().save_model(request, obj, form, change)
 
     @admin.display(description='Náhľad (po uložení)')

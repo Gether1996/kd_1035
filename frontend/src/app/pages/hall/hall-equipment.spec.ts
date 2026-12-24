@@ -11,7 +11,9 @@ import { EQUIPMENT_KINDS, EquipmentData, EquipmentPlayer, equipmentRanking } fro
 import { normalizeSettings } from '../evaluation/settings';
 import { equipmentWinners } from './equipment-winners';
 import { HallAdmin } from './hall-admin';
-import { EQUIPMENT_TROOPS, troopOfPlace } from './hall-data';
+import { cs } from '../../core/i18n/cs';
+import { sk } from '../../core/i18n/sk';
+import { EQUIPMENT_TROOPS, TROOP_NOTES, troopOfPlace } from './hall-data';
 
 const INDEX = armoryIndex(ARMORY);
 
@@ -48,6 +50,15 @@ describe('the best equipment of the Hall of Fame', () => {
   it('has its places in the order of the troop types of Top 5 equip', () => {
     expect([...EQUIPMENT_TROOPS]).toEqual([...EQUIPMENT_KINDS]);
     expect([1, 2, 3, 4].map(troopOfPlace)).toEqual(['infantry', 'cavalry', 'archer', null]);
+  });
+
+  it('names the troop types like the dictionaries, without loading them', () => {
+    for (const troop of EQUIPMENT_TROOPS) {
+      expect(TROOP_NOTES[troop]).toEqual({
+        note_sk: sk.marches.build.troops[troop],
+        note_cs: cs.marches.build.troops[troop],
+      });
+    }
   });
 
   it('takes the first player of Top 5 equip of each troop type, nobody where nobody scored', () => {

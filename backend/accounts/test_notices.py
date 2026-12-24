@@ -323,6 +323,20 @@ class MarchNoticeTests(RedMarches):
         self.assertIn('súkromné správy', notice.error)
         self.assertEqual(self.admin.get('/api/marches/notices/').json()['players'][0]['last']['state'], 'failed')
 
+    def test_a_message_that_maybe_arrived_says_so_in_the_language_of_the_website(self):
+        unsure = discord_bot.BotError(discord_bot.UNCERTAIN_MESSAGE)
+        for lang, words in (('sk', 'mohla, ale nemusela prísť'), ('en', 'may or may not have arrived')):
+            MarchNotice.objects.all().delete()
+            self.post({'players': [self.nelly.pk]})
+            with (
+                mock.patch.object(discord_bot, 'send_dm', side_effect=unsure),
+                mock.patch.object(notices.site, 'default_lang', return_value=lang),
+            ):
+                notices.send_march_notices()
+            notice = MarchNotice.objects.get()
+            self.assertEqual(notice.state, 'failed')
+            self.assertIn(words, notice.error)
+
     def test_stuck_and_old_rows(self):
         now = timezone.now()
         stuck = MarchNotice.objects.create(player=self.nelly, fingerprint='x', claimed_at=now - timedelta(minutes=11))

@@ -11,7 +11,7 @@ Gether 23. 12. 2026: „sprav na to nejakú sekciu tools, časom tam môžeme pr
 4. Výpočet oddelene od komponentu (`model.ts`) s testom na overené čísla. Stav v adrese, aby sa dal poslať odkazom.
 5. Pod nástrojom zdroje a čo výpočet zanedbáva. Cudzí nástroj nekopírujeme: vlastný kód, čísla s uvedením autora.
 
-**Nástroj býva len v `/tools`** (Gether 24. 12. 2026): iná stránka má naň iba tlačidlo. Z návodov a z `/about` sa vo v1.85.0 presunuli Crystal Tech (`pages/crystal-tech/`), Nájdi pár (`pages/finder/`), Čo môžem postaviť (`pages/builder/`; detaily všetkých troch v `docs/navody.md`) a Kalkulačka migrácie (`pages/passports/`; sila sa zámerne neukladá do adresy). Tlačidlá na `/guides` majú staré kotvy `#najdi-par` a `#co-mozem-postavit`, `/about#migracia` ostáva.
+**Nástroj býva len v `/tools`** (Gether 24. 12. 2026): iná stránka má naň iba tlačidlo. Z návodov a z `/about` sa vo v1.85.0 presunuli Crystal Tech (`pages/crystal-tech/`), Nájdi pár (`pages/finder/`), Čo môžem postaviť (`pages/builder/`; detaily všetkých troch v `docs/navody.md`) a Kalkulačka migrácie (`pages/passports/`; sila sa zámerne neukladá do adresy). Tlačidlá na `/guides` majú kotvy `#pair-finder` a `#what-can-i-build`, na `/about` je `#migration` (staré slovenské prekladá `core/english-urls.ts`).
 
 **Migrácia na konci KvK** (v1.87.0, Gether 24. 12. 2026): `PASSPORTS` má tretie číslo – pasy v okne na konci KvK do kráľovstva z toho istého KvK; výsledok, tretí stĺpec a panel s podmienkami (`kvk` v `passports/texts.ts`), zdroje v `docs/kalkulacky.md` 5a-2. Dátum okna je `kvkMigration` v `instances/<id>/site.json` (`["2027-01-09", "2027-01-11"]` podľa časovej osi v hre, `[]` = nevieme), po konci okna sa riadok sám schová; pri novom KvK ho zmeň spolu s `kvkStart`.
 

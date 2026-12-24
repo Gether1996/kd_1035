@@ -118,6 +118,14 @@ describe('Signing in without Discord', () => {
     const text = el.querySelector('.local__state')?.textContent ?? '';
     expect(text).toContain('Heslo nesmie byť iba z číslic.');
     expect(text).toContain('Heslo musí mať aspoň 8 znakov.');
+    // the refused field is marked and read with the reason; typing takes it back
+    const password = el.querySelector<HTMLInputElement>('#local-password')!;
+    expect(password.getAttribute('aria-invalid')).toBe('true');
+    expect(password.getAttribute('aria-describedby')).toBe('local-state local-password-hint');
+    expect(el.querySelector('#local-name')!.getAttribute('aria-invalid')).toBeNull();
+    type(el, '#local-password', '12345678a');
+    fixture.detectChanges();
+    expect(password.getAttribute('aria-invalid')).toBeNull();
   });
 
   it('asks for the empty fields before sending anything', async () => {

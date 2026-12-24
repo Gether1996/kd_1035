@@ -1,7 +1,7 @@
 export const sk = {
   seo: {
     guides: 'návody pre Rise of Kingdoms | KD {kd}',
-    // also in backend/guides/views.py SITE_META (link previews of missing guides)
+    // link previews and missing guides take it from the kingdom's pack: instances/<id>/site.json, seo
     home: {
       title: 'KD {kd} · Kráľovstvo {kd} v Rise of Kingdoms',
       description:

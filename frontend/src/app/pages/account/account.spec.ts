@@ -105,6 +105,25 @@ describe('Account', () => {
     }
   });
 
+  it('signed out, the keyboard goes on from the title of the sign-in card', async () => {
+    const user = { discord_id: '1', name: 'Nelly', avatar_url: '', ingame_name: 'Nelly', power: 80, approved: true, terms_accepted: true, is_staff: false, is_superuser: false };
+    const el = await render({ login_enabled: true, user });
+    document.body.appendChild(el);
+    const button = Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Odhlásiť'))!;
+    button.focus();
+    button.click();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/auth/logout/').flush(null);
+    await settle();
+    // still signed in on the page until the server says otherwise: the button keeps the focus
+    expect(document.activeElement).toBe(button);
+    http.match('/api/auth/me/').forEach((req) => req.flush({ login_enabled: true, user: null }));
+    await settle();
+    await settle();
+    expect(document.activeElement?.id).toBe('account-login');
+    el.remove();
+  });
+
   it('links the signed-in card to the privacy page', async () => {
     const el = await render({
       login_enabled: true,

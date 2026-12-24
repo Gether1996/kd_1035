@@ -10,6 +10,14 @@ export type HallCategory = 'forts' | 'kp' | 'rally' | 'garrison' | 'helper' | 'd
 export const EQUIPMENT_TROOPS = ['infantry', 'cavalry', 'archer'] as const;
 export type EquipmentTroop = (typeof EQUIPMENT_TROOPS)[number];
 
+/** what the hall's data keep as the reason of a place of the best equipment (marches.build.troops of sk.ts and cs.ts –
+ *  not imported: the page would load both whole dictionaries) */
+export const TROOP_NOTES: Record<EquipmentTroop, { note_sk: string; note_cs: string }> = {
+  infantry: { note_sk: 'pechota', note_cs: 'pěchota' },
+  cavalry: { note_sk: 'jazda', note_cs: 'jízda' },
+  archer: { note_sk: 'lukostrelci', note_cs: 'lukostřelci' },
+};
+
 /** the troop type of a place of the best equipment */
 export const troopOfPlace = (place: number): EquipmentTroop | null => EQUIPMENT_TROOPS[place - 1] ?? null;
 

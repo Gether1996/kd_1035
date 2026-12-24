@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  EnvironmentInjector,
   Injector,
   afterNextRender,
   computed,
@@ -16,6 +17,7 @@ import { I18n } from '../../core/i18n/i18n';
 import { MARCH_KINDS, MarchKind, March } from '../../core/kvk-api';
 import { storageKey } from '../../core/storage';
 import { Icon } from '../../shared/icon';
+import { nextInPlace } from '../../shared/keep-focus';
 import { decimalText, percentText } from '../../shared/decimal';
 import { fold } from '../../shared/search';
 import {
@@ -97,6 +99,7 @@ export class EvalSettingsTab {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  private readonly environment = inject(EnvironmentInjector);
   private readonly i18n = inject(I18n);
 
   protected readonly kinds = MARCH_KINDS;
@@ -398,7 +401,9 @@ export class EvalSettingsTab {
   }
 
   protected removeEarly(index: number): void {
+    const next = nextInPlace(this.environment, '.ev-early-remove');
     this.putEarly(this.earlyRows().filter((_, i) => i !== index));
+    next();
   }
 
   protected setEarly(index: number, field: 'name' | 'percent', event: Event): void {
@@ -433,7 +438,9 @@ export class EvalSettingsTab {
   }
 
   protected removePair(index: number): void {
+    const next = nextInPlace(this.environment, '.ev-pair-remove');
     this.change((draft) => draft.pairs.rows.splice(index, 1));
+    next();
   }
 
   protected setPair(index: number, column: 0 | 1 | 2, event: Event): void {

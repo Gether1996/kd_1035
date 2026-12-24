@@ -3,7 +3,7 @@ guides, calendar, an empty database – and the packs in instances/ are complete
 
 import re
 import tempfile
-from datetime import timedelta
+from datetime import date, timedelta
 from io import StringIO
 from pathlib import Path
 from unittest import mock
@@ -104,10 +104,13 @@ class PlainKingdomTests(TestCase):
         # KD 1035's joke and its reactions are not here
         self.assertEqual(self.client.get('/api/reactions/brana-8/').status_code, 404)
 
-    def test_novinky_are_not_in_the_sitemap(self):
-        xml = self.client.get('/sitemap.xml').content.decode()
-        self.assertIn('/glossary</loc>', xml)
-        self.assertNotIn('/news', xml)
+    def test_the_news_are_in_the_sitemap_from_the_day_after_the_start(self):
+        start = date.fromisoformat(site.instance()['launched'])
+        for day, listed in ((start - timedelta(days=1), False), (start, False), (start + timedelta(days=1), True)):
+            with self.subTest(day=day), mock.patch('guides.views.timezone.localdate', return_value=day):
+                xml = self.client.get('/sitemap.xml').content.decode()
+                self.assertIn('/glossary</loc>', xml)
+                self.assertEqual('/news</loc>' in xml, listed)
 
 
 @override_settings(INSTANCE=PLAIN)

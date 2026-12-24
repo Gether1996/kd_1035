@@ -289,6 +289,7 @@ export class EventEditor {
 
   protected async save(event: Event): Promise<void> {
     event.preventDefault();
+    if (this.busy()) return; // aria-disabled: the button keeps the keyboard focus
     const fields = this.fields();
     if (!fields) return;
     this.busy.set(true);
@@ -308,7 +309,7 @@ export class EventEditor {
 
   protected async remove(): Promise<void> {
     const current = this.event();
-    if (!current) return;
+    if (!current || this.busy()) return;
     if (!this.confirming()) {
       this.confirming.set(true);
       return;

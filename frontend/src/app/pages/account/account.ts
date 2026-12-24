@@ -5,6 +5,7 @@ import {
   DestroyRef,
   Injector,
   ElementRef,
+  EnvironmentInjector,
   PLATFORM_ID,
   afterNextRender,
   computed,
@@ -25,7 +26,7 @@ import { marchHasProblem } from '../../core/kvk-api';
 import { MarchesApi } from '../../core/marches-api';
 import { Seo } from '../../core/seo';
 import { UnsavedWork } from '../../core/unsaved';
-import { toField } from '../../shared/keep-focus';
+import { focusWhenLost, toField } from '../../shared/keep-focus';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { parseGameNumber, shortGameNumber } from '../../shared/game-number';
@@ -77,6 +78,8 @@ export class Account {
   protected readonly saving = signal(false);
   /** the profile's one save (Gether 12. 11. 2026): what happened to it, and whether a field differs from the account */
   protected readonly profileState = signal<ProfileState | null>(null);
+  /** the number the save could not read */
+  protected readonly wrongStat = signal<'vip' | 'kp' | 'acclaim' | null>(null);
   protected readonly changed = signal(false);
   protected readonly langState = signal<'saved' | 'failed' | null>(null);
   /** the names of the languages in their own language, like the switch in the header */
@@ -135,6 +138,15 @@ export class Account {
         );
       });
     });
+    // signed in or out here (or the account deleted): the card with the pressed button is gone, the keyboard goes on
+    // from the title of the one that came instead
+    let card: string | null = null;
+    effect(() => {
+      const now = this.auth.user() ? 'account-name' : this.auth.ready() ? 'account-login' : null;
+      if (!isBrowser || !now || now === card) return;
+      if (card) focusWhenLost(this.environment, () => [document.getElementById(now)]);
+      card = now;
+    });
     // the language was switched with the profile half filled in: the page in the other language goes on with it
     effect(() => {
       const fields = this.fields();
@@ -181,6 +193,7 @@ export class Account {
 
   private readonly unsaved = inject(UnsavedWork);
   private readonly injector = inject(Injector);
+  private readonly environment = inject(EnvironmentInjector);
   /** the profile is on screen and holds something else than the account */
   private readonly dirty = computed(() => this.changed() && !!this.fields());
 
@@ -214,6 +227,12 @@ export class Account {
     } else if (this.login()) {
       void this.router.navigate([], { queryParams: { login: null }, queryParamsHandling: 'merge', replaceUrl: true });
     }
+  }
+
+  protected cancelDelete(button: HTMLButtonElement): void {
+    if (this.busy()) return;
+    this.confirming.set(false);
+    button.focus();
   }
 
   /** the power as the field shows it: millions with a decimal comma, no thousands separator */
@@ -311,7 +330,9 @@ export class Account {
     const vipOk = this.svip() || level === null || (Number.isInteger(level) && level >= 1 && level < SVIP);
     if (!vipOk || killPoints === undefined || highest === undefined) {
       this.profileState.set('invalid');
-      toField(!vipOk ? vip : killPoints === undefined ? kp : acclaim);
+      const wrong = !vipOk ? 'vip' : killPoints === undefined ? 'kp' : 'acclaim';
+      this.wrongStat.set(wrong);
+      toField({ vip, kp, acclaim }[wrong]);
       return;
     }
     const shown = this.shown();
@@ -399,6 +420,8 @@ export class Account {
   }
 
   private async run(action: () => Promise<void>, done: 'deleted' | null): Promise<void> {
+    // aria-disabled, not disabled: a refused sign-out or deletion leaves the focus on its button
+    if (this.busy()) return;
     this.busy.set(true);
     this.result.set(null);
     try {

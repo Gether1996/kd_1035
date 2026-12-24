@@ -73,7 +73,7 @@ const KINDS: { kind: ReactionKind; icon: IconName }[] = [
             <summary>{{ w.who }}</summary>
             @for (k of kinds; track k.kind) {
               <p>
-                <svg [appIcon]="k.icon" [attr.aria-label]="w[k.kind]" role="img"></svg>
+                <svg [appIcon]="k.icon"></svg><span class="sr-only">{{ w[k.kind] }}:</span>
                 {{ who[k.kind].length ? who[k.kind].join(', ') : w.nobody }}
               </p>
             }

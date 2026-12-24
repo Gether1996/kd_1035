@@ -27,7 +27,14 @@
     <app-pending-approval />
   } @else {
     @if (editing()) {
-      <app-hall-admin />
+      <!-- only the superadmin opens it: nobody else downloads the editor -->
+      @defer (on immediate) {
+        <app-hall-admin />
+      } @placeholder {
+        <div class="placeholder" aria-hidden="true"></div>
+      } @error {
+        <p class="state">{{ h.error }}</p>
+      }
     } @else if (failed()) {
       <p class="state">{{ h.error }}</p>
     } @else if (!data()) {

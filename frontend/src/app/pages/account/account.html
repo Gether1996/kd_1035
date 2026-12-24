@@ -40,7 +40,7 @@
       }
       <section class="card profile" aria-labelledby="account-name">
         <img class="card__avatar" [src]="user.avatar_url" alt="" width="64" height="64" />
-        <h2 class="card__title" id="account-name">{{ user.name }}</h2>
+        <h2 class="card__title" id="account-name" tabindex="-1">{{ user.name }}</h2>
         <p class="card__meta">
           @if (user.local) {
             {{ a.local.account }}
@@ -115,7 +115,7 @@
 
             <!-- the game's numbers: the power for the KvK, VIP, kill points and the highest acclaim for the account
                  overview on /marches (Gether 10. 11. 2026) -->
-            <section id="game-stats" class="panel panel--wide ingame" [class.is-required]="auth.needsPower()" aria-labelledby="stats-title">
+            <section id="game-stats" tabindex="-1" class="panel panel--wide ingame" [class.is-required]="auth.needsPower()" aria-labelledby="stats-title">
               <div class="panel__head">
                 <h3 class="field__label panel__title" id="stats-title">{{ st.title }}</h3>
                 <a class="panel__link" [routerLink]="i18n.path('playersMarches')" [queryParams]="{ tab: 'account' }">
@@ -126,7 +126,7 @@
                 <p class="ingame__ask" role="status"><span class="ingame__mark" aria-hidden="true">!</span>{{ a.power.required }}</p>
               }
               <div class="stats__fields">
-                <div id="power" class="field stats__field">
+                <div id="power" tabindex="-1" class="field stats__field">
                   <label class="field__label stats__label" for="account-power">{{ a.power.label }}</label>
                   <input
                     #powerInput
@@ -158,7 +158,7 @@
                     [placeholder]="svip() ? '' : st.vipPlaceholder"
                     [value]="user.vip != null && user.vip < svipLevel ? user.vip : ''"
                     [disabled]="svip()"
-                    [attr.aria-invalid]="ps === 'invalid' || null"
+                    [attr.aria-invalid]="(ps === 'invalid' && wrongStat() === 'vip') || null"
                     aria-describedby="vip-hint profile-state"
                   />
                   <div class="vip__foot">
@@ -186,7 +186,7 @@
                     autocomplete="off"
                     [placeholder]="st.kpPlaceholder"
                     [value]="short(user.kill_points)"
-                    [attr.aria-invalid]="ps === 'invalid' || null"
+                    [attr.aria-invalid]="(ps === 'invalid' && wrongStat() === 'kp') || null"
                     aria-describedby="kp-hint profile-state"
                   />
                   <span class="stats__unit" id="kp-hint">{{ st.kpHint }}</span>
@@ -201,7 +201,7 @@
                     autocomplete="off"
                     [placeholder]="st.acclaimPlaceholder"
                     [value]="short(user.highest_acclaim)"
-                    [attr.aria-invalid]="ps === 'invalid' || null"
+                    [attr.aria-invalid]="(ps === 'invalid' && wrongStat() === 'acclaim') || null"
                     aria-describedby="acclaim-hint profile-state"
                   />
                   <span class="stats__unit" id="acclaim-hint">{{ st.acclaimHint }}</span>
@@ -234,7 +234,7 @@
           }
         }
 
-        <button type="button" class="btn btn--ghost" [disabled]="busy()" (click)="logout()">
+        <button type="button" class="btn btn--ghost" [attr.aria-disabled]="busy() || null" (click)="logout()">
           <svg appIcon="log-out"></svg> {{ a.logout }}
         </button>
         <a class="card__privacy" [routerLink]="i18n.path('privacy')">{{ a.privacy }}</a>
@@ -251,7 +251,7 @@
                 type="button"
                 class="danger"
                 [class.is-armed]="confirming()"
-                [disabled]="busy()"
+                [attr.aria-disabled]="busy() || null"
                 [attr.aria-describedby]="confirming() ? 'delete-hint' : null"
                 (click)="$event.detail > 1 || remove()"
               >
@@ -261,8 +261,8 @@
                 <button
                   type="button"
                   class="cancel"
-                  [disabled]="busy()"
-                  (click)="confirming.set(false); deleteButton.focus()"
+                  [attr.aria-disabled]="busy() || null"
+                  (click)="cancelDelete(deleteButton)"
                 >
                   {{ a.cancel }}
                 </button>
@@ -318,7 +318,7 @@
       @if (auth.discordLogin()) {
         <span class="card__badge"><svg appIcon="discord"></svg></span>
       }
-      <h2 class="card__title" id="account-login">{{ a.loginTitle }}</h2>
+      <h2 class="card__title" id="account-login" tabindex="-1">{{ a.loginTitle }}</h2>
       <p class="card__text">{{ a.stored }}</p>
       <a class="card__privacy" [routerLink]="i18n.path('privacy')">{{ a.privacy }}</a>
       @if (auth.discordLogin()) {

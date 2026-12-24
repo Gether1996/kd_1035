@@ -93,6 +93,27 @@ describe('ForumPage', () => {
     el.remove();
   });
 
+  it('from the list into a thread and back the keyboard goes on from the title and from the same row', async () => {
+    const { fixture, http, el } = await setup('/');
+    document.body.appendChild(el);
+    const list = () => http.expectOne((r) => r.url === '/api/forum/').flush({ threads: [thread(1, at(1))], wait: 0 });
+    list();
+    await tick(fixture);
+    expect(document.activeElement).toBe(document.body); // the page's own first load takes nothing
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/?thread=3');
+    await tick(fixture);
+    http.expectOne((r) => r.url === '/api/forum/3/').flush({ thread: thread(1, at(1)), posts: [post(1)], now: at(1), wait: 0 });
+    await tick(fixture);
+    expect(document.activeElement?.id).toBe('forum-thread-title');
+    await router.navigateByUrl('/');
+    await tick(fixture);
+    list();
+    await tick(fixture);
+    expect(document.activeElement?.getAttribute('href')).toContain('thread=3');
+    el.remove();
+  });
+
   it('a failed list or thread is asked for again on its own', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
     try {

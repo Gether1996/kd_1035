@@ -5,6 +5,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  EnvironmentInjector,
   Injector,
   PLATFORM_ID,
   afterNextRender,
@@ -43,6 +44,7 @@ import { CommanderFilter, marchCommanders } from '../../shared/commander-filter'
 import { copyText } from '../../shared/copy-link';
 import { drawInSteps } from '../../shared/draw-in-steps';
 import { Icon } from '../../shared/icon';
+import { nextInPlace } from '../../shared/keep-focus';
 import { lastAnswer } from '../../shared/last-answer';
 import { MarchBuild } from '../../shared/march-build';
 import { rosterText } from './roster-text';
@@ -244,6 +246,9 @@ export class KvkSignups {
 
   private readonly armory = inject(ArmoryApi);
   private readonly injector = inject(Injector);
+  private readonly environment = inject(EnvironmentInjector);
+  /** the sign-up just withdrawn, until the new list comes without it: then the keyboard goes on to the next one */
+  private gone: { id: number; next: () => void } | null = null;
   private readonly scroller = inject(ViewportScroller);
   /**
    * "Top 5" of each troop type above the list (Gether 23. 10. 2026: like "Top 5 equip"): the sign-ups the role,
@@ -292,6 +297,12 @@ export class KvkSignups {
     });
     // ?player= (a link from "Top 5 equip"): the player's card opens once the list is there and the page scrolls to it
     // once – one render after it, no timers; back/forward is left to App, which puts the page where the visitor left it
+    effect(() => {
+      const list = this.all();
+      if (!this.gone || list.some((s) => s.id === this.gone?.id)) return;
+      this.gone.next();
+      this.gone = null;
+    });
     const injector = inject(Injector);
     const scroller = inject(ViewportScroller);
     let scroll: boolean | undefined;
@@ -382,8 +393,10 @@ export class KvkSignups {
     }
     this.armed.set(null);
     this.failed.set(false);
+    const next = nextInPlace(this.environment, '.signup__remove', '#kvk-list-title');
     try {
       await this.api.deleteSignup(signup.id);
+      this.gone = { id: signup.id, next };
       this.changed.emit();
     } catch {
       this.failed.set(true);

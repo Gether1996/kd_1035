@@ -39,13 +39,13 @@
           <a class="pill-btn" [routerLink]="tool.link"><svg [appIcon]="tool.icon"></svg> {{ tool.label }}</a>
         </div>
       }
-      <div #prose class="prose" [innerHTML]="content()" (click)="zoom($event)"></div>
+      <div #prose class="prose" [innerHTML]="content()" (click)="zoom($event)" (keydown.enter)="zoom($event)" (keydown.space)="zoom($event)"></div>
     </div>
   }
 
   @if (lightbox(); as src) {
     <dialog #zoomed class="lightbox" [attr.aria-label]="title()" (close)="lightbox.set(null)">
-      <button type="button" class="lightbox__close" [attr.aria-label]="t.nav.close" (click)="lightbox.set(null)">
+      <button type="button" class="lightbox__close" [attr.aria-label]="t.nav.close" (click)="closeZoom(zoomed)">
         <img [src]="src" alt="" />
       </button>
     </dialog>

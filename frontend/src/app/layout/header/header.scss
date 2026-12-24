@@ -664,3 +664,9 @@
 .burger {
   position: relative;
 }
+
+@media (forced-colors: active) {
+  .burger span:not(.alert-badge) {
+    background: ButtonText;
+  }
+}

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, output, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EnvironmentInjector, computed, inject, linkedSignal, output, signal, untracked } from '@angular/core';
 import { gone } from '../../core/gone';
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
@@ -10,6 +10,7 @@ import { reloadOnReturn } from '../../shared/reload-on-return';
 import { fold } from '../../shared/search';
 import { MarchNotices } from '../../shared/march-notices';
 import { Icon } from '../../shared/icon';
+import { nextInPlace } from '../../shared/keep-focus';
 import { EvalTip } from '../evaluation/tip';
 
 type AccessFilter = 'all' | 'r4' | 'evaluation_settings' | 'violations_manager' | 'none';
@@ -38,7 +39,7 @@ type KvkFilter = 'all' | 'any' | 'rally' | 'garrison' | 'none';
   template: `
     @let k = t();
     <section class="panel" aria-labelledby="players-title">
-      <h2 class="panel__title panel__title--small" id="players-title">
+      <h2 class="panel__title panel__title--small" id="players-title" tabindex="-1">
         {{ k.title }} <span class="count">{{ activeCount() }}</span>
       </h2>
       @if (answer()) {
@@ -153,6 +154,10 @@ type KvkFilter = 'all' | 'any' | 'rally' | 'garrison' | 'none';
           </li>
         }
       </ul>
+      <!-- always there, so a screen reader hears that the search or a filter left nobody -->
+      <p role="status" [class]="answer() && !shown().length ? 'panel__lead' : 'sr-only'">
+        {{ answer() && !shown().length ? (players().length ? k.noMatch : k.empty) : '' }}
+      </p>
       <ul class="reviewers">
         @for (p of shown(); track p.id) {
           <li class="reviewer" [class.is-pending]="!p.approved && !p.superuser" [class.is-inactive]="p.inactive">
@@ -207,27 +212,24 @@ type KvkFilter = 'all' | 'any' | 'rally' | 'garrison' | 'none';
                 @if (!p.approved) {
                   <button
                     type="button"
-                    class="danger"
+                    class="danger reviewer__delete"
                     [class.is-armed]="deleting() === p.id"
-                    [disabled]="busy()"
+                    [attr.aria-disabled]="busy() || null"
                     [attr.aria-label]="(deleting() === p.id ? k.local.confirm : k.local.delete) + ': ' + p.ingame_name"
                     (click)="$event.detail > 1 || remove(p)"
                   >
                     <svg appIcon="trash-2"></svg>{{ deleting() === p.id ? k.local.confirm : k.local.delete }}
                   </button>
                 }
-                @if (codes()[p.id]; as c) {
-                  <p class="reviewer__code" role="status">
+                <!-- always there, so a screen reader reads the code out when it comes -->
+                <p role="status" [class]="codes()[p.id] ? 'reviewer__code' : 'sr-only'">
+                  @if (codes()[p.id]; as c) {
                     {{ k.local.codeIs }} <strong>{{ c.code }}</strong> · {{ k.local.until.replace('{date}', c.until) }}
-                  </p>
-                }
+                  }
+                </p>
               </div>
             }
           </li>
-        } @empty {
-          @if (answer()) {
-            <li class="panel__lead">{{ players().length ? k.noMatch : k.empty }}</li>
-          }
         }
       </ul>
       <p class="form__state is-error" role="status">{{ failed() ? k.failed : '' }}</p>
@@ -241,6 +243,7 @@ export class PlayersAdmin {
   readonly waitingChanged = output<void>();
 
   private readonly api = inject(KvkApi);
+  private readonly environment = inject(EnvironmentInjector);
   protected readonly i18n = inject(I18n);
   protected readonly t = computed(() => PLAYERS_TEXTS[this.i18n.lang()]);
   protected readonly accessFilters: AccessFilter[] = ['all', 'r4', 'evaluation_settings', 'violations_manager', 'none'];
@@ -462,12 +465,15 @@ export class PlayersAdmin {
   }
 
   protected async remove(player: ReviewerRow): Promise<void> {
+    if (this.busy()) return;
     if (this.deleting() !== player.id) {
       this.deleting.set(player.id);
       return;
     }
+    const next = nextInPlace(this.environment, '.reviewer__delete', '#players-title');
     await this.act(async () => {
       await this.write(() => gone(this.api.deleteLocal(player.id)));
+      next();
       this.players.update((list) => list.filter((p) => p.id !== player.id));
       this.waitingChanged.emit();
       this.deleting.set(null);

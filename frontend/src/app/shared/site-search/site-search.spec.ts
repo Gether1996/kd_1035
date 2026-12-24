@@ -246,6 +246,16 @@ describe('SiteSearch (the header search)', () => {
     }
   });
 
+  it('finds an event by its type and by its name in the other language', async () => {
+    const variant = { name_sk: 'Pirátsky poklad', name_cs: 'Pirátský poklad' };
+    const row = { id: 9, name_sk: 'Ruiny', name_cs: 'Zříceniny', start: '2999-12-29T00:00:00Z', end: null, variant };
+    const { type, groups } = await open('/', [], { occurrences: [row], irregular: [] });
+    for (const query of ['piratsky', 'zriceniny']) {
+      await type(query);
+      expect(groups().find((g) => g.title === 'Eventy')?.hits.map(([title]) => title), query).toEqual(['Ruiny']);
+    }
+  });
+
   it('finds the next run of an event that comes back after months, within the days the API allows', async () => {
     vi.useFakeTimers({ now: new Date('2026-12-31T12:00:00Z'), toFake: ['Date'] });
     try {

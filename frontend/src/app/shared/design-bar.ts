@@ -13,7 +13,7 @@ import { DESIGN_TEXTS } from '../pages/design/texts';
       <div class="bar" role="status">
         <span>{{ failed() ? k.failed : k.trying.replace('{name}', k.designs[id].name) }}</span>
         @if (auth.user()?.is_superuser) {
-          <button type="button" class="pill-btn" [disabled]="busy()" (click)="publish()">{{ k.publish }}</button>
+          <button type="button" class="pill-btn" [attr.aria-disabled]="busy() || null" (click)="publish()">{{ k.publish }}</button>
         }
         <button type="button" class="pill-btn pill-btn--quiet" (click)="design.tryOn(null)">{{ k.stop }}</button>
       </div>

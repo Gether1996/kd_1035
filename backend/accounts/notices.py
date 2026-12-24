@@ -68,6 +68,7 @@ TEXTS = {
         'footer': '{site} · upozornenie od správcu webu',
         'blocked': 'Hráč nemá povolené súkromné správy alebo nie je na Discord serveri s botom.',
         'stuck': 'Odosielanie sa nedokončilo – skús znova.',
+        'uncertain': 'Discord neodpovedal – správa mohla, ale nemusela prísť.',
         'kinds': {
             'infantry': 'pechota',
             'cavalry': 'jazda',
@@ -97,6 +98,7 @@ TEXTS = {
         'footer': '{site} · upozornění od správce webu',
         'blocked': 'Hráč nemá povolené soukromé zprávy nebo není na Discord serveru s botem.',
         'stuck': 'Odesílání se nedokončilo – zkus znovu.',
+        'uncertain': 'Discord neodpověděl – zpráva mohla, ale nemusela přijít.',
         'kinds': {
             'infantry': 'pěchota',
             'cavalry': 'jízda',
@@ -126,6 +128,7 @@ TEXTS = {
         'footer': '{site} · a notice from the website admin',
         'blocked': 'The player does not allow direct messages or is not on a Discord server with the bot.',
         'stuck': 'Sending did not finish – try again.',
+        'uncertain': 'Discord did not answer – the message may or may not have arrived.',
         'kinds': {
             'infantry': 'infantry',
             'cavalry': 'cavalry',
@@ -381,7 +384,8 @@ def send_march_notices(now: datetime | None = None) -> int:
                     raise DiscordPaused from exc
                 continue
             notice.state = MarchNotice.State.FAILED
-            notice.error = (texts(site.default_lang())['blocked'] if exc.blocked else str(exc))[:200]
+            known = 'blocked' if exc.blocked else 'uncertain' if str(exc) == discord_bot.UNCERTAIN_MESSAGE else None
+            notice.error = (texts(site.default_lang())[known] if known else str(exc))[:200]
             notice.save(update_fields=['state', 'error', 'fingerprint', 'text'])
             log.warning('March notice %s not sent: %s', notice.pk, exc)
             continue

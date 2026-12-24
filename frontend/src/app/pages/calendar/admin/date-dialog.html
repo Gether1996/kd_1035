@@ -105,7 +105,7 @@
       @if (replaces()) {
         <div class="current">
           <p>{{ replaces() }}</p>
-          <button type="button" class="danger" [disabled]="busy()" (click)="clear()">
+          <button type="button" class="danger" [attr.aria-disabled]="busy() || null" (click)="clear()">
             <svg appIcon="x"></svg> {{ a.clearDate }}
           </button>
         </div>
@@ -125,7 +125,7 @@
           {{ a.cancel }}
         </button>
         @if (events().length) {
-          <button type="submit" class="btn btn--gold" [disabled]="busy()">{{ a.saveDate }}</button>
+          <button type="submit" class="btn btn--gold" [attr.aria-disabled]="busy() || null">{{ a.saveDate }}</button>
         }
       </div>
     </footer>

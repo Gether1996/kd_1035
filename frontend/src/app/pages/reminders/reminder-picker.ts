@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  EnvironmentInjector,
   computed,
   inject,
   input,
@@ -12,6 +14,7 @@ import {
 import { I18n } from '../../core/i18n/i18n';
 import { MAX_MINUTES, MAX_REMINDERS, ReminderEvent, RemindersApi } from '../../core/reminders-api';
 import { Icon } from '../../shared/icon';
+import { focusWhenLost } from '../../shared/keep-focus';
 import { EVENING_BEFORE, leadOrder, reminderLabel } from './format';
 import { pick } from '../../core/i18n/pick';
 
@@ -59,6 +62,8 @@ export class ReminderPicker {
 
   private readonly api = inject(RemindersApi);
   private readonly i18n = inject(I18n);
+  private readonly environment = inject(EnvironmentInjector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly t = computed(() => this.i18n.t().reminders);
   protected readonly switchLabel = computed(() => (this.saver() ? this.t().toChannel : this.t().remind));
 
@@ -115,6 +120,16 @@ export class ReminderPicker {
   protected toggleTime(minutes: number): void {
     if (this.has(minutes)) this.change(this.offsets().filter((m) => m !== minutes));
     else if (!this.full()) this.change([...this.offsets(), minutes]);
+  }
+
+  /** the chip leaves with its button: on to the next one, the button that adds a time, or the switch (none is left) */
+  protected removeOwn(minutes: number): void {
+    const index = this.own().indexOf(minutes);
+    this.toggleTime(minutes);
+    focusWhenLost(this.environment, () => {
+      const rest = this.host.querySelectorAll<HTMLElement>('.chip__remove');
+      return [rest[Math.min(index, rest.length - 1)], ...['.own__add', '.switch'].map((s) => this.host.querySelector<HTMLElement>(s))];
+    });
   }
 
   protected addTime(event: Event, days: HTMLInputElement, hours: HTMLInputElement, mins: HTMLInputElement): void {

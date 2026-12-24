@@ -94,7 +94,7 @@
                   @if (confirm() === k) {
                     <span class="slot__confirm" role="group" [attr.aria-label]="ar.confirmDelete" appKeepFocus="button:last-of-type" [focusBack]="['.archive__delete']">
                       {{ ar.confirmDelete }}
-                      <button type="button" class="danger" [disabled]="busy() === k" (click)="deleteArchive(a.id)">{{ ar.yes }}</button>
+                      <button type="button" class="danger" [attr.aria-disabled]="busy() === k || null" (click)="busy() !== k && deleteArchive(a.id)">{{ ar.yes }}</button>
                       <button type="button" class="pill-btn pill-btn--quiet" (click)="confirm.set(null)">{{ x.no }}</button>
                     </span>
                   } @else {
@@ -166,7 +166,7 @@
             } @else if (confirm() === 'fortsArchive') {
               <span class="slot__confirm" role="group" [attr.aria-label]="f.confirmArchive" appKeepFocus="button:last-of-type" [focusBack]="['button:last-of-type', 'button']">
                 {{ f.confirmArchive }}
-                <button type="button" class="danger" [disabled]="busy() === 'fortsArchive'" (click)="archiveForts()">{{ f.yesArchive }}</button>
+                <button type="button" class="danger" [attr.aria-disabled]="busy() === 'fortsArchive' || null" (click)="busy() !== 'fortsArchive' && archiveForts()">{{ f.yesArchive }}</button>
                 <button type="button" class="pill-btn pill-btn--quiet" (click)="confirm.set(null)">{{ x.no }}</button>
               </span>
             } @else {
@@ -273,7 +273,7 @@
                     <button
                       type="button"
                       class="slot__icon-btn"
-                      [disabled]="busy() === k"
+                      [attr.aria-disabled]="busy() === k || null"
                       [attr.aria-label]="x.removePhoto"
                       [title]="x.removePhoto"
                       (click)="removePhoto(category, place)"

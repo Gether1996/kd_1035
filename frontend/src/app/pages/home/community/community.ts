@@ -10,7 +10,7 @@ import { ScrollFx } from '../../../shared/scroll-fx';
   selector: 'app-community',
   imports: [Icon, Reveal, RouterLink, ScrollFx],
   template: `
-    <section class="section" id="community" appScrollFx>
+    <section class="section" id="community" tabindex="-1" appScrollFx>
       <div class="art" aria-hidden="true">
         <div class="art__far"></div>
         <div class="art__mid"></div>

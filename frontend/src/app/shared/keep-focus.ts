@@ -7,20 +7,40 @@ const lost = () => !document.activeElement || document.activeElement === documen
  * After the next render, when the focus fell off the page: the first of these that takes it gets it. The injector is
  * the environment's: the component may be gone when the answer of a request comes.
  */
-export function focusWhenLost(injector: EnvironmentInjector, find: () => (HTMLElement | null | undefined)[]): void {
+export function focusWhenLost(
+  injector: EnvironmentInjector,
+  find: () => (HTMLElement | null | undefined)[],
+  options?: FocusOptions,
+): void {
   afterNextRender(
     {
       // after `write`: what was just opened (KeepFocus) goes first, a question closed by it does not call back
       mixedReadWrite: () => {
         if (!lost()) return;
         for (const element of find()) {
-          element?.focus();
+          element?.focus(options);
           if (element && document.activeElement === element) return;
         }
       },
     },
     { injector },
   );
+}
+
+/**
+ * A row deleted with its own button: afterwards on to the same button of the row now in its place, else to the first of
+ * `rest`. Called before the row goes; what it returns, once it is gone. A pointer in Safari does not focus the button –
+ * then nothing moves.
+ */
+export function nextInPlace(injector: EnvironmentInjector, selector: string, ...rest: string[]): () => void {
+  const index = Array.from(document.querySelectorAll(selector)).indexOf(document.activeElement!);
+  return () => {
+    if (index < 0) return;
+    focusWhenLost(injector, () => {
+      const now = document.querySelectorAll<HTMLElement>(selector);
+      return [now[Math.min(index, now.length - 1)], ...rest.map((s) => document.querySelector<HTMLElement>(s))];
+    });
+  };
 }
 
 /** the focus into the middle of the screen: Safari leaves a field it scrolled to under the fixed header */

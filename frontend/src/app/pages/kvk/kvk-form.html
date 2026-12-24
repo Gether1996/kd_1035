@@ -84,8 +84,8 @@
           </select>
           <p class="field__hint" id="kvk-from-march-hint">{{ k.fromMarch.hint }}</p>
           @if (confirmCopy(); as pending) {
-            <div class="withdraw from-march__confirm" role="group" [attr.aria-label]="k.fromMarch.confirm">
-              <p>{{ k.fromMarch.confirm }}</p>
+            <div class="withdraw from-march__confirm" role="group" [attr.aria-label]="k.fromMarch.confirm" appKeepFocus="" [focusBack]="['#kvk-from-march']">
+              <p role="alert">{{ k.fromMarch.confirm }}</p>
               <button type="button" class="danger" (click)="copyMarch(pending)">{{ k.fromMarch.yes }}</button>
               <button type="button" class="pill-btn pill-btn--quiet" (click)="confirmCopy.set(null)">
                 {{ k.withdrawNo }}

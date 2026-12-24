@@ -225,12 +225,16 @@ export class Header {
     if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || this.searchOpen()) return;
     const target = event.target;
     if (target instanceof Element && target.closest('input, textarea, select, [contenteditable]')) return;
+    // the search would open over an open dialog
+    if (document.querySelector('dialog[open]')) return;
     event.preventDefault();
     this.openSearch();
   }
 
   /** Escape closes the mobile menu and puts the focus back on its button (it was inside the menu) */
   protected escape(): void {
+    // the account menu opened by the pointer: Escape puts it away without moving the mouse (nothing in it has the focus)
+    if (document.querySelector('.account__menu:hover')) this.menuClosed.set(true);
     if (!this.menuOpen()) return;
     this.close();
     this.burger()?.nativeElement.focus();

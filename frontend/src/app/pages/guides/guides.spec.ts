@@ -401,6 +401,7 @@ describe('Guide pages', () => {
         await fixture.whenStable();
       };
       expect(view()).toBeNull();
+      expect(el.querySelector('.prose img')!.hasAttribute('tabindex')).toBe(false); // narrow: no stop for the keyboard
       await zoom();
       expect(view()!.hasAttribute('open')).toBe(true);
       expect(view()!.querySelector('img')?.getAttribute('src')).toContain('/uploads/rally.webp');
@@ -413,6 +414,18 @@ describe('Guide pages', () => {
       view()!.dispatchEvent(new Event('close'));
       await fixture.whenStable();
       expect(view()).toBeNull();
+    });
+
+    it('a picture opens with the keyboard too', async () => {
+      const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400);
+      const fixture = await open((req) => req.flush([]));
+      const el = fixture.nativeElement as HTMLElement;
+      const picture = el.querySelector<HTMLImageElement>('.prose img')!;
+      expect([picture.tabIndex, picture.getAttribute('role'), picture.getAttribute('aria-label')]).toEqual([0, 'button', 'Páry pre jazdu']);
+      picture.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      await fixture.whenStable();
+      expect(el.querySelector('dialog.lightbox')).not.toBeNull();
+      width.mockRestore();
     });
 
     it('still shows the guide without the related block when the list fails', async () => {

@@ -191,7 +191,7 @@
               </option>
               @for (v of variants(); track v.id) {
                 <option [value]="v.id" [selected]="variantId() === v.id">
-                  {{ v.name_sk }}
+                  {{ typeName(v) }}
                 </option>
               }
             </select>

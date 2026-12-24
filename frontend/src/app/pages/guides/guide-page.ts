@@ -31,6 +31,9 @@ import { GuideEvents } from './guide-events';
 import { relatedGuides } from './related';
 import { INSTANCE } from '../../core/instance';
 
+/** px – an image at least this wide is a picture to look at, not a portrait or an icon in the text */
+const PICTURE = 160;
+
 /** /guides/:category/:slug – one guide; its HTML comes from the admin. */
 @Component({
   selector: 'app-guide-page',
@@ -124,9 +127,29 @@ export class GuidePage {
   private readonly prose = viewChild<ElementRef<HTMLElement>>('prose');
   private readonly lightboxDialog = viewChild<ElementRef<HTMLDialogElement>>('zoomed');
 
-  protected zoom(event: MouseEvent): void {
+  protected zoom(event: Event): void {
     const target = event.target as HTMLElement;
-    if (target instanceof HTMLImageElement && !target.closest('a')) this.lightbox.set(target.currentSrc || target.src);
+    // the guide's own table of contents (guides/sanitize.py): "#…" alone would lead to the home page (<base href="/">)
+    const anchor = target.closest('a')?.getAttribute('href');
+    if (anchor?.startsWith('#')) {
+      event.preventDefault();
+      const section = document.getElementById(anchor.slice(1));
+      if (!section) return;
+      section.tabIndex = -1;
+      section.focus({ preventScroll: true });
+      section.scrollIntoView();
+      return;
+    }
+    if (!(target instanceof HTMLImageElement) || target.closest('a')) return;
+    // Space would scroll the page
+    event.preventDefault();
+    this.lightbox.set(target.currentSrc || target.src);
+  }
+
+  /** closed, not only taken away: the browser puts the focus back on the picture */
+  protected closeZoom(dialog: HTMLDialogElement): void {
+    if (dialog.open && typeof dialog.close === 'function') dialog.close();
+    else this.lightbox.set(null);
   }
 
   constructor() {
@@ -151,6 +174,13 @@ export class GuidePage {
           if (table.scrollWidth > table.clientWidth) table.tabIndex = 0;
           else table.removeAttribute('tabindex');
         }
+        // a picture opens full screen with the keyboard too; the small portraits and icons are no stops on the way
+        for (const image of prose.querySelectorAll('img')) {
+          if (image.clientWidth < PICTURE || image.closest('a')) continue;
+          image.tabIndex = 0;
+          image.setAttribute('role', 'button');
+          if (!image.alt) image.setAttribute('aria-label', this.title());
+        }
       };
       mark();
       if (typeof ResizeObserver === 'undefined') return;
@@ -163,7 +193,11 @@ export class GuidePage {
     // a related guide opens in this same component: no copy feedback from the previous guide
     effect(() => {
       this.slug();
-      untracked(() => this.copyStatus.reset());
+      untracked(() => {
+        this.copyStatus.reset();
+        // nor its title in the tab while the next one loads
+        seo.set(null);
+      });
     });
 
     effect(() => {

@@ -34,8 +34,11 @@ STATIC_PAGES = ['', '/about', '/calendar', '/terms', '/privacy', '/guides', '/to
 
 
 def static_pages():
-    """Another kingdom's /news is empty until the first news after its start (`launched` of the pack) – not for Google."""
-    return [page for page in STATIC_PAGES if page != '/news' or not site.instance().get('launched')]
+    """Another kingdom's /news is empty until the first news after its start (`launched` of the pack) – not for Google
+    on that day. What came out since is only in the app (changes.ts), so from the next day the page is listed."""
+    launched = site.instance().get('launched')
+    fresh = bool(launched) and date.fromisoformat(launched) >= timezone.localdate()
+    return [page for page in STATIC_PAGES if page != '/news' or not fresh]
 
 
 # Guide address without the language prefix (config.site.split_path): guides/<category segment>/<slug>

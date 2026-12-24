@@ -3,11 +3,9 @@ import { isPlatformBrowser } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EnvironmentInjector, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ArmoryData, armoryIndex } from '../../core/armory';
-import { cs } from '../../core/i18n/cs';
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
 import { gone } from '../../core/gone';
-import { sk } from '../../core/i18n/sk';
 import { marchIcon } from '../../core/kvk-api';
 import { UnsavedWork } from '../../core/unsaved';
 import { Icon } from '../../shared/icon';
@@ -25,6 +23,7 @@ import {
   HallCategory,
   HallData,
   HallEntry,
+  TROOP_NOTES,
   archiveDate,
   portrait,
   troopOfPlace,
@@ -321,10 +320,13 @@ export class HallAdmin {
   }
 
   protected async removePhoto(category: HallCategory, place: number): Promise<void> {
+    const slot = document.activeElement?.closest('.slot');
     await this.run(this.key(category, place), async () => {
       const url = `/api/hall/${category}/${place}/photo/`;
       this.store(await firstValueFrom(this.http.delete<HallEntry>(url, this.seenPlace(category, place))));
     });
+    // the button went with the photo: on to the one that uploads another
+    if (slot) focusWhenLost(this.injector, () => [slot.querySelector<HTMLElement>('input[type="file"]')]);
   }
 
   /**
@@ -365,8 +367,7 @@ export class HallAdmin {
         player: player.id,
         name: '',
         count: '',
-        note_sk: sk.marches.build.troops[troop],
-        note_cs: cs.marches.build.troops[troop],
+        ...TROOP_NOTES[troop],
         photo_from: before?.id ?? null,
       };
     });

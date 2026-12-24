@@ -234,7 +234,7 @@ def event_ics(request, pk):
     lang = site.lang_or_default(request.GET.get('lang'))
     body = ical.event_file(**run_data(event, begin, day, site_origin(request), lang), now=timezone.now())
     response = HttpResponse(body, content_type='text/calendar; charset=utf-8')
-    filename = f'{settings.INSTANCE["id"]}-{slugify(event.name_sk) or "event"}-{day.isoformat()}.ics'
+    filename = f'{settings.INSTANCE["id"]}-{slugify(site.localized(event, 'name', lang)) or "event"}-{day.isoformat()}.ics'
     response['Content-Disposition'] = f'attachment; filename="{filename}"'
     response['Cache-Control'] = 'public, max-age=300'
     response['X-Robots-Tag'] = 'noindex'

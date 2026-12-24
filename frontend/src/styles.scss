@@ -73,6 +73,11 @@ p {
   scroll-margin-top: calc(var(--header-h) + 12px);
 }
 
+// where a link to a section (/#alliance) or a closed question leaves the keyboard: a place, not a control
+:is(section, div, h2, h3)[tabindex='-1']:focus-visible {
+  outline: none;
+}
+
 ::selection {
   background: rgba(var(--gold-rgb), 0.35);
   color: #fff;
@@ -490,7 +495,8 @@ p {
     border-radius: var(--radius-pill);
   }
 
-  &:disabled {
+  &:disabled,
+  &[aria-disabled='true'] {
     opacity: 0.6;
     cursor: progress;
   }
@@ -784,6 +790,11 @@ p {
 // ---------------------------------------------------------------- guide content (HTML from the admin)
 
 .prose {
+  // the guide's own table of contents leads to a heading below the fixed header
+  [id] {
+    scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+
   color: var(--text-dim);
   font-size: 1.0625rem;
   line-height: 1.75;
@@ -1155,6 +1166,11 @@ p {
     }
   }
 
+  &[aria-disabled='true'] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
   &:active {
     transform: translateY(0);
   }
@@ -1351,5 +1367,30 @@ button.insc {
   &[aria-disabled='true'] {
     opacity: 0.4;
     cursor: not-allowed;
+  }
+}
+
+// ---------------------------------------------------------------- forced colours (Windows high contrast)
+
+// the state is a tint or a filled shape everywhere else: the system's own colours keep it
+@media (forced-colors: active) {
+  .switch {
+    &::before {
+      background-color: ButtonText;
+    }
+
+    &:checked {
+      background-color: Highlight;
+
+      &::before {
+        background-color: HighlightText;
+      }
+    }
+  }
+
+  .segmented button[aria-pressed='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
   }
 }

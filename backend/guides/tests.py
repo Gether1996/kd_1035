@@ -2,7 +2,7 @@ import importlib
 import json
 import re
 import tempfile
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest import mock
 from xml.sax.saxutils import escape
@@ -10,6 +10,7 @@ from xml.sax.saxutils import escape
 from django.apps import apps as django_apps
 from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase, override_settings
+from django.utils import timezone
 from kingdom.models import KingdomEvent
 
 from . import commander_index, roster
@@ -482,8 +483,26 @@ class AdminAutoUpdateTests(TestCase):
 
     def test_ticking_the_checkbox_while_editing_keeps_it_on(self):
         Guide.objects.filter(pk=self.guide.pk).update(auto_update=False)
-        self.save(html_sk='<p>c</p>')  # ticking the box in the same save keeps it on
+        with mock.patch('guides.admin._meta_slugs', return_value={'set'}):
+            self.save(html_sk='<p>c</p>')  # ticking the box in the same save keeps it on
         self.assertTrue(self.guide.auto_update)
+
+    def test_a_guide_of_its_own_cannot_be_updated_automatically(self):
+        # the sync hides every auto-updated guide the meta modules do not write
+        Guide.objects.filter(pk=self.guide.pk).update(auto_update=False)
+        with mock.patch('guides.admin.messages.warning') as warning:
+            self.save(html_sk='<p>c</p>')
+        warning.assert_called_once()
+        self.assertEqual((self.guide.auto_update, self.guide.html_sk), (False, '<p>c</p>'))
+
+    def test_moving_or_hiding_a_guide_keeps_its_date(self):
+        old = timezone.now() - timedelta(days=30)
+        Guide.objects.filter(pk=self.guide.pk).update(updated_at=old, auto_update=False)
+        self.save(order=5, auto_update='')
+        self.save(order=5, auto_update='', is_published='')
+        self.assertEqual((self.guide.order, self.guide.is_published, self.guide.updated_at), (5, False, old))
+        self.save(order=5, auto_update='', title_sk='Set 2')
+        self.assertGreater(self.guide.updated_at, old)
 
     def test_a_field_the_next_sync_restores_warns(self):
         for change in ({'order': 3}, {'category': 'eventy'}, {'specialty': 'archer'}, {'slug': 'set-2'}):
@@ -722,6 +741,12 @@ class GuideApiTests(TestCase):
             category='vybava', title_sk='Najlepšia výbava', slug='najlepsia-vybava', html_sk='<p>Text&nbsp;SK</p><script>x</script>'
         )
         Guide.objects.create(category='vybava', title_sk='Skrytý', slug='skryty', html_sk='<p>x</p>', is_published=False)
+
+    def test_a_table_of_contents_keeps_its_links(self):
+        html = clean_html('<a href="#boje">Boje</a><h2 id="boje">Boje</h2>')
+        self.assertIn('href="#g-boje"', html)
+        self.assertIn('<h2 id="g-boje">', html)
+        self.assertEqual(clean_html(html), html)  # saved again: no second prefix
 
     def test_html_is_sanitized_on_save(self):
         self.guide.refresh_from_db()

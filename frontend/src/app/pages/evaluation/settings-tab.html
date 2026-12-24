@@ -405,7 +405,7 @@
               />
             </td>
             <td>
-              <button type="button" class="ev-icon-btn" [attr.aria-label]="s.pairs.earlyRemove + ': ' + e.name" (click)="removeEarly($index)">
+              <button type="button" class="ev-icon-btn ev-early-remove" [attr.aria-label]="s.pairs.earlyRemove + ': ' + e.name" (click)="removeEarly($index)">
                 <svg appIcon="trash-2"></svg>
               </button>
             </td>
@@ -512,7 +512,7 @@
               <td>
                 <button
                   type="button"
-                  class="ev-icon-btn"
+                  class="ev-icon-btn ev-pair-remove"
                   [attr.aria-label]="s.pairs.remove + ': ' + p.row[0] + ' + ' + p.row[1]"
                   (click)="removePair(p.index)"
                 >

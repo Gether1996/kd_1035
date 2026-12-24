@@ -114,6 +114,8 @@
                 </label>
               </div>
 
+              <!-- always there, so a screen reader hears that the search found nothing -->
+              <p role="status" [class]="items().length ? 'sr-only' : 'be__none'">{{ items().length ? '' : b.noMatch }}</p>
               <ul class="be__items">
                 @for (item of items(); track item.id) {
                   <li>
@@ -127,8 +129,6 @@
                       <span>{{ item.name }}</span>
                     </button>
                   </li>
-                } @empty {
-                  <li class="be__none">{{ b.noMatch }}</li>
                 }
               </ul>
             </div>

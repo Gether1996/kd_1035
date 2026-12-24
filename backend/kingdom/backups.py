@@ -227,6 +227,7 @@ def restore_backup(archive: Path) -> None:
             tmp.chmod(MODE)
             shutil.copyfileobj(src, dst)
         _give_up_due_messages(tmp)
+        _keep_sent_reminders(tmp)
         restore_database(tmp, label=archive.name)
     finally:
         tmp.unlink(missing_ok=True)
@@ -254,6 +255,38 @@ def _give_up_due_messages(path: Path) -> None:
         pass  # a damaged file is refused by restore_database, a very old schema has nothing waiting
     finally:
         db.close()
+
+
+def _keep_sent_reminders(path: Path) -> None:
+    """The same for the bot's private messages: the log of reminders sent since the backup comes along from the live
+    database, and an alarm of the backup whose time has come goes (its player got it). Else the running worker would
+    send them once more. Nothing to bring along (a damaged live database, an old schema) – the restore goes on."""
+    from accounts.models import Alarm, SentReminder
+
+    log = SentReminder._meta.db_table
+    columns = [f.column for f in SentReminder._meta.concrete_fields if not f.primary_key]
+    names = ', '.join(columns)
+    now = timezone.now().astimezone(UTC).strftime('%Y-%m-%d %H:%M:%S')
+    live = _connect_db()
+    db = sqlite3.connect(path)
+    try:
+        with db:
+            db.execute(f'DELETE FROM {Alarm._meta.db_table} WHERE sent_at IS NULL AND remind_at <= ?', (now,))
+        rows = live.execute(f'SELECT {names} FROM {log}').fetchall()
+        # only of players and events the backup knows; what it has already stays (one row per reminder)
+        players = {pk for (pk,) in db.execute(f'SELECT id FROM {SentReminder.player.field.related_model._meta.db_table}')}
+        events = {pk for (pk,) in db.execute(f'SELECT id FROM {SentReminder.event.field.related_model._meta.db_table}')}
+        player, event = columns.index('player_id'), columns.index('event_id')
+        with db:
+            db.executemany(
+                f'INSERT OR IGNORE INTO {log} ({names}) VALUES ({", ".join("?" * len(columns))})',
+                [row for row in rows if row[player] in players and row[event] in events],
+            )
+    except sqlite3.DatabaseError:
+        pass
+    finally:
+        db.close()
+        live.close()
 
 
 def restore_database(path: Path, label: str = '') -> None:

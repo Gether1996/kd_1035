@@ -81,6 +81,6 @@ describe('MarchNotices', () => {
     await settle();
     fixture.detectChanges();
     expect(el.querySelector('.notices__warn')?.textContent).toContain('Bot nie je nastavený');
-    expect(el.querySelector<HTMLButtonElement>('.notices__actions .pill-btn')!.disabled).toBe(true);
+    expect(el.querySelector('.notices__actions .pill-btn')!.getAttribute('aria-disabled')).toBe('true');
   });
 });

@@ -86,6 +86,12 @@ class Heartbeat:
         self.backup_error = ''
         self.tick()
 
+    def backup_current(self, folder: Path) -> None:
+        """No backup is due: the newest one is whole and fresh. One made by hand (backup_db) counts too, and an earlier
+        failure is over."""
+        self._adopt_latest(folder)
+        self.backup_error = ''
+
     def backup_failed(self, exc: Exception) -> None:
         self.backup_error = (str(exc) or exc.__class__.__name__)[:300]
 
@@ -136,14 +142,16 @@ def worker_state(status: dict | None, now: datetime) -> dict:
 
 def backup_state(status: dict | None, now: datetime) -> dict:
     at = _parse((status or {}).get('last_backup_at'))
+    error = (status or {}).get('backup_error') or ''
     if at is None:
-        return {'state': 'missing', 'at': None, 'age': '', 'file': ''}
+        return {'state': 'missing', 'at': None, 'age': '', 'file': '', 'error': error}
     old = now - at > timedelta(days=settings.BACKUP_INTERVAL_DAYS) + BACKUP_GRACE
     return {
         'state': 'old' if old else 'ok',
         'at': at,
         'age': age(now - at),
         'file': (status or {}).get('last_backup_file') or '',
+        'error': error,
     }
 
 

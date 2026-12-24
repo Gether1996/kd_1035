@@ -3,7 +3,7 @@ import type { Dict } from './sk';
 export const cs: Dict = {
   seo: {
     guides: 'návody pro Rise of Kingdoms | KD {kd}',
-    // also in backend/guides/views.py SITE_META (link previews of missing guides)
+    // link previews and missing guides take it from the kingdom's pack: instances/<id>/site.json, seo
     home: {
       title: 'KD {kd} · Království {kd} v Rise of Kingdoms',
       description:

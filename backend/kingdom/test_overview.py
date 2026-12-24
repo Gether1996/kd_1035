@@ -14,7 +14,7 @@ from django.utils import timezone
 
 from accounts.models import Player, SentReminder
 
-from . import overview
+from . import backups, overview
 from .models import EventNotification, KingdomEvent, SocialLink
 
 Status = EventNotification.Status
@@ -285,8 +285,21 @@ class BackupErrorTests(TempStatusMixin, TestCase):
         heartbeat.tick()
         self.assertEqual(overview.read_status()['backup_error'], 'disk full')
         self.assertTrue(overview.ops()['backup_stale'])
+        # the reason is on the first page of the admin
+        self.assertEqual(overview.overview()['backup']['error'], 'disk full')
         heartbeat.backup_written(Path('kd1035_new.sqlite3.gz'))
         self.assertEqual(overview.read_status()['backup_error'], '')
+
+    def test_a_backup_made_by_hand_ends_the_failure(self):
+        heartbeat = overview.Heartbeat()
+        heartbeat.backup_failed(OSError('disk full'))
+        with tempfile.TemporaryDirectory() as tmp:
+            name = f'{backups.prefix()}2026-12-24_120000.sqlite3.gz'
+            (Path(tmp) / name).write_bytes(b'x' * backups.EMPTY_BYTES)
+            heartbeat.backup_current(Path(tmp))  # what the worker does when no backup is due
+        heartbeat.tick()
+        status = overview.read_status()
+        self.assertEqual((status['backup_error'], status['last_backup_file']), ('', name))
 
     def test_the_worker_sends_no_operations_dm(self):
         EventNotification.objects.create(title='Ruins', send_at=timezone.now(), status=Status.FAILED, error='x')

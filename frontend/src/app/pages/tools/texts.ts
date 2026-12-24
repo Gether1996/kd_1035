@@ -69,7 +69,7 @@ const en: ToolTexts = {
   seo: {
     title: 'Rise of Kingdoms tools and calculators',
     description:
-      'City skin comparison for Zenith of Power, heads for commander skills, equipment materials, an armament comparison, action points for barbarian forts, a Crystal Tech path, a commander pair finder and a migration passport calculator for Rise of Kingdoms.',
+      'City skin comparison for Zenith of Power, heads for commander skills, equipment materials, an armament comparison, action points for barbarian forts, a gem planner, a Crystal Tech path, a commander pair finder and a migration passport calculator for Rise of Kingdoms.',
   },
   gate: {
     waiting: 'Checking whether you are signed in…',

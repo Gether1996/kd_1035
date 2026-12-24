@@ -1,5 +1,5 @@
 @if (!api.alliancesFailed()) {
-  <section class="section" id="alliance" appScrollFx>
+  <section class="section" id="alliance" tabindex="-1" appScrollFx>
     <div class="container">
       @for (a of api.alliances(); track a.id) {
         <article class="card" appReveal>
@@ -81,7 +81,7 @@
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        <svg appIcon="discord"></svg>{{ i18n.t().alliance.contact }}
+                        <svg appIcon="discord"></svg>{{ i18n.t().alliance.contact }}<span class="sr-only">: {{ o.name }}</span>
                       </a>
                     } @else if (o.discord_username) {
                       <button
@@ -95,7 +95,7 @@
                           copied() === o.discord_username
                             ? i18n.t().alliance.copied + ' ' + o.discord_username
                             : i18n.t().alliance.contact
-                        }}</span>
+                        }}</span><span class="sr-only">: {{ o.name }}</span>
                       </button>
                     }
                   </li>

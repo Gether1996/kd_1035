@@ -11,7 +11,7 @@ TAGS = {
 }  # fmt: skip
 
 ATTRIBUTES = {
-    '*': {'class', 'style', 'title', 'align'},
+    '*': {'class', 'style', 'title', 'align', 'id'},
     'a': {'href', 'target'},
     'img': {'src', 'srcset', 'sizes', 'alt', 'width', 'height', 'loading'},
     'source': {'srcset', 'sizes', 'media', 'type'},
@@ -41,7 +41,20 @@ def _local(url: str) -> bool:
     return url.startswith('/') and not url.startswith('//') and not any(c in url for c in '\\\t\n\r')
 
 
+# a guide's own table of contents (<a href="#boje"> → <h2 id="boje">): with a prefix, so no id of the text meets one of
+# the page
+ANCHOR = 'g-'
+
+
+def _anchor(name: str) -> str:
+    return name if name.startswith(ANCHOR) else ANCHOR + name
+
+
 def _filter(tag: str, attr: str, value: str) -> str | None:
+    if attr == 'id':
+        return _anchor(value.strip()) if value.strip() else None
+    if tag == 'a' and attr == 'href' and value.startswith('#') and len(value) > 1:
+        return '#' + _anchor(value[1:])
     # pictures only from this site: an outside one would tell its server the IP of every reader (the privacy page
     # names no such third party)
     if tag in ('img', 'source') and attr == 'src':

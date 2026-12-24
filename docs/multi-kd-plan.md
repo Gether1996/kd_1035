@@ -17,7 +17,7 @@ Stav: **postavené** (plán schválený 19. 12. 2026, čo je hotové, je v sekci
 9. Superadmin oboch webov je Gether, spravuje všetko sám. Všetky funkcie zapnuté, žiadne prepínače funkcií.
 10. Django admin ostáva po slovensky.
 
-Rozhodnuté Claudom (bypass, Gether skontroluje): adresy ostávajú slovenské aj na anglickom webe (`/guides`, `/calendar`) – najjednoduchšie, preklad slugov je voliteľná neskoršia etapa. Nové KD má vlastnú Discord aplikáciu (tlačidlo Schváliť potrebuje vlastnú interactions URL). Vlajky na vežiach hradu nového KD: červené praporce, kým Gether nepovie inak.
+Rozhodnuté Claudom (bypass, Gether skontroluje): adresy sú od 24. 12. 2026 po anglicky na všetkých weboch (`/guides`, `/calendar`; staré slovenské presmeruje nginx). Nové KD má vlastnú Discord aplikáciu (tlačidlo Schváliť potrebuje vlastnú interactions URL). Vlajky na vežiach hradu nového KD: červené praporce, kým Gether nepovie inak.
 
 ## Stav (19. 12. 2026): postavené, KD 2492 pripravené na nasadenie
 
@@ -29,7 +29,7 @@ Oproti plánu nižšie (sekcia 3) je jednoduchšie: **v `.env` je len `KD_INSTAN
   - Texty: `sk.ts`, `cs.ts` a `en.ts` platia pre každé KD (stráži `i18n.spec.ts`). Vety o jedinom CZ/SK kráľovstve, SEO, O nás a prevádzkovateľ sú v `instances/kd1035/texts.json`; `instance.mjs` z neho zapíše `core/i18n/pack/<jazyk>.ts` (položku zoznamu prepíše aj index: `"sections": {"0": {"text": "…"}}`, neznámy kľúč zhodí build). Po zmene spusti `node scripts/instance.mjs ../instances/kd1035` vo `frontend/`.
   - Obrázky: `ownFiles` v `instances/kd1035/site.json` (hrad s vlajkami, og-image, vtip, náhľad dizajnu dusk) sa z iného webu zmažú, neutrálne sú v `instances/_general/public`, balík môže mať vlastné. Vtip na úvode (`joke`) má len 1035.
   - Návody: `PerKingdom(home, other)` v `guides/meta` = iný text alebo obrázok na 1035 a inde.
-  - Novinky: `launched` v `site.json` = deň spustenia; web ukáže len to, čo vyšlo po ňom a má riadky v jeho jazyku, dovtedy odkaz v pätičke, hľadaní a sitemap chýba.
+  - Novinky: `launched` v `site.json` = deň spustenia; web ukáže len to, čo vyšlo po ňom a má riadky v jeho jazyku, dovtedy odkaz v pätičke a hľadaní chýba (v sitemap je od dňa po spustení – backend novinky nepozná).
   - Názvy podľa `id` balíka: `localStorage` (`storageKey()`), cookie fóra, prefix záloh, User-Agent bota.
   - Nový balík: `tools/new-kd.sh <číslo> <jazyky>` (README → Ďalšie kráľovstvo).
 - **DB:** stĺpce `_en` (návody, eventy, typy eventov, vedenie; migrácie len pridávajú), `_sk` ostáva povinný. Meta návody sa ukladajú v EN len na anglickom webe. `Alliance.tag` môže byť prázdny (karta vtedy ukáže meno, zástava iniciály).

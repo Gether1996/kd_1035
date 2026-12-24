@@ -159,7 +159,8 @@
                   }
                 </p>
                 @if (p.reply; as r) {
-                  <button type="button" class="quote" [attr.aria-label]="f.showOriginal" (click)="jump(r.id)">
+                  <button type="button" class="quote" [title]="f.showOriginal" (click)="jump(r.id)">
+                    <span class="sr-only">{{ f.showOriginal }}: </span>
                     <span class="quote__who"><svg appIcon="reply"></svg>{{ replyWho(r) }}</span>
                     <span class="quote__body">{{ r.body }}</span>
                   </button>
@@ -189,7 +190,7 @@
                 <div class="msg__foot">
                   @if (p.mine) {
                     @if (p.likes) {
-                      <span class="like is-own"><svg appIcon="heart"></svg>{{ p.likes }}</span>
+                      <span class="like is-own"><svg appIcon="heart"></svg><span class="sr-only">{{ f.like }}: </span>{{ p.likes }}</span>
                     }
                   } @else {
                     <button
@@ -197,7 +198,7 @@
                       class="like"
                       [class.is-on]="p.liked"
                       [attr.aria-pressed]="p.liked"
-                      [attr.aria-label]="f.like"
+                      [attr.aria-label]="p.likes ? f.like + ': ' + p.likes : f.like"
                       [title]="f.like"
                       (click)="toggleLike(p)"
                     >
@@ -392,7 +393,7 @@
               <a class="thread" [routerLink]="i18n.path('forum')" [queryParams]="{ thread: th.id }">
                 <span class="thread__title">
                   @if (th.pinned) {
-                    <svg class="thread__pin" appIcon="pin" [attr.aria-label]="f.pinned"></svg>
+                    <svg class="thread__pin" appIcon="pin"></svg><span class="sr-only">{{ f.pinned }}: </span>
                   }
                   {{ th.title }}
                 </span>

@@ -26,7 +26,7 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-24',
-    version: '1.88.6',
+    version: '1.88.7',
     sk: [
       'Nový nástroj Kam s gemami: podľa toho, čo potrebuješ, poradí, v ktorých eventoch gemy minúť a kde prestať.',
       'Hlavy na skilly ukážu aj to, kedy budeš mať na cieľ dosť, podľa VIP levelu a More Than Gems.',
@@ -59,6 +59,8 @@ export const CHANGES: Change[] = [
       'Na mobile sa pri ťuknutí na slot výbavy alebo armament rovno ukáže, z čoho vyberať, a chybný formulár ťa presunie na pole, ktoré treba opraviť.',
       'Vo fóre prepínač jasne hovorí, či píšeš anonymne alebo pod menom.',
       'Hľadanie nájde aj Marche, Sieň slávy, Priestupky a Fórum.',
+      'Obrázky v návodoch, fórum aj účet sa dajú pohodlne ovládať klávesnicou a čítačka obrazovky povie, čo sa zmenilo.',
+      'Hľadanie nájde event aj podľa jeho typu a podľa českého názvu.',
     ],
     cs: [
       'Nový nástroj Kam s gemy: podle toho, co potřebuješ, poradí, ve kterých eventech gemy utratit a kde přestat.',
@@ -92,6 +94,8 @@ export const CHANGES: Change[] = [
       'Na mobilu se při ťuknutí na slot výbavy nebo armament rovnou ukáže, z čeho vybírat, a chybný formulář tě přesune na pole, které je potřeba opravit.',
       'Ve fóru přepínač jasně říká, jestli píšeš anonymně, nebo pod jménem.',
       'Hledání najde i Marche, Síň slávy, Přestupky a Fórum.',
+      'Obrázky v návodech, fórum i účet se dají pohodlně ovládat klávesnicí a čtečka obrazovky řekne, co se změnilo.',
+      'Hledání najde event i podle jeho typu a podle slovenského názvu.',
     ],
     en: [
       'New tool Where to spend gems: based on what you need, it tells you which events to spend them in and where to stop.',
@@ -124,6 +128,8 @@ export const CHANGES: Change[] = [
       'On a phone, a tap on an equipment slot or an armament goes straight to the choices, and a form with a mistake takes you to the field to fix.',
       'The switch in the forum says clearly whether you write anonymously or under your name.',
       'Search finds Marches, the Hall of Fame, Violations and the Forum too.',
+      'Pictures in guides, the forum and your account work well with the keyboard, and a screen reader says what changed.',
+      'Search also finds an event by its type.',
     ],
   },
   {

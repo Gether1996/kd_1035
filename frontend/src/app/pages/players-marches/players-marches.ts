@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  EnvironmentInjector,
   PLATFORM_ID,
   computed,
   effect,
@@ -28,6 +29,7 @@ import { Seo } from '../../core/seo';
 import { CommanderFilter, marchCommanders } from '../../shared/commander-filter';
 import { drawInSteps } from '../../shared/draw-in-steps';
 import { Icon } from '../../shared/icon';
+import { focusWhenLost } from '../../shared/keep-focus';
 import { MarchBuild } from '../../shared/march-build';
 import { PageHeader } from '../../shared/page-header';
 import { PendingApproval } from '../../shared/pending-approval';
@@ -67,6 +69,7 @@ export class PlayersMarches {
   protected readonly i18n = inject(I18n);
   private readonly update = inject(SiteUpdate);
   private readonly router = inject(Router);
+  private readonly environment = inject(EnvironmentInjector);
   /** the player's marches with their equipment and armaments – "Moje marche" merged into it (Gether 12. 10. 2026) */
   protected readonly account = computed(() => this.tab() === 'account' && !this.playerQuery());
   protected readonly mine = computed(() => this.tab() !== 'players' && !this.account() && !this.playerQuery());
@@ -195,7 +198,10 @@ export class PlayersMarches {
   /** the chip of ?player= removed: everyone again, without a new history entry */
   protected clearPlayer(): void {
     // everyone of the players' tab – without ?player= the plain address would be the own marches
-    void this.router.navigate([], { queryParams: { player: null, tab: 'players' }, queryParamsHandling: 'merge', replaceUrl: true });
+    void this.router
+      .navigate([], { queryParams: { player: null, tab: 'players' }, queryParamsHandling: 'merge', replaceUrl: true })
+      // the pressed button is gone; not into the search, that would open a phone's keyboard
+      .then(() => focusWhenLost(this.environment, () => [document.querySelector<HTMLElement>('.tabs [aria-pressed="true"]')], { preventScroll: true }));
   }
 
   /** the visitor's marches, in the whole list – a search or a filter must not take the comparison away */

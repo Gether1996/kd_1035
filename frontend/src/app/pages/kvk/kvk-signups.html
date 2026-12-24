@@ -1,6 +1,6 @@
 @let k = t();
 <section class="panel" aria-labelledby="kvk-list-title">
-  <h2 class="panel__title panel__title--small" id="kvk-list-title">{{ k.listTitle }}</h2>
+  <h2 class="panel__title panel__title--small" id="kvk-list-title" tabindex="-1">{{ k.listTitle }}</h2>
 
   <div class="list__filters">
   <div class="segmented list__filter" role="group" [attr.aria-label]="k.role">
@@ -147,13 +147,15 @@
     </details>
   }
 
+  <!-- always there, so a screen reader hears that a filter left nobody -->
+  <p role="status" [class]="answer() && !shown().length ? 'panel__lead' : 'sr-only'">
+    {{ answer() && !shown().length ? (all().length ? k.noMatch : k.noSignups) : '' }}
+  </p>
   @if (!answer() && data().error()) {
     <p class="panel__lead is-error">{{ k.loadError }}</p>
   } @else if (!answer()) {
     <div class="list__loading" aria-hidden="true"></div>
-  } @else if (!shown().length) {
-    <p class="panel__lead">{{ all().length ? k.noMatch : k.noSignups }}</p>
-  } @else {
+  } @else if (shown().length) {
     <!-- "Top 5" per troop type by the equipment and armaments of the sign-ups (Gether 23. 10. 2026) -->
     @if (hasTop()) {
       <section class="top" aria-labelledby="kvk-top-title">

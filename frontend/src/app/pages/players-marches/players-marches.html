@@ -109,9 +109,8 @@
           </button>
         </div>
       }
-      @if (!shown().length) {
-        <p class="state">{{ p.noMatch }}</p>
-      }
+      <!-- always there, so a screen reader hears that the search or a filter left nobody -->
+      <p role="status" [class]="shown().length ? 'sr-only' : 'state'">{{ shown().length ? '' : p.noMatch }}</p>
     }
 
     <ng-container #compareHost />

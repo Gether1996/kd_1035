@@ -146,6 +146,8 @@ class Command(BaseCommand):
                         archive = create_backup(folder, settings.BACKUP_KEEP)
                         heartbeat.backup_written(archive)
                         log.info('Backup written: %s', archive)
+                    else:
+                        heartbeat.backup_current(folder)
                 except Exception as exc:
                     heartbeat.backup_failed(exc)  # the superadmin's red "!" in the header
                     log.exception('Backup failed')
