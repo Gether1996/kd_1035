@@ -158,8 +158,6 @@ describe('Marches', () => {
     expect(build.request.body).toEqual({
       // a new gold item starts at iconic I (Gether 13. 10. 2026)
       gear: { weapon: { item: 'sacred-dominion', crit: false, iconic: 1 } },
-      formation: '',
-      inscriptions: [],
       attack: 12.5,
       defense: 8,
       health: 0,
@@ -362,9 +360,6 @@ describe('Marches', () => {
       gear: { weapon: { item: 'sacred-dominion', crit: true, iconic: 3 } },
       formation: 'pincer',
       inscriptions: ['u-instrument-patronage', 'pincer-scroll-toppler'],
-      attack: 12,
-      defense: 8,
-      health: 6,
       damage: 0,
     });
     saved.flush({ ...BUILT, ...saved.request.body });
@@ -684,6 +679,39 @@ describe('Marches', () => {
       await click('.be__tabs button:last-child');
       expect(attack().value).toBe('1');
       answer.flush({ marches: [{ ...marches[0], attack: 9 }, marches[1]], max: 3, public: true });
+      await tick(fixture);
+      expect(attack().value).toBe('9');
+      http.verify();
+    });
+
+    it('saves only what was changed here, the rest of the build may be newer on the server', async () => {
+      const { http, fixture, marches, click, list, attack } = await open();
+      list().flush({ marches, max: 3, public: true });
+      await tick(fixture);
+      await click('[data-march="1"] .march__build');
+      await click('.be__tabs button:last-child');
+      attack().value = '5';
+      attack().dispatchEvent(new Event('input'));
+      await tick(fixture);
+      await click('.be__actions .pill-btn');
+      const save = http.expectOne((r) => r.method === 'PATCH');
+      expect(save.request.body).toEqual({ attack: 5 });
+      save.flush({ ...marches[0], attack: 5 });
+      await tick(fixture);
+      http.verify();
+    });
+
+    it('coming back with an untouched equipment open asks for the newest one', async () => {
+      const { http, fixture, marches, click, list, attack } = await open();
+      list().flush({ marches, max: 3, public: true });
+      await tick(fixture);
+      await click('[data-march="1"] .march__build');
+      await click('.be__tabs button:last-child');
+      const later = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 180_000);
+      window.dispatchEvent(new Event('focus'));
+      later.mockRestore();
+      await tick(fixture);
+      list().flush({ marches: [{ ...marches[0], attack: 9 }, marches[1]], max: 3, public: true });
       await tick(fixture);
       expect(attack().value).toBe('9');
       http.verify();

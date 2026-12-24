@@ -38,7 +38,7 @@ import {
   surveyMissing,
 } from '../../core/kvk-api';
 import { MarchChange, MarchCommander, MarchesApi, marchCommandersUrl } from '../../core/marches-api';
-import { askBeforeUnload } from '../../core/unsaved';
+import { agreeToDrop, askBeforeUnload } from '../../core/unsaved';
 import { Icon } from '../../shared/icon';
 import { KeepFocus, focusWhenLost } from '../../shared/keep-focus';
 import { MarchBuild } from '../../shared/march-build';
@@ -270,7 +270,7 @@ export class KvkForm {
 
   /** for the route's leave guard (through the page): nothing unsaved, or the player agrees to drop it */
   canLeave(): boolean {
-    return (!this.dirty() && !this.buildEditor().unsaved()) || confirm(this.i18n.t().kvk.leaveUnsaved);
+    return (!this.dirty() && !this.buildEditor().unsaved()) || agreeToDrop(this.i18n.t().kvk.leaveUnsaved);
   }
 
   /** the build editor saves into the sign-up it was opened for */
@@ -432,8 +432,8 @@ export class KvkForm {
       this.saved.set(true);
       setTimeout(() => this.saved.set(false), 3000);
       if (first) this.changed.emit();
-      if ((first || change) && !copied) {
-        // like a new march: its equipment and armaments right away; the card's button gets the focus back
+      if ((first || copy) && !copied) {
+        // like a new march, or a copied one without ATK, DEF and HP (the server takes no build without them): its equipment and armaments right away; the card's button gets the focus back
         afterNextRender(
           () => {
             // the page shows the reviewers' list by now: a modal inside the hidden form would only block the page

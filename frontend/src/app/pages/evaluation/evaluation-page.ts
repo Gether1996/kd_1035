@@ -21,9 +21,10 @@ import { monthStyle } from '../../core/i18n/dates';
 import { KINGDOM_ZONE, zoneName } from '../../core/kingdom-zone';
 import { MarchCommander, marchCommandersUrl } from '../../core/marches-api';
 import { Seo } from '../../core/seo';
-import { askBeforeUnload } from '../../core/unsaved';
+import { agreeToDrop, askBeforeUnload } from '../../core/unsaved';
 import { PageHeader } from '../../shared/page-header';
 import { PendingApproval } from '../../shared/pending-approval';
+import { lastValue } from '../../shared/last-value';
 import { reloadOnReturn } from '../../shared/reload-on-return';
 import { EvalEquipmentTab } from './equipment-tab';
 import { EvaluationApi, EvaluationData, RecordChange } from './evaluation-api';
@@ -85,24 +86,24 @@ const TABS: Tab[] = ['settings', 'results', 'overview', 'equipment'];
           </div>
         }
         @if (tab() === 'equipment') {
-          @if (equipment.error()) {
-            <p class="state">{{ x.loadError }}</p>
-          } @else if (equipment.hasValue()) {
+          @if (equipmentShown(); as shown) {
             <app-eval-equipment
-              [data]="equipment.value()"
+              [data]="shown"
               [armory]="armory.index()"
               [armoryFailed]="armory.failed()"
               [texts]="x"
               [focus]="focus()"
             />
+          } @else if (equipment.error()) {
+            <p class="state">{{ x.loadError }}</p>
           } @else {
             <div class="placeholder" aria-hidden="true"></div>
           }
         } @else if (tab() === 'overview') {
-          @if (overview.error()) {
+          @if (overviewShown(); as shown) {
+            <app-eval-overview [overview]="shown" [texts]="x" [focus]="focus()" />
+          } @else if (overview.error()) {
             <p class="state">{{ x.loadError }}</p>
-          } @else if (overview.hasValue()) {
-            <app-eval-overview [overview]="overview.value()" [texts]="x" [focus]="focus()" />
           } @else {
             <div class="placeholder" aria-hidden="true"></div>
           }
@@ -252,6 +253,9 @@ export class EvaluationPage {
   protected readonly overview = this.api.overview(() => this.canOverview() && this.tab() === 'overview');
   /** "Top 5 equip" – loaded each time its tab opens */
   protected readonly equipment = this.api.equipment(() => this.canEquipment() && this.tab() === 'equipment');
+  /** what stays on the page while it loads again, also when that fails (no signal) */
+  protected readonly overviewShown = lastValue(this.overview);
+  protected readonly equipmentShown = lastValue(this.equipment);
   protected readonly intro = computed(() => {
     const x = this.texts();
     if (this.canEdit()) return x.intro;
@@ -294,6 +298,8 @@ export class EvaluationPage {
     this.armory.load();
     // the marches, the power and the variables change elsewhere meanwhile
     reloadOnReturn(() => {
+      const shown = this.tab() === 'overview' ? this.overview : this.tab() === 'equipment' ? this.equipment : null;
+      if (shown && !shown.isLoading()) shown.reload();
       if (!this.canEdit() || this.data.isLoading()) return;
       if (!this.loaded()) this.data.reload();
       else if (!this.publishing()) this.refresh().catch(() => undefined); // no signal yet: the table stays as it was
@@ -359,7 +365,7 @@ export class EvaluationPage {
 
   /** for the route's leave guard: nothing unsaved, or the user agrees to drop it */
   canLeave(): boolean {
-    return !this.dirty() || confirm(this.texts().leaveUnsaved);
+    return !this.dirty() || agreeToDrop(this.texts().leaveUnsaved);
   }
 
   /** the tab in the address without a new history entry – back leaves the page, not the tab */

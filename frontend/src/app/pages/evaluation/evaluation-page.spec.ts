@@ -6,9 +6,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Navigation, Router, RouterStateSnapshot, provideRouter } from '@angular/router';
 import { ARMORY } from '../../core/armory-testing';
 import { Auth } from '../../core/auth';
+import { By } from '@angular/platform-browser';
 import { Scroll } from '../../core/scroll';
+import { agreedToLeave } from '../../core/unsaved';
 import { EvaluationPage } from './evaluation-page';
 import { leaveEvaluation } from './leave-guard';
+import { EvalResultsTab } from './results-tab';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const SUPERUSER = { name: 'Gether', approved: true, is_superuser: true };
@@ -314,6 +317,67 @@ describe('EvaluationPage', () => {
     http.expectNone('/api/evaluation/');
   });
 
+  it('the published numbers are asked for again on coming back; no signal keeps them, a failed first load gets over it', async () => {
+    const http = setup({ name: 'Slim', approved: true, evaluation_overview: true });
+    const fixture = TestBed.createComponent(EvaluationPage);
+    fixture.componentRef.setInput('tab', 'prehlad');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const now = vi.spyOn(Date, 'now');
+    let minutes = 1;
+    const answer = async (required: number | null) => {
+      const req = http.expectOne('/api/evaluation/overview/');
+      const row = { id: 2, name: 'Slim', avatar_url: '', marches: 3, missing: 0, you: true, power: null, recommended: null, required };
+      if (required) req.flush({ published_at: '2026-10-14T16:30:00Z', rows: [row] });
+      else req.flush('down', { status: 502, statusText: 'Bad Gateway' });
+      await tick(fixture);
+      await tick(fixture);
+    };
+    const back = async (required: number | null) => {
+      now.mockReturnValue(new Date().getTime() + minutes++ * 60_000);
+      document.dispatchEvent(new Event('visibilitychange'));
+      await tick(fixture);
+      await answer(required);
+    };
+    const mine = () => el.querySelector('.ov-mine__value')?.textContent?.replace(/\s/g, '');
+    await answer(null);
+    expect(el.querySelector('.state')).not.toBeNull();
+    await back(5_600_000);
+    expect(mine()).toBe('5600000');
+    await back(4_000_000);
+    expect(mine()).toBe('4000000');
+    await back(null);
+    expect(mine()).toBe('4000000');
+    now.mockRestore();
+  });
+
+  it('the power cell takes the power as the profile does', async () => {
+    const player = { id: 7, name: 'nelly', ingame_name: 'Nelly', avatar_url: '', approved: true, marches: [], power: 100, t4: false };
+    const fixture = await open(SUPERUSER, undefined, [player]);
+    const http = TestBed.inject(HttpTestingController);
+    // everyone approved, not only the players with a march
+    fixture.debugElement.query(By.directive(EvalResultsTab)).componentInstance.show.set('approved');
+    await tick(fixture);
+    const type = (value: string) => {
+      const box = fixture.nativeElement.querySelector('.ev-input--power[aria-label^="Power"]') as HTMLInputElement;
+      box.value = value;
+      box.dispatchEvent(new Event('change'));
+      return box;
+    };
+    type('101,5 M');
+    const first = http.expectOne('/api/evaluation/players/7/');
+    expect(first.request.body).toMatchObject({ power: 101.5 });
+    first.flush({ id: 7, power: 101.5 });
+    await tick(fixture);
+    type('99 500 000');
+    const second = http.expectOne('/api/evaluation/players/7/');
+    expect(second.request.body).toMatchObject({ power: 99.5 });
+    second.flush({ id: 7, power: 99.5 });
+    await tick(fixture);
+    expect(type('veľa').value).toBe('99.5');
+    http.expectNone('/api/evaluation/players/7/');
+  });
+
   it('a new website: says that nobody has a march yet, offers all approved players and does not publish nothing', async () => {
     const player = { id: 7, name: 'nelly', ingame_name: 'Nelly', avatar_url: '', approved: true, marches: [], power: null, t4: false };
     const fixture = await open(SUPERUSER, undefined, [player]);
@@ -467,6 +531,8 @@ describe('EvaluationPage', () => {
     expect(guard(fixture.componentInstance)).toBe(true);
     expect(confirm).not.toHaveBeenCalled();
     expect(unload()).toBe(false);
+    // the yes above counts for the full load right after it only
+    agreedToLeave(0);
 
     // the listener goes with the page
     button(fixture, 'Predvolené').click();

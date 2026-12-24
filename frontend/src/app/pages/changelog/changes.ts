@@ -26,7 +26,7 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-24',
-    version: '1.84.4',
+    version: '1.84.5',
     sk: [
       'V Nástrojoch pribudol prepočet AP na barbarské forty: na koľko ti vystačia AP, flašky a dopĺňanie do konca týždňa.',
       'Materiály na výbavu poznajú 68 legendárnych kusov a počítajú aj Iconic stupne II až V s blueprintmi, aj pri KvK zbraniach a prilbách.',
@@ -38,6 +38,9 @@ export const CHANGES: Change[] = [
       'Oprava: keď v nástroji prepneš jazyk hneď po napísaní čísla, číslo ostane. Ostane aj vtedy, keď ťukneš rovno na odkaz a vrátiš sa.',
       'Oprava: keď medzitým vyšla nová verzia webu, prepnutie jazyka už nezahodí neuložený profil na Môj účet bez otázky.',
       'Ochrana údajov presnejšie píše, čo si pamätá tvoj prehliadač.',
+      'Oprava: výbava marchu otvorená na počítači už pri uložení neprepíše to, čo si medzitým zmenil na mobile.',
+      '„Vyplniť z marchu“ v prihláške na KvK pri marchi bez bonusov armamentov rovno otvorí výbavu, aby v nej neostala tá stará.',
+      'Požadovaný acclaim sa obnoví, keď sa vrátiš na otvorenú stránku.',
     ],
     cs: [
       'V Nástrojích přibyl přepočet AP na barbarské forty: na kolik ti vystačí AP, flašky a doplňování do konce týdne.',
@@ -50,6 +53,9 @@ export const CHANGES: Change[] = [
       'Oprava: když v nástroji přepneš jazyk hned po napsání čísla, číslo zůstane. Zůstane i tehdy, když ťukneš rovnou na odkaz a vrátíš se.',
       'Oprava: když mezitím vyšla nová verze webu, přepnutí jazyka už nezahodí neuložený profil na Můj účet bez otázky.',
       'Ochrana údajů přesněji píše, co si pamatuje tvůj prohlížeč.',
+      'Oprava: výbava marche otevřená na počítači už při uložení nepřepíše to, co sis mezitím změnil na mobilu.',
+      '„Vyplnit z marche“ v přihlášce na KvK u marche bez bonusů armamentů rovnou otevře výbavu, aby v ní nezůstala ta stará.',
+      'Požadovaný acclaim se obnoví, když se vrátíš na otevřenou stránku.',
     ],
     en: [
       'Tools now turn your action points into barbarian forts: how many your AP, potions and the refill until the week ends cover.',
@@ -61,6 +67,9 @@ export const CHANGES: Change[] = [
       'Fixed: Heads for skills, the skin comparison and the migration calculator keep what you enter while the page is still loading.',
       'Fixed: a number typed into a tool stays when you tap a link right after it and come back.',
       'The privacy page says more precisely what your browser remembers.',
+      'Fix: saving a march\'s equipment left open on the computer no longer overwrites what you changed on the phone meanwhile.',
+      'Filling a KvK sign-up in from a march without armament bonuses now opens the equipment, so the old one does not stay there unnoticed.',
+      'The required acclaim refreshes when you come back to the open page.',
     ],
   },
   {

@@ -119,7 +119,8 @@ export class Marches {
     inject(UnsavedWork).watch(() => this.changed());
     // the marches changed on another device: an old card opened here would save its old equipment over the new one
     reloadOnReturn(() => {
-      if (!this.draft() && !this.busy() && !this.buildEditor().isOpen()) this.reload();
+      // (an untouched editor shows the newest one, showNewest)
+      if (!this.draft() && !this.busy() && !this.buildEditor().unsaved()) this.reload();
     });
     effect(() => {
       if (!this.data.hasValue()) return;

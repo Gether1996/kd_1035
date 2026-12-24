@@ -194,8 +194,6 @@ describe('KvkForm', () => {
       role: 'rally',
       slot: 1,
       gear: { weapon: { item: 'sacred-dominion', crit: false, iconic: 1 } },
-      formation: '',
-      inscriptions: [],
       attack: 12.5,
       defense: 8,
       health: 6,
@@ -327,6 +325,36 @@ describe('KvkForm', () => {
     expect(el.querySelector('.kvk-note')?.textContent).toBe('z marchu');
     expect(el.querySelector('dialog.be')?.hasAttribute('open')).toBe(false);
     http.verify();
+  });
+
+  it('"Vyplniť z marchu" with an older march without the bonuses opens the build editor instead of keeping the old build unsaid', async () => {
+    const http = setup();
+    const fixture = TestBed.createComponent(KvkForm);
+    fixture.componentRef.setInput('state', { ...STATE, signups: [SIGNUP] });
+    fixture.detectChanges();
+    http.expectOne('/api/commanders/marches/').flush(COMMANDERS);
+    http.expectOne('/api/auth/me/').flush({ login_enabled: true, user: null });
+    await flushAll(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelector<HTMLButtonElement>('.kvk-card .icon-btn')!.click();
+    await flushAll(fixture);
+    flushMarches(http, [{ ...SIGNUP, id: 5, position: 1, kind: 'infantry', primary: 'Attila', secondary: 'Takeda Shingen', attack: null, defense: null, health: null }]);
+    await flushAll(fixture);
+    const select = el.querySelector<HTMLSelectElement>('#kvk-from-march')!;
+    select.value = '5';
+    select.dispatchEvent(new Event('change'));
+    await flushAll(fixture);
+    el.querySelector<HTMLButtonElement>('.from-march__confirm .danger')?.click();
+    el.querySelectorAll<HTMLInputElement>('input[name="kvk-budget"]')[2].click();
+    await flushAll(fixture);
+    if (!el.querySelector('.survey .chip input:checked')) el.querySelectorAll<HTMLInputElement>('.survey .chip input')[5].click();
+    await flushAll(fixture);
+    el.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
+    const req = http.expectOne((r) => r.method === 'PUT' && r.url === '/api/kvk/signup/');
+    req.flush({ ...SIGNUP, ...req.request.body, id: SIGNUP.id });
+    await flushAll(fixture);
+    http.expectNone((r) => r.method === 'PATCH');
+    expect(el.querySelector('dialog.be')?.hasAttribute('open')).toBe(true);
   });
 
   it('one survey counts for both sign-ups (Gether 20. 10. 2026)', async () => {

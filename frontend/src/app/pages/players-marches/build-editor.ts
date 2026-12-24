@@ -141,6 +141,8 @@ export class BuildEditor {
   private discarding = false;
   /** what asked to close (X, Zrušiť, the element focused before Esc) – "Pokračovať v úprave" returns there */
   private returnTo: HTMLElement | null = null;
+  /** the build of another march was loaded into this one: all of it is saved, not only what differs */
+  private loaded = false;
   /** also for the leave guard of /kvk (kvk-form.ts); the one of /marche asks UnsavedWork */
   readonly unsaved = computed(() => this.isOpen() && this.dirty());
 
@@ -184,6 +186,7 @@ export class BuildEditor {
     this.statsMissing.set(false);
     this.confirmDiscard.set(false);
     this.discarding = false;
+    this.loaded = false;
     this.initial.set(this.draft());
     this.busy.set(false);
     this.opening++;
@@ -196,6 +199,7 @@ export class BuildEditor {
     const source = this.sources().find((m) => String(m.id) === value);
     if (!source) return;
     this.draft.set(draftOf(source));
+    this.loaded = true;
     this.error.set(null);
   }
 
@@ -519,16 +523,34 @@ export class BuildEditor {
 
   /** a draft as "Uložiť" would send it, in a fixed order – for `dirty` */
   private shape(draft: Draft): string {
+    const { gear, armaments } = this.parts(draft);
+    return JSON.stringify([gear, armaments, ARMAMENT_STATS.map((stat) => draft.stats[stat] ?? (stat === 'damage' ? 0 : null))]);
+  }
+
+  private parts(draft: Draft): { gear: string; armaments: string } {
     const { gear, formation, inscriptions } = this.known(draft);
-    return JSON.stringify([
-      GEAR_SLOTS.map((slot) => {
-        const piece = gear[slot];
-        return piece ? [piece.item, !!piece.crit, piece.iconic ?? 0] : null;
-      }),
-      formation,
-      [...inscriptions].sort(),
-      ARMAMENT_STATS.map((stat) => draft.stats[stat] ?? (stat === 'damage' ? 0 : null)),
-    ]);
+    const pieces = GEAR_SLOTS.map((slot) => {
+      const piece = gear[slot];
+      return piece ? [piece.item, !!piece.crit, piece.iconic ?? 0] : null;
+    });
+    return { gear: JSON.stringify(pieces), armaments: JSON.stringify([formation, [...inscriptions].sort()]) };
+  }
+
+  /**
+   * Only what was changed here: an editor left open on the computer must not put back the rest of the build changed on
+   * the phone meanwhile. The formation goes with its inscriptions, the server checks them together.
+   */
+  private change(draft: Draft): MarchChange {
+    const { gear, formation, inscriptions } = this.known(draft);
+    const [before, now] = [this.loaded ? null : this.initial(), this.parts(draft)];
+    const old = before && this.parts(before);
+    // an empty All DMG is saved as 0
+    const value = (stat: ArmamentStat) => draft.stats[stat] ?? (stat === 'damage' ? 0 : null);
+    return {
+      ...(now.gear === old?.gear ? {} : { gear }),
+      ...(now.armaments === old?.armaments ? {} : { formation, inscriptions }),
+      ...Object.fromEntries(ARMAMENT_STATS.filter((stat) => value(stat) !== before?.stats[stat]).map((stat) => [stat, value(stat)])),
+    };
   }
 
   /** "stav k októbru 2026" */
@@ -557,10 +579,11 @@ export class BuildEditor {
       this.error.set(this.t().build.oneRare);
       return;
     }
+    if (!this.dirty() && !this.loaded) return this.close(); // nothing to save
+    const change = this.change(sent);
     this.busy.set(true);
     this.error.set(null);
     try {
-      const change = { ...this.known(), ...stats, damage: stats.damage ?? 0 };
       const save = this.saveWith();
       const updated = save ? await save(march, change) : await this.api.update(march.id, change);
       this.saved.emit(updated);
@@ -576,8 +599,9 @@ export class BuildEditor {
         }
         return this.gone.emit();
       }
-      // a KvK sign-up whose place another one took meanwhile: trying again cannot help, the page has to load again
-      const moved = !!this.saveWith() && error instanceof HttpErrorResponse && error.status === 409;
+      // a KvK sign-up withdrawn or whose place another one took meanwhile: trying again cannot help, the page has to
+      // load again
+      const moved = !!this.saveWith() && error instanceof HttpErrorResponse && [404, 409].includes(error.status);
       if (this.opening === opening) this.error.set(moved ? this.i18n.t().kvk.errors.moved : this.t().build.failed);
     } finally {
       if (this.opening === opening) this.busy.set(false);

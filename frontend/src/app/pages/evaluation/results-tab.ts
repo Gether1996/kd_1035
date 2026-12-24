@@ -22,6 +22,7 @@ import { KINGDOM_ZONE, zoneName } from '../../core/kingdom-zone';
 import { marchIcon } from '../../core/kvk-api';
 import { Icon } from '../../shared/icon';
 import { decimalText } from '../../shared/decimal';
+import { powerMillions } from '../../shared/power';
 import { fold } from '../../shared/search';
 import { overCapText } from '../../shared/stat-label';
 import { RecordChange } from './evaluation-api';
@@ -358,21 +359,12 @@ export class EvalResultsTab {
     this.opened.set(next);
   }
 
-  /** a whole number or one decimal (power); empty = not written down */
-  private parse(box: HTMLInputElement, decimals: number): number | null | undefined {
-    const text = box.value.replace(/\s/g, '').replace(',', '.');
-    if (!text) return null;
-    const value = Number(text);
-    if (!Number.isFinite(value) || value < 0) return undefined;
-    const factor = 10 ** decimals;
-    return Math.round(value * factor) / factor;
-  }
-
   protected setPower(r: PlayerEval, event: Event): void {
     const box = event.target as HTMLInputElement;
-    const value = this.parse(box, 1);
-    if (value === undefined) box.value = r.player.power === null ? '' : String(r.player.power);
-    else if (value !== r.player.power) this.record.emit({ id: r.player.id, change: { power: value } });
+    // like the profile: "101,5", "101,5 M" or the whole number
+    const value = powerMillions(box.value);
+    if (value === undefined || value === r.player.power) box.value = r.player.power === null ? '' : String(r.player.power);
+    else this.record.emit({ id: r.player.id, change: { power: value } });
   }
 
   /** the current acclaim in its field: millions with a decimal comma (5 600 000 → "5,6"); '' = not written down */

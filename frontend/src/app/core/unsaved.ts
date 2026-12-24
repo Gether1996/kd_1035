@@ -15,6 +15,13 @@ function ask(e: BeforeUnloadEvent): void {
   e.returnValue = true;
 }
 
+/** asks in the website's words; after a yes the full load that may follow does not ask again */
+export function agreeToDrop(question: string): boolean {
+  const yes = confirm(question);
+  if (yes) agreedToLeave();
+  return yes;
+}
+
 /** closing or reloading the tab asks in the browser's own words; the returned function ends it */
 export function askBeforeUnload(): () => void {
   const listener = (e: BeforeUnloadEvent) => ask(e);
@@ -45,7 +52,7 @@ export class UnsavedWork {
 
   /** nothing unsaved, or the visitor agrees to drop it */
   canLeave(): boolean {
-    return ![...this.forms].some((dirty) => dirty()) || confirm(this.i18n.t().leaveUnsaved);
+    return ![...this.forms].some((dirty) => dirty()) || agreeToDrop(this.i18n.t().leaveUnsaved);
   }
 }
 

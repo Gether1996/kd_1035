@@ -456,9 +456,10 @@ export function evaluate(settings: EvalSettings, players: EvalPlayer[], index: A
     return { player, marches, counted: counted.length, marchScore, expected, missing };
   });
 
-  // the benchmark: the picked player's average march and power, else the numbers of the variables
+  // the benchmark: the picked player's average march and power, else the numbers of the variables. Never one who is not
+  // approved: only the superadmin gets such a player, the evaluators' table would count something else
   const a = settings.acclaim;
-  const picked = a.player !== null ? partial.find((x) => x.player.id === a.player && x.counted > 0) : undefined;
+  const picked = a.player !== null ? partial.find((x) => x.player.id === a.player && x.player.approved && x.counted > 0) : undefined;
   const benchmark = {
     // counted from the marches only, the picked player's power is the recommended one like everyone's
     power: (picked && (usePower ? picked.player.power : recommendedPower(settings, picked.counted))) || a.power,

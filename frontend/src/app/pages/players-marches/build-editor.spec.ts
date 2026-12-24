@@ -63,7 +63,8 @@ describe('BuildEditor: Uložiť', () => {
       return march;
     });
     const stats = { attack: 1, defense: 2, health: 3, damage: 0 };
-    fixture.componentInstance.open({ id: 1, position: 1, kind: 'cavalry', primary: 'Attila', secondary: '', ...stats, ...build });
+    const march: March = { id: 1, position: 1, kind: 'cavalry', primary: 'Attila', secondary: '', ...stats, ...build };
+    fixture.componentInstance.open(march);
     fixture.detectChanges();
     TestBed.inject(HttpTestingController).expectOne('/api/armory/').flush(ARMORY);
     await new Promise((resolve) => setTimeout(resolve));
@@ -74,18 +75,30 @@ describe('BuildEditor: Uložiť', () => {
       await new Promise((resolve) => setTimeout(resolve));
       fixture.detectChanges();
     };
-    return { el, sent, save };
+    const load = async () => {
+      fixture.componentRef.setInput('sources', [{ ...march, id: 2 }]);
+      fixture.componentInstance.open(march);
+      fixture.componentInstance['loadFrom']('2');
+      fixture.detectChanges();
+    };
+    return { el, sent, save, load };
   };
 
   it('neither counts nor sends what the catalog does not have any more', async () => {
-    const { el, sent, save } = await open({
+    const { el, sent, save, load } = await open({
       gear: { weapon: { item: 'sacred-dominion', crit: false, iconic: 1 }, boots: { item: 'gone-boots', crit: true, iconic: 1 } },
       formation: 'delta',
       inscriptions: ['delta-scroll-thrasher', 'gone-inscription'],
     });
     expect([...el.querySelectorAll('.be__count')].map((c) => c.textContent)).toEqual(['1/8', '1/8']);
+    // nothing changed: nothing to save
+    await save();
+    expect(sent).toEqual([]);
+    // all of a loaded march goes, also what is the same here: the server may have another one by now
+    await load();
     await save();
     expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ formation: 'delta', attack: 1, defense: 2, health: 3, damage: 0 });
     expect(Object.keys(sent[0].gear!)).toEqual(['weapon']);
     expect(sent[0].inscriptions).toEqual(['delta-scroll-thrasher']);
   });

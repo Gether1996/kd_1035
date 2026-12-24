@@ -476,6 +476,17 @@ describe('evaluation scoring', () => {
     expect(tiny.acclaim.required).toBe(200_000);
   });
 
+  it('a benchmark player who lost the approval does not count: the evaluators do not get them', () => {
+    const marches = [march({ id: 1, gear: gear('gold', false, 3) })];
+    const settings = withPairs({ acclaim: { player: 3 } });
+    const gone = { ...player(3, marches), approved: false };
+    const mine = player(1, [march({ id: 2, gear: gear('gold', false, 1) })]);
+    const superadmin = evaluate(settings, [mine, gone], INDEX);
+    const evaluator = evaluate(settings, [mine], INDEX);
+    expect(superadmin.benchmark).toEqual(evaluator.benchmark);
+    expect(superadmin.rows[0].acclaim.required).toBe(evaluator.rows[0].acclaim.required);
+  });
+
   it('takes the benchmark from a player', () => {
     const players = [1, 2, 3, 4, 5].map((id) => player(id, [march({ id, gear: gear('gold', false, id) })]));
     const picked = evaluate(withPairs({ power: { expected: false }, acclaim: { player: 3 } }), players, INDEX);
