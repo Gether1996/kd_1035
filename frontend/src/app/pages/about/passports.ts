@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, Injectable, computed, inject, linkedSignal } from '@angular/core';
 import { I18n } from '../../core/i18n/i18n';
 import { parseGameNumber } from '../../shared/game-number';
 import { parsePower } from '../../shared/power';
@@ -89,10 +89,13 @@ export class Passports {
   private readonly typed = inject(PassportInput);
   private readonly early = typedEarly('passports-power');
   protected readonly text = linkedSignal(() => this.early() || this.typed.power);
-  protected readonly t4Text = signal(this.typed.t4);
-  protected readonly t5Text = signal(this.typed.t5);
-  /** the troops part starts open when something is written there */
-  protected readonly hospital = !!(this.typed.t4 || this.typed.t5);
+  private readonly earlyT4 = typedEarly('passports-t4');
+  private readonly earlyT5 = typedEarly('passports-t5');
+  protected readonly t4Text = linkedSignal(() => this.earlyT4() || this.typed.t4);
+  protected readonly t5Text = linkedSignal(() => this.earlyT5() || this.typed.t5);
+  /** the troops part starts open when something is written there or the player opened it before the page came alive */
+  protected readonly hospital =
+    !!(this.typed.t4 || this.typed.t5) || !!(inject(DOCUMENT).getElementById('passports-hospital') as HTMLDetailsElement | null)?.open;
   /** null = not a number of troops */
   protected readonly t4 = computed(() => troops(this.t4Text()));
   protected readonly t5 = computed(() => troops(this.t5Text()));

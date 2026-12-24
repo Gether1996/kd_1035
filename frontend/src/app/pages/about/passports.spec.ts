@@ -26,6 +26,22 @@ describe('passports', () => {
     }
   });
 
+  it('keeps the troops typed before the prerendered page came alive and leaves their part open', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const early = Object.assign(document.createElement('details'), { id: 'passports-hospital', open: true });
+    early.innerHTML = '<input id="passports-t4" value="400 000"><input id="passports-t5">';
+    document.body.prepend(early);
+    try {
+      const fixture = TestBed.createComponent(Passports);
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector<HTMLInputElement>('#passports-t4')!.value).toBe('400 000');
+      expect(el.querySelector<HTMLDetailsElement>('#passports-hospital')!.open).toBe(true);
+    } finally {
+      early.remove();
+    }
+  });
+
   it('takes the troops as the game writes them, says when it cannot, and keeps all of it for the other language', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(Passports);

@@ -383,6 +383,25 @@ test.describe('tools', () => {
     }
   });
 
+  test('switching the language right after typing keeps the number @journey', async ({ page }) => {
+    // opened by a link: the router learns the address only after the page is there
+    await open(page, '/nastroje');
+    await page.locator('a.tool[href$="/akcne-body"]').click();
+    await page.locator('#ap-now').fill('800');
+    await page.locator('#ap-days').click();
+    await expect(page).toHaveURL(/\/nastroje\/akcne-body\?n=800/);
+    await page.locator('#ap-now').fill('900');
+    await page.locator('.lang a[lang=cs]').first().click();
+    await expect(page).toHaveURL(/\/cz\/nastroje\/akcne-body\?n=900/);
+    await expect(page.locator('#ap-now')).toHaveValue('900');
+    // away at once: the other page keeps its own address
+    await page.locator('#ap-now').fill('700');
+    await page.locator('.masthead__crumbs a[href$="/nastroje"]').click();
+    await expect(page.locator('a.tool').first()).toBeVisible();
+    await page.waitForTimeout(800);
+    expect(new URL(page.url()).search).toBe('');
+  });
+
   test('heads: the tap on a quick target right after typing is not lost @journey', async ({ page }) => {
     await open(page, '/nastroje/hlavy');
     await page.locator('#heads-own').pressSequentially('300', { delay: 40 });

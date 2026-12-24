@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { I18n } from '../../core/i18n/i18n';
 import { SAVE_DELAY_MS, toolAddress } from './tool-address';
 
 @Component({ template: '{{ value() }}', changeDetection: ChangeDetectionStrategy.OnPush })
@@ -11,7 +12,9 @@ class Tool {
     () => ({ v: this.v() }),
     () => ({ v: this.value() }),
   );
-  readonly value = this.address.linked(() => this.v() ?? '');
+  private readonly i18n = inject(I18n);
+  // follows the language like the decimal comma of a field
+  readonly value = this.address.linked(() => (this.i18n.locale() && this.v()) ?? '');
 }
 
 @Component({ template: 'other', changeDetection: ChangeDetectionStrategy.OnPush })
@@ -28,6 +31,8 @@ describe('toolAddress', () => {
         provideRouter(
           [
             { path: 'tool', component: Tool },
+            { path: 'cz/tool', component: Tool },
+            { path: 'other', component: Other },
             { path: 'slow', loadComponent: () => loaded.then(() => Other) },
           ],
           withComponentInputBinding(),
@@ -35,6 +40,8 @@ describe('toolAddress', () => {
       ],
     });
     const harness = await RouterTestingHarness.create();
+    // opened from another page of the website, not directly
+    await harness.navigateByUrl('/other', Other);
     const tool = await harness.navigateByUrl('/tool', Tool);
     return { tool, load, harness, router: TestBed.inject(Router) };
   }
@@ -62,6 +69,27 @@ describe('toolAddress', () => {
     await wait(SAVE_DELAY_MS + 50);
     await harness.fixture.whenStable();
     expect(router.url).toBe('/slow');
+  });
+
+  it('adds nothing to another page the player went to', async () => {
+    const { tool, harness, router } = await render();
+    tool.value.set('1');
+    tool.address.save();
+    await harness.navigateByUrl('/other', Other);
+    await wait(SAVE_DELAY_MS + 50);
+    expect(router.url).toBe('/other');
+  });
+
+  it('takes a choice not saved yet over to the other language', async () => {
+    const { tool, harness, router } = await render();
+    tool.value.set('1');
+    tool.address.save();
+    const other = await harness.navigateByUrl('/cz/tool', Tool);
+    expect(other).not.toBe(tool);
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(router.url).toBe('/cz/tool?v=1');
+    expect(other.value()).toBe('1');
   });
 
   it('takes its own address again after a foreign one', async () => {

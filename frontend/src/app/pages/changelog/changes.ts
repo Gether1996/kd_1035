@@ -26,14 +26,15 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-24',
-    version: '1.84.1',
+    version: '1.84.2',
     sk: [
       'V Nástrojoch pribudol prepočet AP na barbarské forty: na koľko ti vystačia AP, flašky a dopĺňanie do konca týždňa.',
       'Materiály na výbavu poznajú 68 legendárnych kusov a počítajú aj Iconic stupne II až V s blueprintmi, aj pri KvK zbraniach a prilbách.',
       'Nový nástroj Ktorý armament je lepší: zadaj bonusy dvoch armamentov a pár commanderov a uvidíš, ktorý mu pomôže viac.',
       'Nový nástroj Materiály na výbavu: opíš počty z batohu a uvidíš, koľko zlatých materiálov z nich spravíš a čo ti chýba na kus, ktorý chceš.',
       'Nový nástroj Hlavy na skilly: zadaj skilly commandera a cieľ (napr. 5511) a uvidíš, koľko hláv to bude stáť, keď budeš mať šťastie aj keď nie.',
-      'Oprava: Hlavy na skilly a Porovnanie skinov si nechajú aj to, čo vyberieš ešte počas načítavania stránky.',
+      'Oprava: Hlavy na skilly, Porovnanie skinov a kalkulačka migrácie si nechajú aj to, čo zadáš ešte počas načítavania stránky.',
+      'Oprava: keď v nástroji prepneš jazyk hneď po napísaní čísla, číslo ostane.',
     ],
     cs: [
       'V Nástrojích přibyl přepočet AP na barbarské forty: na kolik ti vystačí AP, flašky a doplňování do konce týdne.',
@@ -41,7 +42,8 @@ export const CHANGES: Change[] = [
       'Nový nástroj Který armament je lepší: zadej bonusy dvou armamentů a pár commanderů a uvidíš, který mu pomůže víc.',
       'Nový nástroj Materiály na výbavu: opiš počty z batohu a uvidíš, kolik zlatých materiálů z nich uděláš a co ti chybí na kus, který chceš.',
       'Nový nástroj Hlavy na skilly: zadej skilly commandera a cíl (např. 5511) a uvidíš, kolik hlav to bude stát, když budeš mít štěstí i když ne.',
-      'Oprava: Hlavy na skilly a Porovnání skinů si nechají i to, co vybereš ještě během načítání stránky.',
+      'Oprava: Hlavy na skilly, Porovnání skinů a kalkulačka migrace si nechají i to, co zadáš ještě během načítání stránky.',
+      'Oprava: když v nástroji přepneš jazyk hned po napsání čísla, číslo zůstane.',
     ],
     en: [
       'Tools now turn your action points into barbarian forts: how many your AP, potions and the refill until the week ends cover.',
@@ -49,7 +51,7 @@ export const CHANGES: Change[] = [
       'New tool Which armament is better: enter the bonuses of two armaments and a commander pair to see which one helps it more.',
       'New tool Equipment materials: copy the counts from your bag to see how many gold materials they make and what a piece you want still needs.',
       'New tool Heads for skills: enter a commander’s skills and your target (such as 5511) to see how many heads it takes, with good luck and with bad.',
-      'Fixed: Heads for skills and the skin comparison keep what you choose while the page is still loading.',
+      'Fixed: Heads for skills, the skin comparison and the migration calculator keep what you enter while the page is still loading.',
     ],
   },
   {
