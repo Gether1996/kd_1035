@@ -26,7 +26,7 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-24',
-    version: '1.84.5',
+    version: '1.84.6',
     sk: [
       'V Nástrojoch pribudol prepočet AP na barbarské forty: na koľko ti vystačia AP, flašky a dopĺňanie do konca týždňa.',
       'Materiály na výbavu poznajú 68 legendárnych kusov a počítajú aj Iconic stupne II až V s blueprintmi, aj pri KvK zbraniach a prilbách.',
@@ -67,7 +67,7 @@ export const CHANGES: Change[] = [
       'Fixed: Heads for skills, the skin comparison and the migration calculator keep what you enter while the page is still loading.',
       'Fixed: a number typed into a tool stays when you tap a link right after it and come back.',
       'The privacy page says more precisely what your browser remembers.',
-      'Fix: saving a march\'s equipment left open on the computer no longer overwrites what you changed on the phone meanwhile.',
+      'Fixed: saving a march\'s equipment left open on the computer no longer overwrites what you changed on the phone meanwhile.',
       'Filling a KvK sign-up in from a march without armament bonuses now opens the equipment, so the old one does not stay there unnoticed.',
       'The required acclaim refreshes when you come back to the open page.',
     ],

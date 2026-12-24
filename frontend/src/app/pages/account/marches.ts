@@ -151,6 +151,7 @@ export class Marches {
       const newest = { id: march.id, ...armyDraft(march) };
       if (JSON.stringify(newest) !== JSON.stringify(draft)) this.start(newest);
     }
+    if (this.buildEditor().closeRemoved(marches)) this.sayGone();
     for (const m of marches) this.buildEditor().refresh(m);
   }
 

@@ -57,7 +57,7 @@
           }
         </select>
       </div>
-      @if (v.acclaim.player === null) {
+      @if (!benchmarkPicked()) {
         <ng-container *ngTemplateOutlet="num; context: { $implicit: fs.score }" />
         <ng-container *ngTemplateOutlet="num; context: { $implicit: fs.benchmarkPower }" />
       }

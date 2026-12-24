@@ -199,6 +199,9 @@ export class EvalSettingsTab {
       .sort((a, b) => a.name.localeCompare(b.name)),
   );
 
+  /** the picked player counts; one who lost the approval or the marches does not, the numbers written here do */
+  protected readonly benchmarkPicked = computed(() => this.benchmarkPlayers().some((p) => p.id === this.settings().acclaim.player));
+
   protected setBenchmarkPlayer(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
     this.put(['acclaim', 'player'], value ? Number(value) : null);

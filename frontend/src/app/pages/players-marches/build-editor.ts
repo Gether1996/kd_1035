@@ -143,6 +143,8 @@ export class BuildEditor {
   private returnTo: HTMLElement | null = null;
   /** the build of another march was loaded into this one: all of it is saved, not only what differs */
   private loaded = false;
+  /** the fields of a save without an answer: the server may have them, so the next save sends them whatever they are */
+  private unsure: string[] = [];
   /** also for the leave guard of /kvk (kvk-form.ts); the one of /marche asks UnsavedWork */
   readonly unsaved = computed(() => this.isOpen() && this.dirty());
 
@@ -157,6 +159,15 @@ export class BuildEditor {
     this.march.set(march);
     this.draft.set(draftOf(march));
     this.initial.set(this.draft());
+    this.unsure = [];
+  }
+
+  /** the march was removed on another device: an untouched editor closes, a changed one says so when it is saved */
+  closeRemoved(marches: March[]): boolean {
+    const id = this.march()?.id;
+    if (!this.isOpen() || this.dirty() || this.busy() || marches.some((m) => m.id === id)) return false;
+    this.close();
+    return true;
   }
 
   /**
@@ -187,6 +198,7 @@ export class BuildEditor {
     this.confirmDiscard.set(false);
     this.discarding = false;
     this.loaded = false;
+    this.unsure = [];
     this.initial.set(this.draft());
     this.busy.set(false);
     this.opening++;
@@ -541,16 +553,16 @@ export class BuildEditor {
    * the phone meanwhile. The formation goes with its inscriptions, the server checks them together.
    */
   private change(draft: Draft): MarchChange {
-    const { gear, formation, inscriptions } = this.known(draft);
     const [before, now] = [this.loaded ? null : this.initial(), this.parts(draft)];
     const old = before && this.parts(before);
     // an empty All DMG is saved as 0
     const value = (stat: ArmamentStat) => draft.stats[stat] ?? (stat === 'damage' ? 0 : null);
-    return {
-      ...(now.gear === old?.gear ? {} : { gear }),
-      ...(now.armaments === old?.armaments ? {} : { formation, inscriptions }),
-      ...Object.fromEntries(ARMAMENT_STATS.filter((stat) => value(stat) !== before?.stats[stat]).map((stat) => [stat, value(stat)])),
-    };
+    const changed = new Set<string>(this.unsure);
+    if (now.gear !== old?.gear) changed.add('gear');
+    if (now.armaments !== old?.armaments) changed.add('formation').add('inscriptions');
+    for (const stat of ARMAMENT_STATS) if (value(stat) !== before?.stats[stat]) changed.add(stat);
+    const all = { ...this.known(draft), ...Object.fromEntries(ARMAMENT_STATS.map((stat) => [stat, value(stat)])) };
+    return Object.fromEntries(Object.entries(all).filter(([field]) => changed.has(field)));
   }
 
   /** "stav k októbru 2026" */
@@ -579,7 +591,7 @@ export class BuildEditor {
       this.error.set(this.t().build.oneRare);
       return;
     }
-    if (!this.dirty() && !this.loaded) return this.close(); // nothing to save
+    if (!this.dirty() && !this.loaded && !this.unsure.length) return this.close(); // nothing to save
     const change = this.change(sent);
     this.busy.set(true);
     this.error.set(null);
@@ -590,8 +602,11 @@ export class BuildEditor {
       if (this.opening !== opening || !this.isOpen()) return;
       // saved: closing does not ask – unless something was changed since the click
       this.initial.set(sent);
+      this.unsure = [];
       if (!this.dirty()) this.close();
     } catch (error) {
+      const answered = error instanceof HttpErrorResponse && error.status >= 400 && error.status < 500;
+      if (!answered && this.opening === opening) this.unsure = Object.keys(change);
       if (error instanceof HttpErrorResponse && error.status === 404 && !this.saveWith()) {
         if (this.opening === opening && this.isOpen()) {
           this.initial.set(this.draft()); // nothing to ask about

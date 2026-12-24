@@ -684,6 +684,17 @@ describe('Marches', () => {
       http.verify();
     });
 
+    it('closes the untouched equipment of a march removed on another device', async () => {
+      const { http, fixture, el, marches, click, list } = await open();
+      const answer = list();
+      await click('[data-march="1"] .march__build');
+      answer.flush({ marches: [marches[1]], max: 3, public: true });
+      await tick(fixture);
+      expect(el.querySelector('dialog.be')!.hasAttribute('open')).toBe(false);
+      expect(el.textContent).toContain(sk.marches.gone);
+      http.verify();
+    });
+
     it('saves only what was changed here, the rest of the build may be newer on the server', async () => {
       const { http, fixture, marches, click, list, attack } = await open();
       list().flush({ marches, max: 3, public: true });

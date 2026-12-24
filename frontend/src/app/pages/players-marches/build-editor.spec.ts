@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
@@ -58,8 +58,10 @@ describe('BuildEditor: Uložiť', () => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
     const fixture = TestBed.createComponent(BuildEditor);
     const sent: MarchChange[] = [];
+    let error: (() => Error) | null = null;
     fixture.componentRef.setInput('saveWith', async (march: March, change: MarchChange) => {
       sent.push(change);
+      if (error) throw error();
       return march;
     });
     const stats = { attack: 1, defense: 2, health: 3, damage: 0 };
@@ -81,7 +83,15 @@ describe('BuildEditor: Uložiť', () => {
       fixture.componentInstance['loadFrom']('2');
       fixture.detectChanges();
     };
-    return { el, sent, save, load };
+    // the untouched save closes the editor
+    const fail = async (with_: (() => Error) | null) => {
+      error = with_;
+      if (!el.querySelector('dialog')!.hasAttribute('open')) fixture.componentInstance.open(march);
+      fixture.detectChanges();
+      if (!el.querySelector('.be__stat-input')) el.querySelector<HTMLButtonElement>('.be__tabs button:last-child')!.click();
+      fixture.detectChanges();
+    };
+    return { el, sent, save, load, fail };
   };
 
   it('neither counts nor sends what the catalog does not have any more', async () => {
@@ -101,6 +111,25 @@ describe('BuildEditor: Uložiť', () => {
     expect(sent[0]).toMatchObject({ formation: 'delta', attack: 1, defense: 2, health: 3, damage: 0 });
     expect(Object.keys(sent[0].gear!)).toEqual(['weapon']);
     expect(sent[0].inscriptions).toEqual(['delta-scroll-thrasher']);
+  });
+
+  it('sends again what a save without an answer sent, also when it is the old value now', async () => {
+    const { el, sent, save, fail } = await open({});
+    el.querySelector<HTMLButtonElement>('.be__tabs button:last-child')!.click();
+    await save(); // untouched
+    expect(sent).toEqual([]);
+    await fail(() => new HttpErrorResponse({ status: 0 }));
+    const type = (value: string) => {
+      const attack = el.querySelector<HTMLInputElement>('.be__stat-input')!;
+      attack.value = value;
+      attack.dispatchEvent(new Event('input'));
+    };
+    type('90');
+    await save();
+    await fail(null);
+    type('1');
+    await save();
+    expect(sent).toEqual([{ attack: 90 }, { attack: 1 }]);
   });
 
   it('two gold inscriptions on one armament are not sent, the reason is said', async () => {

@@ -433,7 +433,8 @@ export class KvkForm {
       setTimeout(() => this.saved.set(false), 3000);
       if (first) this.changed.emit();
       if ((first || copy) && !copied) {
-        // like a new march, or a copied one without ATK, DEF and HP (the server takes no build without them): its equipment and armaments right away; the card's button gets the focus back
+        // like a new march, or a copied one without ATK, DEF and HP (the server takes no build without them): its
+        // equipment and armaments right away; the card's button gets the focus back
         afterNextRender(
           () => {
             // the page shows the reviewers' list by now: a modal inside the hidden form would only block the page
