@@ -31,6 +31,7 @@ Nová verzia sa nasadzuje v **oboch** priečinkoch na serveri: `git pull && dock
 - **Staré záznamy v histórii adminu** o poznámkach k eventom a archívoch Siene slávy (spred v1.76.7) môžu obsahovať mená hráčov, vidíš ich len ty. Nové už nevznikajú; staré môže zmazať migrácia – áno/nie.
 - **Priestupky hráča so zrušeným schválením:** tabuľa `/violations` ho ukazuje ďalej (meno, strike, trest), hoci v ostatných zoznamoch pre hráčov nie je. Nechať, alebo skryť, kým nebude znova schválený?
 - **Týždenný prehľad eventov:** automaticky na Discord (napr. pondelok 9:00), ako tlačidlo „Skopírovať týždeň“ do aliančnej pošty (len pre superadmina), alebo vôbec?
+- **Čas pri krátkom jednorazovom evente** (napr. 20:00 na hodinu): v kalendári ho dnes vidno až v detaile, čas ukazujú len krátke nepravidelné eventy (`docs/eventy.md`). Ukázať ho aj pri jednorazových?
 - **Discord Scheduled Events** (eventy priamo v Discord serveri) – áno/nie; treba `DISCORD_GUILD_ID` a právo Manage Events.
 - **Stav migrácie na webe** (otvorená / po dohode / zatvorená) – iba ak ho vedenie bude udržiavať aktuálny.
 - **Text prevádzkovateľa** na stránke Ochrana údajov („Gether, R4 kráľovstva 1035, kontakt cez Discord“) – potvrdiť alebo upraviť.
