@@ -141,4 +141,12 @@ describe('BuildEditor: Uložiť', () => {
     expect(sent).toEqual([]);
     expect(el.textContent).toContain(sk.marches.build.oneRare);
   });
+
+  it('two gold inscriptions of a loaded march are shown right away', async () => {
+    const { el, load } = await open({ formation: 'pincer', inscriptions: ['pincer-scroll-toppler', 'pincer-scroll-dominate'] });
+    expect(el.textContent).not.toContain(sk.marches.build.oneRare);
+    await load();
+    expect(el.querySelector('.be__arm-title')?.textContent).toContain('Scroll');
+    expect(el.textContent).toContain(sk.marches.build.oneRare);
+  });
 });

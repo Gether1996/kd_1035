@@ -28,7 +28,7 @@
       @if (incomplete(); as n) {
         <p class="march-hint march-hint--alert">{{ m.incompleteCount.replace('{n}', '' + n) }}</p>
       }
-      @if (toFix(); as n) {
+      @if (toFix().length; as n) {
         <button type="button" class="march-hint march-hint--alert march-fix" (click)="showFirstProblem()">
           {{ m.problemsCount.replace('{n}', '' + n) }}
         </button>

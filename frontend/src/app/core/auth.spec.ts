@@ -47,6 +47,13 @@ describe('Auth', () => {
     expect([auth.signupOpen(), auth.signedOut()]).toEqual([false, false]);
   });
 
+  it('an open tab of a visitor learns that the sign-up has a free place again', async () => {
+    await answer({ login_enabled: true, signup_open: false, user: null });
+    auth['ask']();
+    http.expectOne('/api/auth/me/').flush({ login_enabled: true, signup_open: true, user: null });
+    expect([auth.signupOpen(), auth.signedOut()]).toEqual([true, false]);
+  });
+
   it('signing out is not undone by an older answer still on its way', async () => {
     await answer(PLAYER);
     auth.reload();

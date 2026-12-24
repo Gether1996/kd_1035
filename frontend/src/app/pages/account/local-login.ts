@@ -33,10 +33,11 @@ export function localMessage(t: ReturnType<I18n['t']>['account']['local'], error
         <button type="button" [attr.aria-pressed]="mode() === 'signup'" (click)="switchTo('signup')">{{ l.signup }}</button>
       </div>
 
-      @if (mode() === 'signup' && !auth.signupOpen()) {
+      <!-- full just now, with something typed: the form stays, the server says so -->
+      @if (mode() === 'signup' && !auth.signupOpen() && !typed()) {
         <p class="local__state is-error" role="status">{{ l.errors.full }}</p>
       } @else {
-        <form class="local__form" novalidate (submit)="submit($event, name, password, trap, code)">
+        <form class="local__form" novalidate (input)="typed.set(true)" (submit)="submit($event, name, password, trap, code)">
           @if (mode() === 'reset') {
             <p class="local__lead">{{ l.resetLead }}</p>
           }
@@ -140,6 +141,7 @@ export class LocalLogin {
   protected readonly mode = signal<Mode>('login');
   protected readonly busy = signal(false);
   protected readonly shown = signal(false);
+  protected readonly typed = signal(false);
   protected readonly message = signal<string | null>(null);
   /** the field the message is about */
   protected readonly wrong = signal<'name' | 'code' | 'password' | null>(null);
@@ -152,6 +154,7 @@ export class LocalLogin {
   }
 
   protected switchTo(mode: Mode, link = false): void {
+    this.typed.set(false);
     this.mode.set(mode);
     this.message.set(null);
     this.wrong.set(null);

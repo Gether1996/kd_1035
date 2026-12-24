@@ -371,6 +371,7 @@ describe('KvkForm', () => {
     await flushAll(fixture);
     await flushAll(fixture);
     expect(fixture.componentInstance['buildEditor']()['draft']().gear).toEqual({ weapon: { item: 'sacred-dominion', crit: false, iconic: 1 } });
+    expect(el.querySelector('dialog.be .modal__eyebrow')?.textContent?.trim()).toBe('Attila'); // no "0. march"
     expect(el.querySelector('dialog.be')?.hasAttribute('open')).toBe(true);
   });
 

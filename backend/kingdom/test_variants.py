@@ -8,7 +8,8 @@ from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 
 from accounts import reminders
-from accounts.models import EventReminder, Player
+from accounts.models import EventNote, EventReminder, Player
+from guides.models import Guide
 
 from . import discord, events
 from .models import EVENING_BEFORE, EventRun, EventVariant, KingdomEvent
@@ -131,8 +132,19 @@ class RunVariantTests(TestCase):
         variant = EventVariant.objects.create(event=silk, name_sk='Karavána')
         EventRun.objects.create(event=silk, start=utc(2026, 10, 20, 18), variant=variant)
         date = lambda start: self.client.put(f'{LIST}{silk.pk}/date/', {'start': start}, content_type='application/json')  # noqa: E731
+        note = EventNote.objects.create(event=silk, run_start=utc(2026, 10, 20, 18), text='1. Smrťák')
+        past = EventNote.objects.create(event=silk, run_start=utc(2026, 9, 20, 18), text='1. Gether')
+        # a guide moved to another category meanwhile stays linked and in nobody's way
+        silk.guide = Guide.objects.create(category='tipy', slug='silk', title_sk='Silk', html_sk='<p>x</p>')
+        silk.save()
         self.assertEqual(date('2026-12-22T19:00:00Z').status_code, 200)
         self.assertEqual(self.starts(silk), [utc(2026, 12, 22, 19)])
+        # so does the superadmin's note
+        note.refresh_from_db(), past.refresh_from_db()
+        self.assertEqual((note.run_start, past.run_start), (utc(2026, 12, 22, 19), utc(2026, 9, 20, 18)))
+        self.assertIn('Silk', [g['title_sk'] for g in self.client.get(LIST).json()['guides']])
+        edit = self.client.patch(f'{LIST}{silk.pk}/', {'guide': silk.guide_id}, content_type='application/json')
+        self.assertEqual(edit.status_code, 200)
         # the block under the calendar knows it, months ahead of the days shown
         response = self.client.get(CALENDAR, {'from': '2026-10-12', 'to': '2026-11-08'})
         self.assertEqual(response.json()['irregular'][0]['variant']['name_sk'], 'Karavána')

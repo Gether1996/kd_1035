@@ -494,7 +494,7 @@ export class KvkForm {
             const button = this.host.nativeElement.querySelector<HTMLElement>('.kvk-card .march__build');
             this.buildEditor().open(asMarch(signup), button);
             // what the server would not take as it is: in the editor, which says what to fix
-            if (copy) this.buildEditor().load(newest ?? copy);
+            if (copy && hasBuild(newest ?? copy)) this.buildEditor().load(newest ?? copy);
           },
           { injector: this.injector },
         );

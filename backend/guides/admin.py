@@ -33,7 +33,7 @@ def _content_edited(form) -> bool:
 
 
 # set by the meta modules like the content, but changing them does not stop the updates (guides/meta/sync.py)
-META_FIELDS = {'category', 'specialty', 'slug', 'order'}
+META_FIELDS = {'category', 'specialty', 'order'}
 # changed right in the list of the guides – not the content
 LIST_FIELDS = {'is_published', 'order'}
 
@@ -48,6 +48,10 @@ class GuideImageInline(admin.TabularInline):
     extra = 1
     fields = ['image', 'thumbnail', 'snippet']
     readonly_fields = ['thumbnail', 'snippet']
+
+    def has_change_permission(self, request, obj=None):
+        # another picture gets another address, the guide would still show the old one: add it and delete the old one
+        return False
 
     @admin.display(description='náhľad')
     def thumbnail(self, obj):
@@ -92,6 +96,19 @@ class GuideAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
         },
     }
 
+    # a guide of the meta modules is found by its address: with another one, or deleted, the next start of the website
+    # would create it again – also when it is not updated automatically (guides/meta/sync.py)
+
+    def get_readonly_fields(self, request, obj=None):
+        return [*self.readonly_fields, 'slug'] if obj and obj.slug in _meta_slugs() else self.readonly_fields
+
+    def get_prepopulated_fields(self, request, obj=None):
+        return {} if obj and obj.slug in _meta_slugs() else self.prepopulated_fields
+
+    def has_delete_permission(self, request, obj=None):
+        # hidden ("zverejnený" off) instead
+        return super().has_delete_permission(request, obj) and not (obj and obj.slug in _meta_slugs())
+
     def save_model(self, request, obj, form, change):
         # a hand edit of an auto-updated guide would be overwritten by the next meta update – stop updating it,
         # unless the superuser deliberately ticked the checkbox in the same save
@@ -109,9 +126,8 @@ class GuideAdmin(SuperuserOnlyAdmin, admin.ModelAdmin):
         elif change and obj.auto_update and META_FIELDS & set(form.changed_data):
             messages.warning(
                 request,
-                f'Návod „{obj.title_sk}“: kategóriu, špecializáciu, adresu a poradie nastavuje automatická aktualizácia '
-                'mety. Pri ďalšom štarte webu sa vrátia pôvodné (pri zmenenej adrese sa tento návod skryje a vznikne '
-                'nový na pôvodnej). Ak majú ostať tvoje, vypni „aktualizovať automaticky“.',
+                f'Návod „{obj.title_sk}“: kategóriu, špecializáciu a poradie nastavuje automatická aktualizácia '
+                'mety. Pri ďalšom štarte webu sa vrátia pôvodné. Ak majú ostať tvoje, vypni „aktualizovať automaticky“.',
             )
         if change and form.changed_data and set(form.changed_data) <= LIST_FIELDS:
             # hidden, shown or moved in the list: the text is the same, so "Aktualizované" keeps its date

@@ -291,7 +291,7 @@ describe('Calendar', () => {
   });
 
   it('the dialog shows the details and, with login on, a Discord login back to the same event', async () => {
-    await render({ login_enabled: true, user: null });
+    await render({ login_enabled: true, discord_login: true, user: null });
     await open(bar('MGE'));
     const text = dialog()!.textContent ?? '';
     expect(text).toContain('MGE – Jazda');

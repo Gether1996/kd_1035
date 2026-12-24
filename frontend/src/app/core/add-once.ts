@@ -19,8 +19,8 @@ interface Requests<Sent, Row> {
  * there already.
  */
 export class AddOnce<Sent, Row extends { id: number }> {
-  /** the save without an answer and the rows there were before it */
-  private lost: { sent: Sent; before: Set<number> } | null = null;
+  /** everything sent without an answer (the newest first) and the rows there were before it */
+  private lost: { sent: Sent[]; before: Set<number> } | null = null;
 
   constructor(private readonly requests: Requests<Sent, Row>) {}
 
@@ -29,6 +29,8 @@ export class AddOnce<Sent, Row extends { id: number }> {
     const { post, same, change } = this.requests;
     let before = new Set(shown.map((row) => row.id));
     let save = () => post(sent);
+    let tried = [sent];
+    const earlier = this.lost;
     if (this.lost) {
       const there = await this.find();
       if (there && same(there, sent)) {
@@ -38,6 +40,7 @@ export class AddOnce<Sent, Row extends { id: number }> {
       // seen in the list already: this is another one
       if (there && !shown.some((row) => row.id === there.id)) {
         before = this.lost.before;
+        tried = [sent, ...this.lost.sent];
         save = () => change(there, sent);
       }
       this.lost = null;
@@ -45,10 +48,15 @@ export class AddOnce<Sent, Row extends { id: number }> {
     try {
       return await save();
     } catch (error) {
-      if (!maybeSaved(error)) throw error;
-      this.lost = { sent, before };
+      if (!maybeSaved(error)) {
+        // the change was refused: the first version is still there
+        if (tried.length > 1) this.lost = earlier;
+        throw error;
+      }
+      this.lost = { sent: tried, before };
       const there = await this.find().catch(() => null);
-      if (!there) throw error;
+      // an older version: the change itself was not saved
+      if (!there || !same(there, sent)) throw error;
       this.lost = null;
       return there;
     }
@@ -56,6 +64,7 @@ export class AddOnce<Sent, Row extends { id: number }> {
 
   private async find(): Promise<Row | undefined> {
     const { sent, before } = this.lost!;
-    return (await this.requests.list()).find((row) => !before.has(row.id) && this.requests.same(row, sent));
+    const added = (await this.requests.list()).filter((row) => !before.has(row.id));
+    return sent.map((tried) => added.find((row) => this.requests.same(row, tried))).find(Boolean);
   }
 }

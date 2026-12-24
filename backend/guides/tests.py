@@ -9,6 +9,7 @@ from xml.sax.saxutils import escape
 
 from django.apps import apps as django_apps
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 from kingdom.models import KingdomEvent
@@ -20,7 +21,7 @@ from .meta.render import (
     COMMANDER_DIR, GEAR_DIR, SPECIALTY_DIR, commander_icons, gear_icons, render, slug, specialty_icon, verified_note,
 )  # fmt: skip
 from .meta.sync import rendered_guides, sync_guides
-from .models import Guide
+from .models import Guide, GuideImage
 from .sanitize import clean_html
 from .serializers import GuideDetailSerializer
 from .slugs import MOVED
@@ -512,8 +513,37 @@ class AdminAutoUpdateTests(TestCase):
         self.save(order=5, auto_update='', title_sk='Set 2')
         self.assertGreater(self.guide.updated_at, old)
 
+    def test_a_meta_guide_keeps_its_address_and_is_hidden_not_deleted(self):
+        # the next start would create it again on the old address
+        page = f'/admin/guides/guide/{self.guide.pk}'
+        with mock.patch('guides.admin._meta_slugs', return_value={'set'}):
+            self.save(slug='set-2', auto_update='')
+            self.assertEqual((self.guide.slug, self.guide.auto_update), ('set', False))
+            self.assertEqual(self.client.post(f'{page}/delete/', {'post': 'yes'}).status_code, 403)
+            bulk = {'action': 'delete_selected', '_selected_action': [self.guide.pk], 'post': 'yes'}
+            self.client.post('/admin/guides/guide/', bulk)
+            self.assertTrue(Guide.objects.filter(pk=self.guide.pk).exists())
+        self.save(slug='set-2', auto_update='')
+        self.assertEqual(self.guide.slug, 'set-2')
+        self.assertEqual(self.client.post(f'{page}/delete/', {'post': 'yes'}).status_code, 302)
+        self.assertFalse(Guide.objects.filter(pk=self.guide.pk).exists())
+
+    def test_an_image_is_added_or_deleted_never_replaced(self):
+        image = GuideImage.objects.create(guide=self.guide, image='guides/2026/12/old.png')
+        rows = {
+            'images-TOTAL_FORMS': 1, 'images-INITIAL_FORMS': 1, 'images-0-id': image.pk, 'images-0-guide': self.guide.pk,
+        }  # fmt: skip
+        self.save(**rows, **{'images-0-image': SimpleUploadedFile('new.png', b'x', 'image/png')})
+        self.assertEqual(self.guide.images.get().image.name, 'guides/2026/12/old.png')
+        self.save(**rows, **{'images-0-DELETE': 'on'})
+        self.assertFalse(self.guide.images.exists())
+        with tempfile.TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media):
+            gif = SimpleUploadedFile('new.gif', b'GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;', 'image/gif')
+            self.save(**{'images-TOTAL_FORMS': 1, 'images-0-guide': self.guide.pk, 'images-0-image': gif})
+            self.assertTrue(self.guide.images.get().image.name.endswith('.gif'))
+
     def test_a_field_the_next_sync_restores_warns(self):
-        for change in ({'order': 3}, {'category': 'eventy'}, {'specialty': 'archer'}, {'slug': 'set-2'}):
+        for change in ({'order': 3}, {'category': 'eventy'}, {'specialty': 'archer'}):
             with self.subTest(change=change), mock.patch('guides.admin.messages.warning') as warning:
                 self.save(**change)
                 warning.assert_called_once()

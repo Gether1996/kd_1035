@@ -24,5 +24,6 @@ export class About {
   private readonly api = inject(KingdomApi);
   // invite from admin → Odkazy; loads in the browser only, the button stays hidden without it
   protected readonly discord = computed(() => this.api.links().discord);
+  protected readonly noDiscord = computed(() => this.api.linksLoaded() && !this.discord());
   protected readonly joinAt = this.api.joinAt;
 }

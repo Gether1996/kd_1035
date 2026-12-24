@@ -6,7 +6,8 @@
       <header class="modal__head">
         <div class="modal__heading">
           <h2 class="modal__title" [id]="id">{{ b.title }}</h2>
-          <p class="modal__eyebrow">{{ k.march.replace('{n}', '' + m.position) }}@if (m.primary) { · {{ m.primary }}}</p>
+          <!-- a KvK sign-up has no number -->
+          <p class="modal__eyebrow">{{ m.position ? k.march.replace('{n}', '' + m.position) + (m.primary ? ' · ' + m.primary : '') : m.primary }}</p>
         </div>
         <button type="button" class="modal__close" [attr.aria-label]="b.cancel" (click)="requestClose($event.currentTarget)">
           <svg appIcon="x"></svg>

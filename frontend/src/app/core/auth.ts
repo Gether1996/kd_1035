@@ -159,7 +159,8 @@ export class Auth {
         // signed in again, or something else was the reason: the approval taken back, new terms, the power locked – not
         // when something was saved meanwhile, this answer may be older
         if (!this.me.hasValue() || this.me.value() !== before) return;
-        if (me.user && (this.lost() || JSON.stringify(me) !== JSON.stringify(before))) this.me.set(me);
+        // – a visitor's one as well (the sign-up has a free place again)
+        if ((me.user || !this.user()) && (this.lost() || JSON.stringify(me) !== JSON.stringify(before))) this.me.set(me);
         if (this.user()) this.lost.set(!me.user);
       },
       error: () => (this.asking = null),

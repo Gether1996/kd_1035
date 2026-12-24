@@ -160,6 +160,8 @@ class SocialLink(models.Model):
 
 # characters of an event's own text after its times are filled in
 MAX_MESSAGE = 1800
+# the guides an event may link to; one moved to another category later keeps the events it has
+LINKABLE_GUIDES = models.Q(category='eventy') | models.Q(kingdom_events__isnull=False)
 
 
 class KingdomEvent(models.Model):
@@ -253,7 +255,7 @@ class KingdomEvent(models.Model):
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        limit_choices_to={'category': 'eventy'},
+        limit_choices_to=LINKABLE_GUIDES,
         related_name='kingdom_events',
         verbose_name='návod',
         help_text='Návod z kategórie Eventy (nepovinné).',

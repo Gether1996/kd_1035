@@ -26,18 +26,21 @@
       <p>{{ page.migration.text }}</p>
       <ol class="steps">
         @for (step of page.migration.steps; track $index) {
-          <li>
-            <span>{{ step }}</span>
-            @if ($index === 0 && discord()) {
-              <a class="step-action step-action--discord" [href]="discord()" target="_blank" rel="noopener noreferrer">
-                <svg appIcon="discord"></svg>{{ page.migration.joinDiscord }}
-              </a>
-            } @else if ($index === 1) {
-              <a class="step-action" [routerLink]="i18n.path('home')" fragment="alliance">
-                {{ page.migration.leaders }} <svg appIcon="arrow-right"></svg>
-              </a>
-            }
-          </li>
+          <!-- no Discord server yet (a new kingdom): nothing to join -->
+          @if ($index !== 0 || !noDiscord()) {
+            <li>
+              <span>{{ step }}</span>
+              @if ($index === 0 && discord()) {
+                <a class="step-action step-action--discord" [href]="discord()" target="_blank" rel="noopener noreferrer">
+                  <svg appIcon="discord"></svg>{{ page.migration.joinDiscord }}
+                </a>
+              } @else if ($index === 1) {
+                <a class="step-action" [routerLink]="i18n.path('home')" fragment="alliance">
+                  {{ page.migration.leaders }} <svg appIcon="arrow-right"></svg>
+                </a>
+              }
+            </li>
+          }
         }
       </ol>
       <a class="pill-btn calculator" [routerLink]="i18n.path('passports')">

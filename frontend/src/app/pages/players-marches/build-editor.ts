@@ -12,6 +12,7 @@ import {
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import {
@@ -152,6 +153,9 @@ export class BuildEditor {
   /** what the editor was opened for, until the armory is loaded */
   private readonly goTo = signal<string | null>(null);
 
+  /** a loaded build waits to be looked through (showTooRare) – the catalog may still be on its way */
+  private readonly unchecked = signal(false);
+
   constructor() {
     // Back in the browser is not blocked by the modal, closing the tab neither
     inject(UnsavedWork).watch(this.unsaved);
@@ -161,6 +165,12 @@ export class BuildEditor {
       if (!target || !this.index()) return;
       this.goTo.set(null);
       this.showBelow(target);
+    });
+    // loaded before the catalog came
+    effect(() => {
+      if (!this.unchecked() || !this.index()) return;
+      this.unchecked.set(false);
+      untracked(() => this.showTooRare());
     });
   }
 
@@ -211,6 +221,7 @@ export class BuildEditor {
     this.confirmDiscard.set(false);
     this.discarding = false;
     this.loaded = false;
+    this.unchecked.set(false);
     this.unsure = [];
     this.initial.set(this.draft());
     this.busy.set(false);
@@ -226,11 +237,22 @@ export class BuildEditor {
     if (source) this.load(source);
   }
 
-  /** the build of another march into the draft */
+  /** the build of another march into the draft; what the server would refuse in it is shown right away */
   load(source: March): void {
     this.draft.set(draftOf(source));
     this.loaded = true;
     this.error.set(null);
+    this.unchecked.set(true);
+  }
+
+  /** opens the armament with two gold or blue inscriptions (a march from before v1.56.6) and says so */
+  private showTooRare(): boolean {
+    const tooRare = this.armaments().find((a) => a.tooRare);
+    if (!tooRare) return false;
+    this.tab.set('armaments');
+    this.armPicked.set(tooRare.piece);
+    this.error.set(this.t().build.oneRare);
+    return true;
   }
 
   protected sourceLabel(m: March): string {
@@ -617,13 +639,7 @@ export class BuildEditor {
       this.error.set(this.t().required.statsMarch);
       return;
     }
-    const tooRare = this.armaments().find((a) => a.tooRare);
-    if (tooRare) {
-      this.tab.set('armaments');
-      this.armPicked.set(tooRare.piece);
-      this.error.set(this.t().build.oneRare);
-      return;
-    }
+    if (this.showTooRare()) return;
     if (!this.dirty() && !this.loaded && !this.unsure.length) return this.close(); // nothing to save
     const change = this.change(sent);
     this.busy.set(true);

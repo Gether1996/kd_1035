@@ -724,6 +724,21 @@ class KingdomEventAdminTests(TestCase):
         self.client.force_login(self.admin)
         self.assertEqual(self.client.get(self.url).status_code, 200)
 
+    def test_a_guide_moved_to_another_category_stays_linked(self):
+        guide = Guide.objects.create(category='eventy', slug='ruiny', title_sk='Ruiny', html_sk='<p>x</p>')
+        other = Guide.objects.create(category='tipy', slug='tip', title_sk='Tip', html_sk='<p>x</p>')
+        start = self.soon()
+        self.client.post(f'{self.url}add/', self.form_data(start, guide=guide.pk))
+        Guide.objects.filter(pk=guide.pk).update(category='tipy')
+        event = KingdomEvent.objects.get()
+        change = f'{self.url}{event.pk}/change/'
+        self.assertContains(self.client.get(change), f'<option value="{guide.pk}" selected>', count=1)
+        self.assertEqual(self.client.post(change, self.form_data(start, guide=guide.pk, message='nové')).status_code, 302)
+        event.refresh_from_db()
+        self.assertEqual((event.guide, event.message), (guide, 'nové'))
+        # never linked: not offered
+        self.assertEqual(self.client.post(change, self.form_data(start, guide=other.pk)).status_code, 200)
+
     def test_saving_plans_reminders_visible_by_event(self):
         start = self.soon()
         response = self.client.post(f'{self.url}add/', self.form_data(start))
@@ -1712,7 +1727,8 @@ class DiscordTimeTests(SimpleTestCase):
             # sent a minute late
             (timedelta(days=2, minutes=-1), 'sk', 'o 2 dni'),
             (timedelta(days=2, minutes=-1), 'en', 'in 2 days'),
-            (timedelta(days=1, minutes=-1), 'sk', 'o 23 h 59 min'),
+            (timedelta(days=1, minutes=-1), 'sk', 'o 1 deň'),
+            (timedelta(hours=23, minutes=30), 'sk', 'o 23 h 30 min'),
             (timedelta(days=7), 'sk', 'o 7 dní'),
             (timedelta(seconds=20), 'sk', 'teraz'),
             (-timedelta(minutes=5), 'cs', 'teď'),

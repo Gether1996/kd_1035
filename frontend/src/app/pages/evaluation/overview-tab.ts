@@ -53,6 +53,9 @@ type SortKey = 'name' | 'marches' | 'power' | 'required' | 'acclaim' | 'done';
             }
           </span>
         </div>
+      } @else if (auth.user()?.approved) {
+        <!-- approved after the last publishing -->
+        <p class="ov-note">{{ x.notYet }}</p>
       }
       <div class="ov-bar">
         <p class="ov-note">{{ x.published.replace('{date}', date(o.published_at)) }} {{ x.hint }}</p>

@@ -184,6 +184,7 @@ export class Calendar {
     const item = this.selected();
     if (!item || !this.auth.enabled()) return { kind: 'none' };
     const user = this.auth.user();
+    if (!user && !this.auth.discordLogin()) return { kind: 'none' };
     if (!user) return { kind: 'login', loginUrl: this.auth.loginUrl(this.returnPath(item)) };
     // without Discord: no reminders – the way out is linking the account (when Discord sign-in is set up), back at
     // this event afterwards (a failed link lands on /account, which explains it)

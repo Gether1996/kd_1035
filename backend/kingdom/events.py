@@ -121,32 +121,37 @@ def run_on(event: KingdomEvent, day: date, now=None) -> datetime | None:
 
 
 def move_types(event: KingdomEvent, before: KingdomEvent, now=None) -> None:
-    """After a change of the event's plan (`before` = as it was): the types of its running and coming runs go with them,
-    in order – leadership may type the next date as the first start of an event that has been running for months. A run
-    the new plan still has keeps its type; so does the one running now when only the next date moves."""
+    """After a change of the event's plan (`before` = as it was): the types and the notes (accounts.EventNote) of its
+    running and coming runs go with them, in order – leadership may type the next date as the first start of an event
+    that has been running for months. A run the new plan still has keeps its type and note; so does the one running now when only the next date moves."""
     now = now or timezone.now()
     if before.irregular and before.starts_at <= now:
         return  # that date has been; the new one is another run
-    typed = {run.start: run for run in event.runs.filter(start__gt=now - timedelta(minutes=before.duration_minutes))}
+    since = now - timedelta(minutes=before.duration_minutes)
+    typed = {run.start: run for run in event.runs.filter(start__gt=since)}
+    marked = {*typed, *event.notes.filter(run_start__gt=since).values_list('run_start', flat=True)}
     tick = timedelta(microseconds=1)
     first = next(overlapping(event, now), None)
-    if not typed or not first:
+    if not marked or not first:
         return
     coming = next((run for run in occurrences(before, now) if run > now), None)
-    old_runs = list(overlapping(before, now, max([*typed, first, coming or first]) + tick))
+    old_runs = list(overlapping(before, now, max([*marked, first, coming or first]) + tick))
     if first > now and coming and abs(coming - first) <= abs(first - old_runs[0]):
         # the next date moved, not the run that is on now
         old_runs = [run for run in old_runs if run > now]
     # the first new run is the last old one not after it: the runs skipped by the new date are gone
     while len(old_runs) > 1 and old_runs[1] <= first:
         old_runs.pop(0)
-    moves = [(typed[old], new) for old, new in zip(old_runs, overlapping(event, now)) if old in typed]
+    moves = [(old, new) for old, new in zip(old_runs, overlapping(event, now)) if old in marked]
     # the furthest in the direction of the move first: a run never lands on the row of the next one
-    moves.sort(key=lambda move: move[0].start, reverse=any(new > run.start for run, new in moves))
-    for run, new in moves:
-        stays = next(occurrences(event, run.start, run.start + tick), None) == run.start
-        if not stays and not event.runs.filter(start=new).exists():
-            event.runs.filter(pk=run.pk).update(start=new)
+    moves.sort(reverse=any(new > old for old, new in moves))
+    for old, new in moves:
+        if next(occurrences(event, old, old + tick), None) == old:
+            continue
+        if not event.notes.filter(run_start=new).exists():
+            event.notes.filter(run_start=old).update(run_start=new)
+        if old in typed and not event.runs.filter(start=new).exists():
+            event.runs.filter(pk=typed[old].pk).update(start=new)
 
 
 def run_variant(event: KingdomEvent, start: datetime) -> EventVariant | None:

@@ -26,8 +26,9 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-24',
-    version: '1.88.13',
+    version: '1.88.14',
     sk: [
+      'Pri novom marchi ťa web upozorní raz, čo treba doplniť, a v Požadovanom acclaime napíše, prečo tam ešte nie si.',
       'Oprava: bot pri prehodených commanderoch radí formáciu pre toho, kto má viesť, a do eventu píše „o 2 dni“, nie „o 1 deň 23 h“.',
       'Oprava: keď sa pri ukladaní nového marchu alebo budíka stratí spojenie, druhý pokus z neho už nespraví dva.',
       'Oprava: keď do nástroja napíšeš alebo vložíš číslo z hry (20K, 1,5M, 12 500), prečíta ho správne. Predtým z 1,5M spravil 15.',
@@ -66,6 +67,7 @@ export const CHANGES: Change[] = [
       'Hľadanie nájde event aj podľa jeho typu a podľa českého názvu.',
     ],
     cs: [
+      'U nového marche tě web upozorní jednou, co je třeba doplnit, a v Požadovaném acclaimu napíše, proč tam ještě nejsi.',
       'Oprava: bot u prohozených commanderů radí formaci pro toho, kdo má vést, a do eventu píše „za 2 dny“, ne „za 1 den 23 h“.',
       'Oprava: když se při ukládání nového marche nebo budíku ztratí spojení, druhý pokus z něj už neudělá dva.',
       'Oprava: když do nástroje napíšeš nebo vložíš číslo ze hry (20K, 1,5M, 12 500), přečte ho správně. Předtím z 1,5M udělal 15.',
@@ -104,6 +106,7 @@ export const CHANGES: Change[] = [
       'Hledání najde event i podle jeho typu a podle slovenského názvu.',
     ],
     en: [
+      'A new march is flagged once with what to fill in, and Required acclaim says why you are not in it yet.',
       'Fixed: with swapped commanders the bot names the formation of the one who should lead, and it says “in 2 days”, not “in 1 day 23 h”.',
       'Fixed: when the connection drops while a new march or alarm is being saved, trying again no longer makes two of it.',
       'Fixed: type or paste a number from the game into a tool (20K, 1.5M, 12,500) and it is read right. Before, 1.5M became 15.',

@@ -84,6 +84,26 @@ describe('AddOnce', () => {
     expect(rows.map((r) => r.name)).toEqual(['c']);
   });
 
+  it.each([
+    ['that never reached the server', lost()],
+    ['the server refused', new HttpErrorResponse({ status: 429 })],
+  ])('a change %s leaves the first version to be found', async (_, error) => {
+    const { rows, net, adds, shown } = setup();
+    const change = adds['requests'].change;
+    let reach = false;
+    adds['requests'].change = async (row, name) => {
+      if (!reach) throw error;
+      return change(row, name);
+    };
+    net.post = net.list = false;
+    await expect(adds.add('a', shown)).rejects.toBeInstanceOf(HttpErrorResponse);
+    net.list = true;
+    await expect(adds.add('b', shown)).rejects.toBeInstanceOf(HttpErrorResponse);
+    net.post = reach = true;
+    expect(await adds.add('b', shown)).toEqual({ id: 2, name: 'b' });
+    expect(rows.length).toBe(2);
+  });
+
   it('a row that was there before is not taken for the lost one, one seen in the list is not changed', async () => {
     const { rows, net, adds, shown } = setup();
     net.post = net.list = false;

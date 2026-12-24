@@ -44,7 +44,8 @@ import { Reminders } from './reminders';
         <app-reminders [channel]="true" />
       } @else if (auth.failed()) {
         <p class="state">{{ r.error }}</p>
-      } @else if (!auth.enabled()) {
+      } @else if (!auth.enabled() || (!auth.user() && !auth.discordLogin())) {
+        <!-- reminders are for players with Discord only -->
         <p class="state">{{ r.disabled }}</p>
       } @else if (auth.user()?.local) {
         <!-- the bot writes on Discord only – a player without Discord gets nothing -->

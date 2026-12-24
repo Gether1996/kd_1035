@@ -129,6 +129,22 @@ describe('EvaluationPage', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Požadovaný acclaim zatiaľ nie je zverejnený.');
   });
 
+  it('says why a player approved after the last publishing is not in the overview', async () => {
+    const http = setup({ name: 'Slim', approved: true, evaluation_overview: true });
+    const fixture = TestBed.createComponent(EvaluationPage);
+    fixture.detectChanges();
+    const row = { avatar_url: '', missing: 0, you: false, power: null, recommended: null, marches: 3 };
+    http.expectOne('/api/evaluation/overview/').flush({
+      published_at: '2026-10-14T16:30:00Z',
+      rows: [{ ...row, id: 1, name: 'Gether', required: 4_000_000, acclaim: null }],
+    });
+    await tick(fixture);
+    await tick(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.ov-mine')).toBeNull();
+    expect(el.textContent).toContain('Ešte tu nie si');
+  });
+
   it('shows every player the acclaim reached, the % in colour and a thumbs-down for 0 (Slim 30. 11. 2026)', async () => {
     const http = setup({ name: 'Slim', approved: true, evaluation_overview: true });
     const fixture = TestBed.createComponent(EvaluationPage);

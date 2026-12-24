@@ -34,7 +34,16 @@ from guides.models import Guide
 from . import event_icons, events, history
 from .admin import plan_fields
 from .event_templates import NOT_PLANNED
-from .models import FIRST_YEAR, LAST_YEAR, REMINDER_CHOICES, TWIN_EVENT_ERROR, EventRun, KingdomEvent, discord_id_validator
+from .models import (
+    FIRST_YEAR,
+    LAST_YEAR,
+    LINKABLE_GUIDES,
+    REMINDER_CHOICES,
+    TWIN_EVENT_ERROR,
+    EventRun,
+    KingdomEvent,
+    discord_id_validator,
+)
 from .views import iso, variant_data
 
 
@@ -126,7 +135,7 @@ class EventSerializer(serializers.ModelSerializer):
     serializer_field_mapping = {**serializers.ModelSerializer.serializer_field_mapping, models.DateTimeField: DateTimeField}
     icon = serializers.ChoiceField(choices=[], required=False, allow_blank=True)
     guide = serializers.PrimaryKeyRelatedField(
-        queryset=Guide.objects.filter(category='eventy'), allow_null=True, required=False
+        queryset=Guide.objects.filter(LINKABLE_GUIDES).distinct(), allow_null=True, required=False
     )
 
     class Meta:
@@ -231,7 +240,7 @@ def event_list(request):
         # active first, then by the next date (those without one at the end), then by name
         key=lambda e: (not e['is_active'], e['next_start'] is None, e['next_start'] or '', e['name_sk']),
     )
-    guides = Guide.objects.filter(category='eventy').order_by('order', 'title_sk')
+    guides = Guide.objects.filter(LINKABLE_GUIDES).distinct().order_by('order', 'title_sk')
     return Response(
         {
             'events': rows,

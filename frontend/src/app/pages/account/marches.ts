@@ -109,9 +109,9 @@ export class Marches {
   );
   /**
    * marches with a pair or a formation the KvK evaluation does not like – the red border alone is easy to scroll past
-   * with 8 marches
+   * with 8 marches; one only without its equipment or armaments is counted in `incomplete` and has no red sentence here
    */
-  protected readonly toFix = computed(() => this.marches().filter(marchHasProblem).length);
+  protected readonly toFix = computed(() => this.marches().filter((m) => marchHasProblem({ ...m, gear_problem: null })));
   /** a new march can be added once nothing is being edited */
   protected readonly canAdd = computed(() => !this.draft() && this.marches().length < this.max());
 
@@ -349,7 +349,7 @@ export class Marches {
 
   /** "Na opravu pre vyhodnocovanie KvK: 2": the first such card comes into view and its first control gets the focus */
   protected showFirstProblem(): void {
-    const card = this.host.nativeElement.querySelector<HTMLElement>('app-march-build.is-bad-pair');
+    const card = this.host.nativeElement.querySelector<HTMLElement>(`app-march-build[data-march="${this.toFix()[0]?.id}"]`);
     if (!card) return;
     card.scrollIntoView({ block: 'start', behavior: this.reducedMotion ? 'auto' : 'smooth' });
     card.querySelector<HTMLElement>('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')?.focus({ preventScroll: true });

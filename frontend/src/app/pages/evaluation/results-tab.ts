@@ -346,8 +346,9 @@ export class EvalResultsTab {
     if (!m.armaments.filled) return d.noArmaments;
     const text = d.stats.replace('{a}', this.dec(m.armaments.stats)).replace('{b}', this.dec(m.armaments.inscriptions));
     const parts = [m.armaments.tiered ? `${text} (${d.tiered})` : text];
-    // a formation the primary commander should not lead with (Gether 14. 10. 2026)
-    if (m.formation.ok === false) {
+    // a formation the primary commander should not lead with (Gether 14. 10. 2026); a pair that is not scored may only
+    // be in the wrong order – /marches then names the formation of the one who should lead
+    if (m.formation.ok === false && m.skipped !== 'pair') {
       const name = (id: string | undefined) => (id && this.armory()?.formations.get(id)?.name) || id || '';
       parts.push(
         d.wrongFormation

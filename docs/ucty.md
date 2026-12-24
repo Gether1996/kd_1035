@@ -92,7 +92,7 @@ _Detail k `CLAUDE.md` (sekcia Hráčske účty). Prečítaj pred prácou na prih
 
 ## Čo je na marchi zle (červený rám)
 - Jedno pravidlo: `march_checker()` v `accounts/pair_check.py` vracia `PROBLEMS`, na webe `marchHasProblem()` (`core/kvk-api.ts`). Z neho je rám karty, „Na opravu“ na `/marches`, `/account` a `/players` aj správa bota.
-  - `pair_problem` (`solo`, `unknown`; `pair_hint.swap` = hodnotí sa opačné poradie) a `formation_problem` len pri typoch, ktoré sa počítajú;
+  - `pair_problem` (`solo`, `unknown`; `pair_hint.swap` = hodnotí sa opačné poradie, `formation_problem` je vtedy podľa sekundárneho commandera, ktorý má viesť) a `formation_problem` len pri typoch, ktoré sa počítajú;
   - `stats_problem` (bonus nad stropom), `gear_problem` (chýba výbava alebo armamenty) a `inscription_problem` (dve zlaté alebo modré) pri každom type.
 - **Vidí to iba hráč pri svojich marchoch a superadmin**; pri KvK prihláške bonusy a inscriptions aj R4.
 - **Hráč nikdy nedostane body, tabuľku párov ani iných partnerov** (Gether 14. 10. 2026: „nie, len čo je zlé“) – ani v API, ani v správe bota.

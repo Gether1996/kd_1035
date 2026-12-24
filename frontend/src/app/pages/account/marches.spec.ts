@@ -467,7 +467,7 @@ describe('Marches', () => {
     fixture.detectChanges();
     const seven = Array.from({ length: 7 }, (_, i) => ({ ...MARCH, id: i + 1, position: i + 1 }));
     // the second one has its formation, only the bonuses are missing
-    seven[1] = { ...seven[1], formation: 'pincer' };
+    seven[1] = { ...seven[1], formation: 'pincer', gear_problem: ['gear', 'armaments'] } as (typeof seven)[number];
     http.expectOne('/api/me/marches/').flush({ marches: seven, max: 7 });
     http.expectOne('/api/commanders/marches/').flush(COMMANDERS);
     await tick(fixture);
@@ -477,6 +477,8 @@ describe('Marches', () => {
     expect(el.querySelector('.add-march')).toBeNull();
     // empty equipment, empty armaments or missing bonuses: red links, each opens the editor on its tab
     expect(el.textContent).toContain('Neúplné marche: 7');
+    // … and said once: no red sentence to look for
+    expect(el.querySelector('.march-fix')).toBeNull();
     const links = (card: number) => [...el.querySelectorAll('app-march-build')[card].querySelectorAll<HTMLButtonElement>('button.mb__missing')];
     expect(links(0).map((b) => b.textContent?.trim())).toEqual(['Doplň výbavu', 'Doplň armamenty']);
     expect(links(1).map((b) => b.textContent?.trim())).toEqual(['Doplň výbavu', 'Doplň bonusy armamentov']);
