@@ -1,5 +1,6 @@
 import json
 import time
+from datetime import timedelta
 from unittest import mock
 
 from django.core.cache import cache
@@ -245,6 +246,15 @@ class Forum(TestCase):
         self.assertEqual(self.send(self.as_admin, 'delete', f'/api/forum/posts/{nellys}/').json(), {'thread_deleted': True})
         self.assertFalse(ForumThread.objects.exists())
 
+    def test_a_deleted_last_message_moves_the_thread_back(self):
+        tid = self.thread().json()['id']
+        first = ForumPost.objects.get()
+        ForumPost.objects.filter(pk=first.pk).update(created_at=timezone.now() - timedelta(days=2))
+        self.send(self.as_bob, 'post', f'/api/forum/{tid}/', {'body': 'Bob'})
+        self.send(self.as_bob, 'delete', f"/api/forum/posts/{ForumPost.objects.get(body='Bob').pk}/")
+        first.refresh_from_db()
+        self.assertEqual(ForumThread.objects.get().last_post_at, first.created_at)
+
     def test_only_the_author_or_the_superadmin_deletes_a_thread(self):
         tid = self.thread().json()['id']
         self.send(self.as_bob, 'post', f'/api/forum/{tid}/', {'body': 'Bob'})
@@ -297,16 +307,24 @@ class Forum(TestCase):
         with mock.patch.object(forum_views.EditThrottle, 'rate', '2/hour'):
             edit = lambda client: self.send(client, 'patch', f'/api/forum/posts/{first}/', {'body': 'Text'}).status_code
             self.assertEqual([edit(self.as_nelly) for _ in range(3)], [200, 200, 429])
+            self.assertEqual(self.send(self.as_nelly, 'delete', f'/api/forum/posts/{first}/').status_code, 429)
             self.assertEqual(self.as_nelly.get(f'/api/forum/{tid}/').status_code, 200)
             self.assertEqual(self.send(self.as_admin, 'delete', f'/api/forum/{tid}/').status_code, 204)
 
     def test_the_edited_messages_of_one_answer_are_limited(self):
         tid = self.thread().json()['id']
         now = timezone.now()
-        ForumPost.objects.bulk_create(ForumPost(thread_id=tid, alias=1, body=str(i), edited_at=now) for i in range(5))
+        ForumPost.objects.bulk_create(
+            ForumPost(thread_id=tid, alias=1, body=str(i), edited_at=now + timedelta(seconds=i)) for i in range(5)
+        )
         with mock.patch.object(forum_views, 'MAX_POSTS', 3):
             answer = self.as_bob.get(f'/api/forum/{tid}/?after=999999999&since=2000-01-01T00:00:00Z').json()
-        self.assertEqual(len(answer['edited']), 3)
+        # the newest edits; one of a message the room does not have yet comes with it, not twice
+        self.assertEqual({p['body'] for p in answer['edited']}, {'2', '3', '4'})
+        seen = ForumPost.objects.get(body='3').pk
+        answer = self.as_bob.get(f'/api/forum/{tid}/?after={seen}&since=2000-01-01T00:00:00Z').json()
+        self.assertEqual([p['body'] for p in answer['posts']], ['4'])
+        self.assertNotIn('4', {p['body'] for p in answer['edited']})
 
     def test_likes(self):
         tid = self.thread().json()['id']

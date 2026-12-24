@@ -1,4 +1,4 @@
-import { COSTS, Skill, afford, aim, daysFor, income, pairUp, parseLevels, plan } from './model';
+import { COSTS, Skill, afford, aim, daysFor, income, pairUp, parseLevels, plan, setLevel } from './model';
 
 const skills = (now: string, target: string): Skill[] => pairUp([...now].map(Number), [...target].map(Number));
 const heads = (now: string, target: string, rarity: 'legendary' | 'epic' = 'legendary') => {
@@ -117,6 +117,8 @@ describe('sculptures for skills', () => {
     expect(afford('legendary', skills('5511', '5555'), 200)).toEqual({ upgrades: 4, left: 10 });
     expect(afford('legendary', skills('1000', '5000'), 1000)).toEqual({ upgrades: 4, left: 950 });
     expect(afford('legendary', skills('5511', '5555'), 44)).toEqual({ upgrades: 0, left: 44 });
+    // exactly the price of the first one
+    expect(afford('legendary', skills('1000', '5000'), COSTS.legendary[0])).toEqual({ upgrades: 1, left: 0 });
   });
 
   it('counts the days until the heads come together', () => {
@@ -126,6 +128,11 @@ describe('sculptures for skills', () => {
     expect(daysFor(28, 28)).toBe(28);
     expect(daysFor(0, 28)).toBe(0);
     expect(daysFor(690, 1)).toBeNull();
+  });
+
+  it('locking a skill locks the ones after it', () => {
+    expect(setLevel(skills('5432', '5555'), 1, 0)).toEqual(skills('5000', '5000'));
+    expect(setLevel(skills('5000', '5000'), 2, 3)).toEqual(skills('5130', '5130'));
   });
 
   it('reads levels from an address and fits targets to them', () => {

@@ -1,4 +1,4 @@
-import { EVENTS, EventId, GAINS, Gains, Stop, WORTH } from './data';
+import { EVENTS, EventId, GAINS, Gains, MORE_THAN_GEMS, REVEAL, Stop, WORTH } from './data';
 import { digits, gainsOf, plan, rate, worth } from './model';
 
 const event = (id: EventId) => EVENTS.find((e) => e.id === id)!;
@@ -6,6 +6,26 @@ const stopsOf = (budget: number, each: Gains = WORTH, runs = {}) =>
   Object.fromEntries(plan(budget, each, runs).picks.map((pick) => [pick.event.id, pick.stops.map((stop) => stop.at)]));
 
 describe('gem planner', () => {
+  it('has the numbers of its sources (data.ts)', () => {
+    const row = ({ at, cost, gains }: Stop) => [at, cost, gains.heads, gains.materials, gains.fragments, Math.round(gains.hours)];
+    expect(event('egg').stops.map(row)).toEqual([
+      [10, 3600, 0, 1.2, 7.2, 48],
+      [70, 32_400, 0, 11, 26, 480],
+      [100, 46_800, 0, 14, 42, 672],
+      [184, 87_000, 0, 24.5, 60.5, 1152],
+    ]);
+    expect(event('wheel').stops.map(row)).toEqual([
+      [10, 4400, 9.7, 0, 0, 96],
+      [25, 15_200, 21.6, 0, 0, 240],
+      [45, 29_600, 41, 0, 0, 456],
+      [70, 47_600, 62.6, 0, 0, 816],
+      [100, 69_200, 91.6, 0, 0, 1128],
+    ]);
+    expect(event('box').stops.map(row)).toEqual([[1, 2300, 0, 1.6, 0, 52]]);
+    expect(MORE_THAN_GEMS).toEqual({ days: 4, tiers: { 7: { cost: 7000, heads: 5 }, 25: { cost: 25_000, heads: 13 } } });
+    expect(REVEAL).toEqual({ runs: 2, cost: 4000 });
+  });
+
   it('every stop costs more and gives more than the one before', () => {
     for (const { id, stops } of EVENTS)
       stops.slice(1).forEach((stop, i) => {

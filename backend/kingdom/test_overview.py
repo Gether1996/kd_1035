@@ -354,6 +354,7 @@ class OpsInMeTests(TempStatusMixin, TestCase):
         session.save()
         KingdomEvent.objects.update(notify_discord=False)
         SocialLink.objects.all().delete()
+        KingdomEvent.objects.create(name_sk='Ticho', starts_at=timezone.now(), notify_discord=False)
         with override_settings(DISCORD_WEBHOOK_URL='', DISCORD_BOT_TOKEN=''):
             # no event posts to the channel: no webhook is needed
             self.assertEqual(self.me()['setup'], ['bot', 'links'])

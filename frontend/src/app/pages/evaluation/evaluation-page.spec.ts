@@ -757,7 +757,7 @@ describe('EvaluationPage', () => {
     const fixture = await open(SUPERUSER, undefined, [{ ...p, id: 1, name: 'Anna' }]);
     const http = TestBed.inject(HttpTestingController);
     const el = fixture.nativeElement as HTMLElement;
-    button(fixture, 'Vyplniť power všetkým').click();
+    button(fixture, 'Vyplniť všetkým').click();
     await tick(fixture);
     const box = el.querySelector<HTMLTextAreaElement>('#ev-bulk-text')!;
     const result = () => el.querySelector('.ev-bulk [role=status]')?.textContent?.trim();
@@ -782,6 +782,50 @@ describe('EvaluationPage', () => {
     expect(result()).toMatch(/^Uložené: 1\. Nenájdení: /);
     expect(box.value).toBe('Nikto 50');
     expect(el.querySelector('.ev-note--error')?.textContent?.trim()).toBe('');
+  });
+
+  it('the acclaim of everyone pasted at once: only it is sent, shown at once and nothing else of the players changes', async () => {
+    const p = { ingame_name: '', avatar_url: '', approved: true, t4: false, marches: [], power: null, current_acclaim: null };
+    const fixture = await open(SUPERUSER, undefined, [
+      { ...p, id: 1, name: 'Anna' },
+      { ...p, id: 2, name: 'Bob' },
+    ]);
+    const http = TestBed.inject(HttpTestingController);
+    const el = fixture.nativeElement as HTMLElement;
+    button(fixture, 'Vyplniť všetkým').click();
+    await tick(fixture);
+    const box = el.querySelector<HTMLTextAreaElement>('#ev-bulk-text')!;
+    box.value = 'Anna 5,6\nNikto 3';
+    const kind = (name: string) =>
+      [...el.querySelectorAll<HTMLButtonElement>('.ev-bulk .segmented button')].find((b) => b.textContent?.trim() === name)!;
+    kind('Aktuálny acclaim').click();
+    await tick(fixture);
+    expect(box.value).toBe('Anna 5,6\nNikto 3'); // the list stays when the kind changes
+    button(fixture, 'Uložiť acclaim').click();
+    await tick(fixture);
+    const req = http.expectOne('/api/evaluation/players/');
+    expect(req.request.body).toEqual({ players: [{ id: 1, current_acclaim: 5_600_000 }] });
+
+    // on its way: neither the kind changes nor a second save goes out; T4 of the same player is another request
+    kind('Power').click();
+    button(fixture, 'Uložiť acclaim').click();
+    await tick(fixture);
+    expect(kind('Aktuálny acclaim').getAttribute('aria-pressed')).toBe('true');
+    const page = fixture.componentInstance as unknown as { saveRecord(id: number, change: object): Promise<void>; players(): { current_acclaim: number | null; t4: boolean }[] };
+    void page.saveRecord(1, { t4: true });
+    http.expectOne('/api/evaluation/players/1/').flush({ id: 1, power: null, t4: true, acclaim_bonus: 0, missed_last: false });
+    req.flush({ players: [{ id: 1, power: null, t4: false, acclaim_bonus: 0, missed_last: false, current_acclaim: 5_600_000 }] });
+    await tick(fixture);
+    await tick(fixture);
+    expect(page.players().map((x) => [x.current_acclaim, x.t4])).toEqual([
+      [5_600_000, true],
+      [null, false],
+    ]);
+    expect(box.value).toBe('Nikto 3');
+    kind('Power').click();
+    await tick(fixture);
+    expect(kind('Power').getAttribute('aria-pressed')).toBe('true');
+    http.expectNone('/api/evaluation/overview/');
   });
 
   it('never asks on the server', () => {

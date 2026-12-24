@@ -139,5 +139,9 @@ describe('city skin comparator', () => {
     expect(improvement(siege, undefined, skinOf('a16'))).toBeCloseTo(0.1184, 4);
     expect(improvement(mix, undefined, skinOf('ca20'))).toBeCloseTo(0.16 / 3, 4);
     expect(improvement(mix, undefined, skinOf('a16'))).toBeCloseTo(0.128, 4);
+    // in a whole lineup siege weighs 0.8 of a cavalry march
+    const cavalry = pairOf('arthur-ivan')!;
+    const [ofSiege, ofCavalry] = [siege, cavalry].map((pair) => improvement(pair, undefined, skinOf('a16')));
+    expect(overall([siege, cavalry], undefined, skinOf('a16'))).toBeCloseTo((0.8 * ofSiege + ofCavalry) / 1.8, 3);
   });
 });

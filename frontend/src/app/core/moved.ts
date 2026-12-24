@@ -37,8 +37,10 @@ export function movedUrl(url: string): string | null {
   const tail = end < 0 ? '' : url.slice(end);
   const { lang, rest } = parseUrl(url);
   const [first, second, ...more] = rest.split('/').filter(Boolean);
-  if (!first || !(first in MOVED)) return null;
-  const under = second === undefined ? [] : [MOVED_UNDER[first]?.[second] ?? second, ...more];
+  // own keys only: /constructor is no old address
+  if (!first || !Object.hasOwn(MOVED, first)) return null;
+  const renamed = MOVED_UNDER[first] ?? {};
+  const under = second === undefined ? [] : [Object.hasOwn(renamed, second) ? renamed[second] : second, ...more];
   return [prefixOf(lang), MOVED[first], ...under].join('/') + tail;
 }
 

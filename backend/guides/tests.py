@@ -494,6 +494,14 @@ class AdminAutoUpdateTests(TestCase):
             self.save(html_sk='<p>c</p>')
         warning.assert_called_once()
         self.assertEqual((self.guide.auto_update, self.guide.html_sk), (False, '<p>c</p>'))
+        # a new one with the box ticked too
+        data = {
+            'category': 'vybava', 'title_sk': 'Nový', 'title_cs': '', 'slug': 'novy', 'is_published': 'on', 'auto_update': 'on',
+            'order': 0, 'html_sk': '<p>n</p>', 'html_cs': '',
+            'images-TOTAL_FORMS': 0, 'images-INITIAL_FORMS': 0, 'images-MIN_NUM_FORMS': 0, 'images-MAX_NUM_FORMS': 1000,
+        }  # fmt: skip
+        self.assertEqual(self.client.post('/admin/guides/guide/add/', data).status_code, 302)
+        self.assertFalse(Guide.objects.get(slug='novy').auto_update)
 
     def test_moving_or_hiding_a_guide_keeps_its_date(self):
         old = timezone.now() - timedelta(days=30)
@@ -760,6 +768,7 @@ class GuideApiTests(TestCase):
             self.assertEqual(clean_html(f'<img src="{outside}" alt="a">'), '<img alt="a">', outside)
         self.assertEqual(clean_html('<img srcset="/static/a.webp 1x, /static/b.webp 2x">'), '<img srcset="/static/a.webp 1x, /static/b.webp 2x">')
         self.assertEqual(clean_html('<img srcset="/static/a.webp 1x, https://evil.example/b 2x">'), '<img>')
+        self.assertNotIn('evil', clean_html('<picture><source srcset="https://evil.example/a.png"><img src="/static/a.webp"></picture>'))
         self.assertEqual(clean_html('<p style="background: URL( https://evil.example/p.gif )">x</p>'), '<p>x</p>')
         self.assertEqual(clean_html('<p style="color: red">x</p>'), '<p style="color: red">x</p>')
         for hidden in ('background-image: image-set("https://evil.example/a.png" 1x)', 'background: u' + '\\' + 'rl(x)'):

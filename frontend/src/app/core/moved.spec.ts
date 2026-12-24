@@ -20,10 +20,31 @@ describe('addresses from before 24. 12. 2026', () => {
     expect(movedUrl('/nastroje/crystal-tech')).toBe('/tools/crystal-tech');
     expect(movedUrl('/sien-slavy?tab=upravit')).toBe('/hall-of-fame?tab=upravit');
     expect(movedUrl('/ochrana-udajov/')).toBe('/privacy');
+    expect(movedUrl('/navody/constructor')).toBe('/guides/constructor');
+    // the rest of the table, as in frontend/nginx/default.conf.template (map $kd_moved)
+    for (const [old, now] of Object.entries({
+      podmienky: 'terms',
+      ucet: 'account',
+      pripomienky: 'reminders',
+      slovnik: 'glossary',
+      novinky: 'news',
+      nastroje: 'tools',
+      marche: 'marches',
+      vyhodnocovanie: 'evaluation',
+      hraci: 'players',
+      priestupky: 'violations',
+      dizajn: 'design',
+      'nastroje/hlavy': 'tools/heads',
+      'nastroje/materialy': 'tools/materials',
+      'nastroje/armamenty': 'tools/armaments',
+      'navody/eventy': 'guides/events',
+    })) {
+      expect(movedUrl(`/${old}`)).toBe(`/${now}`);
+    }
   });
 
   it('leaves every other address alone', () => {
-    for (const url of ['/', '/cz', '/about', '/guides/equipment', '/kvk', '/forum', '/xyz', '/cz/xyz', '/navody-x']) {
+    for (const url of ['/', '/cz', '/about', '/guides/equipment', '/kvk', '/forum', '/xyz', '/cz/xyz', '/navody-x', '/constructor', '/cz/toString']) {
       expect(movedUrl(url), url).toBeNull();
     }
   });

@@ -61,6 +61,13 @@ describe('ApPage', () => {
     expect(router.url).toBe('/tools/action-points?n=1000&p=.2&d=2.5&f=300');
   });
 
+  it('says how much it is a day only for more days', async () => {
+    const { el, type } = await render('/tools/action-points?n=1000&d=1');
+    expect(el.textContent).not.toContain('denne.');
+    await type('ap-days', '2', 'input', 'change');
+    expect(el.textContent).toContain('denne.');
+  });
+
   it('answers a target alone: all of its AP is missing', async () => {
     const { el } = await render('/tools/action-points?t=40&f=300');
     expect(text(el, '.result__number')).toBe('0 fortov');

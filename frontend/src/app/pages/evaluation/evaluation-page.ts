@@ -454,17 +454,25 @@ export class EvaluationPage {
     }
   }
 
-  /** many players at once (the power pasted for everyone): saved first, then shown */
+  /** many players at once (the power or the acclaim pasted for everyone): saved first, then shown */
   protected async saveRecords(list: (RecordChange & { id: number })[], done: (saved: boolean) => void): Promise<void> {
     this.recordFailed.set(false);
     this.wrote();
     try {
       const { players } = await this.api.saveRecords(list);
       const saved = new Map(players.map((p) => [p.id, p]));
+      const sent = new Map(list.map((change) => [change.id, change]));
       this.players.update((all) =>
         all.map((p) => {
           const s = saved.get(p.id);
-          return s ? { ...p, power: s.power ?? null, t4: !!s.t4, acclaim_bonus: s.acclaim_bonus ?? 0, missed_last: !!s.missed_last } : p;
+          const change = sent.get(p.id);
+          if (!s || !change) return p;
+          // only what this save changed: T4 ticked meanwhile is another request on its way
+          return {
+            ...p,
+            ...('power' in change && { power: s.power ?? null }),
+            ...('current_acclaim' in change && { current_acclaim: s.current_acclaim ?? null }),
+          };
         }),
       );
       done(true);

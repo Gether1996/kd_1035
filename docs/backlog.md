@@ -4,6 +4,7 @@ Udržiava ho workflow `kd-improve` (fáza Backlog). Stav k 19. 10. 2026 – v1.3
 
 ## Hotové
 
+- **24. 12. 2026 – v1.88.9 (autopilot, kolo 20: novinka vybraná kritikom a testy):** „Vyplniť všetkým“ vo Vyhodnocovaní vloží okrem power aj aktuálny acclaim celého kráľovstva naraz (Gether 5,6 · 5.6M · 5 600 000); nenájdené riadky ostanú v políčku. Oprava: stará adresa s názvom ako `/constructor` je obyčajná 404. Kontrola testov pokazením kódu (~155 miest): doplnené testy záloh, fóra, adminu návodov, nástrojov, presmerovaní a fokusu; test, ktorý by od 1. 1. 2027 zhodil CI, má pevný dátum.
 - **24. 12. 2026 – v1.88.8 (autopilot, kolo 19: oprávnenia API, obnova databázy, testy):** `restore_db` obnoví aj databázu, ktorú SQLite už neprečíta (pokazený súbor ostane ako `pre-restore_*.sqlite3`), a po obnove neodídu druhýkrát ani upozornenia na marche, správa o schválení a o novom hráčovi. Podpísanú správu vo fóre upraví len schválený hráč, `EditThrottle` 120/h, `RenameThrottle` 20/h (premenovanie hráča bez Discordu neprezradí, kto má účet), súhlas s podmienkami má limit. Úpravy Siene slávy po nasadení ponúknu Načítať.
 - **24. 12. 2026 – v1.88.7 (autopilot, kolo 18: klávesnica a čítačky, angličtina 2492, rýchlosť, návody, zálohy):** po zmazaní riadku, odoslaní či otvorení vlákna focus pokračuje na zmysluplnom mieste (`focusWhenLost()`, `nextInPlace()` v `shared/keep-focus.ts`), stavové hlášky sú v DOM vždy, tlačidlá počas ukladania `aria-disabled`, režim vysokého kontrastu Windows. Obrázky v návodoch na Enter, vlastný obsah návodu (`#kotva` → `id="g-…"`, `sanitize.py`). Obnova zo zálohy nepošle súkromné správy druhýkrát (`backups._keep_sent_reminders`), ručná záloha zhasne „!“, dôvod zlyhania je v Prehľade adminu. Vlastný návod sa nedá omylom zapnúť na automatickú aktualizáciu (sync by ho skryl). Hľadanie nájde event podľa typu, Sieň slávy načíta úpravy až na záložke Upraviť.
 - **24. 12. 2026 – v1.88.6 (autopilot, kolo 17: QA v Chrome na mobile, počítači a v deviatich dizajnoch):** prepínač v plánovači gemov bol neviditeľný (trieda `.reveal` patrí scroll revealu, stráži to e2e rozloženie). Tieň pod textom hlavičky stránok (`--page-shade`: dusk, oasis, moonlit), mäkké okraje kresieb v Sieni slávy a hôr v Komunite. Chybný formulár ide na prvé zlé pole (`showInvalid()` v `shared/keep-focus.ts`), editor výbavy posunie na výber. Fórum: prepínač „Podpísať ako …“. Hľadanie nájde stránky z menu účtu podľa práv.
@@ -307,6 +308,8 @@ Udržiava ho workflow `kd-improve` (fáza Backlog). Stav k 19. 10. 2026 – v1.3
 
 ## Odložené
 
+- `march-next-step` Čo ďalej s marchom (odkazy z karty marchu do Hláv a Materiálov) – kritik 24. 12. 2026: upraviť. Rejstrík commanderov nemá vzácnosť, epickí by dostali cenu zlatých hláv; odkaz na materiály otvorí prázdny batoh. Iconic časť je v poriadku; vynechať 6 kusov Witch, Timeless Amber a Trial of the Lost Kingdom.
+- `kvk-dates-on-web` Dátumy KvK cez web bez nasadenia – kritik 24. 12. 2026: až keď bude známy ďalší termín KvK niektorého kráľovstva.
 - **Nápady z autopilota (23. 12. 2026), ešte neposúdené kritikom:** jedna pokojná poznámka pri nedokončenom prvom marchi namiesto troch červených značiek; čakajúci neschválený hráč by nemal vidieť odkazy na stránky, ktoré mu povedia len „čakáš na schválenie“.
 - Po nasadení novej verzie sa pri rozpísanom formulári pýtajú za sebou web aj prehliadač (`core/site-update.ts` načíta stránku nanovo popri otázke strážcu) – nič sa nestratí, len dve otázky (kritik, 22. 12. 2026).
 - Zvyšok auditu prístupnosti (`tools/a11y/audit.sh`, 10. 10. 2026): moderate/minor nález žiadny. Ostáva: ~1 600 kontrastov, ktoré axe nevie posúdiť (text na prechodoch a SVG krajine – „incomplete“ v `tools/a11y/out`), ručne prejsť; dialógy superusera v kalendári (editor eventu, dátumy) zatiaľ nie sú v `STATE_LIST`; ručný test klávesnicou (poradie fokusu, pasca fokusu v dialógoch).
@@ -343,6 +346,7 @@ Udržiava ho workflow `kd-improve` (fáza Backlog). Stav k 19. 10. 2026 – v1.3
 
 ## Zamietnuté
 
+- Kolo nápadov 24. 12. 2026: `event-prep-line` (Čo si pripraviť pri evente), `pair-to-march` (pár z návodu rovno do marchu), `waiting-player-steps` (kroky čakajúceho hráča); `forts-all-time` (celkový rebríček pevností) zatiaľ nie – archívy držia len mená.
 - `march-picture` Obrázok jedného marchu – obrázok celého účtu je z v1.77.0, druhé rozloženie v deviatich dizajnoch by si nikto nevyžiadal; znova, keď si to hráči vypýtajú (23. 12. 2026).
 - `commander-reuse` Upozornenie na commandera vo dvoch marchoch – pravidlo nemá datovaný zdroj a prezrádzalo by, čo vyhodnocovanie ráta (23. 12. 2026).
 - Bezpečnostné hlavičky v nginx – už existujú (`security-headers.conf`); plná CSP by mala malý prínos a riziko.

@@ -61,11 +61,28 @@
 
 @if (bulkOpen()) {
   <div class="ev-bulk" id="ev-bulk">
-    <label class="ev-field__label" for="ev-bulk-text">{{ x.bulk.label }}</label>
-    <p class="ev-card__hint" id="ev-bulk-hint">{{ x.bulk.hint }}</p>
+    @let kind = x.bulk[bulkKind()];
+    <div class="ev-bulk__actions">
+      <div class="segmented" role="group" [attr.aria-label]="x.bulk.what">
+        @for (k of bulkKinds; track k) {
+          <button
+            type="button"
+            [attr.aria-pressed]="bulkKind() === k"
+            [attr.aria-disabled]="bulkSaving() || null"
+            (click)="setBulkKind(k)"
+          >
+            {{ x.bulk[k].name }}
+          </button>
+        }
+      </div>
+    </div>
+    <label class="ev-field__label" for="ev-bulk-text">{{ kind.label }}</label>
+    <p class="ev-card__hint" id="ev-bulk-hint">{{ kind.hint }}</p>
     <textarea #bulk id="ev-bulk-text" class="input ev-bulk__text" rows="6" aria-describedby="ev-bulk-hint"></textarea>
     <div class="ev-bulk__actions">
-      <button type="button" class="pill-btn ev-small" (click)="saveBulk(bulk)">{{ x.bulk.save }}</button>
+      <button type="button" class="pill-btn ev-small" [attr.aria-disabled]="bulkSaving() || null" (click)="saveBulk(bulk)">
+        {{ kind.save }}
+      </button>
       <p class="ev-note" role="status">{{ bulkResult() }}</p>
     </div>
   </div>

@@ -1,6 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, EnvironmentInjector, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { KeepFocus } from './keep-focus';
+import { KeepFocus, nextInPlace } from './keep-focus';
 
 @Component({
   imports: [KeepFocus],
@@ -36,6 +36,37 @@ class Page {
 class Rows {
   readonly asked = signal('');
 }
+
+@Component({ template: `@for (id of rows(); track id) { <button class="del" [id]="'del-' + id">x</button> } <button id="add">+</button>` })
+class List {
+  readonly rows = signal(['a', 'b', 'c']);
+}
+
+describe('nextInPlace', () => {
+  async function remove(id: string, focused: boolean) {
+    const fixture = TestBed.createComponent(List);
+    document.body.append(fixture.nativeElement);
+    await fixture.whenStable();
+    (document.activeElement as HTMLElement | null)?.blur();
+    if (focused) document.getElementById(`del-${id}`)!.focus();
+    const next = nextInPlace(TestBed.inject(EnvironmentInjector), '.del', '#add');
+    fixture.componentInstance.rows.update((rows) => rows.filter((row) => row !== id));
+    next();
+    await fixture.whenStable();
+    const now = document.activeElement?.id;
+    fixture.nativeElement.remove();
+    return now;
+  }
+
+  it('goes to the row in the place of the deleted one, after the last one to the new last', async () => {
+    expect(await remove('b', true)).toBe('del-c');
+    expect(await remove('c', true)).toBe('del-b');
+  });
+
+  it('moves nothing when the button had no focus (a pointer in Safari)', async () => {
+    expect(await remove('b', false)).toBe('');
+  });
+});
 
 describe('KeepFocus', () => {
   it('a question that closes another one keeps the focus', async () => {
@@ -82,6 +113,14 @@ describe('KeepFocus', () => {
     fixture.componentInstance.bin.set(false);
     await press('#no');
     expect(focused()).toBe('other');
+  });
+
+  it('opening does not take the focus from a field', async () => {
+    const { fixture, focused } = await setup();
+    (fixture.nativeElement.querySelector('#elsewhere') as HTMLElement).focus();
+    fixture.componentInstance.asking.set(true);
+    await fixture.whenStable();
+    expect(focused()).toBe('elsewhere');
   });
 
   it('never takes the focus from where the visitor went meanwhile', async () => {

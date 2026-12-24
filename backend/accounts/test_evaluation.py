@@ -240,6 +240,17 @@ class EvaluationApiTests(TestCase):
         res = self.call('patch', url, {'players': [{'id': self.player.pk, 'power': 50}, {'id': 999999, 'power': 1}]})
         self.assertEqual(res.status_code, 400)
         self.assertEqual(PlayerEvaluation.objects.get(player=self.player).power, 101.5)
+        # the acclaim of everyone pasted during a KvK: into the history like one by one, one wrong row saves nothing
+        rows = lambda newbie: {'players': [{'id': self.player.pk, 'current_acclaim': 5_600_000}, {'id': self.newbie.pk, 'current_acclaim': newbie}]}
+        self.assertEqual(self.call('patch', url, rows(10**12 + 1)).status_code, 400)
+        self.assertIsNone(PlayerEvaluation.objects.get(player=self.player).current_acclaim)
+        res = self.call('patch', url, rows(0))
+        self.assertEqual([p['current_acclaim'] for p in res.json()['players']], [5_600_000, 0])
+        self.assertEqual(PlayerEvaluation.objects.get(player=self.player).power, 101.5)
+        self.assertEqual(
+            sorted(EvaluationChange.objects.order_by('-pk').values_list('changes', flat=True)[:2]),
+            [[['current_acclaim', None, 0]], [['current_acclaim', None, 5_600_000]]],
+        )
         for bad in ({}, {'players': []}, {'players': [{'power': 1}]}, {'players': [{'id': self.player.pk, 'power': -1}]}):
             self.assertEqual(self.call('patch', url, bad).status_code, 400, bad)
         self.assertEqual(self.call('patch', url, {'players': [{'id': self.player.pk, 'power': 1}]}, self.nelly).status_code, 403)

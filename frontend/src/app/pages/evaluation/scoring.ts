@@ -10,6 +10,7 @@ import {
   troopStat,
 } from '../../core/armory';
 import { ARMAMENT_CAPS, ArmamentStat, March, overCaps } from '../../core/kvk-api';
+import { parseGameNumber } from '../../shared/game-number';
 import { fold } from '../../shared/search';
 import { EvalSettings } from './settings';
 
@@ -550,21 +551,31 @@ export function missingPairs(settings: EvalSettings, players: EvalPlayer[]): Mis
     .sort((a, b) => b.players - a.players || a.primary.localeCompare(b.primary));
 }
 
+/** one line of a pasted list: the name, a separator, the number last – thousands may be split by spaces */
+const POWER_LINE = /^(.+?)[\s;:,=]+(\d{1,3}(?:[ \u00a0]\d{3})+|\d+(?:[.,]\d+)?)\s*(?:m|mil\.?)?$/i;
+/** the acclaim as in its field: also 5,600,000 and 5.600.000, with the unit of the game (5.6M, 350K) */
+const ACCLAIM_LINE = /^(.+?)[\s;:,=]+(\d{1,3}(?:[ \u00a0.,]\d{3})+|\d+(?:[.,]\d+)?)\s*(k|tis\.?|m|mil\.?|b|mld\.?)?$/i;
+/** the most the server takes (CURRENT_ACCLAIM_MAX) – one row above it would refuse the whole list */
+const MAX_ACCLAIM = 1e12;
+
 /**
- * The power of many players pasted at once, one per line: a name and the power in millions ("Gether 101,5",
- * "Gether;101.5", "Gether: 101 M"; a full number like 101 500 000 is read as millions). A name matches the in-game
- * name or the Discord name, without case and diacritics; a line not understood or matching nobody (or more players)
- * comes back as it was. Spaces in the number may belong to the name ("Slim 2 105"): the longest name of a player wins.
+ * A number of many players pasted at once, one per line. A name matches the in-game name or the Discord name, without
+ * case and diacritics; a line not understood or matching nobody (or more players) comes back as it was, the last line
+ * of a player wins. Spaces in the number may belong to the name ("Slim 2 105"): the longest name of a player wins.
  */
-export function parsePowerList(text: string, players: EvalPlayer[]): { found: { id: number; power: number }[]; unknown: string[] } {
+function parseList(
+  text: string,
+  players: EvalPlayer[],
+  line: RegExp,
+  read: (digits: string, unit: string) => number | null,
+): { found: { id: number; value: number }[]; unknown: string[] } {
   const found = new Map<number, number>();
   const unknown: string[] = [];
+  const named = (name: string) => players.filter((p) => fold(p.ingame_name) === fold(name) || fold(p.name) === fold(name));
   for (const raw of text.split(/\r?\n/)) {
-    const line = raw.trim();
-    if (!line) continue;
-    // the name, a separator, the number last (thousands may be split by spaces: 101 500 000)
-    const match = /^(.+?)[\s;:,=]+(\d{1,3}(?:[  ]\d{3})+|\d+(?:[.,]\d+)?)\s*(?:m|mil\.?)?$/i.exec(line);
-    const named = (name: string) => players.filter((p) => fold(p.ingame_name) === fold(name) || fold(p.name) === fold(name));
+    const row = raw.trim();
+    if (!row) continue;
+    const match = line.exec(row);
     let name = match?.[1].trim() ?? '';
     let digits = match?.[2] ?? '';
     const groups = digits.split(/\s/);
@@ -575,20 +586,35 @@ export function parsePowerList(text: string, players: EvalPlayer[]): { found: { 
       digits = groups.slice(n).join(' ');
       break;
     }
-    let power = digits ? Number(digits.replace(/\s/g, '').replace(',', '.')) : NaN;
-    if (!name || !Number.isFinite(power)) {
-      unknown.push(line);
-      continue;
-    }
-    if (power >= 100_000) power /= 1_000_000;
-    const hits = named(name);
-    if (hits.length !== 1) {
-      unknown.push(line);
-      continue;
-    }
-    found.set(hits[0].id, Math.round(power * 10) / 10);
+    const value = name && digits ? read(digits, match?.[3] ?? '') : null;
+    const hits = value === null ? [] : named(name);
+    if (value === null || hits.length !== 1) unknown.push(row);
+    else found.set(hits[0].id, value);
   }
-  return { found: [...found].map(([id, power]) => ({ id, power })), unknown };
+  return { found: [...found].map(([id, value]) => ({ id, value })), unknown };
+}
+
+/** The power in millions ("Gether 101,5", "Gether;101.5", "Gether: 101 M"; a full number like 101 500 000 is read as
+ * millions). */
+export function parsePowerList(text: string, players: EvalPlayer[]): { found: { id: number; power: number }[]; unknown: string[] } {
+  const { found, unknown } = parseList(text, players, POWER_LINE, (digits) => {
+    const power = Number(digits.replace(/\s/g, '').replace(',', '.'));
+    if (!Number.isFinite(power)) return null;
+    return Math.round((power >= 100_000 ? power / 1_000_000 : power) * 10) / 10;
+  });
+  return { found: found.map(({ id, value }) => ({ id, power: value })), unknown };
+}
+
+/** The current acclaim, every form its field in the table takes ("Gether 5,6", "Gether 5.6M", "Gether 5 600 000"). */
+export function parseAcclaimList(
+  text: string,
+  players: EvalPlayer[],
+): { found: { id: number; current_acclaim: number }[]; unknown: string[] } {
+  const { found, unknown } = parseList(text, players, ACCLAIM_LINE, (digits, unit) => {
+    const acclaim = parseGameNumber(digits + unit, 1e6);
+    return acclaim == null || acclaim > MAX_ACCLAIM ? null : acclaim;
+  });
+  return { found: found.map(({ id, value }) => ({ id, current_acclaim: value })), unknown };
 }
 
 // ---------------------------------------------------------------- quick filters of the table

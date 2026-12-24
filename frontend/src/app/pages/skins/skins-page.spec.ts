@@ -99,6 +99,17 @@ describe('SkinsPage', () => {
     expect(first.getAttribute('aria-pressed')).toBe('true');
   });
 
+  it('ranks against the skin the player has, takes ten marches of a long address and says a clear gain is clear', async () => {
+    const { el, settle } = await render(`/tools/skins?a=d8&b=d12&m=${Array(MAX_MARCHES + 1).fill('arthur-ivan').join('.')}`);
+    expect(el.querySelectorAll('.march').length).toBe(MAX_MARCHES);
+    expect(el.querySelector('.result__text')!.textContent).toContain('Nový skin je citeľne lepší.');
+    Array.from(el.querySelectorAll<HTMLButtonElement>('button[aria-expanded]')).at(-1)!.click();
+    await settle();
+    const own = Array.from(el.querySelectorAll('.rank'), (row) => row.querySelector('strong')!.textContent!.replace(/\s/g, ' '));
+    // 8 % defense is the weakest: its own row says no difference, none is below what it would be without any skin
+    expect(own).toContain('0,0 %');
+  });
+
   it('fills in the own marches of a signed-in player', async () => {
     const { el, settle } = await render('/tools/skins', [
       { id: 1, position: 0, kind: 'cavalry', primary: 'Ivan IV', secondary: 'Arthur Pendragon' },

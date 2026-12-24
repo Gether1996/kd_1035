@@ -3,7 +3,9 @@ import io
 import os
 import json
 import sqlite3
+import tarfile
 import tempfile
+import time
 from contextlib import ExitStack
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -1176,6 +1178,18 @@ class BackupTests(TransactionTestCase):
                 self.assertEqual(first.stat().st_mode & 0o777, 0o600)
                 self.assertEqual(screenshots.stat().st_mode & 0o777, 0o600)
 
+                # an unfinished backup of this very moment (backup_db by hand beside the worker) is no leftover
+                running = folder / 'kd1035_2999-01-01_000000.incomplete'
+                running.touch()
+                beside = running.with_name('kd1035_2999-01-01_000000_uploads.tar.gz')
+                beside.write_bytes(b'')
+                # (another second than the first one, else it would be the same file)
+                with mock.patch.object(backups, 'prune'), mock.patch.object(backups, '_stamp', return_value='2000-02-01_000000'):
+                    second = backups.create_backup(folder, keep=2)
+                self.assertTrue(running.exists() and beside.exists())
+                for file in (running, beside, second, backups.files_archive(second, 'private')):
+                    file.unlink(missing_ok=True)
+
                 # restore_db keeps the live database first; the copy goes with the backups of its age
                 safety = backups.pre_restore_copy(folder)
                 self.assertTrue(safety.name.startswith('pre-restore_kd1035_'))
@@ -1188,6 +1202,14 @@ class BackupTests(TransactionTestCase):
                 # with the photos: undoing a wrong restore brings back the ones the daily sweep deleted meanwhile
                 photos = backups.files_archive(safety, 'private')
                 self.assertEqual({p.name for p in folder.glob('pre-restore_*')}, {safety.name, photos.name})
+                # 8 backups a week apart: a safety copy goes after 7 weeks, within the 8 the privacy page promises
+                for days, there in ((48, True), (50, False)):
+                    old.write_bytes(b'')
+                    os.utime(old, (time.time() - days * 86400,) * 2)
+                    with override_settings(BACKUP_INTERVAL_DAYS=7):
+                        backups.prune(folder, keep=8)
+                    self.assertEqual(old.exists(), there, days)
+                old.unlink(missing_ok=True)
                 self.assertEqual(photos.stat().st_mode & 0o777, 0o600)
                 (private / 'marches' / 'abc.webp').unlink()
                 self.assertEqual(backups.restore_files(photos, 'private'), 1)
@@ -1215,6 +1237,17 @@ class BackupTests(TransactionTestCase):
                 Alliance.objects.all().delete()
                 call_command('restore_db', archive.name, stdout=io.StringIO())
         self.assertEqual(restored, [('migrate', True), ('sync_meta_guides', True), ('ensure_superuser', True), ('write_design', True)])
+
+    def test_an_archive_writes_nothing_outside_its_folder(self):
+        with tempfile.TemporaryDirectory() as tmp, override_settings(PRIVATE_MEDIA_ROOT=Path(tmp) / 'a' / 'private'):
+            archive = Path(tmp) / 'x_private.tar.gz'
+            with tarfile.open(archive, 'w:gz') as tar:
+                for name in ('private/../x.webp', 'other/y.webp', 'private/hall/z.webp'):
+                    member = tarfile.TarInfo(name)
+                    member.size = 1
+                    tar.addfile(member, io.BytesIO(b'x'))
+            self.assertEqual(backups.restore_files(archive, 'private'), 1)
+            self.assertEqual([p.name for p in (Path(tmp) / 'a').rglob('*.webp')], ['z.webp'])
 
     def test_a_failed_backup_leaves_nothing_and_is_tried_again(self):
         full = OSError('No space left on device')
@@ -1303,8 +1336,16 @@ class BackupTests(TransactionTestCase):
         from django.core.management import call_command
 
         with tempfile.TemporaryDirectory() as tmp:
-            media = Path(tmp) / 'media'
-            with override_settings(MEDIA_ROOT=media, PRIVATE_MEDIA_ROOT=Path(tmp) / 'private'):
+            media, private = Path(tmp) / 'media', Path(tmp) / 'private'
+            private.mkdir()
+            (private / 'a.webp').write_bytes(b'photo')
+            # the unpacked backup holds every player's data: only the owner reads it
+            modes = []
+            unpacked = lambda path: modes.append(path.stat().st_mode & 0o777)
+            with (
+                override_settings(MEDIA_ROOT=media, PRIVATE_MEDIA_ROOT=private),
+                mock.patch.object(backups, '_give_up_due_messages', side_effect=unpacked),
+            ):
                 archive = backups.create_backup(Path(tmp) / 'backups', keep=2)
                 whole = gzip.decompress(archive.read_bytes())
                 # another file, and one cut off in the middle (its header still says SQLite)
@@ -1324,10 +1365,13 @@ class BackupTests(TransactionTestCase):
                         (kept,) = folder.glob('pre-restore_*.sqlite3')
                         self.assertEqual(kept.read_bytes(), content)
                         self.assertEqual(kept.with_name(f'{kept.name}-wal').read_bytes(), b'latest')
+                        self.assertEqual(kept.stat().st_mode & 0o777, 0o600)
+                        self.assertEqual(len(list(folder.glob('pre-restore_*_private.tar.gz'))), 1)
                         db = sqlite3.connect(live)
                         self.assertEqual(db.execute('PRAGMA integrity_check').fetchone()[0], 'ok')
                         self.assertEqual(db.execute("SELECT COUNT(*) FROM kingdom_alliance WHERE tag = 'CS35'").fetchone()[0], 1)
                         db.close()
+                self.assertEqual(modes, [0o600] * 3)
 
 
 class SnapshotTests(TransactionTestCase):

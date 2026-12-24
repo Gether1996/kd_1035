@@ -35,6 +35,7 @@ import {
   QUICK_FILTERS,
   QuickFilter,
   overLimit,
+  parseAcclaimList,
   parsePowerList,
   quickMatch,
 } from './scoring';
@@ -185,15 +186,27 @@ export class EvalResultsTab {
     void this.router.navigate([], { queryParams: { f }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
-  // ---------------------------------------------------------------- the power of everyone at once
+  // ---------------------------------------------------------------- the power or the acclaim of everyone at once
 
   protected readonly bulkOpen = signal(false);
   protected readonly bulkResult = signal('');
+  protected readonly bulkKinds = ['power', 'acclaim'] as const;
+  protected readonly bulkKind = signal<'power' | 'acclaim'>('power');
+  protected readonly bulkSaving = signal(false);
+
+  /** the text stays: pasted before the right kind was picked */
+  protected setBulkKind(kind: 'power' | 'acclaim'): void {
+    if (this.bulkSaving() || kind === this.bulkKind()) return;
+    this.bulkKind.set(kind);
+    this.bulkResult.set('');
+  }
 
   protected saveBulk(box: HTMLTextAreaElement): void {
+    if (this.bulkSaving()) return;
     const b = this.texts().bulk;
     const text = box.value;
-    const { found, unknown } = parsePowerList(text, this.evaluation().rows.map((r) => r.player));
+    const parse = this.bulkKind() === 'power' ? parsePowerList : parseAcclaimList;
+    const { found, unknown } = parse(text, this.evaluation().rows.map((r) => r.player));
     const report = (result: string) =>
       this.bulkResult.set([result, ...(unknown.length ? [b.unknown.replace('{names}', unknown.join(', '))] : [])].join(' '));
     if (!found.length) {
@@ -201,10 +214,12 @@ export class EvalResultsTab {
       return;
     }
     this.bulkResult.set('');
+    this.bulkSaving.set(true);
     this.records.emit({
       list: found,
       // all or nothing: a refused list stays in the box, the page shows the error
       done: (saved) => {
+        this.bulkSaving.set(false);
         if (!saved) return;
         report(b.done.replace('{n}', String(found.length)));
         // the lines not understood stay for a second try (what was typed meanwhile stays too)

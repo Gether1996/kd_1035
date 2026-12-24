@@ -17,7 +17,10 @@ describe('passports', () => {
   });
 
   it('at the end of a KvK the pages are fewer – the rows seen in the game’s own table in three videos', () => {
-    expect(PASSPORTS.length).toBe(20);
+    // every row as the sources above the table give it: a typo in one costs a player pages
+    expect(PASSPORTS.map(([, pages]) => pages)).toEqual([1, 2, 3, 4, 6, 9, 12, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75]);
+    expect(PASSPORTS.map(([, , kvk]) => kvk)).toEqual([1, 1, 1, 1, 1, 2, 3, 5, 8, 12, 15, 20, 25, 32, 40, 47, 54, 61, 67, 73]);
+    expect(PASSPORTS.slice(0, -1).map(([limit]) => limit)).toEqual(Array.from({ length: 19 }, (_, i) => 10 + i * 5));
     expect(passportsFor(51_000_000)).toMatchObject({ pages: 25, kvkPages: 12 });
     expect(passportsFor(70_000_000)).toMatchObject({ pages: 40, kvkPages: 25 });
     expect(passportsFor(84_000_000)).toMatchObject({ pages: 55, kvkPages: 47 });

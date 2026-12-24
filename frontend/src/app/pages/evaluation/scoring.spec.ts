@@ -10,6 +10,7 @@ import {
   marchEval,
   marchToFix,
   missingPairs,
+  parseAcclaimList,
   parsePowerList,
   pairTable,
   quickMatch,
@@ -597,6 +598,34 @@ describe('evaluation scoring', () => {
     const named = (id: number, ingame_name: string) => ({ ...player(id, []), ingame_name, name: `x${id}` });
     const list = parsePowerList('Slim 2 105\nSlim 101 500 000\nMaros 7 99 500 000', [named(1, 'Slim'), named(2, 'Slim 2'), named(3, 'Maros 7')]);
     expect(list).toEqual({ found: [{ id: 2, power: 105 }, { id: 1, power: 101.5 }, { id: 3, power: 99.5 }], unknown: [] });
+  });
+
+  it('reads the current acclaim of many players in every form its field takes', () => {
+    const named = (id: number, ingame_name: string) => ({ ...player(id, []), ingame_name, name: `x${id}` });
+    const players = [named(1, 'Gether'), named(2, 'Slim'), named(3, 'Slim 2'), named(4, 'Twin'), named(5, 'twin')];
+    const one = (line: string) => parseAcclaimList(line, players);
+    for (const [line, id, value] of [
+      ['Gether 5,6', 1, 5_600_000],
+      ['gether: 5.6M', 1, 5_600_000],
+      ['Gether;350K', 1, 350_000],
+      ['Gether 5 600 000', 1, 5_600_000],
+      ['Gether, 5,600,000', 1, 5_600_000],
+      ['Gether = 5.600.000', 1, 5_600_000],
+      ['Gether 5678901', 1, 5_678_901],
+      ['Gether 0', 1, 0],
+      ['Slim 2 5,6', 3, 5_600_000],
+      ['Slim 2 5 600 000', 3, 5_600_000],
+      ['Slim 2 350K', 3, 350_000],
+      ['Slim 7', 2, 7_000_000],
+    ] as const) {
+      expect(one(line), line).toEqual({ found: [{ id, current_acclaim: value }], unknown: [] });
+    }
+    // nothing is cleared or guessed, and a number the server refuses does not sink the rest
+    const wrong = ['Gether', 'Gether -', 'Twin 5', 'Nobody 5', 'Gether 9999B', 'Gether 5,6,7'];
+    expect(parseAcclaimList([...wrong, 'Slim 1', 'Slim 2,5'].join('\n'), players)).toEqual({
+      found: [{ id: 2, current_acclaim: 2_500_000 }],
+      unknown: wrong,
+    });
   });
 
   it('without the power the reference player counts with the recommended one too', () => {

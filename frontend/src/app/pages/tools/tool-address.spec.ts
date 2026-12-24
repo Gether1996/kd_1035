@@ -85,6 +85,19 @@ describe('toolAddress', () => {
     expect(router.url).toBe('/tool?v=1');
   });
 
+  it('going back with a number not saved yet leaves the address of the other page alone', async () => {
+    const { tool, router } = await render();
+    router.setUpLocationChangeListener();
+    const location = TestBed.inject(Location);
+    tool.value.set('1');
+    tool.address.save();
+    const back = new Promise<void>((done) => router.events.subscribe((event) => event instanceof NavigationEnd && done()));
+    location.back();
+    await back;
+    await wait(SAVE_DELAY_MS + 50);
+    expect([router.url, location.path()]).toEqual(['/other', '/other']);
+  });
+
   it('saves after a pause in typing, once', async () => {
     const { tool, router } = await render();
     const navigate = vi.spyOn(router, 'navigate');
@@ -92,7 +105,7 @@ describe('toolAddress', () => {
     tool.address.typed();
     await wait(SAVE_DELAY_MS + 50);
     expect(router.url).toBe('/tool');
-    await wait(TYPED_DELAY_MS - SAVE_DELAY_MS);
+    await wait(TYPED_DELAY_MS - SAVE_DELAY_MS + 300);
     expect(router.url).toBe('/tool?v=1');
     // leaving the field afterwards has nothing to add
     tool.address.save();

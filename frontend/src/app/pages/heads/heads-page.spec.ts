@@ -69,6 +69,14 @@ describe('HeadsPage', () => {
     expect(text(el, '.when__result')).toMatch(/^Za 4 týždne získaš asi 50\. Cieľ dosiahneš medzi \d+\. \d+\. 20\d\d a \d+\. \d+\. 20\d\d, podľa šťastia\.$/);
   });
 
+  it('heads between the best and the worst case are not enough for sure', async () => {
+    const { el } = await render('/tools/heads?n=1111&t=5151&h=300&v=3');
+    expect(text(el, '.when__result')).toContain('Cieľ dosiahneš');
+    TestBed.resetTestingModule();
+    const { el: rich } = await render('/tools/heads?n=1111&t=5151&h=380&v=3');
+    expect(text(rich, '.when__result')).not.toContain('Cieľ dosiahneš');
+  });
+
   it('opens with two skills to 5: exactly 190', async () => {
     const { el } = await render('/tools/heads');
     expect(text(el, '.result__number')).toBe('190 hláv');

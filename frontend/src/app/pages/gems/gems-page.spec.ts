@@ -76,6 +76,9 @@ describe('GemsPage', () => {
     expect(rows).toContain('More Than Gems | 28 000 | 4× 7 000 gemov');
     expect(rows).toContain('Armament, Reveal Thyself | 8 000 | 2× 80 lístkov');
     expect(text(el.querySelector('.sum'))).toContain('legendárne armamenty 2 · zlaté hlavy 20');
+    // the gems set aside are not left over: every row together is the whole budget
+    const amounts = rows.map((row) => Number(row.split(' | ')[1].replace(/\D/g, '')));
+    expect(amounts.reduce((sum, n) => sum + n, 0)).toBe(78_400);
     await press('25 000', '[aria-labelledby=gems-tier]');
     // 78 400 − 100 000 − 8 000
     expect(text(el.querySelector('.result__text'))).toBe('Na More Than Gems a Reveal Thyself ti chýba 29 600 gemov.');

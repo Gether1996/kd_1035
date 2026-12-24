@@ -127,6 +127,13 @@ describe('MaterialsPage', () => {
     expect(el.querySelectorAll('.picked li').length).toBe(2);
   });
 
+  it('adds the blueprints of the same piece up and keeps the bones apart in the address', async () => {
+    const { el, type, router } = await render('/tools/materials?b=1.2&g=hope-cloak&g=hope-cloak');
+    expect(text(el, '.goal__result')).toContain('Blueprinty: 2 × Hope Cloak');
+    await type('mat-leather-3', '12');
+    expect(router.url).toBe('/tools/materials?l=...12&b=1.2&g=hope-cloak.hope-cloak');
+  });
+
   it('says when no more pieces fit', async () => {
     const url = (n: number) => '/tools/materials?g=' + Array(n).fill('horn-of-fury').join('.');
     const { el } = await render(url(16));

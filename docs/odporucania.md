@@ -21,6 +21,7 @@ Nová verzia sa nasadzuje v **oboch** priečinkoch na serveri: `git pull && dock
 
 ## 3. Rozhodnutia, ktoré čakajú na teba
 
+- **Aktuálny acclaim po KvK (po 9. 1. 2027):** hodnoty z tohto KvK ostanú pri hráčoch, kým ich niekto neprepíše. Zmazať ich pred ďalším KvK jedným tlačidlom, alebo nechať?
 - **Yi To, alebo Yi Do?** Weby aj Davor píšu Yi To, Chadski už aj Yi Do. Ako sa volá v hre? Kým to nepotvrdíš, ostáva Yi To (premenovanie mení aj uložené marche hráčov).
 - **Heslo admina sa od v1.88.5 mení len v `.env`** (po `docker compose up -d` sa zapíše do databázy; zmenu len v admine ďalší štart prepíše). `.env.example` (riadky 23–24) a CLAUDE.md (Superadmin je len Gether) ešte hovoria meniť oboje – vety treba skrátiť (autopilot `.env*` ani pravidlá nemení).
 - **Pravidlo v CLAUDE.md o Ochrane údajov** hovorí len o `sk.ts` a `cs.ts`. Stránka je aj v `en.ts` a KD 2492 ukazuje iba tú – doplniť do pravidla aj `en.ts`? (Autopilot pravidlá nemení.)

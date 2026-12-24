@@ -53,7 +53,11 @@ function setup(user: { name: string; approved: boolean; evaluation_settings?: bo
 }
 
 describe('PlayersMarches', () => {
+  afterEach(() => vi.useRealTimers());
+
   it('lists the public marches as cards with their equipment, sorts and filters them', async () => {
+    // a date of another year is shown with it
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-14T12:00:00Z') });
     const http = setup({ name: 'Nelly', approved: true });
     const fixture = TestBed.createComponent(PlayersMarches);
     fixture.componentRef.setInput('tab', 'players');
