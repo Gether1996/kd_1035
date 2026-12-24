@@ -585,7 +585,8 @@ export class ForumPage {
         const post = await firstValueFrom(this.http.patch<ForumPost>(`${API}posts/${target}/`, { body: text }));
         this.posts.update((posts) => posts.map((p) => (p.id === post.id ? post : p)));
       }
-      this.editing.set(null);
+      // another message opened or more typed meanwhile stays
+      if (this.editing() === target && this.draft().trim() === text) this.editing.set(null);
     } catch (err) {
       const { status, error } = err instanceof HttpErrorResponse ? err : { status: 0, error: null };
       const detail = error?.detail;

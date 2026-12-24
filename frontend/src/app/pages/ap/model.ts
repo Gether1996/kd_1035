@@ -51,9 +51,12 @@ export function forts({ now, potions, days, bonus, fort, target }: Plan): Result
   };
 }
 
-/** what a field keeps of the typed text: digits, with `decimal` one comma or dot as well */
-export function clean(text: string, decimal = false): string {
-  const kept = text.replace(decimal ? /[^\d.,]/g : /\D/g, '').slice(0, 6);
+/** the most a field takes */
+export const MAX_FIELD = 999_999;
+
+/** what the fields of days and percent keep of the typed text: digits with one comma or dot */
+export function clean(text: string): string {
+  const kept = text.replace(/[^\d.,]/g, '').slice(0, 6);
   const [whole, ...rest] = kept.split(/[.,]/);
   return rest.length ? whole + kept[whole.length] + rest.join('').slice(0, 2) : whole;
 }

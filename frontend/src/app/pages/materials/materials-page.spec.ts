@@ -49,11 +49,24 @@ describe('MaterialsPage', () => {
     expect(el.querySelector<HTMLInputElement>('#mat-leather-0')!.value).toBe('857');
   });
 
+  it('Clear empties every count, also the one it could not read, and goes to the first field', async () => {
+    const { el, settle, type } = await render('/tools/materials');
+    await type('mat-leather-3', '40');
+    await type('mat-leather-2', '1,5');
+    const field = (id: string) => el.querySelector<HTMLInputElement>(`#${id}`)!;
+    expect([field('mat-leather-2').value, field('mat-leather-2').getAttribute('aria-invalid')]).toEqual(['1,5', 'true']);
+    document.body.appendChild(el);
+    el.querySelector<HTMLButtonElement>('.panel__head .pill-btn')!.click();
+    await settle();
+    expect(['mat-leather-3', 'mat-leather-2'].map((id) => field(id).value)).toEqual(['', '']);
+    expect(document.activeElement?.id).toBe('mat-leather-0');
+  });
+
   it('typing counts right away and lands in the address', async () => {
     const { el, type, router } = await render('/tools/materials');
     expect(text(el, '.result__text')).toBe('Zadaj počty a hneď uvidíš výsledok.');
     expect(el.querySelector('.goal__result')).toBeNull();
-    await type('mat-leather-3', '1 2x');
+    await type('mat-leather-3', '1 2');
     expect(text(el, '.result__number')).toBe('3 zlaté materiály');
     expect(router.url).toBe('/tools/materials?l=...12');
   });

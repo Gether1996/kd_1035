@@ -161,7 +161,8 @@ export class KvkForm {
       ? 'garrison'
       : 'rally',
   );
-  protected readonly role = linkedSignal(this.startRole);
+  /** stays where the player is when the state is asked again */
+  protected readonly role = linkedSignal<KvkRole, KvkRole>({ source: this.startRole, computation: (start, previous) => previous?.value ?? start });
   /** the first or the second sign-up of the role */
   protected readonly slot = linkedSignal<KvkRole, Slot>({ source: this.role, computation: () => 1 });
   protected readonly key = computed(() => keyOf(this.role(), this.slot()));
@@ -454,7 +455,9 @@ export class KvkForm {
       let typed = store(signup);
       if (renamed) this.editing.set(key);
       // "Vyplniť z marchu": the march's build and armaments, checked by the server like the build editor's
-      const change = copy && buildChange(copy);
+      // as the march is now: its equipment may have been changed on /marches meanwhile – unless it is another march by now
+      const newest = this.marches().find((m) => m.id === copy?.id && m.kind === copy.kind && m.primary === copy.primary && m.secondary === copy.secondary);
+      const change = copy && buildChange(newest ?? copy);
       let copied = false;
       if (change) {
         try {

@@ -284,6 +284,14 @@ describe('KvkForm', () => {
     el.querySelectorAll<HTMLInputElement>('input[name="kvk-budget"]')[2].click();
     el.querySelectorAll<HTMLInputElement>('.survey .chip input')[5].click();
     await flushAll(fixture);
+    // the equipment of the march changed on another device, seen on coming back
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 60_000);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await flushAll(fixture);
+    http.match('/api/auth/me/').forEach((r) => r.flush({ login_enabled: true, user: null }));
+    flushMarches(http, [leadership, { ...infantry, defense: 14 }]);
+    await flushAll(fixture);
+    vi.mocked(Date.now).mockRestore();
     el.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
     const req = http.expectOne((r) => r.method === 'PUT' && r.url === '/api/kvk/signup/');
     expect(req.request.body).toEqual({
@@ -313,7 +321,7 @@ describe('KvkForm', () => {
       formation: 'delta',
       inscriptions: ['delta-scroll-thrasher', 'u-emblem-enduring'],
       attack: 14,
-      defense: 9,
+      defense: 14,
       health: 7,
       damage: 0,
     });
@@ -663,6 +671,15 @@ describe('KvkForm', () => {
       await withdraw();
       expect(el.querySelector('.slot-tabs')).toBeNull();
       expect(note().value).toBe('nová');
+    });
+
+    it('the open role stays open when the state is asked again', async () => {
+      const { fixture, click, note, write } = await open({ ...STATE, signups: [] });
+      await click('.role-tabs button', 0);
+      await write('večer');
+      fixture.componentRef.setInput('state', { ...STATE, signups: [GARRISON] });
+      await flushAll(fixture);
+      expect(note().value).toBe('večer');
     });
 
     it('the state asked again keeps the typed name and note, and shows the newest sign-ups', async () => {

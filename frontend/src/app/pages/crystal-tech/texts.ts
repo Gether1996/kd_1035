@@ -41,12 +41,13 @@ const sk = {
     close: 'Zavrieť detail',
   },
   noBonus: '–',
+  order: 'Poradie krokov podľa videí Sttuu (11/2026) a Omniarch (12/2025).',
   simulator: 'Vlastný postup si vyskúšaj v simulátore Crystal Tech',
   /** what each step does and why (Sttuu 11/2026, Omniarch 12/2025, KD 1035 forum 11/2026) */
   plan: [
     {
       title: 'Research Center na 21',
-      text: 'Ešte pred výskumom: Crystal Mine hneď na 25, nech zarába celé KvK. Research Center na 21 dá −3,3 % z ceny všetkých výskumov, na 25 ho dotiahneš neskôr.',
+      text: 'Ešte pred výskumom: Crystal Mine hneď na 25, nech zarába celé KvK. Research Center na 21 dá −3,3 % z ceny všetkých výskumov, na 25 ho dotiahneš neskôr. Kryštály na Crystal Mine v súčtoch nie sú.',
     },
     {
       title: 'Cutting Corners I na 5',
@@ -151,11 +152,12 @@ const cs: CrystalTechTexts = {
     close: 'Zavřít detail',
   },
   noBonus: '–',
+  order: 'Pořadí kroků podle videí Sttuu (11/2026) a Omniarch (12/2025).',
   simulator: 'Vlastní postup si vyzkoušej v simulátoru Crystal Tech',
   plan: [
     {
       title: 'Research Center na 21',
-      text: 'Ještě před výzkumem: Crystal Mine hned na 25, ať vydělává celé KvK. Research Center na 21 dá −3,3 % z ceny všech výzkumů, na 25 ho dotáhneš později.',
+      text: 'Ještě před výzkumem: Crystal Mine hned na 25, ať vydělává celé KvK. Research Center na 21 dá −3,3 % z ceny všech výzkumů, na 25 ho dotáhneš později. Krystaly na Crystal Mine v součtech nejsou.',
     },
     {
       title: 'Cutting Corners I na 5',
@@ -257,11 +259,12 @@ const en: CrystalTechTexts = {
     close: 'Close details',
   },
   noBonus: '–',
+  order: 'The order of the steps follows videos by Sttuu (11/2026) and Omniarch (12/2025).',
   simulator: 'Try your own path in the Crystal Tech simulator',
   plan: [
     {
       title: 'Research Center to 21',
-      text: 'Before any research: Crystal Mine straight to 25 so it earns for the whole KvK. Research Center at 21 takes 3.3% off the cost of all research, take it to 25 later.',
+      text: 'Before any research: Crystal Mine straight to 25 so it earns for the whole KvK. Research Center at 21 takes 3.3% off the cost of all research, take it to 25 later. The crystals for the Crystal Mine are not in the totals.',
     },
     {
       title: 'Cutting Corners I to 5',

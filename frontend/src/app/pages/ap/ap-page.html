@@ -6,19 +6,36 @@
   <div class="container content"><app-tool-gate /></div>
 } @else {
 <ng-template #box let-field="field">
-  <input
-    #input
-    class="input"
-    type="text"
-    [attr.inputmode]="field === 'days' || field === 'bonus' ? 'decimal' : 'numeric'"
-    maxlength="6"
-    autocomplete="off"
-    placeholder="0"
-    [id]="fieldId(field)"
-    [value]="shown(field)"
-    (input)="input.value = set(field, input.value)"
-    (change)="save()"
-  />
+  @if (field === 'days' || field === 'bonus') {
+    <input
+      #input
+      class="input"
+      type="text"
+      inputmode="decimal"
+      maxlength="6"
+      autocomplete="off"
+      placeholder="0"
+      [id]="fieldId(field)"
+      [value]="shown(field)"
+      (input)="input.value = set(field, input.value)"
+      (change)="save()"
+    />
+  } @else {
+    <input
+      appCount
+      class="input"
+      type="text"
+      inputmode="numeric"
+      maxlength="9"
+      autocomplete="off"
+      placeholder="0"
+      [id]="fieldId(field)"
+      [count]="shown(field)"
+      [max]="max"
+      (counted)="set(field, $event)"
+      (change)="save()"
+    />
+  }
 </ng-template>
 
 <div class="container content">
@@ -71,6 +88,7 @@
         <p class="field__hint">{{ t.form.fortHint }}</p>
       </div>
 
+      <app-count-note />
       <div class="field">
         <label class="field__label" [for]="fieldId('target')">{{ t.form.target }}</label>
         <ng-container *ngTemplateOutlet="box; context: { field: 'target' }" />

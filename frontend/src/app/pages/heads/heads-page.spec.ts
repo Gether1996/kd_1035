@@ -155,12 +155,12 @@ describe('HeadsPage', () => {
     early.remove();
     const own = el.querySelector<HTMLInputElement>('#heads-own')!;
     expect(own.value).toBe('1500');
-    own.value = '30a0';
+    own.value = '1 200';
     own.dispatchEvent(new Event('input'));
     own.dispatchEvent(new Event('change'));
     await settle();
-    expect(own.value).toBe('300');
-    expect(router.url).toContain('h=300');
+    expect(own.value).toBe('1200');
+    expect(router.url).toContain('h=1200');
   });
 
   it('keeps the levels chosen before the page came alive, the untouched ones come from the address', async () => {

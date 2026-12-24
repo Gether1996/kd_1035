@@ -63,7 +63,5 @@ export function gainsOf(picks: readonly Pick[]): Gains {
   return Object.fromEntries(GAINS.map((gain) => [gain, stops.reduce((sum, stop) => sum + stop.gains[gain], 0)])) as unknown as Gains;
 }
 
-/** a whole number as the text of a field */
-export function digits(text: unknown): string {
-  return String(text ?? '').replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 7);
-}
+/** the most a field takes */
+export const MAX_FIELD = 99_999_999;

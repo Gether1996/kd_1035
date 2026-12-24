@@ -102,6 +102,24 @@ describe('DateDialog – the dates an irregular event had (Gether 7. 11. 2026)',
     TestBed.inject(HttpTestingController).verify(); // nothing sent
   });
 
+  it('a reload of the calendar keeps the picked event and the typed hour', () => {
+    const data = (): ManageData => ({ events: [silk(null), { ...silk(null), id: 2, name_sk: 'Ceroli' }], icons: [], guides: [], reminder_choices: [], webhook: true });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
+    const dialog = TestBed.createComponent(DateDialog);
+    dialog.componentRef.setInput('data', data());
+    dialog.detectChanges();
+    const page = dialog.nativeElement as HTMLElement;
+    const options = () => Array.from(page.querySelectorAll<HTMLInputElement>('input[name="date-event"]'));
+    options()[1].click();
+    dialog.detectChanges();
+    const time = page.querySelector<HTMLInputElement>('#date-time')!;
+    time.value = '17:30';
+    time.dispatchEvent(new Event('input'));
+    dialog.componentRef.setInput('data', data());
+    dialog.detectChanges();
+    expect([options().map((o) => o.checked), page.querySelector<HTMLInputElement>('#date-time')!.value]).toEqual([[false, true], '17:30']);
+  });
+
   it('saves the picked day of the event, says why the server refused it and cancels a date', async () => {
     const { fixture, el } = render(null, { next_start: '2026-11-13T19:00:00Z' });
     const http = TestBed.inject(HttpTestingController);

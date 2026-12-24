@@ -45,7 +45,7 @@ describe('ApPage', () => {
   it('adds up what the player has and keeps it in the address', async () => {
     const { el, type, settle, router } = await render('/tools/action-points');
     expect(text(el, '.result__text')).toBe('Zadaj svoje AP a hneď uvidíš výsledok.');
-    expect((await type('ap-now', '1 000x', 'input', 'change')).value).toBe('1000');
+    expect((await type('ap-now', '1 000', 'input', 'change')).value).toBe('1000');
     expect(text(el, '.result__number')).toBe('6 fortov');
     await type('ap-p1', '2', 'input', 'change');
     await type('ap-days', '2,', 'input');

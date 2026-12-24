@@ -7,16 +7,17 @@
 } @else {
 <ng-template #box let-field="field">
   <input
-    #input
+    appCount
     class="input"
     type="text"
     inputmode="numeric"
-    maxlength="9"
+    maxlength="12"
     autocomplete="off"
     placeholder="0"
     [id]="fieldId(field)"
-    [value]="shown(field)"
-    (input)="input.value = set(field, input.value)"
+    [count]="shown(field)"
+    [max]="max"
+    (counted)="set(field, $event)"
     (change)="save()"
   />
 </ng-template>
@@ -46,6 +47,7 @@
         </div>
         <p class="field__hint">{{ t.form.dayHint }}</p>
       </div>
+      <app-count-note />
 
       <div class="field">
         <span class="field__label" id="gems-wheels">{{ t.form.wheels }}</span>
@@ -96,7 +98,7 @@
         @if (result(); as r) {
           <p class="result__number">{{ format(r.budget) }} <small>{{ t.result.unit }}</small></p>
           @if (r.missing) {
-            <p class="result__text">{{ fill(t.result.over, { n: format(r.missing) }) }}</p>
+            <p class="result__text">{{ fill(t.result.over, { what: r.wanted, n: format(r.missing) }) }}</p>
           } @else if (!r.picks.length && !r.tierCost && !r.revealCost) {
             <p class="result__text">{{ t.result.nothing }}</p>
           }

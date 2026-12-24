@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
+import { CountField, CountFields, CountNote, countText } from '../../shared/count-field';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { typedEarly } from '../../shared/typed-early';
@@ -9,7 +10,7 @@ import { toolAddress } from '../tools/tool-address';
 import { ToolGate, toolsOpen } from '../tools/tool-gate';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
-import { FORTS, POTIONS, clean, forts, number } from './model';
+import { MAX_FIELD, FORTS, POTIONS, clean, forts, number } from './model';
 import { AP_TEXTS } from './texts';
 
 const PLACES = ['home', 'kvk'] as const;
@@ -28,7 +29,8 @@ const DEFAULT_FORT = String(FORTS.home);
  */
 @Component({
   selector: 'app-ap-page',
-  imports: [NgTemplateOutlet, RouterLink, Icon, PageHeader, ToolShare, ToolGate],
+  imports: [NgTemplateOutlet, RouterLink, Icon, PageHeader, ToolShare, ToolGate, CountField, CountNote],
+  providers: [CountFields],
   templateUrl: './ap-page.html',
   styleUrl: './ap-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,6 +49,7 @@ export class ApPage {
   protected readonly open = toolsOpen();
   protected readonly places = PLACES;
   protected readonly prices = FORTS;
+  protected readonly max = MAX_FIELD;
   protected readonly ceil = Math.ceil;
   protected readonly potions = POTIONS.map((size, i) => ({ size, field: `p${i}` as Field }));
 
@@ -122,6 +125,6 @@ export class ApPage {
   }
 
   private cleaned(field: Field, text: string): string {
-    return clean(text, DECIMAL.includes(field));
+    return DECIMAL.includes(field) ? clean(text) : countText(text, MAX_FIELD);
   }
 }

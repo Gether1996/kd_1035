@@ -62,21 +62,23 @@
       <div class="field own">
         <label class="field__label" for="heads-own">{{ t.form.heads }}</label>
         <input
-          #own
+          appCount
           id="heads-own"
           class="input"
           type="text"
           inputmode="numeric"
-          maxlength="7"
+          maxlength="9"
           autocomplete="off"
           placeholder="0"
           aria-describedby="heads-own-hint"
-          [value]="heads() ?? ''"
-          (input)="own.value = setHeads(own.value)"
+          [count]="heads()"
+          [max]="max"
+          (counted)="setHeads($event)"
           (change)="save()"
         />
         <span id="heads-own-hint" class="field__hint">{{ rarity() === 'epic' ? t.form.headsHintEpic : t.form.headsHint }}</span>
       </div>
+      <app-count-note />
     </section>
 
     <section class="panel result" aria-labelledby="heads-result">
@@ -166,19 +168,22 @@
         <div class="field own">
           <label class="field__label" for="heads-other">{{ t.when.other }}</label>
           <input
-            #others
+            appCount
             id="heads-other"
             class="input"
             type="text"
             inputmode="numeric"
-            maxlength="5"
+            maxlength="9"
             autocomplete="off"
             placeholder="0"
             aria-describedby="heads-other-hint"
-            [value]="other() ?? ''"
-            (input)="others.value = setOther(others.value)"
+            note="other-note"
+            [count]="other()"
+            [max]="max"
+            (counted)="setOther($event)"
             (change)="save()"
           />
+          <app-count-note name="other-note" />
           <span id="heads-other-hint" class="field__hint">{{ t.when.otherHint }}</span>
         </div>
       </div>

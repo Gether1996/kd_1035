@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
+import { CountField, CountFields, CountNote, countText } from '../../shared/count-field';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { typedEarly } from '../../shared/typed-early';
@@ -27,7 +28,8 @@ const MAX_ITEMS = 16;
  */
 @Component({
   selector: 'app-materials-page',
-  imports: [RouterLink, Icon, PageHeader, ToolShare, ToolGate],
+  imports: [RouterLink, Icon, PageHeader, ToolShare, ToolGate, CountField, CountNote],
+  providers: [CountFields],
   templateUrl: './materials-page.html',
   styleUrl: './materials-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,6 +55,7 @@ export class MaterialsPage {
   protected readonly stepsOf = stepsOf;
   protected readonly slots = SLOTS.map((slot) => ({ slot, items: ITEMS.filter((item) => item.slot === slot) }));
 
+  private readonly fields = inject(CountFields);
   private readonly firstCount = viewChild<ElementRef<HTMLInputElement>>('count');
 
   private readonly early = byRow((row) => TIERS.map((_, tier) => typedEarly(this.inputId(row, tier))));
@@ -76,6 +79,7 @@ export class MaterialsPage {
 
   protected readonly full = computed(() => this.picked().length >= MAX_ITEMS);
   protected readonly maxItems = MAX_ITEMS;
+  protected readonly max = MAX_COUNT;
 
   protected readonly empty = computed(() => ROWS.every((row) => this.counts()[row].every((n) => !n)));
   /** each type and the chests crafted on their own */
@@ -136,17 +140,14 @@ export class MaterialsPage {
     return `cost-${type}`;
   }
 
-  /** returns what the field should show – only what is counted (also setOwn) */
-  protected setCount(row: Row, tier: number, text: string): string {
+  protected setCount(row: Row, tier: number, text: string): void {
     this.counts.update((counts) => ({ ...counts, [row]: counts[row].map((n, i) => (i === tier ? digits(text) : n)) }));
     this.address.typed();
-    return String(this.counts()[row][tier] || '');
   }
 
-  protected setOwn(index: number, text: string): string {
+  protected setOwn(index: number, text: string): void {
     this.own.update((own) => own.map((n, i) => (i === index ? digits(text) : n)));
     this.address.typed();
-    return String(this.own()[index] || '');
   }
 
   protected pick(id: string): void {
@@ -173,6 +174,7 @@ export class MaterialsPage {
 
   protected clear(): void {
     this.counts.set(byRow<Counts>(() => parseCounts(undefined)));
+    this.fields.clear();
     this.save();
     // the button goes away with the counts
     this.firstCount()?.nativeElement.focus();
@@ -199,7 +201,7 @@ export class MaterialsPage {
 }
 
 function digits(text: string): number {
-  return Math.min(Number(text.replace(/\D/g, '')), MAX_COUNT);
+  return Number(countText(text, MAX_COUNT));
 }
 
 function byRow<T>(value: (row: Row) => T): Record<Row, T> {

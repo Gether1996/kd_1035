@@ -179,7 +179,7 @@ export class Violations {
     try {
       const row = await this.api.add(player, this.day(), reason);
       this.replace(row);
-      this.reason.set('');
+      if (this.reason().trim() === reason) this.reason.set(''); // the next one typed meanwhile stays
       this.open.set(row.id);
       this.addState.set('added');
     } catch (error) {
@@ -285,6 +285,8 @@ export class Violations {
     }
     if (this.savingRules()) return;
     this.savingRules.set(true);
+    this.rulesState.set(null);
+    const sent = JSON.stringify(draft);
     try {
       const saved = await this.api.saveRules({
         ...draft,
@@ -292,8 +294,10 @@ export class Violations {
         levels: draft.levels.map((l) => ({ name: l.name.trim(), penalty: l.penalty.trim(), days: l.days })),
       });
       this.rules.set(saved);
-      this.editing.set(false);
-      this.rulesState.set('saved');
+      if (JSON.stringify(this.draft()) === sent) {
+        this.editing.set(false);
+        this.rulesState.set('saved');
+      } // else: changed meanwhile, the form stays open with it
       // the levels and dates of every player follow the new rules
       this.data.reload();
     } catch (error) {

@@ -234,9 +234,10 @@ export class EvaluationPage {
   /** whose note was not saved, until that player's next save; 0 = the pasted list */
   private readonly unsaved = signal<readonly number[]>([]);
   protected readonly failedNames = computed(() =>
-    this.unsaved().map((id) => {
+    this.unsaved().flatMap((id) => {
+      if (!id) return '';
       const player = this.players().find((p) => p.id === id);
-      return player ? player.ingame_name || player.name : '';
+      return player ? player.ingame_name || player.name : []; // gone meanwhile: nobody to save it for
     }),
   );
   protected readonly bulk = new BulkDraft();

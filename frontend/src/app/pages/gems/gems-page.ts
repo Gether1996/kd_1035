@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
+import { CountField, CountFields, CountNote, countText } from '../../shared/count-field';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { typedEarly } from '../../shared/typed-early';
@@ -10,7 +11,7 @@ import { ToolGate, toolsOpen } from '../tools/tool-gate';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
 import { EVENTS, GAINS, Gain, Gains, GemEvent, MORE_THAN_GEMS, PER_DAY, REVEAL, Stop, Tier, WEEKS, WORTH } from './data';
-import { digits, gainsOf, plan, rate } from './model';
+import { MAX_FIELD, gainsOf, plan, rate } from './model';
 import { GEMS_TEXTS } from './texts';
 
 const FIELDS = ['now', 'day', ...GAINS] as const;
@@ -28,7 +29,8 @@ const DEFAULT_WHEELS = 1;
  */
 @Component({
   selector: 'app-gems-page',
-  imports: [NgTemplateOutlet, RouterLink, Icon, PageHeader, ToolShare, ToolGate],
+  imports: [NgTemplateOutlet, RouterLink, Icon, PageHeader, ToolShare, ToolGate, CountField, CountNote],
+  providers: [CountFields],
   templateUrl: './gems-page.html',
   styleUrl: './gems-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,6 +52,7 @@ export class GemsPage {
   protected readonly open = toolsOpen();
   protected readonly gains = GAINS;
   protected readonly perDay = PER_DAY;
+  protected readonly max = MAX_FIELD;
   protected readonly wheelCounts = WHEELS;
   protected readonly tiers = TIERS;
 
@@ -60,7 +63,7 @@ export class GemsPage {
   private readonly early = Object.fromEntries(FIELDS.map((field) => [field, typedEarly(this.fieldId(field), DEFAULTS[field])])) as Record<Field, () => string>;
   protected readonly fields = this.address.linked<Record<Field, string>>(() => {
     const shared: Record<Field, string | undefined> = { now: this.g(), day: this.d(), heads: this.h(), materials: this.m(), fragments: this.f(), hours: this.s() };
-    return Object.fromEntries(FIELDS.map((field) => [field, digits(this.early[field]() || (shared[field] ?? DEFAULTS[field]))])) as Record<Field, string>;
+    return Object.fromEntries(FIELDS.map((field) => [field, countText(this.early[field]() || (shared[field] ?? DEFAULTS[field]), MAX_FIELD)])) as Record<Field, string>;
   });
   protected readonly wheels = this.address.linked<number>(() => WHEELS.find((n) => String(n) === this.w()) ?? DEFAULT_WHEELS);
   protected readonly tier = this.address.linked<Tier | null>(() => TIERS.find((n) => String(n) === this.t()) ?? null);
@@ -82,6 +85,7 @@ export class GemsPage {
       revealCost,
       gold: tier && free >= 0 ? MORE_THAN_GEMS.tiers[tier].heads * MORE_THAN_GEMS.days : 0,
       armaments: revealCost && free >= 0 ? REVEAL.runs : 0,
+      wanted: [...(tier ? [this.x().events.tier] : []), ...(revealCost ? ['Reveal Thyself'] : [])].join(this.x().result.and),
       missing: Math.max(-free, 0),
       left: Math.max(free, 0) - best.cost,
       picks: best.picks.map(({ event, stops }) => ({ event, stops, cost: stops.reduce((sum, stop) => sum + stop.cost, 0) })),
@@ -125,12 +129,9 @@ export class GemsPage {
     return this.fields()[field];
   }
 
-  /** returns what the field should show */
-  protected set(field: Field, text: string): string {
-    const value = digits(text);
+  protected set(field: Field, value: string): void {
     this.fields.update((fields) => ({ ...fields, [field]: value }));
     this.address.typed();
-    return value;
   }
 
   protected setDay(gems: number): void {

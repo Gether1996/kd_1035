@@ -51,8 +51,10 @@ export class DateDialog {
   protected readonly t = computed(() => this.i18n.t().eventAdmin);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
+  /** as it was when the dialog opened: a reload meanwhile must not switch the event or the hour under the hands */
+  private readonly shown = linkedSignal<ManageData, ManageData>({ source: this.data, computation: (data, previous) => previous?.value ?? data });
   protected readonly events = computed(() =>
-    this.data().events.filter((event) => event.irregular && event.is_active),
+    this.shown().events.filter((event) => event.irregular && event.is_active),
   );
   protected readonly chosenId = linkedSignal(() => this.eventId() ?? this.events()[0]?.id ?? null);
   protected readonly chosen = computed(

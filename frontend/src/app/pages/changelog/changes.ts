@@ -26,8 +26,9 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-24',
-    version: '1.88.10',
+    version: '1.88.11',
     sk: [
+      'Oprava: keď do nástroja napíšeš alebo vložíš číslo z hry (20K, 1,5M, 12 500), prečíta ho správne. Predtým z 1,5M spravil 15.',
       'Nový nástroj Kam s gemami: podľa toho, čo potrebuješ, poradí, v ktorých eventoch gemy minúť a kde prestať.',
       'Hlavy na skilly ukážu aj to, kedy budeš mať na cieľ dosť, podľa VIP levelu a More Than Gems.',
       'Hlavy na skilly rátajú so zámkom skillov: 5511 stojí presne 190 hláv, aj keď máš odomknuté všetky štyri skilly.',
@@ -63,6 +64,7 @@ export const CHANGES: Change[] = [
       'Hľadanie nájde event aj podľa jeho typu a podľa českého názvu.',
     ],
     cs: [
+      'Oprava: když do nástroje napíšeš nebo vložíš číslo ze hry (20K, 1,5M, 12 500), přečte ho správně. Předtím z 1,5M udělal 15.',
       'Nový nástroj Kam s gemy: podle toho, co potřebuješ, poradí, ve kterých eventech gemy utratit a kde přestat.',
       'Hlavy na skilly ukážou i to, kdy budeš mít na cíl dost, podle VIP levelu a More Than Gems.',
       'Hlavy na skilly počítají se zámkem skillů: 5511 stojí přesně 190 hlav, i když máš odemčené všechny čtyři skilly.',
@@ -98,6 +100,7 @@ export const CHANGES: Change[] = [
       'Hledání najde event i podle jeho typu a podle slovenského názvu.',
     ],
     en: [
+      'Fixed: type or paste a number from the game into a tool (20K, 1.5M, 12,500) and it is read right. Before, 1.5M became 15.',
       'New tool Where to spend gems: based on what you need, it tells you which events to spend them in and where to stop.',
       'Heads for skills also shows when you’ll have enough for your target, based on your VIP level and More Than Gems.',
       'Heads for skills counts with the skill lock: 5511 costs exactly 190 heads even with all four skills open.',

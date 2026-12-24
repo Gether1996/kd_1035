@@ -1,5 +1,5 @@
 import { EVENTS, EventId, GAINS, Gains, MORE_THAN_GEMS, REVEAL, Stop, WORTH } from './data';
-import { digits, gainsOf, plan, rate, worth } from './model';
+import { gainsOf, plan, rate, worth } from './model';
 
 const event = (id: EventId) => EVENTS.find((e) => e.id === id)!;
 const stopsOf = (budget: number, each: Gains = WORTH, runs = {}) =>
@@ -93,9 +93,5 @@ describe('gem planner', () => {
     const start = performance.now();
     for (let i = 0; i < 20; i++) plan(400_000 + i, WORTH);
     expect(performance.now() - start).toBeLessThan(2000);
-  });
-
-  it('reads a whole number', () => {
-    expect(['1 000x', '007', '-5', '', undefined, '0', '123456789'].map(digits)).toEqual(['1000', '7', '5', '', '', '0', '1234567']);
   });
 });

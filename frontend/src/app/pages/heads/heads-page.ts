@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { RouterLink } from '@angular/router';
 import { dayMonthOf } from '../../core/i18n/dates';
 import { I18n } from '../../core/i18n/i18n';
+import { CountField, CountFields, CountNote, countText } from '../../shared/count-field';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { typedEarly } from '../../shared/typed-early';
@@ -27,7 +28,8 @@ const TIERS: readonly Tier[] = [7, 25];
  */
 @Component({
   selector: 'app-heads-page',
-  imports: [RouterLink, Icon, PageHeader, ToolShare, ToolGate],
+  imports: [RouterLink, Icon, PageHeader, ToolShare, ToolGate, CountField, CountNote],
+  providers: [CountFields],
   templateUrl: './heads-page.html',
   styleUrl: './heads-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,6 +49,7 @@ export class HeadsPage {
   protected readonly x = computed(() => HEAD_TEXTS[this.i18n.lang()]);
   protected readonly crumbs = toolPage('heads', this.x);
   protected readonly open = toolsOpen();
+  protected readonly max = MAX_HEADS;
   protected readonly rarities = RARITIES;
   protected readonly presets = ['5111', '5511', '5551', '5555'];
   protected readonly legend: readonly StepState[] = ['done', 'need', 'maybe', 'rest', 'locked'];
@@ -171,11 +174,9 @@ export class HeadsPage {
     return this.skills().map((s) => Math.max(1, s.target)).join('') === target;
   }
 
-  /** returns what the field should show – only what is counted */
-  protected setHeads(text: string): string {
+  protected setHeads(text: string): void {
     this.heads.set(toHeads(text));
     this.address.typed();
-    return String(this.heads() ?? '');
   }
 
   protected setVip(heads: number): void {
@@ -188,10 +189,9 @@ export class HeadsPage {
     this.save();
   }
 
-  protected setOther(text: string): string {
+  protected setOther(text: string): void {
     this.other.set(toHeads(text));
     this.address.typed();
-    return String(this.other() ?? '');
   }
 
   protected levels(from: number): number[] {
@@ -237,6 +237,6 @@ function sharedSkills(now: number[] | null, target: number[] | null): Skill[] {
 }
 
 function toHeads(text: string): number | null {
-  const digits = text.replace(/\D/g, '');
-  return digits ? Math.min(Number(digits), MAX_HEADS) : null;
+  const digits = countText(text, MAX_HEADS);
+  return digits ? Number(digits) : null;
 }

@@ -29,23 +29,26 @@
             @for (tier of tiers; track tier; let n = $index) {
               <input
                 #count
+                appCount
                 class="input"
                 type="text"
                 inputmode="numeric"
-                maxlength="6"
+                maxlength="9"
                 autocomplete="off"
                 placeholder="0"
                 [id]="inputId(row, n)"
                 [attr.data-tier]="tier"
                 [attr.aria-label]="t.rows[row] + ', ' + t.tiers[n]"
-                [value]="counts()[row][n] || ''"
-                (input)="count.value = setCount(row, n, count.value)"
+                [count]="counts()[row][n] || ''"
+                [max]="max"
+                (counted)="setCount(row, n, $event)"
                 (change)="save()"
               />
             }
           </div>
         }
       </div>
+      <app-count-note />
     </section>
 
     <section class="panel" aria-labelledby="mat-result">
@@ -137,21 +140,24 @@
               <label>
                 <span>{{ t.rows[type] }}</span>
                 <input
-                  #cost
+                  appCount
                   class="input"
                   type="text"
                   inputmode="numeric"
-                  maxlength="6"
+                  maxlength="9"
                   autocomplete="off"
                   placeholder="0"
                   [id]="ownId(type)"
-                  [value]="own()[n] || ''"
-                  (input)="cost.value = setOwn(n, cost.value)"
+                  note="own-note"
+                  [count]="own()[n] || ''"
+                  [max]="max"
+                  (counted)="setOwn(n, $event)"
                   (change)="save()"
                 />
               </label>
             }
           </div>
+          <app-count-note name="own-note" />
           <span class="field__hint">{{ t.goal.ownHint }}</span>
         </fieldset>
       </div>

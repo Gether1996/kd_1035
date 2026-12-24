@@ -309,8 +309,15 @@ describe('ForumPage', () => {
     submit(el.querySelector<HTMLFormElement>('#forum-post-2 form')!);
     const edit = http.expectOne('/api/forum/posts/2/');
     expect(edit.request.body).toEqual({ body: 'opravené' });
+    // typed on while it was being saved: the editor stays with it
+    fill(el.querySelector<HTMLTextAreaElement>('#forum-post-2 textarea')!, 'opravené znova');
     edit.flush(post(2, { mine: true, body: 'opravené' }));
     await tick(fixture);
+    expect(el.querySelector<HTMLTextAreaElement>('#forum-post-2 textarea')!.value).toBe('opravené znova');
+    submit(el.querySelector<HTMLFormElement>('#forum-post-2 form')!);
+    http.expectOne('/api/forum/posts/2/').flush(post(2, { mine: true, body: 'opravené znova' }));
+    await tick(fixture);
+    expect(el.querySelector('#forum-post-2 textarea')).toBeNull();
 
     // the label says what switching on does, in both states
     expect(el.querySelector('.named__text')?.textContent?.replace(/\s+/g, ' ')).toMatch(/Podpísať ako .+ – teraz anonymne/);

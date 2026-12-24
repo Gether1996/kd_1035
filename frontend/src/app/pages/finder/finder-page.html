@@ -65,7 +65,7 @@
         </ul>
       </div>
 
-      @if (open() && query() && !options().length && data.hasValue()) {
+      @if (query() && !options().length && data.hasValue()) {
         <p class="finder__empty" role="status">{{ f.noMatch }}</p>
       }
 

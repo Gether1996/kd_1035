@@ -140,7 +140,7 @@ describe('passports', () => {
     const result = el.querySelector('.result')!.textContent!.replace(/\s+/g, ' ');
     expect(result).toContain('15 pasov');
     expect(result).toMatch(/9\s000\s000 aliančných kreditov/);
-    expect(result).toContain('Pri sile do 40 mil. by stačilo 12 pasov.');
+    expect(result).toContain('Pri sile do 40 mil. potrebuješ len 12 pasov.');
     expect(result).toMatch(/Na konci KvK ?5 pasov ?3\s000\s000 aliančných kreditov – ušetríš 10 pasov/);
     expect(el.querySelector('.is-current td')?.textContent).toContain('40');
   });

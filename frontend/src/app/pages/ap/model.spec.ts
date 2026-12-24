@@ -28,8 +28,7 @@ describe('action points for forts', () => {
   });
 
   it('keeps only what can be a number', () => {
-    expect(['1 200', '-5', 'abc', '1234567'].map((text) => clean(text))).toEqual(['1200', '5', '', '123456']);
-    expect(['2,', '2,5', '1.2.3', ',5', '12,345'].map((text) => clean(text, true))).toEqual(['2,', '2,5', '1.23', ',5', '12,34']);
+    expect(['2,', '2,5', '1.2.3', ',5', '12,345'].map((text) => clean(text))).toEqual(['2,', '2,5', '1.23', ',5', '12,34']);
     expect(['2,', '2,5', '', ','].map(number)).toEqual([2, 2.5, 0, 0]);
   });
 });
