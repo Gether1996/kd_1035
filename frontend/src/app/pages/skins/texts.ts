@@ -161,7 +161,7 @@ const en: SkinTexts = {
     muchBetter: 'The new skin is clearly better.',
     worse: 'The new skin is slightly worse.',
     muchWorse: 'The new skin is clearly worse.',
-    even: 'Overall it comes out about even, but the single marches change.',
+    even: 'Overall it comes out about even, but individual marches change.',
     split: { all: 'Marches: {list}.', plus: 'stronger', minus: 'weaker', zero: 'unchanged' },
   },
   lineup: {

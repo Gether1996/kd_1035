@@ -169,7 +169,7 @@ const en: MaterialTexts = {
     add: 'Add a legendary piece',
     choose: 'Pick a piece of equipment…',
     addButton: 'Add',
-    full: 'It adds up {n} pieces at most.',
+    full: 'You can add up to {n} pieces at once.',
     slots: { weapon: 'Weapon', helmet: 'Helmet', chest: 'Chest', gloves: 'Gloves', legs: 'Legs', boots: 'Boots', accessory: 'Accessory' },
     remove: 'Remove {name}',
     step: '{name} – craft or Iconic',

@@ -107,6 +107,11 @@
   display: grid;
   gap: 16px;
   min-width: 0;
+
+  // the message on the limit has its place in the page all the time, without a gap of its own
+  > [role='status']:empty {
+    margin-bottom: -16px;
+  }
 }
 
 .pick {

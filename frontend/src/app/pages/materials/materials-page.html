@@ -97,9 +97,11 @@
             </button>
           </div>
         </div>
-        @if (full()) {
-          <p class="field__hint">{{ t.goal.full.replace('{n}', '' + maxItems) }}</p>
-        }
+        <div role="status">
+          @if (full()) {
+            <p class="field__hint">{{ t.goal.full.replace('{n}', '' + maxItems) }}</p>
+          }
+        </div>
         @if (picked().length) {
           <ul class="picked">
             @for (piece of picked(); track $index) {
