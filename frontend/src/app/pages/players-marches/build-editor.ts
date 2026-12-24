@@ -223,7 +223,11 @@ export class BuildEditor {
    *  "Uložiť", so the player tweaks what differs first */
   protected loadFrom(value: string): void {
     const source = this.sources().find((m) => String(m.id) === value);
-    if (!source) return;
+    if (source) this.load(source);
+  }
+
+  /** the build of another march into the draft */
+  load(source: March): void {
     this.draft.set(draftOf(source));
     this.loaded = true;
     this.error.set(null);

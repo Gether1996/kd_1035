@@ -484,8 +484,8 @@ export class KvkForm {
       this.saved.set(true);
       setTimeout(() => this.saved.set(false), 3000);
       if ((first || copy) && !copied) {
-        // like a new march, or a copied one without ATK, DEF and HP (the server takes no build without them): its
-        // equipment and armaments right away; the card's button gets the focus back
+        // like a new march, or a copied one the server does not take (no ATK, DEF and HP, two gold or blue
+        // inscriptions on one armament from before v1.56.6): its equipment and armaments right away; the card's button gets the focus back
         afterNextRender(
           () => {
             // the page shows the reviewers' list by now: a modal inside the hidden form would only block the page
@@ -493,6 +493,8 @@ export class KvkForm {
             if (this.host.nativeElement.hidden || this.key() !== key) return;
             const button = this.host.nativeElement.querySelector<HTMLElement>('.kvk-card .march__build');
             this.buildEditor().open(asMarch(signup), button);
+            // what the server would not take as it is: in the editor, which says what to fix
+            if (copy) this.buildEditor().load(newest ?? copy);
           },
           { injector: this.injector },
         );

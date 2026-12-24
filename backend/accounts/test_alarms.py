@@ -107,6 +107,11 @@ class SendAlarmsTests(TestCase):
         self.assertEqual(embed['title'], 'Budík')
         self.assertIn('/cz/reminders#alarms', embed['description'])
 
+        # shown as typed, not as Discord's italics
+        self.alarm(-1, note='Heal 3*100k + 2*50k')
+        alarms.send_alarms(NOW)
+        self.assertEqual(self.dm.call_args.args[1]['embeds'][0]['title'], r'Heal 3\*100k + 2\*50k')
+
         self.player.remind_discord = False
         self.player.save()
         self.alarm(-1)

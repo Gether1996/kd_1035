@@ -1064,6 +1064,9 @@ class EventNotificationAdminTests(TestCase):
         change = f'{self.url}{generated.pk}/change/'
         self.assertContains(self.client.get(change), 'name="_saveasnew"')
 
+        # Discord would cut the end off
+        long = self.form_data(generated.send_at, title='Dlhá', message='x' * 1801)
+        self.assertContains(self.client.post(f'{self.url}add/', long), 'Najviac 1800 znakov')
         # the same title at the same time would go out twice – through "Uložiť ako nový" and through Add
         error = 'Rovnaká pripomienka je už naplánovaná na tento čas – zmeň čas.'
         self.assertContains(self.client.post(change, self.form_data(generated.send_at, _saveasnew='x')), error)
@@ -1706,6 +1709,10 @@ class DiscordTimeTests(SimpleTestCase):
             (timedelta(minutes=10), 'cs', 'za 10 min'),
             (timedelta(days=1, hours=6, minutes=20), 'sk', 'o 1 deň 6 h'),
             (timedelta(days=3), 'cs', 'za 3 dny'),
+            # sent a minute late
+            (timedelta(days=2, minutes=-1), 'sk', 'o 2 dni'),
+            (timedelta(days=2, minutes=-1), 'en', 'in 2 days'),
+            (timedelta(days=1, minutes=-1), 'sk', 'o 23 h 59 min'),
             (timedelta(days=7), 'sk', 'o 7 dní'),
             (timedelta(seconds=20), 'sk', 'teraz'),
             (-timedelta(minutes=5), 'cs', 'teď'),

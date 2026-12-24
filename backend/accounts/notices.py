@@ -63,6 +63,7 @@ TEXTS = {
         'gear': 'Chýba naklikaná výbava.',
         'armaments': 'Chýbajú armamenty – formácia, inscriptions a bonusy ATK, DEF, HP.',
         'rare': 'Na armamente {pieces} je viac zlatých či modrých inscriptions – nechaj na ňom len jednu.',
+        'rares': 'Na armamentoch {pieces} je viac zlatých či modrých inscriptions – nechaj na každom len jednu.',
         'or': ' alebo ',
         'link': 'Opraviť v Prehľade marchov',
         'footer': '{site} · upozornenie od správcu webu',
@@ -93,6 +94,7 @@ TEXTS = {
         'gear': 'Chybí naklikaná výbava.',
         'armaments': 'Chybí armamenty – formace, inscriptions a bonusy ATK, DEF, HP.',
         'rare': 'Na armamentu {pieces} je víc zlatých či modrých inscriptions – nech na něm jen jednu.',
+        'rares': 'Na armamentech {pieces} je víc zlatých či modrých inscriptions – nech na každém jen jednu.',
         'or': ' nebo ',
         'link': 'Opravit v Přehledu marchů',
         'footer': '{site} · upozornění od správce webu',
@@ -123,6 +125,7 @@ TEXTS = {
         'gear': 'The equipment is not set up.',
         'armaments': 'The armaments are missing – formation, inscriptions and ATK, DEF, HP bonuses.',
         'rare': 'The armament {pieces} has more than one gold or blue inscription – keep only one on it.',
+        'rares': 'The armaments {pieces} have more than one gold or blue inscription – keep only one on each.',
         'or': ' or ',
         'link': 'Fix it in March overview',
         'footer': '{site} · a notice from the website admin',
@@ -232,7 +235,7 @@ def lines(player: Player, problems: list[dict], markdown: bool = True) -> list[s
                 '• '
                 + t['formation']
                 .replace('{have}', formation_name(p['formation']))
-                .replace('{primary}', name(p['primary']))
+                .replace('{primary}', name(p['secondary'] if (p['pair_hint'] or {}).get('swap') else p['primary']))
                 .replace('{want}', want)
             )
         if p.get('stats_problem'):
@@ -241,7 +244,7 @@ def lines(player: Player, problems: list[dict], markdown: bool = True) -> list[s
             out.append(f'• {t[part]}')
         if p.get('inscription_problem'):
             pieces = ', '.join(piece_name(piece) for piece in p['inscription_problem'])
-            out.append(f'• {t["rare"].replace("{pieces}", pieces)}')
+            out.append(f'• {t["rares" if len(p["inscription_problem"]) > 1 else "rare"].replace("{pieces}", pieces)}')
     return out
 
 

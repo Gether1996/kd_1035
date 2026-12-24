@@ -15,6 +15,7 @@ from guides.models import CommanderFormation, CommanderPair
 from . import discord_bot, notices
 from .models import March, MarchNotice, Player
 from .names import name_key
+from .pair_check import march_checker
 from .reminders import DiscordPaused
 from .test_reminders import make_player
 
@@ -73,6 +74,17 @@ class RedMarches(TestCase):
 
 class MarchNoticeTests(RedMarches):
     """Gether 14. 10. 2026: the superadmin tells players by a bot DM what is red in their marches."""
+
+    def test_told_to_swap_the_formation_is_of_the_one_who_leads_then(self):
+        CommanderFormation.objects.create(commander='Takeda Shingen', formations=['echelon'])
+        swapped = March.objects.get(player=self.nelly, position=2)
+        for formation, said in (('delta', None), ('echelon', 'Formácia Echelon: Attila má viesť Arch alebo Delta')):
+            swapped.formation = formation
+            swapped.save()
+            problem = next(p for p in notices.problems_of(self.nelly, march_checker()) if p['position'] == 2)
+            text = '\n'.join(notices.lines(self.nelly, [problem]))
+            self.assertIn('prehoď commanderov: Attila + Takeda Shingen', text)
+            self.assertIn(said, text) if said else self.assertNotIn('Formácia', text)
 
     def test_the_message_says_what_is_wrong_and_links_to_the_marches(self):
         problems = notices.problems_of(self.nelly, notices.march_checker())
@@ -166,10 +178,10 @@ class MarchNoticeTests(RedMarches):
         bob = notices.problems_of(self.bob, notices.march_checker())
         self.assertEqual([(p['position'], p['inscription_problem']) for p in bob], [(1, ['emblem', 'flag'])])
         text = notices.message(self.bob, bob)['embeds'][0]['description']
-        self.assertIn('• Na armamente Emblem, Flag je viac zlatých či modrých inscriptions – nechaj na ňom len jednu.', text)
+        self.assertIn('• Na armamentoch Emblem, Flag je viac zlatých či modrých inscriptions – nechaj na každom len jednu.', text)
         self.bob.lang = 'cs'
         self.assertIn(
-            '• Na armamentu Emblem, Flag je víc zlatých či modrých inscriptions – nech na něm jen jednu.',
+            '• Na armamentech Emblem, Flag je víc zlatých či modrých inscriptions – nech na každém jen jednu.',
             notices.lines(self.bob, bob, markdown=False),
         )
         # the rally march the evaluation skips too; Nelly's other marches keep their fingerprint

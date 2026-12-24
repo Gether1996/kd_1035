@@ -81,11 +81,11 @@ def when(moment: datetime, lang: str = 'sk', in_sentence: bool = False) -> str:
 
 
 def span(minutes: int, lang: str = 'sk') -> str:
-    """'45 min', '1 h 30 min', '11 h', '1 deň 6 h', '2 dni' – from a day on without the minutes"""
+    """'45 min', '1 h 30 min', '11 h', '1 deň 6 h', '2 dni' – from a day on in whole hours"""
+    if minutes >= 24 * 60:
+        minutes = round(minutes / 60) * 60  # a message sent a minute late still says "2 dni", not "1 deň 23 h"
     days, rest = divmod(minutes, 24 * 60)
     hours, mins = divmod(rest, 60)
-    if days:
-        mins = 0
     one, few, many = DAYS[lang_of(lang)]
     parts = [f'{days} {one if days == 1 else few if days < 5 else many}'] if days else []
     parts += [f'{hours} h'] if hours else []

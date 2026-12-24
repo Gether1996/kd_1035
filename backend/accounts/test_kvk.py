@@ -913,6 +913,12 @@ class NewcomerTests(TestCase):
         self.assertEqual(announce_new_players(), 0)
         self.assertEqual(self.send.call_count, 1)
 
+    def test_a_player_approved_before_the_message_went_out_is_no_news(self):
+        newbie = self.newbie(ingame_name='Nelly1035', approved=True)
+        self.assertEqual(announce_new_players(), 0)
+        self.send.assert_not_called()
+        self.assertTrue(Player.objects.get(pk=newbie.pk).announced)
+
     def test_the_message_waits_for_the_ingame_name(self):
         newbie = self.newbie()
         now = newbie.created_at + timedelta(minutes=1)

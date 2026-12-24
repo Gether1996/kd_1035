@@ -101,8 +101,8 @@ def march_checker(marches: dict | None = None) -> Callable[[March], dict]:
     """One read of the settings (or `marches` already read by evaluation_marches()), the pair table and the
     formations; the returned function says what is wrong with a march: pair_problem 'solo' (no secondary), 'unknown'
     (not in the table or 0 points) or None, pair_hint how to fix an 'unknown' pair ({swap: the other order scores},
-    never the points; else None), formation_problem the formations its primary should lead with when it uses
-    another one (else None), stats_problem the armament bonuses over their cap (over_caps – any type),
+    never the points; else None), formation_problem the formations its primary (after the swap of the
+    hint) should lead with when it uses another one (else None), stats_problem the armament bonuses over their cap (over_caps – any type),
     gear_problem what is not filled in (missing_parts – any type) and inscription_problem the armaments with two gold
     or blue inscriptions (rare_excess – any type)."""
     kinds = counted_kinds(marches)
@@ -120,8 +120,8 @@ def march_checker(marches: dict | None = None) -> Callable[[March], dict]:
             return 'solo'
         return None if table.get((fold(march.primary), fold(march.secondary))) else 'unknown'
 
-    def formation(march: March) -> list[str] | None:
-        wanted = formations.get(fold(march.primary))
+    def formation(march: March, leader: str) -> list[str] | None:
+        wanted = formations.get(fold(leader))
         return wanted if wanted and march.formation and march.formation not in wanted else None
 
     def check(march: March) -> dict:
@@ -143,7 +143,8 @@ def march_checker(marches: dict | None = None) -> Callable[[March], dict]:
         return {
             'pair_problem': problem,
             'pair_hint': hint,
-            'formation_problem': formation(march),
+            # told to swap the commanders: the formation of the one who leads then
+            'formation_problem': formation(march, march.secondary if hint and hint['swap'] else march.primary),
             'stats_problem': stats,
             'gear_problem': gear,
             'inscription_problem': rare,

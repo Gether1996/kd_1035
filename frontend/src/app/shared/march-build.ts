@@ -152,7 +152,8 @@ export class MarchBuild {
     const name = (id: string | undefined) => (id && this.index()?.formations.get(id)?.name) || id || '';
     return this.t()
       .formationProblem.replace('{have}', name(march.formation))
-      .replace('{commander}', march.primary)
+      // told to swap the commanders: the one who leads then
+      .replace('{commander}', march.pair_hint?.swap ? march.secondary : march.primary)
       .replace('{want}', wanted.map(name).join(' / '));
   });
 

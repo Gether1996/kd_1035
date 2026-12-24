@@ -94,7 +94,8 @@ def announce_new_players(now: datetime | None = None) -> int:
     targets = [str(i) for i in settings.DISCORD_ADMIN_IDS if i]
     if not targets or not discord_bot.enabled():
         return Player.objects.filter(announced=False).update(announced=True)
-    Player.objects.filter(announced=False, created_at__lt=now - ANNOUNCE_WITHIN).update(announced=True)
+    # too old by now, or approved on /players before the message went out: nothing to tell
+    Player.objects.filter(announced=False).filter(Q(created_at__lt=now - ANNOUNCE_WITHIN) | Q(approved=True)).update(announced=True)
     if unreachable_since and now - unreachable_since < UNREACHABLE_PAUSE:
         return 0
     unreachable_since = None

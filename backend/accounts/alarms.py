@@ -58,7 +58,7 @@ def message(alarm: Alarm, lang: str) -> dict:
     if settings.SITE_URL:
         lines.append(f'[{t["manage"]}]({settings.SITE_URL}{site.prefix(lang)}{REMINDERS_PAGE}#{ANCHOR})')
     embed = {
-        'title': (alarm.note or t['title'])[:256],
+        'title': (discord_bot.plain(alarm.note) or t['title'])[:256],
         'description': '\n'.join(lines),
         'color': GOLD,
         'footer': {'text': t['footer'].format(site=site.short_name())},

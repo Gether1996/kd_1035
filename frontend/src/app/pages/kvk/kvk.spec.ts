@@ -336,7 +336,10 @@ describe('KvkForm', () => {
     http.verify();
   });
 
-  it('"Vyplniť z marchu" with an older march without the bonuses opens the build editor instead of keeping the old build unsaid', async () => {
+  it.each([
+    ['without the bonuses', { attack: null, defense: null, health: null }],
+    ['the server refuses (two gold inscriptions on one armament)', { attack: 5, defense: 5, health: 5 }],
+  ])('"Vyplniť z marchu" with an older march %s opens the build editor with it instead of keeping the old build unsaid', async (_, stats) => {
     const http = setup();
     const fixture = TestBed.createComponent(KvkForm);
     fixture.componentRef.setInput('state', { ...STATE, signups: [SIGNUP] });
@@ -347,7 +350,7 @@ describe('KvkForm', () => {
     const el = fixture.nativeElement as HTMLElement;
     el.querySelector<HTMLButtonElement>('.kvk-card .icon-btn')!.click();
     await flushAll(fixture);
-    flushMarches(http, [{ ...SIGNUP, id: 5, position: 1, kind: 'infantry', primary: 'Attila', secondary: 'Takeda Shingen', attack: null, defense: null, health: null }]);
+    flushMarches(http, [{ ...SIGNUP, id: 5, position: 1, kind: 'infantry', primary: 'Attila', secondary: 'Takeda Shingen', gear: { weapon: { item: 'sacred-dominion', crit: false, iconic: 1 } }, ...stats }]);
     await flushAll(fixture);
     const select = el.querySelector<HTMLSelectElement>('#kvk-from-march')!;
     select.value = '5';
@@ -362,7 +365,12 @@ describe('KvkForm', () => {
     const req = http.expectOne((r) => r.method === 'PUT' && r.url === '/api/kvk/signup/');
     req.flush({ ...SIGNUP, ...req.request.body, id: SIGNUP.id });
     await flushAll(fixture);
-    http.expectNone((r) => r.method === 'PATCH');
+    const refused = http.match((r) => r.method === 'PATCH');
+    expect(refused.length).toBe(stats.attack ? 1 : 0);
+    refused[0]?.flush({ inscriptions: ['rare_per_piece'] }, { status: 400, statusText: 'Bad Request' });
+    await flushAll(fixture);
+    await flushAll(fixture);
+    expect(fixture.componentInstance['buildEditor']()['draft']().gear).toEqual({ weapon: { item: 'sacred-dominion', crit: false, iconic: 1 } });
     expect(el.querySelector('dialog.be')?.hasAttribute('open')).toBe(true);
   });
 

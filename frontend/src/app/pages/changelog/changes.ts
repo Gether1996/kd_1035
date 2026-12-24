@@ -26,8 +26,9 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-24',
-    version: '1.88.12',
+    version: '1.88.13',
     sk: [
+      'Oprava: bot pri prehodených commanderoch radí formáciu pre toho, kto má viesť, a do eventu píše „o 2 dni“, nie „o 1 deň 23 h“.',
       'Oprava: keď sa pri ukladaní nového marchu alebo budíka stratí spojenie, druhý pokus z neho už nespraví dva.',
       'Oprava: keď do nástroja napíšeš alebo vložíš číslo z hry (20K, 1,5M, 12 500), prečíta ho správne. Predtým z 1,5M spravil 15.',
       'Nový nástroj Kam s gemami: podľa toho, čo potrebuješ, poradí, v ktorých eventoch gemy minúť a kde prestať.',
@@ -65,6 +66,7 @@ export const CHANGES: Change[] = [
       'Hľadanie nájde event aj podľa jeho typu a podľa českého názvu.',
     ],
     cs: [
+      'Oprava: bot u prohozených commanderů radí formaci pro toho, kdo má vést, a do eventu píše „za 2 dny“, ne „za 1 den 23 h“.',
       'Oprava: když se při ukládání nového marche nebo budíku ztratí spojení, druhý pokus z něj už neudělá dva.',
       'Oprava: když do nástroje napíšeš nebo vložíš číslo ze hry (20K, 1,5M, 12 500), přečte ho správně. Předtím z 1,5M udělal 15.',
       'Nový nástroj Kam s gemy: podle toho, co potřebuješ, poradí, ve kterých eventech gemy utratit a kde přestat.',
@@ -102,6 +104,7 @@ export const CHANGES: Change[] = [
       'Hledání najde event i podle jeho typu a podle slovenského názvu.',
     ],
     en: [
+      'Fixed: with swapped commanders the bot names the formation of the one who should lead, and it says “in 2 days”, not “in 1 day 23 h”.',
       'Fixed: when the connection drops while a new march or alarm is being saved, trying again no longer makes two of it.',
       'Fixed: type or paste a number from the game into a tool (20K, 1.5M, 12,500) and it is read right. Before, 1.5M became 15.',
       'New tool Where to spend gems: based on what you need, it tells you which events to spend them in and where to stop.',

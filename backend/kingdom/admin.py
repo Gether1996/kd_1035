@@ -19,6 +19,7 @@ from .discord import MAX_DELAY, deliver
 from .events import HORIZON, LOCAL_TZ, occurrences, replan, send_time, upcoming
 from .models import (
     EVENING_BEFORE,
+    MAX_MESSAGE,
     MAX_OFFERED_REMINDERS,
     MAX_REMINDER_MINUTES,
     REMINDER_CHOICES,
@@ -414,6 +415,9 @@ class EventNotificationForm(forms.ModelForm):
         # a new, pending or failed row goes out (sent and cancelled ones can be edited freely)
         sendable = self.instance.status in (EventNotification.Status.PENDING, EventNotification.Status.FAILED)
         title, send_at = data.get('title'), data.get('send_at')
+        # Discord takes 2000 characters with the ping and the role; the rest would be cut off
+        if sendable and len(data.get('message') or '') > MAX_MESSAGE:
+            self.add_error('message', f'Najviac {MAX_MESSAGE} znakov, dlhšiu správu Discord neprijme – rozdeľ ju na dve.')
         if sendable and title and send_at:
             twins = EventNotification.objects.filter(
                 status=EventNotification.Status.PENDING, title=title, send_at=send_at
