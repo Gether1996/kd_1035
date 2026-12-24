@@ -181,6 +181,11 @@ export class Violations {
       this.replace(row);
       if (this.reason().trim() === reason) this.reason.set(''); // the next one typed meanwhile stays
       this.open.set(row.id);
+      // a violation already expired, or another player searched for: the new one must be seen in the list
+      if (!this.shown().some((p) => p.id === row.id)) {
+        this.search.set('');
+        if (this.filter() === 'active' && !row.level) this.filter.set('cards');
+      }
       this.addState.set('added');
     } catch (error) {
       const refused = error instanceof HttpErrorResponse && error.status === 400;

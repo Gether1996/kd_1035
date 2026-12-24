@@ -236,7 +236,20 @@ export class EvalEquipmentTab {
   protected readonly pieceIcons = ARMAMENT_ICONS;
   protected readonly pieceNames = computed(() => this.i18n.t().marches.build.pieces);
   protected readonly top = TOP;
-  protected readonly kind = signal<EquipmentKind>('infantry');
+  private readonly picked = signal<EquipmentKind | null>(null);
+  /** ?player= without a type picked yet: the one that player ranks best in, else a link to a cavalry player opens a
+   * ranking they are not in */
+  protected readonly kind = computed<EquipmentKind>(() => {
+    const index = this.armory();
+    const focus = this.focus();
+    const picked = this.picked();
+    if (picked || focus === null || !index) return picked ?? 'infantry';
+    const places = EQUIPMENT_KINDS.map((kind) => ({
+      kind,
+      place: equipmentRanking(this.settings(), index, kind, this.data().players).findIndex((kit) => kit.player.id === focus),
+    })).filter((p) => p.place >= 0);
+    return places.sort((a, b) => a.place - b.place)[0]?.kind ?? 'infantry';
+  });
   protected readonly all = signal(false);
   /** only the players signed up for the KvK with these troops (a view switch, not saved) */
   protected readonly signedUp = signal(false);
@@ -256,7 +269,7 @@ export class EvalEquipmentTab {
   });
 
   protected pick(kind: EquipmentKind): void {
-    this.kind.set(kind);
+    this.picked.set(kind);
     this.all.set(false);
   }
 

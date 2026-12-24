@@ -264,7 +264,9 @@ export class KvkSignups {
   protected readonly hasTop = computed(() => this.top().some((t) => t.best.length));
 
   /** a player of the "Top 5": their card opens and the page scrolls to it */
-  protected showPlayer(id: number): void {
+  protected showPlayer(id: number, kind: MarchKind | ''): void {
+    // the table ignores the troops filter, the cards do not
+    if (this.troops() !== 'all' && this.troops() !== kind) this.troops.set('all');
     this.opened.update((opened) => new Set(opened).add(id));
     afterNextRender({ read: () => this.scroller.scrollToAnchor(`kvk-player-${id}`) }, { injector: this.injector });
   }

@@ -180,6 +180,15 @@ export class KvkPage {
     });
     // approved (or not any more) while the page is open: PendingApproval asks for the player only, the sign-ups follow
     const approved = computed(() => this.auth.user()?.approved);
+    // R4 switched off meanwhile: the list goes with it
+    const reviewer = computed(() => this.auth.user()?.reviewer);
+    effect(() => {
+      const now = reviewer();
+      untracked(() => {
+        const state = this.current();
+        if (now !== undefined && state?.player && state.reviewer !== now) this.askAgain();
+      });
+    });
     effect(() => {
       const now = approved();
       untracked(() => {

@@ -165,6 +165,23 @@ describe('Top 5 equip – the tab', () => {
     expect(el.querySelector('.eq-empty')?.textContent).toBe('Na KvK sa s týmto typom jednotiek zatiaľ neprihlásil žiadny schválený hráč.');
   });
 
+  it('?player= opens the troops that player ranks best in, until another type is picked', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const horse = player([march({ gear: all('epic') })], 'Horse');
+    const foot = player([march({ kind: 'infantry', gear: all('gold') })], 'Foot');
+    const fixture = TestBed.createComponent(EvalEquipmentTab);
+    fixture.componentRef.setInput('data', { settings: {}, players: [horse, foot] });
+    fixture.componentRef.setInput('armory', INDEX);
+    fixture.componentRef.setInput('texts', EVAL_TEXTS.sk);
+    fixture.componentRef.setInput('focus', horse.id);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(names(el)).toEqual(['Horse']);
+    el.querySelectorAll<HTMLButtonElement>('.eq-kinds button')[0].click();
+    fixture.detectChanges();
+    expect(names(el)).toEqual(['Foot']);
+  });
+
   it("a card links to the player's KvK sign-ups on /kvk – only a player who has some", async () => {
     const { el, signed, infantry } = await open();
     const links = (name: string) => {

@@ -249,6 +249,8 @@ class EvaluationApiTests(TestCase):
         # all or nothing
         res = self.call('patch', url, {'players': [{'id': self.player.pk, 'power': 50}, {'id': 999999, 'power': 1}]})
         self.assertEqual(res.status_code, 400)
+        # the page drops who is gone, the next try saves the rest
+        self.assertEqual(res.json()['unknown'], [999999])
         self.assertEqual(PlayerEvaluation.objects.get(player=self.player).power, 101.5)
         # the acclaim of everyone pasted during a KvK: into the history like one by one, one wrong row saves nothing
         rows = lambda newbie: {'players': [{'id': self.player.pk, 'current_acclaim': 5_600_000}, {'id': self.newbie.pk, 'current_acclaim': newbie}]}

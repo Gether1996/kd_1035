@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../core/auth';
 import { I18n } from '../../core/i18n/i18n';
 import { Seo } from '../../core/seo';
+import { lostRight } from '../../shared/lost-right';
 import { PageHeader } from '../../shared/page-header';
 import { PendingApproval } from '../../shared/pending-approval';
 import { VIOLATION_TEXTS } from './texts';
@@ -32,6 +33,9 @@ import { ViolationsBoard } from './violations-board';
       } @else if (!member()) {
         <app-pending-approval />
       } @else {
+        @if (revoked()) {
+          <p class="notice notice--error" role="alert">{{ x.revoked }}</p>
+        }
         @if (manager()) {
           <div class="segmented tabs" role="group" [attr.aria-label]="x.title">
             <button type="button" [attr.aria-pressed]="!managing()" (click)="showTab(null)">{{ x.tabs.board }}</button>
@@ -71,6 +75,8 @@ export class ViolationsPage {
     return !!user && (!!user.approved || user.is_superuser);
   });
   protected readonly manager = computed(() => !!this.auth.user()?.violations);
+  /** the switch was turned off while the page was open */
+  protected readonly revoked = lostRight(this.manager, () => !!this.auth.user());
   protected readonly managing = computed(() => this.tab() === 'manage' && this.manager());
 
   protected readonly crumbs = computed(() => [

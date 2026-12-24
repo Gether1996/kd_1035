@@ -25,6 +25,7 @@ import { agreeToDrop, askBeforeUnload } from '../../core/unsaved';
 import { PageHeader } from '../../shared/page-header';
 import { PendingApproval } from '../../shared/pending-approval';
 import { lastValue } from '../../shared/last-value';
+import { lostRight } from '../../shared/lost-right';
 import { reloadOnReturn } from '../../shared/reload-on-return';
 import { EvalEquipmentTab } from './equipment-tab';
 import { EvaluationApi, EvaluationData, RecordChange } from './evaluation-api';
@@ -76,6 +77,9 @@ const TABS: Tab[] = ['settings', 'results', 'overview', 'equipment'];
       } @else if (!allowed()) {
         <app-pending-approval />
       } @else {
+        @if (revoked()) {
+          <p class="notice notice--error" role="alert">{{ x.revoked }}</p>
+        }
         @if (tabs().length > 1) {
           <div class="segmented ev-tabs" role="group" [attr.aria-label]="x.title">
             @for (t of tabs(); track t) {
@@ -190,6 +194,8 @@ export class EvaluationPage {
   /** the superadmin and the players let in with the switches in Hráči on /account (Gether 13. and 14. 10. 2026): the
    * estimate with the variables (all three tabs), or only the published required acclaim */
   protected readonly canEdit = computed(() => this.superuser() || !!this.auth.user()?.evaluation_settings);
+  /** the switch was turned off while the page was open: the tab is gone and what was being written with it */
+  protected readonly revoked = lostRight(this.canEdit, () => !!this.auth.user());
   private readonly canOverview = computed(() => this.canEdit() || !!this.auth.user()?.evaluation_overview);
   /** R4 (Gether 19. 10. 2026): "Top 5 equip" */
   private readonly canEquipment = computed(() => this.superuser() || !!this.auth.user()?.reviewer);
@@ -351,7 +357,7 @@ export class EvaluationPage {
     afterNextRender(() => {
       effect(
         (onCleanup) => {
-          if (!this.dirty()) return;
+          if (!this.dirty() && !this.bulk.text().trim()) return;
           onCleanup(askBeforeUnload());
         },
         { injector },
@@ -380,7 +386,8 @@ export class EvaluationPage {
 
   /** for the route's leave guard: nothing unsaved, or the user agrees to drop it */
   canLeave(): boolean {
-    return !this.dirty() || agreeToDrop(this.texts().leaveUnsaved);
+    if (this.dirty()) return agreeToDrop(this.texts().leaveUnsaved);
+    return !this.bulk.text().trim() || agreeToDrop(this.texts().leaveList);
   }
 
   /** the tab in the address without a new history entry – back leaves the page, not the tab */
@@ -438,6 +445,8 @@ export class EvaluationPage {
     this.badPairs.set(false);
     this.failed.set(false);
     this.unknownNames.set([]);
+    // someone else saved meanwhile: on from theirs, over the old ones every next save would be refused again
+    if (this.stalePairs()) this.refresh().catch(() => undefined);
     this.stalePairs.set(false);
   }
 
@@ -500,7 +509,11 @@ export class EvaluationPage {
       );
       this.unsaved.update((ids) => ids.filter((id) => !sent.has(id)));
       done(true);
-    } catch {
+    } catch (error) {
+      // approval taken back or account deleted since the page was opened: without them the next try saves the rest and
+      // their lines are among those not recognised
+      const gone: unknown = error instanceof HttpErrorResponse ? error.error?.unknown : null;
+      if (Array.isArray(gone)) this.players.update((all) => all.filter((p) => !gone.includes(p.id)));
       this.noteFailed(0, true);
       done(false);
     } finally {

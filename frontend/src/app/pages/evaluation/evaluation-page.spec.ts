@@ -984,6 +984,19 @@ describe('EvaluationPage', () => {
         await tick(fixture);
       }
       expect(el.querySelector<HTMLTextAreaElement>('#ev-bulk-text')!.value).toBe('Nikto 5');
+      // and leaving asks, like with unsaved variables
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+      expect(guard(fixture.componentInstance)).toBe(false);
+      expect(confirm).toHaveBeenCalledWith('Vložený zoznam nie je uložený. Odísť bez uloženia?');
+    });
+
+    it('a player gone meanwhile does not block the pasted list for ever', async () => {
+      const fixture = await open(SUPERUSER, undefined, players, data);
+      const save = fixture.componentInstance['saveRecords']([{ id: 1, power: 82 }, { id: 2, power: 70 }], () => undefined);
+      TestBed.inject(HttpTestingController).expectOne('/api/evaluation/players/').flush({ players: 'invalid', unknown: [2] }, { status: 400, statusText: 'Bad Request' });
+      await save;
+      expect(fixture.componentInstance['players']().map((p) => p.id)).not.toContain(2);
+      expect(fixture.componentInstance['players']().map((p) => p.id)).toContain(1);
     });
   });
 

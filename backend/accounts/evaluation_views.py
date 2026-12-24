@@ -326,10 +326,13 @@ def evaluation_players(request):
     if any(not isinstance(item, dict) or type(item.get('id')) is not int for item in items):
         return Response({'players': 'id'}, status=400)
     players = {p.pk: p for p in visible_players(request).filter(pk__in=[i['id'] for i in items])}
+    unknown = [i['id'] for i in items if i['id'] not in players]
+    if unknown:
+        return Response({'players': 'invalid', 'unknown': unknown}, status=400)
     changes = []
     for item in items:
         form = RecordSerializer(data={k: v for k, v in item.items() if k != 'id'})
-        if item['id'] not in players or not form.is_valid() or not form.validated_data:
+        if not form.is_valid() or not form.validated_data:
             return Response({'players': 'invalid', 'id': item['id']}, status=400)
         changes.append((players[item['id']], form.validated_data))
     with transaction.atomic():

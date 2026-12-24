@@ -169,7 +169,7 @@
                 <ol class="top__list">
                   @for (one of t.best; track one.signup.id; let i = $index) {
                     <li>
-                      <button type="button" class="top__row" (click)="showPlayer(one.signup.player?.id ?? -one.signup.id)">
+                      <button type="button" class="top__row" (click)="showPlayer(one.signup.player?.id ?? -one.signup.id, one.signup.kind)">
                         <span class="top__rank">{{ i + 1 }}.</span>
                         @if (one.signup.player; as p) {
                           <img class="top__avatar" [src]="p.avatar_url" alt="" width="28" height="28" />
