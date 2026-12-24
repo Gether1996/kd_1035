@@ -90,6 +90,7 @@
         <button
           type="button"
           class="ct__node is-{{ n.state }}"
+          [id]="'ct-' + n.tech.id"
           [class.is-selected]="selected() === n.tech.id"
           [style.left.px]="n.left"
           [style.top.px]="n.top"
@@ -150,7 +151,7 @@
             <p class="ct__muted">{{ t.detail.none }}</p>
           }
         </div>
-        <button type="button" class="ct__close" [attr.aria-label]="t.detail.close" (click)="selected.set(null)">
+        <button type="button" class="ct__close" [attr.aria-label]="t.detail.close" (click)="close(d.tech.id)">
           <svg appIcon="x"></svg>
         </button>
       </article>

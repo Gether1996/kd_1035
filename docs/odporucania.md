@@ -22,6 +22,7 @@ Nová verzia sa nasadzuje v **oboch** priečinkoch na serveri: `git pull && dock
 ## 3. Rozhodnutia, ktoré čakajú na teba
 
 - **Yi To, alebo Yi Do?** Weby aj Davor píšu Yi To, Chadski už aj Yi Do. Ako sa volá v hre? Kým to nepotvrdíš, ostáva Yi To (premenovanie mení aj uložené marche hráčov).
+- **Heslo admina sa od v1.88.5 mení len v `.env`** (po `docker compose up -d` sa zapíše do databázy; zmenu len v admine ďalší štart prepíše). `.env.example` (riadky 23–24) a CLAUDE.md (Superadmin je len Gether) ešte hovoria meniť oboje – vety treba skrátiť (autopilot `.env*` ani pravidlá nemení).
 - **Pravidlo v CLAUDE.md o Ochrane údajov** hovorí len o `sk.ts` a `cs.ts`. Stránka je aj v `en.ts` a KD 2492 ukazuje iba tú – doplniť do pravidla aj `en.ts`? (Autopilot pravidlá nemení.)
 - **Priestupok zmazaný uprostred série strikov:** keď hráč porušuje pravidlá tak často, že sa strike nestihne vynulovať, a prvý priestupok série je starší než „Uchovať priestupky“ (predvolene 365 dní), worker ho zmaže a z 3. striku sa stane 2. S predvolenými pravidlami treba rok bez prestávky, s krátkym uchovávaním stačia týždne. Oprava = priestupky platnej série nemazať, kým strike platí, čiže ich uchovať dlhšie, než dnes sľubuje Ochrana údajov (zmena textu a dátumu) – áno/nie.
 - **Discord odpovie 500/502/504 na správu do kanála:** dnes sa posiela znova (`docs/eventy.md`), lebo väčšinou neprešla. Zriedka však prejsť mohla a @everyone by prišlo dvakrát. Druhá možnosť je neopakovať ju, potom sa však správa pri výpadku Discordu stratí. Odporúčame nechať tak – áno/nie.

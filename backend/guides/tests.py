@@ -741,7 +741,9 @@ class GuideApiTests(TestCase):
             self.assertEqual(clean_html(f"<p style='{hidden}'>x</p>"), '<p>x</p>', hidden)
 
     def test_list_hides_unpublished_and_has_no_html(self):
-        data = self.client.get('/api/guides/').json()
+        response = self.client.get('/api/guides/')
+        self.assertEqual(response.headers['X-Robots-Tag'], 'noindex')  # Google may read it, not list it
+        data = response.json()
         self.assertEqual([g['slug'] for g in data], ['najlepsia-vybava'])
         self.assertNotIn('html_sk', data[0])
         self.assertEqual((data[0]['specialty'], data[0]['specialty_icon']), ('', None))

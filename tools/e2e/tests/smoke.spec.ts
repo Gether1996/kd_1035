@@ -58,3 +58,11 @@ for (const path of MISSING) {
     await expect(page.locator('app-not-found-links a')).toHaveCount(2);
   });
 }
+
+// a page Google renders asks the API for its guides and events: blocked, it would be empty in the results
+test('robots.txt lets a search engine read the guides and the events, nothing else of the API @smoke', async ({ request }) => {
+  const lines = (await (await request.get('/robots.txt')).text()).split(/\r?\n/);
+  expect(lines).toContain('Allow: /api/guides/');
+  expect(lines).toContain('Allow: /api/events/');
+  expect(lines).toContain('Disallow: /api/');
+});

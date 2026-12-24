@@ -1,3 +1,5 @@
+import { Location, PlatformLocation } from '@angular/common';
+import { SpyLocation } from '@angular/common/testing';
 import { DOCUMENT } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
@@ -62,5 +64,38 @@ describe('Seo', () => {
     expect(hrefs.length).toBe(4);
     for (const href of hrefs) expect(href).toMatch(/\/(cz\/)?calendar$/);
     expect(head().querySelector('meta[property="og:url"]')?.getAttribute('content')).toMatch(/\/calendar$/);
+  });
+});
+
+/** the server wrote the head of a guide opened directly (guides.views.guide_page) */
+describe('Seo on a guide', () => {
+  it("keeps the server's title and breadcrumbs until the guide is loaded, then follows the app", async () => {
+    const at = { value: '/guides/commanders/cavalry-pairs' };
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([{ path: '**', children: [] }]),
+        { provide: PlatformLocation, useValue: { pathname: at.value } },
+        { provide: Location, useClass: SpyLocation },
+      ],
+    });
+    const doc = TestBed.inject(DOCUMENT);
+    doc.title = 'Páry pre jazdu | KD 1035';
+    const script = doc.head.querySelector('script[type="application/ld+json"]') ?? doc.head.appendChild(Object.assign(doc.createElement('script'), { type: 'application/ld+json' }));
+    script.textContent = '{"from":"server"}';
+    const seo = TestBed.inject(Seo);
+    TestBed.tick();
+    expect(doc.title).toBe('Páry pre jazdu | KD 1035');
+    expect(script.textContent).toBe('{"from":"server"}');
+
+    seo.set({ title: 'Loaded | KD 1035', description: 'x' });
+    TestBed.tick();
+    expect(doc.title).toBe('Loaded | KD 1035');
+    expect(script.textContent).toContain('WebSite');
+    // on to another guide: neither the last guide nor the home page
+    seo.set(null);
+    TestBed.tick();
+    expect(doc.title).toMatch(/^Návody/);
   });
 });

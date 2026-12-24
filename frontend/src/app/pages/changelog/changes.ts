@@ -26,7 +26,7 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-24',
-    version: '1.88.4',
+    version: '1.88.5',
     sk: [
       'Nový nástroj Kam s gemami: podľa toho, čo potrebuješ, poradí, v ktorých eventoch gemy minúť a kde prestať.',
       'Hlavy na skilly ukážu aj to, kedy budeš mať na cieľ dosť, podľa VIP levelu a More Than Gems.',
@@ -54,6 +54,7 @@ export const CHANGES: Change[] = [
       'Požadovaný acclaim sa obnoví, keď sa vrátiš na otvorenú stránku.',
       'Oprava: Kalendár a Pripomienky sa obnovia, keď sa vrátiš na otvorenú stránku. Pripomienky nastavené na mobile už otvorená stránka na počítači neprepíše.',
       'Oprava: čo dopíšeš do prihlášky na KvK, kým sa ukladá, sa už nestratí, a po schválení účtu sa menu doplní samo.',
+      'Hľadanie nájde návody aj podľa anglických slov (napr. cavalry alebo archer) a pribudli v ňom kategórie návodov.',
     ],
     cs: [
       'Nový nástroj Kam s gemy: podle toho, co potřebuješ, poradí, ve kterých eventech gemy utratit a kde přestat.',
@@ -82,6 +83,7 @@ export const CHANGES: Change[] = [
       'Požadovaný acclaim se obnoví, když se vrátíš na otevřenou stránku.',
       'Oprava: Kalendář a Připomínky se obnoví, když se vrátíš na otevřenou stránku. Připomínky nastavené na mobilu už otevřená stránka na počítači nepřepíše.',
       'Oprava: co dopíšeš do přihlášky na KvK, zatímco se ukládá, se už neztratí, a po schválení účtu se menu doplní samo.',
+      'Hledání najde návody i podle anglických slov (např. cavalry nebo archer) a přibyly v něm kategorie návodů.',
     ],
     en: [
       'New tool Where to spend gems: based on what you need, it tells you which events to spend them in and where to stop.',
@@ -109,6 +111,7 @@ export const CHANGES: Change[] = [
       'The required acclaim refreshes when you come back to the open page.',
       'Fix: the Calendar and Reminders refresh when you come back to an open page. Reminders set on your phone are no longer overwritten by a page left open on the computer.',
       'Fixed: what you type into a KvK sign-up while it is being saved is no longer lost, and the menu fills in by itself once your account is approved.',
+      'Search finds the guide categories too, and guides by the words of their address.',
     ],
   },
   {

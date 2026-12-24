@@ -164,6 +164,12 @@ export class CrystalTechTree {
     this.selected.set(this.selected() === id ? null : id);
   }
 
+  /** the cross goes with the detail: the focus back on the tech in the tree */
+  protected close(id: string): void {
+    this.selected.set(null);
+    document.getElementById(`ct-${id}`)?.focus({ preventScroll: true });
+  }
+
   /** the tree scrolls to the first tech of the step (browser only, the step is rendered first) */
   private reveal(): void {
     if (!this.isBrowser) return;

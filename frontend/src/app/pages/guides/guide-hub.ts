@@ -76,12 +76,12 @@ export class GuideHub {
     { label: this.i18n.t().nav.guides, link: this.i18n.path('guideHub') },
   ]);
 
-  /** what a guide is found by: its titles in every language, the intro in the page language, its category and specialty */
+  /** what a guide is found by: its titles in every language, its (English) address, the intro in the page language, its category and specialty */
   private haystack(g: GuideSummary): string {
     const t = this.i18n.t().guides;
     const specialty = g.specialty ? t.search.specialties[g.specialty] : '';
     return fold(
-      [g.title_sk, g.title_cs, g.title_en ?? '', this.guides.excerpt(g), t.categories[g.category].title, specialty].join(' '),
+      [g.title_sk, g.title_cs, g.title_en ?? '', g.slug.replaceAll('-', ' '), this.guides.excerpt(g), t.categories[g.category].title, specialty].join(' '),
     );
   }
 
@@ -102,6 +102,8 @@ export class GuideHub {
     this.query.set('');
     this.chosen.set(new Set());
     this.navigate();
+    // the button goes with the results
+    document.getElementById('guide-search')?.focus();
   }
 
   /** both, always: a navigation replaces the one still under way */

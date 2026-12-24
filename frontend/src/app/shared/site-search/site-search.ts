@@ -14,7 +14,7 @@ import {
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Auth } from '../../core/auth';
-import { I18n, Page, type GuideCategory } from '../../core/i18n/i18n';
+import { GUIDE_CATEGORIES, I18n, Page, categorySegment, type GuideCategory } from '../../core/i18n/i18n';
 import { INSTANCE } from '../../core/instance';
 import { Icon } from '../icon';
 import { fold } from '../search';
@@ -134,6 +134,15 @@ export class SiteSearch {
       link: this.i18n.path(page),
       tool: page === 'tools',
     }));
+    pages.push(
+      ...GUIDE_CATEGORIES.map((key) => ({
+        title: t.guides.categories[key].title,
+        extra: categorySegment(key),
+        detail: t.nav.guides,
+        plain: true,
+        link: this.i18n.guidePath(key),
+      })),
+    );
     // the sections a player looks for by name, each with the words players use for it
     const words = SEARCH_TEXTS[lang].sections;
     pages.push(
@@ -164,7 +173,8 @@ export class SiteSearch {
           rows.map((g) => ({
             title: pick(g, 'title', lang),
             // the other language's title finds a guide too (KD 1035: SK on the Czech web and back)
-            extra: lang === 'en' ? '' : cs ? g.title_sk : g.title_cs,
+            // – and its address: "cavalry pairs" finds "Páry pre jazdu"
+            extra: [lang === 'en' ? '' : cs ? g.title_sk : g.title_cs, g.slug.replaceAll('-', ' ')].join(' '),
             detail: pick(g, 'excerpt', lang),
             link: this.i18n.guidePath(g.category, g.slug),
           })),

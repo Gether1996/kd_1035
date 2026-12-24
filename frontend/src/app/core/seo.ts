@@ -36,9 +36,16 @@ export class Seo {
     const meta = inject(Meta);
     const api = inject(KingdomApi);
 
+    /** the tags on the page are this service's, not the server's any more */
+    let written = false;
+    const first = i18n.lang();
     effect(() => {
       const lang = i18n.lang();
       const page = i18n.page();
+      // a guide opened directly: the server wrote its title, description and breadcrumbs (guides.views.guide_page) –
+      // they stay until the guide is loaded, and for good when it does not load
+      if (this.isBrowser && page === 'guide' && !this.override() && !written && lang === first) return;
+      written = true;
       const t = i18n.t();
       const fixed =
         page === 'home' ||
@@ -50,7 +57,9 @@ export class Seo {
         page === 'glossary' ||
         page === 'changelog'
           ? t.seo[page]
-          : null;
+          : page === 'guide'
+            ? t.seo.guideHub // from another page, until the guide is loaded
+            : null;
       const current: PageMeta = this.override() ?? fixed ?? t.seo.home;
       const origin = this.origin();
       const url = (l: Lang = lang) => origin + i18n.switchPath(l);

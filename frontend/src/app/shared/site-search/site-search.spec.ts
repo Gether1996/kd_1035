@@ -275,6 +275,16 @@ describe('SiteSearch (the header search)', () => {
     expect(groups().find((g) => g.title === 'Commanderi')).toBeUndefined();
   });
 
+  it('a guide by the English words of its address, the categories by their name', async () => {
+    const { type, groups } = await open();
+    await type('tip 3');
+    expect(groups()).toContainEqual({ title: 'Návody', hits: [['Tip na rally 3', '/guides/tips/tip-3']] });
+    await type('tipy a triky');
+    expect(groups()[0]).toEqual({ title: 'Stránky', hits: [['Tipy a triky', '/guides/tips']] });
+    await type('equipment');
+    expect(groups()[0].hits).toContainEqual(['Výbava', '/guides/equipment']);
+  });
+
   it('commanders lead to the pair finder, hidden ones are left out', async () => {
     const { el, type, groups } = await open();
     await type('attila');

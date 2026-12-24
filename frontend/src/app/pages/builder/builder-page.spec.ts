@@ -84,6 +84,16 @@ describe('BuilderPage', () => {
   const tile = (el: HTMLElement, name: string) =>
     Array.from(el.querySelectorAll<HTMLButtonElement>('.tile')).find((b) => b.textContent?.includes(name))!;
 
+  it('ticked in another tab meanwhile: a choice here goes on from it', async () => {
+    const { fixture, el } = await render();
+    localStorage.setItem(OWNED_KEY, '["achilles"]');
+    window.dispatchEvent(new StorageEvent('storage', { key: OWNED_KEY }));
+    await fixture.whenStable();
+    tile(el, 'Attila').click();
+    await fixture.whenStable();
+    expect(localStorage.getItem(OWNED_KEY)).toBe('["achilles","attila"]');
+  });
+
   it('toggles owned commanders, shows the pairs to field and remembers the choice in this browser', async () => {
     const { fixture, el } = await render();
     expect(el.textContent).toContain('Začni tým');

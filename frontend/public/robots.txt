@@ -3,6 +3,10 @@ Allow: /
 Disallow: /admin/
 # the subscribed calendar: Google fetches it as a robot (the longer rule wins over /api/)
 Allow: /api/calendar.ics
+# Google renders the guides and the events like a visitor: the page asks for them here, a blocked answer would leave it
+# empty (the answers themselves are noindex, config/middleware.py)
+Allow: /api/guides/
+Allow: /api/events/
 Disallow: /api/
 
 Sitemap: __SITE_ORIGIN__/sitemap.xml

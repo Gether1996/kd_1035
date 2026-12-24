@@ -41,6 +41,7 @@ MIDDLEWARE = [
     'accounts.guard.SuperuserGuard',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'config.middleware.api_noindex',
 ]
 
 ROOT_URLCONF = 'config.urls'

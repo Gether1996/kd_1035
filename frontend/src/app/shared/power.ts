@@ -1,10 +1,13 @@
 /** Power as typed: "42.5" or "42,5" = millions, a big number ("42 500 000", "42,500,000", "42.500.000") = the power
- * itself. The migration calculator on /about and the player's power on /account. */
+ * itself; "950,000" is 950 thousand. The migration calculator on /about and the player's power on /account. */
 export function parsePower(text: string): number | null {
   // "101,5 M" or "101.5 mil." like in the bulk paste of the evaluation
-  const plain = text.replace(/[\s ]/g, '').replace(/(m|mil\.?)$/i, '');
+  const typed = text.replace(/[\s ]/g, '');
+  const plain = typed.replace(/(m|mil\.?)$/i, '');
   // thousands separators as the game shows them – two or more groups of three digits
-  const grouped = /^\d{1,3}([.,])\d{3}(\1\d{3})+$/.test(plain);
+  const grouped = /^\d{1,3}([.,])\d{3}(\1\d{3})+$/.test(plain)
+    // "950,000" – nobody has 950 millions; "101,000" and anything with an M are millions
+    || /^[5-9]\d{2}[.,]000$/.test(typed);
   const clean = grouped ? plain.replace(/[.,]/g, '') : plain.replace(',', '.');
   if (!/^\d+(\.\d+)?$/.test(clean)) return null;
   const value = Number(clean);

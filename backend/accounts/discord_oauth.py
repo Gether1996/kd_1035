@@ -4,6 +4,7 @@ identify = ID, username, display name and avatar. No e-mail, no list of servers.
 """
 
 import base64
+import http.client
 import json
 import re
 import urllib.error
@@ -47,13 +48,17 @@ def _call(request: urllib.request.Request) -> dict:
     request.add_header('User-Agent', site.user_agent())
     request.add_header('Accept', 'application/json')
     try:
-        with urllib.request.urlopen(request, timeout=15) as response:
+        # per address and per read, and a sign-in makes two calls: short, so gunicorn (30 s) does not kill the worker
+        with urllib.request.urlopen(request, timeout=4) as response:
             data = json.load(response)
     except urllib.error.HTTPError as exc:
         # error bodies carry codes like {"error": "invalid_grant"}, never the token
-        body = exc.read()[:200].decode(errors='replace')
+        try:
+            body = exc.read()[:200].decode(errors='replace')
+        except (OSError, http.client.HTTPException):
+            body = ''  # cut off
         raise OAuthError(f'Discord odpovedal {exc.code}: {body}') from exc
-    except OSError as exc:  # URLError, timeout, connection reset
+    except (OSError, http.client.HTTPException) as exc:  # URLError, timeout, connection reset, an answer cut off
         raise OAuthError(f'Discord je nedostupný: {exc}') from exc
     except ValueError as exc:
         raise OAuthError('Discord vrátil neplatnú odpoveď') from exc

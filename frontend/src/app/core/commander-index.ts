@@ -1,6 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { httpResource } from '@angular/common/http';
-import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { Injectable, PLATFORM_ID, computed, inject, signal, untracked } from '@angular/core';
 import { fold } from '../shared/search';
 import { shownCommander } from './hidden-commanders';
 import { GuideCategory } from './i18n/i18n';
@@ -109,7 +109,7 @@ export function pairGuideLink(all: IndexedCommander[], primary: string, secondar
 
 /**
  * The commander index for the march cards: asked for once (the first card calls load()), only in the browser, and
- * shared by every card of every page. A failed request leaves it null – the cards show no link.
+ * shared by every card of every page. A failed request leaves it null – the cards show no link until the next page asks.
  */
 @Injectable({ providedIn: 'root' })
 export class CommanderIndex {
@@ -122,5 +122,7 @@ export class CommanderIndex {
 
   load(): void {
     this.wanted.set(true);
+    // a card on another page asks again after a failed request
+    if (untracked(this.data.error)) this.data.reload();
   }
 }

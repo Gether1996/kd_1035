@@ -1,3 +1,4 @@
+import http.client
 import io
 import json
 import sqlite3
@@ -115,7 +116,8 @@ class DiscordOAuthTests(TestCase):
         refused = urllib.error.HTTPError(
             'https://discord.com', 401, 'Unauthorized', {}, io.BytesIO(b'{"message": "401: Unauthorized"}')
         )
-        for side_effect in (refused, urllib.error.URLError('down'), TimeoutError()):
+        cut = urllib.error.HTTPError('https://discord.com', 502, 'Bad Gateway', {}, mock.Mock(read=mock.Mock(side_effect=http.client.IncompleteRead(b''))))
+        for side_effect in (refused, cut, urllib.error.URLError('down'), TimeoutError(), http.client.IncompleteRead(b'')):
             with mock.patch('urllib.request.urlopen', side_effect=side_effect):
                 with self.assertRaises(discord_oauth.OAuthError) as ctx:
                     discord_oauth.fetch_user('secret-token')
@@ -841,6 +843,25 @@ class SnapshotPrivacyTests(TransactionTestCase):
 
 
 ADMIN_ID = '80351110224678912'
+
+
+class EnsureSuperuserTests(TestCase):
+    ENV = {'DJANGO_SUPERUSER_USERNAME': 'boss', 'DJANGO_SUPERUSER_PASSWORD': 'new-Secret-9'}
+
+    def run_with(self, **settings):
+        User.objects.create_superuser('boss', '', 'old-Secret-9')
+        self.assertTrue(self.client.login(username='boss', password='old-Secret-9'))
+        with mock.patch.dict('os.environ', self.ENV), self.settings(**settings):
+            call_command('ensure_superuser', verbosity=0, stdout=io.StringIO())
+        signed_in = '_auth_user_id' in self.client.session and self.client.get('/admin/').status_code == 200
+        return User.objects.get(username='boss').check_password('new-Secret-9'), signed_in
+
+    def test_a_new_password_in_env_replaces_the_old_one_and_ends_its_sessions(self):
+        with mock.patch('accounts.guard.proven', return_value=True):
+            self.assertEqual(self.run_with(SUPERUSER_GUARD=True), (True, False))
+
+    def test_development_keeps_the_password_of_the_shared_database(self):
+        self.assertEqual(self.run_with(SUPERUSER_GUARD=False)[0], False)
 
 
 @override_settings(

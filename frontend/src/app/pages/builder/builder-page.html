@@ -27,7 +27,7 @@
               (input)="filter.set(field.value)"
             />
           </div>
-          <p class="picker__count" aria-live="polite">{{ count(ownedCount(), b.owned) }}</p>
+          <p class="picker__count" id="builder-count" tabindex="-1" aria-live="polite">{{ count(ownedCount(), b.owned) }}</p>
           @if (ownedCount()) {
             <button type="button" class="pill-btn pill-btn--quiet" (click)="clear()">{{ b.clear }}</button>
           }

@@ -3,6 +3,7 @@ import { httpResource } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   PLATFORM_ID,
   afterNextRender,
   computed,
@@ -101,13 +102,23 @@ export class BuilderPage {
   protected readonly result = computed(() => plan(this.pairs(), this.owned()));
 
   constructor() {
+    const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
-      try {
-        const saved = JSON.parse(localStorage.getItem(OWNED_KEY) ?? '[]');
-        if (Array.isArray(saved)) this.owned.set(new Set(saved.filter((k) => typeof k === 'string')));
-      } catch {
-        // blocked or broken storage: start empty
-      }
+      const load = () => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(OWNED_KEY) ?? '[]');
+          if (Array.isArray(saved)) this.owned.set(new Set(saved.filter((k) => typeof k === 'string')));
+        } catch {
+          // blocked or broken storage: start empty
+        }
+      };
+      load();
+      // ticked in another tab: a choice made here goes on from it
+      const other = (e: StorageEvent) => {
+        if (e.key === OWNED_KEY || e.key === null) load();
+      };
+      addEventListener('storage', other);
+      destroyRef.onDestroy(() => removeEventListener('storage', other));
     });
   }
 
@@ -124,6 +135,8 @@ export class BuilderPage {
 
   protected clear(): void {
     this.save(new Set());
+    // the button goes with the choice
+    document.getElementById('builder-count')?.focus();
   }
 
   protected title(g: Pair['guides'][number]): string {
