@@ -77,6 +77,7 @@ const pages = (): Routes => [
   // the tools (Gether 23. 12. 2026): the list, each tool has its own page under it
   { path: 'tools', loadComponent: () => import('./pages/tools/tools-page').then((m) => m.ToolsPage) },
   { path: 'tools/skins', loadComponent: () => import('./pages/skins/skins-page').then((m) => m.SkinsPage) },
+  { path: 'tools/gems', loadComponent: () => import('./pages/gems/gems-page').then((m) => m.GemsPage) },
   { path: 'tools/heads', loadComponent: () => import('./pages/heads/heads-page').then((m) => m.HeadsPage) },
   { path: 'tools/materials', loadComponent: () => import('./pages/materials/materials-page').then((m) => m.MaterialsPage) },
   { path: 'tools/armaments', loadComponent: () => import('./pages/armaments/armaments-page').then((m) => m.ArmamentsPage) },

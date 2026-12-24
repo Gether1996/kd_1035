@@ -1,4 +1,4 @@
-import { COSTS, Skill, afford, aim, pairUp, parseLevels, plan } from './model';
+import { COSTS, Skill, afford, aim, daysFor, income, pairUp, parseLevels, plan } from './model';
 
 const skills = (now: string, target: string): Skill[] => pairUp([...now].map(Number), [...target].map(Number));
 const heads = (now: string, target: string, rarity: 'legendary' | 'epic' = 'legendary') => {
@@ -113,6 +113,15 @@ describe('sculptures for skills', () => {
     expect(afford('legendary', skills('5511', '5555'), 200)).toEqual({ upgrades: 4, left: 10 });
     expect(afford('legendary', skills('1000', '5000'), 1000)).toEqual({ upgrades: 4, left: 950 });
     expect(afford('legendary', skills('5511', '5555'), 44)).toEqual({ upgrades: 0, left: 44 });
+  });
+
+  it('counts the days until the heads come together', () => {
+    // VIP 14 and 7,000 gems on both days of More Than Gems
+    expect(income(3, 10, 0)).toBe(94);
+    expect(daysFor(190, 94)).toBe(57);
+    expect(daysFor(28, 28)).toBe(28);
+    expect(daysFor(0, 28)).toBe(0);
+    expect(daysFor(690, 1)).toBeNull();
   });
 
   it('reads levels from an address and fits targets to them', () => {

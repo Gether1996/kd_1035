@@ -139,6 +139,72 @@
     </section>
   </div>
 
+  @if (rarity() === 'legendary') {
+    <section class="panel" aria-labelledby="heads-when">
+      <header class="panel__head">
+        <h2 id="heads-when">{{ t.when.title }}</h2>
+      </header>
+      <p class="panel__hint">{{ t.when.hint }}</p>
+      <div class="when">
+        <div class="field">
+          <span class="field__label" id="heads-vip">{{ t.when.vip }}</span>
+          <div class="segmented" role="group" aria-labelledby="heads-vip">
+            @for (heads of vips; track heads) {
+              <button type="button" [attr.aria-pressed]="vip() === heads" (click)="setVip(heads)">{{ t.when.vips[heads] }}</button>
+            }
+          </div>
+        </div>
+        <div class="field">
+          <span class="field__label" id="heads-tier">{{ t.when.tier }}</span>
+          <div class="segmented" role="group" aria-labelledby="heads-tier">
+            <button type="button" [attr.aria-pressed]="!tier()" (click)="setTier(null)">{{ t.when.none }}</button>
+            @for (n of tiers; track n) {
+              <button type="button" [attr.aria-pressed]="tier() === n" (click)="setTier(n)">{{ number(n * 1000) }}</button>
+            }
+          </div>
+        </div>
+        <div class="field own">
+          <label class="field__label" for="heads-other">{{ t.when.other }}</label>
+          <input
+            #others
+            id="heads-other"
+            class="input"
+            type="text"
+            inputmode="numeric"
+            maxlength="5"
+            autocomplete="off"
+            placeholder="0"
+            aria-describedby="heads-other-hint"
+            [value]="other() ?? ''"
+            (input)="others.value = setOther(others.value)"
+            (change)="save()"
+          />
+          <span id="heads-other-hint" class="field__hint">{{ t.when.otherHint }}</span>
+        </div>
+      </div>
+      <p class="when__result" role="status">
+        @if (coming(); as c) {
+          {{ fill(t.when.pace, c.heads) }}
+          <strong>
+            @if (c.ready) {
+              {{ t.result.enough }}.
+            } @else if (!c.first) {
+              {{ t.when.never }}
+            } @else if (c.first === c.last) {
+              {{ t.when.day.replace('{day}', c.first) }}
+            } @else if (c.last) {
+              {{ t.when.days.replace('{first}', c.first).replace('{last}', c.last) }}
+            } @else {
+              {{ t.when.from.replace('{first}', c.first) }}
+            }
+          </strong>
+        } @else {
+          {{ t.when.empty }}
+        }
+      </p>
+    </section>
+  }
+
   <app-tool-share page="heads" [params]="params()" [title]="t.title" />
 
   <div class="notes">
@@ -156,6 +222,7 @@
         {{ t.method.sources }}:
         <a href="https://heaven-guardian.com/rise-of-kingdoms-commander-sculptures-guide/" target="_blank" rel="noopener noreferrer">Heaven Guardian (12/2026)</a>,
         <a href="https://www.packsify.com/blogs/rise-of-kingdoms-commander-sculptures-guide" target="_blank" rel="noopener noreferrer">Packsify (12/2026)</a>,
+        <a href="https://riseofkingdomsguides.com/vip-guide/" target="_blank" rel="noopener noreferrer">Rise of Kingdoms Guides – VIP (1/2026)</a>,
         <a href="https://touchscreengaming.com/commander-skill-lock-and-reset-guide-for-rise-of-kingdoms/" target="_blank" rel="noopener noreferrer">Touch, Tap, Play – Skill Lock (1/2024)</a>
       </p>
     </section>

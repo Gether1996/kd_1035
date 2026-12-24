@@ -18,7 +18,7 @@ export const PUBLIC = [
 ];
 
 /** The tools: for signed-in players the superadmin approved (Gether 24. 12. 2026). */
-export const TOOLS = ['/tools', '/tools/skins', '/tools/heads', '/tools/materials', '/tools/armaments', '/tools/action-points', '/tools/crystal-tech', '/tools/pair-finder', '/tools/what-can-i-build'];
+export const TOOLS = ['/tools', '/tools/skins', '/tools/heads', '/tools/gems', '/tools/materials', '/tools/armaments', '/tools/action-points', '/tools/crystal-tech', '/tools/pair-finder', '/tools/what-can-i-build'];
 
 /** Pages for players: without a session they show the sign-in prompt and are `noindex`. */
 export const ACCOUNT = ['/account', '/reminders', '/marches', '/kvk', '/evaluation', ...TOOLS];

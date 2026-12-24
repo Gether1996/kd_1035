@@ -1,0 +1,201 @@
+@let t = x();
+
+<app-page-header [compact]="true" [crumbs]="crumbs()" [title]="t.title" [intro]="t.intro" />
+
+@if (!open()) {
+  <div class="container content"><app-tool-gate /></div>
+} @else {
+<ng-template #box let-field="field">
+  <input
+    #input
+    class="input"
+    type="text"
+    inputmode="numeric"
+    maxlength="9"
+    autocomplete="off"
+    placeholder="0"
+    [id]="fieldId(field)"
+    [value]="shown(field)"
+    (input)="input.value = set(field, input.value)"
+    (change)="save()"
+  />
+</ng-template>
+
+<div class="container content">
+  <div class="columns">
+    <section class="panel form" aria-labelledby="gems-form">
+      <header class="panel__head">
+        <h2 id="gems-form">{{ t.form.title }}</h2>
+      </header>
+
+      <div class="pair">
+        <div class="field">
+          <label class="field__label" [for]="fieldId('now')">{{ t.form.now }}</label>
+          <ng-container *ngTemplateOutlet="box; context: { field: 'now' }" />
+        </div>
+        <div class="field">
+          <label class="field__label" [for]="fieldId('day')">{{ t.form.day }}</label>
+          <ng-container *ngTemplateOutlet="box; context: { field: 'day' }" />
+        </div>
+      </div>
+      <div class="field">
+        <div class="segmented" role="group" [attr.aria-label]="t.form.day">
+          @for (gems of perDay; track gems) {
+            <button type="button" [attr.aria-pressed]="fields().day === '' + gems" (click)="setDay(gems)">{{ format(gems) }}</button>
+          }
+        </div>
+        <p class="field__hint">{{ t.form.dayHint }}</p>
+      </div>
+
+      <div class="field">
+        <span class="field__label" id="gems-wheels">{{ t.form.wheels }}</span>
+        <div class="segmented" role="group" aria-labelledby="gems-wheels">
+          @for (count of wheelCounts; track count) {
+            <button type="button" [attr.aria-pressed]="wheels() === count" (click)="setWheels(count)">{{ count }}</button>
+          }
+        </div>
+        <p class="field__hint">{{ t.form.wheelsHint }}</p>
+      </div>
+
+      <div class="field">
+        <span class="field__label" id="gems-tier">{{ t.form.tier }}</span>
+        <div class="segmented" role="group" aria-labelledby="gems-tier">
+          <button type="button" [attr.aria-pressed]="!tier()" (click)="setTier(null)">{{ t.form.tiers.none }}</button>
+          @for (n of tiers; track n) {
+            <button type="button" [attr.aria-pressed]="tier() === n" (click)="setTier(n)">{{ format(n * 1000) }}</button>
+          }
+        </div>
+        <p class="field__hint">{{ t.form.tierHint }}</p>
+      </div>
+
+      <div class="reveal">
+        <div>
+          <label for="gems-reveal">{{ t.form.reveal }}</label>
+          <p class="field__hint" id="gems-reveal-hint">{{ t.form.revealHint }}</p>
+        </div>
+        <input #on type="checkbox" class="switch" id="gems-reveal" aria-describedby="gems-reveal-hint" [checked]="reveal()" (change)="setReveal(on.checked)" />
+      </div>
+
+      <fieldset class="worth">
+        <legend class="field__label">{{ t.worth.title }}</legend>
+        <p class="field__hint">{{ t.worth.hint }}</p>
+        <div class="worth__fields">
+          @for (gain of gains; track gain) {
+            <div>
+              <label [for]="fieldId(gain)">{{ t.worth[gain] }}</label>
+              <ng-container *ngTemplateOutlet="box; context: { field: gain }" />
+            </div>
+          }
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="panel" aria-labelledby="gems-result">
+      <div role="status">
+        <h2 id="gems-result" class="result__title">{{ t.result.title }}</h2>
+        @if (result(); as r) {
+          <p class="result__number">{{ format(r.budget) }} <small>{{ t.result.unit }}</small></p>
+          @if (r.missing) {
+            <p class="result__text">{{ fill(t.result.over, { n: format(r.missing) }) }}</p>
+          } @else if (!r.picks.length && !r.tierCost && !r.revealCost) {
+            <p class="result__text">{{ t.result.nothing }}</p>
+          }
+        } @else {
+          <p class="result__text">{{ t.result.empty }}</p>
+        }
+      </div>
+      @if (result(); as r) {
+        @if (!r.missing) {
+          <ul class="plan">
+            @for (pick of r.picks; track pick.event.id) {
+              <li>
+                <strong>{{ t.events[pick.event.id] }}</strong>
+                <span class="plan__cost">≈ {{ gems(pick.cost) }}</span>
+                <span class="plan__what">{{ stopsText(pick.event, pick.stops) }}</span>
+              </li>
+            }
+            @if (r.tierCost) {
+              <li>
+                <strong>{{ t.events.tier }}</strong>
+                <span class="plan__cost">{{ format(r.tierCost) }}</span>
+                <span class="plan__what">{{ fill(t.tierDays, { n: '4', gems: format(r.tierCost / 4) }) }}</span>
+              </li>
+            }
+            @if (r.revealCost) {
+              <li>
+                <strong>{{ t.events.reveal }}</strong>
+                <span class="plan__cost">{{ format(r.revealCost) }}</span>
+                <span class="plan__what">{{ fill(t.revealRuns, { n: '2' }) }}</span>
+              </li>
+            }
+            <li class="plan__left">
+              <strong>{{ t.result.left }}</strong>
+              <span class="plan__cost">≈ {{ gems(r.left) }}</span>
+              <span class="plan__what">{{ t.result.leftHint }}</span>
+            </li>
+          </ul>
+          @if (gainsText(r.gains, r.gold, r.armaments); as text) {
+            <p class="sum">{{ t.result.sum }}: <strong>{{ text }}</strong></p>
+          }
+        }
+      }
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="gems-stops">
+    <header class="panel__head">
+      <h2 id="gems-stops">{{ t.stops.title }}</h2>
+    </header>
+    <p class="panel__hint">{{ t.stops.hint }}</p>
+    <div class="events">
+      @for (row of events(); track row.event.id) {
+        <section class="event" [attr.aria-labelledby]="'gems-event-' + row.event.id">
+          <header>
+            <h3 [id]="'gems-event-' + row.event.id">{{ t.events[row.event.id] }}</h3>
+            <span>{{ fill(t.stops.runs, { n: format(row.event.runs) }) }}</span>
+          </header>
+          @if (t.stops.notes[row.event.id]; as note) {
+            <p class="event__note">{{ note }}</p>
+          }
+          <ul>
+            @for (item of row.stops; track item.stop.at) {
+              <li [class.is-planned]="item.planned">
+                <span class="stop__at">{{ at(row.event, item.stop) }} @if (item.planned) {<em>{{ t.stops.planned }}</em>}</span>
+                <span class="stop__cost">{{ gems(item.stop.cost) }}</span>
+                <strong class="stop__rate" [class.is-low]="item.rate <= 1">≈ {{ percent(item.rate) }}</strong>
+                <span class="stop__gains">{{ gainsText(item.stop.gains) }}</span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  </section>
+
+  <app-tool-share page="gems" [params]="params()" [title]="t.title" />
+
+  <div class="notes">
+    <section>
+      <h2>{{ t.tips.title }}</h2>
+      <p>{{ t.tips.text }}</p>
+      <a class="notes__link" [routerLink]="i18n.guidePath('eventy', 'more-than-gems')">
+        {{ t.tips.guide }} <svg appIcon="arrow-right"></svg>
+      </a>
+    </section>
+    <section>
+      <h2>{{ t.method.title }}</h2>
+      <p>{{ t.method.text }}</p>
+      <p class="notes__sources">
+        {{ t.method.sources }}:
+        <a href="https://youtu.be/XxDpAJY2SgM" target="_blank" rel="noopener noreferrer">Sttuu: Ultimate Gem Guide (12/2026, YouTube)</a>,
+        <a href="https://youtu.be/MSil4bvilhE" target="_blank" rel="noopener noreferrer">Holy Knight’s Treasure (11/2026)</a>,
+        <a href="https://youtu.be/GKZMZjc8Tqg" target="_blank" rel="noopener noreferrer">Wheel of Fortune (11/2026)</a>,
+        <a href="https://youtu.be/_bg1cKrlf0A" target="_blank" rel="noopener noreferrer">Hunt for History (11/2026)</a>,
+        <a href="https://youtu.be/eHGOjZ8KrB0" target="_blank" rel="noopener noreferrer">Dhalruk’s Puzzle Box (12/2026)</a>,
+        <a href="https://youtu.be/msWYB2B3U20" target="_blank" rel="noopener noreferrer">Armament, Reveal Thyself (12/2026)</a>,
+        <a href="https://heaven-guardian.com/rise-of-kingdoms-wheel-of-fortune-guide-maximize-rewards/" target="_blank" rel="noopener noreferrer">Heaven Guardian (11/2026)</a>
+      </p>
+    </section>
+  </div>
+</div>
+}

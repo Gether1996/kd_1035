@@ -24,6 +24,7 @@ export type Page =
   | 'tools'
   | 'skins'
   | 'heads'
+  | 'gems'
   | 'materials'
   | 'armaments'
   | 'ap'
@@ -81,6 +82,7 @@ const FIXED_PATHS = {
   tools: '/tools',
   skins: '/tools/skins',
   heads: '/tools/heads',
+  gems: '/tools/gems',
   materials: '/tools/materials',
   armaments: '/tools/armaments',
   ap: '/tools/action-points',

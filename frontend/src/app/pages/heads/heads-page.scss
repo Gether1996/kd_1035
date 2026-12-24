@@ -171,3 +171,35 @@
     color: var(--text-mute);
   }
 }
+
+// ------------------------------------------------------------- when the gold heads come
+
+.when {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  align-items: start;
+  gap: 20px clamp(16px, 3vw, 32px);
+
+  .segmented {
+    justify-self: start;
+
+    @media (max-width: 640px) {
+      justify-self: stretch;
+    }
+
+    button {
+      white-space: nowrap;
+    }
+  }
+}
+
+.when__result {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  line-height: 1.5;
+
+  strong {
+    color: var(--gold-300);
+  }
+}

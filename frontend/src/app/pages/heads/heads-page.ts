@@ -1,25 +1,29 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { dayMonthOf } from '../../core/i18n/dates';
 import { I18n } from '../../core/i18n/i18n';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { typedEarly } from '../../shared/typed-early';
+import { MORE_THAN_GEMS, Tier } from '../gems/data';
 import { toolAddress } from '../tools/tool-address';
 import { ToolGate, toolsOpen } from '../tools/tool-gate';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
-import { MAX_LEVEL, RARITIES, Rarity, SKILLS, Skill, StepState, afford, aim, pairUp, parseLevels, plan, setLevel } from './model';
+import { MAX_LEVEL, RARITIES, Rarity, SKILLS, Skill, StepState, VIP_HEADS, afford, aim, daysFor, income, pairUp, parseLevels, plan, setLevel } from './model';
 import { HEAD_TEXTS } from './texts';
 
 /** two open skills to 5, the usual way to start a commander */
 const DEFAULT_NOW = [1, 1, 0, 0];
 const DEFAULT_TARGET = [5, 5, 0, 0];
 const MAX_HEADS = 99_999;
+const TIERS: readonly Tier[] = [7, 25];
 
 /**
  * /tools/heads – sculptures for the skills of a commander: what a target costs at best and at worst (autopilot,
  * Gether 23. 12. 2026: new tools for players). The arithmetic is in model.ts; everything set is in the address
- * (?n=5100&t=5500&h=300&r=epic).
+ * (?n=5100&t=5500&h=300&r=epic). When the gold heads will come (Gether 24. 12. 2026, after Sttuu's video): ?v=2 (heads a
+ * day from the VIP chest) &m=7 (More Than Gems, thousands a day) &o=20 (other heads in 4 weeks).
  */
 @Component({
   selector: 'app-heads-page',
@@ -34,6 +38,9 @@ export class HeadsPage {
   readonly t = input<string>();
   readonly h = input<string>();
   readonly r = input<string>();
+  readonly v = input<string>();
+  readonly m = input<string>();
+  readonly o = input<string>();
 
   protected readonly i18n = inject(I18n);
 
@@ -45,7 +52,7 @@ export class HeadsPage {
   protected readonly legend: readonly StepState[] = ['done', 'need', 'maybe', 'rest', 'locked'];
 
   private readonly address = toolAddress(
-    () => ({ n: this.n(), t: this.t(), h: this.h(), r: this.r() }),
+    () => ({ n: this.n(), t: this.t(), h: this.h(), r: this.r(), v: this.v(), m: this.m(), o: this.o() }),
     () => this.params(),
   );
   /** levels chosen before the page came alive */
@@ -69,6 +76,33 @@ export class HeadsPage {
   protected readonly heads = this.address.linked<number | null>(() => {
     const shared = this.h() ?? ''; // read first: a later address has to change the field
     return toHeads(this.early()) ?? (/^\d{1,5}$/.test(shared) ? Number(shared) : null);
+  });
+
+  protected readonly vips = VIP_HEADS;
+  protected readonly tiers = TIERS;
+  protected readonly vip = this.address.linked<number>(() => VIP_HEADS.find((n) => String(n) === this.v()) ?? 0);
+  protected readonly tier = this.address.linked<Tier | null>(() => TIERS.find((n) => String(n) === this.m()) ?? null);
+  private readonly earlyOther = typedEarly('heads-other');
+  protected readonly other = this.address.linked<number | null>(() => {
+    const shared = this.o() ?? '';
+    return toHeads(this.earlyOther()) ?? (/^\d{1,5}$/.test(shared) ? Number(shared) : null);
+  });
+  /** gold heads in 4 weeks and the days the target is reached on, with luck and without it */
+  protected readonly coming = computed(() => {
+    const tier = this.tier();
+    // two days of the event in 4 weeks
+    const heads = income(this.vip(), tier ? MORE_THAN_GEMS.tiers[tier].heads * 2 : 0, this.other() ?? 0);
+    if (!heads) return null;
+    const own = this.heads() ?? 0;
+    const { best, worst } = this.plan();
+    const day = (price: number) => {
+      const days = daysFor(price - own, heads);
+      if (days === null) return null;
+      const date = new Date();
+      date.setDate(date.getDate() + days);
+      return dayMonthOf(date, this.i18n.locale(), true);
+    };
+    return { heads, ready: worst.heads <= own, first: day(best.heads), last: day(worst.heads) };
   });
 
   protected readonly plan = computed(() => plan(this.rarity(), this.skills()));
@@ -104,6 +138,9 @@ export class HeadsPage {
       t: skills.map((s) => s.target).join(''),
       ...(own === null ? {} : { h: String(own) }),
       ...(this.rarity() === 'epic' ? { r: 'epic' } : {}),
+      ...(this.vip() ? { v: String(this.vip()) } : {}),
+      ...(this.tier() ? { m: String(this.tier()) } : {}),
+      ...(this.other() ? { o: String(this.other()) } : {}),
     } as Record<string, string>;
   });
 
@@ -139,6 +176,22 @@ export class HeadsPage {
     this.heads.set(toHeads(text));
     this.address.typed();
     return String(this.heads() ?? '');
+  }
+
+  protected setVip(heads: number): void {
+    this.vip.set(heads);
+    this.save();
+  }
+
+  protected setTier(tier: Tier | null): void {
+    this.tier.set(tier);
+    this.save();
+  }
+
+  protected setOther(text: string): string {
+    this.other.set(toHeads(text));
+    this.address.typed();
+    return String(this.other() ?? '');
   }
 
   protected levels(from: number): number[] {

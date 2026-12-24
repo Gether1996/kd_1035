@@ -60,9 +60,10 @@ export class ToolsPage {
   protected readonly tools = computed<Tool[]>(() => [
     { key: 'skins', icon: 'castle', link: this.i18n.path('skins') },
     { key: 'heads', icon: 'crown', link: this.i18n.path('heads') },
+    { key: 'gems', icon: 'gift', link: this.i18n.path('gems'), isNew: true },
     { key: 'materials', icon: 'scale', link: this.i18n.path('materials') },
     { key: 'armaments', icon: 'shield', link: this.i18n.path('armaments') },
-    { key: 'ap', icon: 'flame', link: this.i18n.path('ap'), isNew: true },
+    { key: 'ap', icon: 'flame', link: this.i18n.path('ap') },
     { key: 'crystal', icon: 'gem', link: this.i18n.path('crystal') },
     { key: 'finder', icon: 'swords', link: this.i18n.path('finder') },
     { key: 'builder', icon: 'users', link: this.i18n.path('builder') },

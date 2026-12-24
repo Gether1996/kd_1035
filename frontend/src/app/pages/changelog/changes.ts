@@ -26,8 +26,10 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-24',
-    version: '1.87.1',
+    version: '1.88.0',
     sk: [
+      'Nový nástroj Kam s gemami: podľa toho, čo potrebuješ, poradí, v ktorých eventoch gemy minúť a kde prestať.',
+      'Hlavy na skilly ukážu aj to, kedy budeš mať na cieľ dosť, podľa VIP levelu a More Than Gems.',
       'Hlavy na skilly rátajú so zámkom skillov: 5511 stojí presne 190 hláv, aj keď máš odomknuté všetky štyri skilly.',
       'Porovnanie skinov pozná aj skiny s 10 a 15 % a skiny pre siege, spolu 13 nových.',
       'Materiály na výbavu vedia aj cenu výroby KvK zbraní a prilieb.',
@@ -52,6 +54,8 @@ export const CHANGES: Change[] = [
       'Požadovaný acclaim sa obnoví, keď sa vrátiš na otvorenú stránku.',
     ],
     cs: [
+      'Nový nástroj Kam s gemy: podle toho, co potřebuješ, poradí, ve kterých eventech gemy utratit a kde přestat.',
+      'Hlavy na skilly ukážou i to, kdy budeš mít na cíl dost, podle VIP levelu a More Than Gems.',
       'Hlavy na skilly počítají se zámkem skillů: 5511 stojí přesně 190 hlav, i když máš odemčené všechny čtyři skilly.',
       'Porovnání skinů zná i skiny s 10 a 15 % a skiny pro siege, celkem 13 nových.',
       'Materiály na výbavu umí i cenu výroby KvK zbraní a helem.',
@@ -76,6 +80,8 @@ export const CHANGES: Change[] = [
       'Požadovaný acclaim se obnoví, když se vrátíš na otevřenou stránku.',
     ],
     en: [
+      'New tool Where to spend gems: based on what you need, it tells you which events to spend them in and where to stop.',
+      'Heads for skills also shows when you’ll have enough for your target, based on your VIP level and More Than Gems.',
       'Heads for skills counts with the skill lock: 5511 costs exactly 190 heads even with all four skills open.',
       'The skin comparison also knows the 10% and 15% skins and the siege skins, 13 new ones in total.',
       'Equipment materials knows the crafting cost of KvK weapons and helmets too.',

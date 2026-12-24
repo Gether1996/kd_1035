@@ -101,6 +101,20 @@ export function afford(rarity: Rarity, skills: readonly Skill[], heads: number):
   return { upgrades, left };
 }
 
+/** universal gold heads in the daily VIP chest: VIP 10–11, 12–13, 14 and more (Rise of Kingdoms Guides 1/2026, Heaven
+ * Guardian and Packsify 12/2026) */
+export const VIP_HEADS = [0, 1, 2, 3] as const;
+
+/** gold heads in 4 weeks; More Than Gems comes once in them */
+export const income = (vip: number, moreThanGems: number, other: number): number => vip * 28 + moreThanGems + other;
+
+/** the days until `missing` heads come together; null = never at this pace, or later than anyone plans (5 years) */
+export function daysFor(missing: number, inFourWeeks: number): number | null {
+  if (missing <= 0) return 0;
+  const days = Math.ceil((missing * 28) / inFourWeeks);
+  return days <= 5 * 365 ? days : null;
+}
+
 /** "5511" → the levels; anything else null. Stars open the skills in order: nothing is open after a locked one. */
 export function parseLevels(text: string | undefined): number[] | null {
   return text && /^(?=.{4}$)[1-5]+0*$/.test(text) ? [...text].map(Number) : null;

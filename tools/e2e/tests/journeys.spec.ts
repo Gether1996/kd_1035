@@ -449,6 +449,22 @@ test.describe('tools', () => {
     await page.locator('#heads-own').pressSequentially('300', { delay: 40 });
     await page.getByRole('button', { name: '5551' }).click();
     await expect(page).toHaveURL(/n=1110&t=5550&h=300/);
+    await page.getByRole('button', { name: '14+' }).click();
+    await expect(page.locator('.when__result')).toContainText('84');
+    await expect(page).toHaveURL(/v=3/);
+  });
+
+  test('gems: a plan for the gems, the address keeps it @journey @player', async ({ page }) => {
+    await open(page, '/tools/gems');
+    await page.locator('#gems-now').fill('5000');
+    // straight from the field to the button: the tap must not get lost
+    await page.getByRole('button', { name: '300', exact: true }).click();
+    await expect(page.locator('.result__number')).toContainText('21');
+    await expect(page.locator('.plan')).toContainText('Holy Knight’s Treasure');
+    await expect(page).toHaveURL(/g=5000&d=300/);
+    await page.reload();
+    await expect(page.locator('#gems-day')).toHaveValue('300');
+    await expect(page.locator('.plan')).toContainText('Holy Knight’s Treasure');
   });
 
   test('ap: action points turned into forts, the address keeps them @journey @player', async ({ page }) => {

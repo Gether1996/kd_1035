@@ -43,6 +43,32 @@ describe('HeadsPage', () => {
   const button = (el: HTMLElement, label: string) =>
     Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent!.trim() === label)!;
 
+  it('says when the gold heads will be enough', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 24, 12) });
+    try {
+      const { el, settle, router } = await render('/tools/heads?h=100');
+      expect(text(el, '.when__result')).toBe('Vyber VIP level alebo napíš, koľko zlatých hláv získaš.');
+      button(el, '14+').click();
+      await settle();
+      // 90 missing, 3 a day
+      expect(text(el, '.when__result')).toBe('Za 4 týždne získaš asi 84. Cieľ dosiahneš okolo 23. 1. 2027.');
+      button(el, '7\u00a0000').click();
+      await settle();
+      expect(text(el, '.when__result')).toContain('asi 94');
+      expect(router.url).toBe('/tools/heads?n=1100&t=5500&h=100&v=3&m=7');
+      button(el, 'Epický').click();
+      await settle();
+      expect(el.querySelector('.when')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('gives a range of days when luck decides, and gives up after 5 years', async () => {
+    const { el } = await render('/tools/heads?n=1111&t=5151&o=50');
+    expect(text(el, '.when__result')).toMatch(/^Za 4 týždne získaš asi 50\. Cieľ dosiahneš medzi \d+\. \d+\. 20\d\d a \d+\. \d+\. 20\d\d, podľa šťastia\.$/);
+  });
+
   it('opens with two skills to 5: exactly 190', async () => {
     const { el } = await render('/tools/heads');
     expect(text(el, '.result__number')).toBe('190 hláv');
