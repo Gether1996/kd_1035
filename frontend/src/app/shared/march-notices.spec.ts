@@ -42,8 +42,8 @@ describe('MarchNotices', () => {
       players: [
         player(1, { marches: 2 }),
         player(2, { muted: true }),
-        player(3, { told_at: '2026-10-14T10:00:00Z', last: { state: 'sent', at: '2026-10-14T10:00:00Z', error: '' } }),
-        player(4, { last: { state: 'failed', at: '2026-10-14T10:00:00Z', error: 'DM zablokované' } }),
+        player(3, { told_at: '2019-10-14T10:00:00Z', last: { state: 'sent', at: '2019-10-14T10:00:00Z', error: '' } }),
+        player(4, { last: { state: 'failed', at: '2019-10-14T10:00:00Z', error: 'DM zablokované' } }),
       ],
     });
     await settle();
@@ -54,6 +54,8 @@ describe('MarchNotices', () => {
     expect(el.querySelector('.notice__name span')?.textContent).toBe('2 marche na opravu');
     expect(el.querySelector('.notice__text')?.textContent).toContain('Chýba sekundárny commander');
     expect(el.querySelector('.notice__error')?.textContent).toContain('DM zablokované');
+    // a message of another year says it
+    expect(el.textContent!.replace(/\s+/g, ' ')).toContain('14. 10. 2019');
     const send = el.querySelector<HTMLButtonElement>('.notices__actions .pill-btn')!;
     expect(send.textContent).toContain('Odoslať (2)');
 

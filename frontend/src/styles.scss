@@ -608,6 +608,12 @@ p {
       background: color-mix(in srgb, var(--gold-400) 16%, transparent);
       color: var(--gold-100);
     }
+
+    // while something it belongs to is being saved
+    &[aria-disabled='true'] {
+      cursor: default;
+      opacity: 0.6;
+    }
   }
 }
 

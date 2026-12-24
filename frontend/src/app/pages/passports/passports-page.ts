@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DOCUMENT, Injectable, afterNextRender, computed, inject, linkedSignal, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, Injectable, DestroyRef, afterNextRender, computed, inject, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { dayMonthOfIso } from '../../core/i18n/dates';
 import { I18n } from '../../core/i18n/i18n';
@@ -140,7 +140,13 @@ export class PassportsPage {
   });
 
   constructor() {
-    afterNextRender(() => this.now.set(Date.now()));
+    const destroyed = inject(DestroyRef);
+    afterNextRender(() => {
+      this.now.set(Date.now());
+      // a tab left open over the end of the window
+      const minute = setInterval(() => this.now.set(Date.now()), 60_000);
+      destroyed.onDestroy(() => clearInterval(minute));
+    });
   }
 
   protected type(field: 'power' | 't4' | 't5', value: string): void {

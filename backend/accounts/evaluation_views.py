@@ -13,7 +13,7 @@ import math
 from decimal import Decimal
 
 from django.db import transaction
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
@@ -318,8 +318,8 @@ BULK_MAX = 500
 @permission_classes([CanEvaluate])
 @throttle_classes([WriteThrottle])
 def evaluation_players(request):
-    """PATCH {players: [{id, power?, t4?, power_bonus?, acclaim_bonus?, missed_last?}, …]} – many players at once (the power of
-    everyone pasted from a list). All or nothing: one wrong row or unknown player and nothing is saved."""
+    """PATCH {players: [{id, power?, t4?, power_bonus?, acclaim_bonus?, missed_last?, current_acclaim?}, …]} – many players at
+    once (the power or the current acclaim of everyone pasted from a list). All or nothing: one wrong row or unknown player and nothing is saved."""
     items = request.data.get('players') if isinstance(request.data, dict) else None
     if not isinstance(items, list) or not 1 <= len(items) <= BULK_MAX:
         return Response({'players': 'list'}, status=400)
@@ -486,7 +486,7 @@ class IsSuperuser(BasePermission):
 def evaluation_changes(request):
     """GET ?kind=settings|players – the history of the evaluation for the superadmin only (Gether 24. 10. 2026), the
     newest first, at most
-    HISTORY_LIMIT entries: who (the in-game name, else the Discord name, else the admin's user name), when, what.
+    HISTORY_LIMIT entries (and as many changes of the current acclaim): who (the in-game name, else the Discord name, else the admin's user name), when, what.
     `settings` = the variables, the pairs, the formations and the publications; `players` = power, T4, the
     correction of a player (approved players only, as on the page)."""
     kinds = {
@@ -503,7 +503,13 @@ def evaluation_changes(request):
     rows = EvaluationChange.objects.filter(kind__in=kinds).select_related('author__player', 'player__user')
     if EvaluationChange.Kind.PLAYER in kinds:
         rows = rows.filter(player__in=visible_players(request))
-    return Response({'changes': [change_data(c) for c in rows[:HISTORY_LIMIT]]})
+    # an acclaim pasted for everyone twice in a KvK is hundreds of entries: they have a limit of their own, so they push no
+    # power, T4 or correction out
+    acclaim = Q(changes__0__0='current_acclaim', changes__1__isnull=True)
+    own = rows.filter(acclaim)[:HISTORY_LIMIT] if EvaluationChange.Kind.PLAYER in kinds else []
+    rest = rows.exclude(pk__in=EvaluationChange.objects.filter(acclaim).values('pk'))[:HISTORY_LIMIT]
+    newest = sorted([*own, *rest], key=lambda c: (c.created_at, c.pk), reverse=True)
+    return Response({'changes': [change_data(c) for c in newest]})
 
 
 HISTORY_LIMIT = 200

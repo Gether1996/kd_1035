@@ -126,6 +126,15 @@ class EvaluationApiTests(TestCase):
         self.assertEqual([c['changes'] for c in changes], [[['power', 80.0, 70.0]], [['power', None, 80.0]]])
         self.assertEqual(changes[0]['author'], 'Nelly')
         self.assertEqual(changes[0]['player'], {'id': self.player.pk, 'name': 'Nelly'})
+        # an acclaim pasted for everyone during a KvK pushes no change of the power out of the list
+        for n in range(3):
+            self.call('patch', f'/api/evaluation/players/{self.player.pk}/', {'current_acclaim': n})
+        with mock.patch('accounts.evaluation_views.HISTORY_LIMIT', 2):
+            changes = self.admin.get(url).json()['changes']
+        self.assertEqual(
+            [c['changes'] for c in changes],
+            [[['current_acclaim', 1, 2]], [['current_acclaim', 0, 1]], [['power', 80.0, 70.0]], [['power', None, 80.0]]],
+        )
 
     def test_lists_every_player_with_marches_and_notes(self):
         data = self.admin.get('/api/evaluation/').json()

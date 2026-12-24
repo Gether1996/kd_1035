@@ -46,9 +46,12 @@ describe('EventNotes – the superadmin\'s notes to an event (Gether 12. 11. 202
   afterEach(() => {
     TestBed.inject(HttpTestingController).verify();
     sessionStorage.clear();
+    vi.useRealTimers();
   });
 
   it('lists every note, the run\'s day on top and the text line by line', async () => {
+    // in the new year the note of the last one says its year
+    vi.useFakeTimers({ now: new Date('2027-01-05T12:00:00Z'), toFake: ['Date'] });
     const { el } = await render([
       note(2, { run_start: '2026-11-13T00:00:00Z', text: '1. Gether', updated_at: '2026-11-14T10:05:00Z' }),
       note(1, {}),
@@ -58,7 +61,7 @@ describe('EventNotes – the superadmin\'s notes to an event (Gether 12. 11. 202
     expect(items.map((n) => text(n.querySelector('.note__run')))).toEqual(['13. 11. 2026', '30. 10. 2026', 'Bez termínu']);
     expect(el.querySelectorAll('.note__text')[1].textContent).toBe('1. Smrťák\n2. Gether');
     // edited after it was written: when
-    expect(text(items[0].querySelector('.note__edited'))).toMatch(/^upravené 14\. 11\./);
+    expect(text(items[0].querySelector('.note__edited'))).toMatch(/^upravené 14\. 11\. 2026 11:05/);
     expect(items[1].querySelector('.note__edited')).toBeNull();
     expect(text(el.querySelector('.field__label'))).toBe('Nová poznámka · K termínu 13. 11. 2026');
   });

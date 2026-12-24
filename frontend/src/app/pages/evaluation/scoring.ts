@@ -11,6 +11,7 @@ import {
 } from '../../core/armory';
 import { ARMAMENT_CAPS, ArmamentStat, March, overCaps } from '../../core/kvk-api';
 import { parseGameNumber } from '../../shared/game-number';
+import { powerMillions } from '../../shared/power';
 import { fold } from '../../shared/search';
 import { EvalSettings } from './settings';
 
@@ -551,10 +552,9 @@ export function missingPairs(settings: EvalSettings, players: EvalPlayer[]): Mis
     .sort((a, b) => b.players - a.players || a.primary.localeCompare(b.primary));
 }
 
-/** one line of a pasted list: the name, a separator, the number last – thousands may be split by spaces */
-const POWER_LINE = /^(.+?)[\s;:,=]+(\d{1,3}(?:[ \u00a0]\d{3})+|\d+(?:[.,]\d+)?)\s*(?:m|mil\.?)?$/i;
-/** the acclaim as in its field: also 5,600,000 and 5.600.000, with the unit of the game (5.6M, 350K) */
-const ACCLAIM_LINE = /^(.+?)[\s;:,=]+(\d{1,3}(?:[ \u00a0.,]\d{3})+|\d+(?:[.,]\d+)?)\s*(k|tis\.?|m|mil\.?|b|mld\.?)?$/i;
+/** one line of a pasted list: the name, a separator, the number last – thousands split by spaces, commas or dots, with the
+ * unit of the game (101.5M, 350K) */
+const LIST_LINE = /^(.+?)([\s;:,=]+)(\d{1,3}(?:[ \u00a0.,]\d{3})+|\d+(?:[.,]\d+)?)\s*(k|tis\.?|m|mil\.?|b|mld\.?)?$/i;
 /** the most the server takes (CURRENT_ACCLAIM_MAX) – one row above it would refuse the whole list */
 const MAX_ACCLAIM = 1e12;
 
@@ -566,7 +566,6 @@ const MAX_ACCLAIM = 1e12;
 function parseList(
   text: string,
   players: EvalPlayer[],
-  line: RegExp,
   read: (digits: string, unit: string) => number | null,
 ): { found: { id: number; value: number }[]; unknown: string[] } {
   const found = new Map<number, number>();
@@ -575,18 +574,30 @@ function parseList(
   for (const raw of text.split(/\r?\n/)) {
     const row = raw.trim();
     if (!row) continue;
-    const match = line.exec(row);
+    const match = LIST_LINE.exec(row);
     let name = match?.[1].trim() ?? '';
-    let digits = match?.[2] ?? '';
+    let digits = match?.[3] ?? '';
+    // "Slim;2,5", a tab from a spreadsheet: the name ends there, when somebody is called so
+    const ends = /[;:=\t]/.test(match?.[2] ?? '') && named(name).length > 0;
     const groups = digits.split(/\s/);
-    for (let n = groups.length - 1; n > 0; n--) {
+    for (let n = ends ? 0 : groups.length - 1; n > 0; n--) {
       const longer = `${name} ${groups.slice(0, n).join(' ')}`;
       if (!named(longer).length) continue;
       name = longer;
       digits = groups.slice(n).join(' ');
       break;
     }
-    const value = name && digits ? read(digits, match?.[3] ?? '') : null;
+    // "Slim 2,105": the comma may end the name as well – with a "Slim" too nobody can tell whose number it is
+    const comma = digits.indexOf(',');
+    if (!ends && comma > 0 && named(`${name} ${digits.slice(0, comma)}`).length) {
+      if (named(name).length) {
+        unknown.push(row);
+        continue;
+      }
+      name = `${name} ${digits.slice(0, comma)}`;
+      digits = digits.slice(comma + 1);
+    }
+    const value = name && digits ? read(digits, match?.[4] ?? '') : null;
     const hits = value === null ? [] : named(name);
     if (value === null || hits.length !== 1) unknown.push(row);
     else found.set(hits[0].id, value);
@@ -594,14 +605,10 @@ function parseList(
   return { found: [...found].map(([id, value]) => ({ id, value })), unknown };
 }
 
-/** The power in millions ("Gether 101,5", "Gether;101.5", "Gether: 101 M"; a full number like 101 500 000 is read as
- * millions). */
+/** The power in millions, every form its field in the table takes ("Gether 101,5", "Gether: 101 M", "Gether 101,500,000"). */
 export function parsePowerList(text: string, players: EvalPlayer[]): { found: { id: number; power: number }[]; unknown: string[] } {
-  const { found, unknown } = parseList(text, players, POWER_LINE, (digits) => {
-    const power = Number(digits.replace(/\s/g, '').replace(',', '.'));
-    if (!Number.isFinite(power)) return null;
-    return Math.round((power >= 100_000 ? power / 1_000_000 : power) * 10) / 10;
-  });
+  // as the field in the table: 0 or more than the server takes would refuse the whole list
+  const { found, unknown } = parseList(text, players, (digits, unit) => (/^[kbt]|^mld/i.test(unit) ? null : (powerMillions(digits + unit) ?? null)));
   return { found: found.map(({ id, value }) => ({ id, power: value })), unknown };
 }
 
@@ -610,7 +617,7 @@ export function parseAcclaimList(
   text: string,
   players: EvalPlayer[],
 ): { found: { id: number; current_acclaim: number }[]; unknown: string[] } {
-  const { found, unknown } = parseList(text, players, ACCLAIM_LINE, (digits, unit) => {
+  const { found, unknown } = parseList(text, players, (digits, unit) => {
     const acclaim = parseGameNumber(digits + unit, 1e6);
     return acclaim == null || acclaim > MAX_ACCLAIM ? null : acclaim;
   });

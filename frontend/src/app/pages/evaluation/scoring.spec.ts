@@ -594,6 +594,15 @@ describe('evaluation scoring', () => {
     expect(unknown).toEqual(['nobody 50', 'Twin 60', 'no number here']);
   });
 
+  it('the pasted power takes what its field takes – and one wrong line does not sink the list', () => {
+    const list = [player(1, [], { ingame_name: 'Gether', name: 'g' }), player(2, [], { ingame_name: 'Anna', name: 'a' })];
+    for (const line of ['Gether 101,500,000', 'Gether 101.500.000', 'Gether 101.5M', 'Gether 101,5']) {
+      expect(parsePowerList(line, list), line).toEqual({ found: [{ id: 1, power: 101.5 }], unknown: [] });
+    }
+    const wrong = ['Gether 0', 'Gether 0,04', 'Gether 9999999999999', 'Gether 350K'];
+    expect(parsePowerList([...wrong, 'Anna 80'].join('\n'), list)).toEqual({ found: [{ id: 2, power: 80 }], unknown: wrong });
+  });
+
   it('a name ending in a number keeps it in the pasted list', () => {
     const named = (id: number, ingame_name: string) => ({ ...player(id, []), ingame_name, name: `x${id}` });
     const list = parsePowerList('Slim 2 105\nSlim 101 500 000\nMaros 7 99 500 000', [named(1, 'Slim'), named(2, 'Slim 2'), named(3, 'Maros 7')]);
@@ -622,10 +631,27 @@ describe('evaluation scoring', () => {
     }
     // nothing is cleared or guessed, and a number the server refuses does not sink the rest
     const wrong = ['Gether', 'Gether -', 'Twin 5', 'Nobody 5', 'Gether 9999B', 'Gether 5,6,7'];
-    expect(parseAcclaimList([...wrong, 'Slim 1', 'Slim 2,5'].join('\n'), players)).toEqual({
+    expect(parseAcclaimList([...wrong, 'Slim 1', 'Slim 2.5'].join('\n'), players)).toEqual({
       found: [{ id: 2, current_acclaim: 2_500_000 }],
       unknown: wrong,
     });
+  });
+
+  it('a comma after a name ending in a number never gives the number to somebody else', () => {
+    const named = (id: number, ingame_name: string) => ({ ...player(id, []), ingame_name, name: `x${id}` });
+    const both = [named(1, 'Slim'), named(2, 'Slim 2')];
+    for (const line of ['Slim 2,5600000', 'Slim 2,350,000']) {
+      expect(parseAcclaimList(line, both)).toEqual({ found: [], unknown: [line] });
+      expect(parseAcclaimList(line, [both[1]]).found[0].id).toBe(2);
+    }
+    expect(parseAcclaimList('Slim 2,350,000', [both[1]]).found).toEqual([{ id: 2, current_acclaim: 350_000 }]);
+    expect(parsePowerList('Slim 2,105', both)).toEqual({ found: [], unknown: ['Slim 2,105'] });
+    // a separator that says where the name ends
+    for (const line of ['Slim;2,5', 'Slim: 2,5M', 'Slim\t2,5', 'Slim = 2 500 000']) {
+      expect(parseAcclaimList(line, both), line).toEqual({ found: [{ id: 1, current_acclaim: 2_500_000 }], unknown: [] });
+    }
+    expect(parseAcclaimList('Slim 2;2,5', both).found).toEqual([{ id: 2, current_acclaim: 2_500_000 }]);
+    expect(parsePowerList('Slim 101,5', both).found).toEqual([{ id: 1, power: 101.5 }]);
   });
 
   it('without the power the reference player counts with the recommended one too', () => {

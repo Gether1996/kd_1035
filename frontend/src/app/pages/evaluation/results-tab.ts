@@ -18,7 +18,7 @@ import { ArmoryIndex } from '../../core/armory';
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
 import { INSTANCE } from '../../core/instance';
-import { KINGDOM_ZONE, zoneName } from '../../core/kingdom-zone';
+import { KINGDOM_ZONE, otherYear, zoneName } from '../../core/kingdom-zone';
 import { marchIcon } from '../../core/kvk-api';
 import { Icon } from '../../shared/icon';
 import { decimalText } from '../../shared/decimal';
@@ -51,6 +51,15 @@ type Sort = 'required' | 'name' | 'power' | 'done';
 const asQuick = (query: string | undefined): QuickFilter =>
   QUICK_FILTERS.includes(query as QuickFilter) ? (query as QuickFilter) : 'all';
 
+/** the list pasted for everyone */
+export class BulkDraft {
+  readonly open = signal(false);
+  readonly kind = signal<'power' | 'acclaim'>('power');
+  readonly text = signal('');
+  readonly saving = signal(false);
+  readonly result = signal('');
+}
+
 /**
  * "Odhad acclaimu" of /evaluation: one row per player – the counted marches, the acclaim they should
  * reach, what the superadmin wrote down (power, T4); a row opens the computation march by march. CSV for a
@@ -75,8 +84,12 @@ export class EvalResultsTab {
   readonly dirty = input(false);
   /** "Aj neschválení" – the server sends un-approved players to the superuser only */
   readonly superuser = input(false);
-  /** the last note about a player was not saved */
-  readonly failed = input(false);
+  /** the players whose last note was not saved, '' = the pasted list */
+  readonly failed = input<readonly string[]>([]);
+  /** the required acclaim as published, by player: what they read and are measured by */
+  readonly agreed = input<ReadonlyMap<number, number>>(new Map());
+  /** the pasted list – the page's own: it stays while another tab is looked at */
+  readonly bulk = input.required<BulkDraft>();
   /** "Rátať s power" – off: the estimate from the marches only */
   readonly usePower = model(true);
   readonly record = output<{ id: number; change: RecordChange }>();
@@ -140,7 +153,27 @@ export class EvalResultsTab {
     >;
   });
 
+  /**
+   * The order holds while a row is being filled in: a power written down neither moves it nor hides it under "Bez power".
+   * Another sort, filter, search or a pasted list puts the rows in order again.
+   */
+  private readonly order = linkedSignal<unknown[], readonly number[]>({
+    source: () => [this.quick(), this.sort(), this.search(), this.show(), this.usePower(), this.variables(), this.armory(), this.ids(), this.publishedAt(), this.sorted()],
+    computation: () => untracked(() => this.inOrder().map((r) => r.player.id)),
+  });
+  /** what is in them: coming back to the page loads the same ones again as another object */
+  private readonly variables = computed(() => JSON.stringify(this.settings()));
+  /** who can be in the table: new players, approval, the first march */
+  private readonly ids = computed(() => this.evaluation().rows.map((r) => `${r.player.id}${r.player.approved}${r.counted > 0}`).join());
+  /** a pasted list was saved */
+  private readonly sorted = signal(0);
+
   protected readonly rows = computed(() => {
+    const rows = new Map(this.evaluation().rows.map((r) => [r.player.id, r]));
+    return this.order().flatMap((id) => rows.get(id) ?? []);
+  });
+
+  private inOrder(): PlayerEval[] {
     const quick = this.quick();
     const rows = this.listed().filter((r) => quickMatch(quick, r));
     const name = (r: PlayerEval) => r.player.ingame_name || r.player.name;
@@ -153,7 +186,7 @@ export class EvalResultsTab {
       if (sort === 'done') return (this.done(a) ?? Infinity) - (this.done(b) ?? Infinity) || name(a).localeCompare(name(b));
       return b.acclaim.required - a.acclaim.required;
     });
-  });
+  }
 
   constructor() {
     // ?f=nopower|over while the table does not count with power (a link, or the switch turned off): out of the address
@@ -186,44 +219,49 @@ export class EvalResultsTab {
     void this.router.navigate([], { queryParams: { f }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
+  protected readonly failedText = computed(() => {
+    const names = this.failed();
+    const who = names.map((name) => name || this.texts().bulk.open).join(', ');
+    return names.length ? `${who}: ${this.texts().saveFailed}` : '';
+  });
+
   // ---------------------------------------------------------------- the power or the acclaim of everyone at once
 
-  protected readonly bulkOpen = signal(false);
-  protected readonly bulkResult = signal('');
   protected readonly bulkKinds = ['power', 'acclaim'] as const;
-  protected readonly bulkKind = signal<'power' | 'acclaim'>('power');
-  protected readonly bulkSaving = signal(false);
 
   /** the text stays: pasted before the right kind was picked */
   protected setBulkKind(kind: 'power' | 'acclaim'): void {
-    if (this.bulkSaving() || kind === this.bulkKind()) return;
-    this.bulkKind.set(kind);
-    this.bulkResult.set('');
+    const { kind: now, saving, result } = this.bulk();
+    if (saving() || kind === now()) return;
+    now.set(kind);
+    result.set('');
   }
 
-  protected saveBulk(box: HTMLTextAreaElement): void {
-    if (this.bulkSaving()) return;
+  protected saveBulk(): void {
+    const draft = this.bulk();
+    if (draft.saving()) return;
     const b = this.texts().bulk;
-    const text = box.value;
-    const parse = this.bulkKind() === 'power' ? parsePowerList : parseAcclaimList;
+    const text = draft.text();
+    const parse = draft.kind() === 'power' ? parsePowerList : parseAcclaimList;
     const { found, unknown } = parse(text, this.evaluation().rows.map((r) => r.player));
     const report = (result: string) =>
-      this.bulkResult.set([result, ...(unknown.length ? [b.unknown.replace('{names}', unknown.join(', '))] : [])].join(' '));
+      draft.result.set([result, ...(unknown.length ? [b.unknown.replace('{names}', unknown.join(', '))] : [])].join(' '));
     if (!found.length) {
       report(b.none);
       return;
     }
-    this.bulkResult.set('');
-    this.bulkSaving.set(true);
+    draft.result.set('');
+    draft.saving.set(true);
     this.records.emit({
       list: found,
       // all or nothing: a refused list stays in the box, the page shows the error
       done: (saved) => {
-        this.bulkSaving.set(false);
+        draft.saving.set(false);
         if (!saved) return;
+        this.sorted.update((n) => n + 1);
         report(b.done.replace('{n}', String(found.length)));
         // the lines not understood stay for a second try (what was typed meanwhile stays too)
-        if (box.value === text) box.value = unknown.join('\n');
+        if (draft.text() === text) draft.text.set(unknown.join('\n'));
       },
     });
   }
@@ -259,6 +297,7 @@ export class EvalResultsTab {
       minute: '2-digit',
       timeZone: KINGDOM_ZONE,
       ...zoneName(this.i18n.locale()),
+      ...otherYear(new Date(at)),
     }).format(new Date(at));
     const n = this.changes();
     return `${p.at.replace('{date}', date)} ${n ? p.changed.replace('{n}', String(n)) : p.same}`;
@@ -374,11 +413,15 @@ export class EvalResultsTab {
     this.opened.set(next);
   }
 
+  protected powerText(r: PlayerEval): string {
+    return r.player.power === null ? '' : decimalText(r.player.power, this.i18n.lang());
+  }
+
   protected setPower(r: PlayerEval, event: Event): void {
     const box = event.target as HTMLInputElement;
     // like the profile: "101,5", "101,5 M" or the whole number
     const value = powerMillions(box.value);
-    if (value === undefined || value === r.player.power) box.value = r.player.power === null ? '' : String(r.player.power);
+    if (value === undefined || value === r.player.power) box.value = this.powerText(r);
     else this.record.emit({ id: r.player.id, change: { power: value } });
   }
 
@@ -399,9 +442,16 @@ export class EvalResultsTab {
     else if (value !== current) this.record.emit({ id: r.player.id, change: { current_acclaim: value } });
   }
 
-  /** how much of the required acclaim the player has, % (Slim: "koľko má kto splnené percentuálne"); null = unknown */
+  /** how much of the required acclaim the player has, % (Slim: "koľko má kto splnené percentuálne"); null = unknown. Of the
+   * published one, as the players see it – the estimate goes on changing with their power during the KvK */
   protected done(r: PlayerEval): number | null {
-    return donePercent(r.player.current_acclaim, r.acclaim.required);
+    return donePercent(r.player.current_acclaim, this.agreed().get(r.player.id) ?? r.acclaim.required);
+  }
+
+  /** the published number the percentage is of, when the estimate of the row says another one */
+  protected agreedText(r: PlayerEval): string | null {
+    const agreed = this.agreed().get(r.player.id);
+    return agreed === undefined || agreed === r.acclaim.required ? null : this.texts().detail.agreed.replace('{n}', this.int(agreed));
   }
 
   protected percent(pct: number): string {
@@ -460,7 +510,9 @@ export class EvalResultsTab {
   protected download(): void {
     const c = this.texts().columns;
     // the columns of the table: no score (Slim 13. 10. 2026: "skóre by som dal z tabuľky preč")
-    const head = [c.player, 'Discord', c.marches, c.required, c.current, c.done, c.power, c.recommended, c.t4, c.missed, this.texts().detail.acclaimBonus];
+    // (the acclaim here is the whole number, not millions as in the fields)
+    const whole = (label: string) => label.replace(/\s*\(M.*$/, '');
+    const head = [c.player, 'Discord', c.marches, c.required, this.texts().detail.agreedShort, whole(c.current), c.done, c.power, c.recommended, c.t4, c.missed, whole(this.texts().detail.acclaimBonus)];
     const separator = this.i18n.lang() === 'en' ? ',' : ';';
     const cell = (v: string | number | null) => {
       const text = v === null ? '' : typeof v === 'number' ? decimalText(Math.round(v * 100) / 100, this.i18n.lang()) : v;
@@ -474,6 +526,7 @@ export class EvalResultsTab {
         r.player.name,
         r.counted + (r.missing ? ` + ${r.missing}` : ''),
         r.acclaim.required,
+        this.agreed().get(r.player.id) ?? null,
         r.player.current_acclaim ?? null,
         this.done(r) === null ? null : Math.floor(this.done(r)!),
         r.player.power,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { overviewChanges, overviewRows } from './overview';
+import { donePercent, overviewChanges, overviewRows } from './overview';
 import { Evaluation, PlayerEval } from './scoring';
 
 const row = (
@@ -15,6 +15,11 @@ const row = (
   }) as unknown as PlayerEval;
 
 describe('the published required acclaim', () => {
+  it('counts whole percents exactly', () => {
+    expect([1_450_000, 5_750_000, 5_000_000, 0].map((n) => Math.floor(donePercent(n, 5_000_000)!))).toEqual([29, 115, 100, 0]);
+    expect(donePercent(null, 5_000_000)).toBeNull();
+  });
+
   it('publishes the approved players the estimate counts something for, the highest first', () => {
     const evaluation = {
       rows: [

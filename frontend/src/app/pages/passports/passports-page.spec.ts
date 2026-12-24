@@ -60,7 +60,7 @@ describe('passports', () => {
         await fixture.whenStable();
         return (fixture.nativeElement as HTMLElement).querySelector('.window')?.textContent;
       };
-      expect(await text()).toBe('V našom KvK: od 9. 1. 2027 (00:00 UTC) do konca sezóny 11. 1. 2027.');
+      expect(await text()).toBe('V našom KvK: od 9. 1. 2027 (00:00 UTC) do konca sezóny 11. 1. 2027 (00:00 UTC).');
       vi.setSystemTime(new Date('2027-01-11T00:00:00Z'));
       expect(await text()).toBeUndefined();
     } finally {

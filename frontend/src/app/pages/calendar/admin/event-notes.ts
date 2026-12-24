@@ -18,6 +18,7 @@ import {
 } from '@angular/core';
 import { EventNote, EventsAdminApi, eventNotesUrl } from '../../../core/events-admin-api';
 import { I18n } from '../../../core/i18n/i18n';
+import { KINGDOM_ZONE, otherYear, zoneName } from '../../../core/kingdom-zone';
 import { monthStyle } from '../../../core/i18n/dates';
 import { copyText } from '../../../shared/copy-link';
 import { Icon } from '../../../shared/icon';
@@ -177,6 +178,9 @@ export class EventNotes implements OnInit {
       month: monthStyle(this.i18n.locale()),
       hour: '2-digit',
       minute: '2-digit',
+      timeZone: KINGDOM_ZONE,
+      ...zoneName(this.i18n.locale()),
+      ...otherYear(new Date(note.updated_at)),
     }).format(new Date(note.updated_at));
     return this.x().edited.replace('{date}', at);
   }

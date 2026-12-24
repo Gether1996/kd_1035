@@ -230,7 +230,7 @@ export class SkinsPage {
   protected skinNote(skin: Skin): string {
     const s = this.x().skins;
     if (skin.future) return s.future;
-    if (!skin.from) return '';
+    if (!skin.from || Date.now() >= Date.parse(skin.from) + 86_400_000) return '';
     const date = new Intl.DateTimeFormat(this.i18n.locale(), {
       day: 'numeric',
       month: this.i18n.lang() === 'en' ? 'short' : 'numeric',

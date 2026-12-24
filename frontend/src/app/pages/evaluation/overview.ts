@@ -33,7 +33,7 @@ export interface OverviewPlayer extends OverviewRow {
 
 /** how much of the required acclaim is done, % (Slim 30. 11. 2026: "koľko má kto splnené percentuálne"); null = unknown */
 export function donePercent(current: number | null | undefined, required: number): number | null {
-  return current == null || required <= 0 ? null : (current / required) * 100;
+  return current == null || required <= 0 ? null : (current * 100) / required; // in this order: 1.45 of 5 M is 29 %, not 28.99…
 }
 
 /**

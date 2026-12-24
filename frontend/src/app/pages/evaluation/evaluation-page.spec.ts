@@ -274,6 +274,10 @@ describe('EvaluationPage', () => {
     await tick(fixture);
     results['download']();
     const line = (await csv).split('\r\n')[1];
+    // the acclaim is the whole number there, the power in millions
+    const head = (await csv).split('\r\n')[0];
+    expect(head).toContain(';Aktuálny acclaim;');
+    expect(head).toMatch(/;Power \(M\);.*;Ručná úprava acclaimu$/);
     expect(line.startsWith(`"'=HYPERLINK(""http://x"")";"'@nelly";`)).toBe(true);
     url.mockRestore();
     click.mockRestore();
@@ -375,7 +379,7 @@ describe('EvaluationPage', () => {
     expect(second.request.body).toMatchObject({ power: 99.5 });
     second.flush({ id: 7, power: 99.5 });
     await tick(fixture);
-    expect(type('veľa').value).toBe('99.5');
+    expect(type('veľa').value).toBe('99,5');
     http.expectNone('/api/evaluation/players/7/');
   });
 
@@ -746,7 +750,7 @@ describe('EvaluationPage', () => {
     await tick(fixture);
     await tick(fixture);
     expect(field('Anna').value).toBe('0,001');
-    expect(el.querySelector('.ev-note--error')?.textContent?.trim()).toBe('Zmenu sa nepodarilo uložiť. Skús to znova.');
+    expect(el.querySelector('.ev-note--error')?.textContent?.trim()).toBe('Anna: Zmenu sa nepodarilo uložiť. Skús to znova.');
     field('Anna').value = '0';
     field('Anna').dispatchEvent(new Event('change'));
     expect(http.expectOne('/api/evaluation/players/1/').request.body).toEqual({ current_acclaim: 0 });
@@ -763,6 +767,7 @@ describe('EvaluationPage', () => {
     const result = () => el.querySelector('.ev-bulk [role=status]')?.textContent?.trim();
     const list = 'Anna 60\nNikto 50';
     box.value = list;
+    box.dispatchEvent(new Event('input'));
 
     button(fixture, 'Uložiť power').click();
     await tick(fixture);
@@ -771,7 +776,7 @@ describe('EvaluationPage', () => {
     await tick(fixture);
     await tick(fixture);
     expect([result(), box.value]).toEqual(['', list]);
-    expect(el.querySelector('.ev-note--error')?.textContent?.trim()).toBe('Zmenu sa nepodarilo uložiť. Skús to znova.');
+    expect(el.querySelector('.ev-note--error')?.textContent?.trim()).toBe('Vyplniť všetkým: Zmenu sa nepodarilo uložiť. Skús to znova.');
 
     button(fixture, 'Uložiť power').click();
     const req = http.expectOne('/api/evaluation/players/');
@@ -779,7 +784,7 @@ describe('EvaluationPage', () => {
     req.flush({ players: [{ id: 1, power: 60, t4: false, acclaim_bonus: 0, missed_last: false }] });
     await tick(fixture);
     await tick(fixture);
-    expect(result()).toMatch(/^Uložené: 1\. Nenájdení: /);
+    expect(result()).toMatch(/^Uložené: 1\. Nerozpoznané riadky: /);
     expect(box.value).toBe('Nikto 50');
     expect(el.querySelector('.ev-note--error')?.textContent?.trim()).toBe('');
   });
@@ -796,6 +801,7 @@ describe('EvaluationPage', () => {
     await tick(fixture);
     const box = el.querySelector<HTMLTextAreaElement>('#ev-bulk-text')!;
     box.value = 'Anna 5,6\nNikto 3';
+    box.dispatchEvent(new Event('input'));
     const kind = (name: string) =>
       [...el.querySelectorAll<HTMLButtonElement>('.ev-bulk .segmented button')].find((b) => b.textContent?.trim() === name)!;
     kind('Aktuálny acclaim').click();
@@ -811,6 +817,7 @@ describe('EvaluationPage', () => {
     button(fixture, 'Uložiť acclaim').click();
     await tick(fixture);
     expect(kind('Aktuálny acclaim').getAttribute('aria-pressed')).toBe('true');
+    http.expectNone('/api/evaluation/players/');
     const page = fixture.componentInstance as unknown as { saveRecord(id: number, change: object): Promise<void>; players(): { current_acclaim: number | null; t4: boolean }[] };
     void page.saveRecord(1, { t4: true });
     http.expectOne('/api/evaluation/players/1/').flush({ id: 1, power: null, t4: true, acclaim_bonus: 0, missed_last: false });
@@ -826,6 +833,116 @@ describe('EvaluationPage', () => {
     await tick(fixture);
     expect(kind('Power').getAttribute('aria-pressed')).toBe('true');
     http.expectNone('/api/evaluation/overview/');
+  });
+
+  describe('filling the table in', () => {
+    const march = { id: 1, position: 1, kind: 'archer', primary: 'Qin Shi Huang', secondary: 'Yi Seong-Gye' };
+    const p = { ingame_name: '', avatar_url: '', approved: true, t4: false, marches: [march], power: null, current_acclaim: 1_000_000 };
+    const data = { pairs: [['Qin Shi Huang', 'Yi Seong-Gye', 117]] };
+    const players = [
+      { ...p, id: 1, name: 'Anna' },
+      { ...p, id: 2, name: 'Bob' },
+      { ...p, id: 3, name: 'Cyril' },
+    ];
+    const names = (el: HTMLElement) => Array.from(el.querySelectorAll('.ev-player__name'), (n) => n.textContent!.trim());
+    const cell = (el: HTMLElement, label: string) => el.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!;
+    const write = (box: HTMLInputElement, value: string) => {
+      box.value = value;
+      box.dispatchEvent(new Event('change'));
+    };
+
+    it('a row stays where it is while it is being filled in, also under "Bez power"', async () => {
+      const fixture = await open(SUPERUSER, undefined, players, data);
+      const http = TestBed.inject(HttpTestingController);
+      const el = fixture.nativeElement as HTMLElement;
+      const results = fixture.debugElement.query(By.directive(EvalResultsTab)).componentInstance;
+      results.setQuick('nopower');
+      await tick(fixture);
+      const before = names(el);
+      expect(before.length).toBe(3);
+      write(cell(el, 'Power (M): Cyril'), '150');
+      http.expectOne('/api/evaluation/players/3/').flush({ id: 3, power: 150 });
+      await tick(fixture);
+      expect(names(el)).toEqual(before);
+      expect(cell(el, 'Power (M): Cyril').value).toBe('150');
+      // back from the game: the same loaded again
+      vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 60_000);
+      document.dispatchEvent(new Event('visibilitychange'));
+      http.expectOne('/api/evaluation/').flush({
+        ...{ settings: { acclaim: { benchmark: 1_000_000 } }, updated_at: null, pairs_version: '1', formations: {}, formations_version: '1' },
+        ...{ ...data, overview: { published_at: null, rows: [] } },
+        players: players.map((x) => (x.id === 3 ? { ...x, power: 150 } : x)),
+      });
+      await tick(fixture);
+      expect(names(el)).toEqual(before);
+      // another sort puts the rows in order, now without the player who has power
+      results.sort.set('name');
+      await tick(fixture);
+      expect(names(el)).toEqual(['Anna', 'Bob']);
+      results.setQuick('all');
+      results.sort.set('required');
+      await tick(fixture);
+      expect(names(el)[0]).toBe('Cyril');
+    });
+
+    it('counts the percentage from the published acclaim, as the players see it', async () => {
+      const rows = [{ id: 1, marches: 1, missing: 0, required: 2_000_000, power: null, recommended: null }];
+      const fixture = await open(SUPERUSER, undefined, players, { ...data, overview: { published_at: '2026-12-01T10:00:00Z', rows } });
+      const el = fixture.nativeElement as HTMLElement;
+      const done = (name: string) => cell(el, `Power (M): ${name}`).closest('tr')!.querySelector('.ev-done__value')!.textContent;
+      expect(done('Anna')).toBe('50 %');
+      const detail = async (name: string) => {
+        cell(el, `Power (M): ${name}`).closest('tr')!.querySelector<HTMLButtonElement>('button[aria-expanded]')!.click();
+        await tick(fixture);
+        return el.querySelector('.ev-detail')!.textContent;
+      };
+      expect((await detail('Anna'))!.replace(/\s/g, ' ')).toContain('Zverejnený acclaim je 2 000 000 – z neho sa ráta Splnené.');
+      // not published for him: the estimate of the table
+      expect(done('Bob')).not.toBe('50 %');
+    });
+
+    it('a note that was not saved is named until the same player\'s is', async () => {
+      const fixture = await open(SUPERUSER, undefined, players, data);
+      const http = TestBed.inject(HttpTestingController);
+      const el = fixture.nativeElement as HTMLElement;
+      const error = () => el.querySelector('.ev-note--error')?.textContent?.trim();
+      write(cell(el, 'Power (M): Anna'), '80');
+      http.expectOne('/api/evaluation/players/1/').flush({}, { status: 429, statusText: 'Too Many Requests' });
+      await tick(fixture);
+      write(cell(el, 'Power (M): Bob'), '81');
+      http.expectOne('/api/evaluation/players/2/').flush({ id: 2, power: 81 });
+      await tick(fixture);
+      expect(error()).toBe('Anna: Zmenu sa nepodarilo uložiť. Skús to znova.');
+      write(cell(el, 'Power (M): Anna'), '80');
+      http.expectOne('/api/evaluation/players/1/').flush({ id: 1, power: 80 });
+      await tick(fixture);
+      expect(error()).toBe('');
+      // or a pasted list with the player in it is
+      write(cell(el, 'Power (M): Anna'), '82');
+      http.expectOne('/api/evaluation/players/1/').flush({}, { status: 429, statusText: 'Too Many Requests' });
+      await tick(fixture);
+      expect(error()).toMatch(/^Anna: /);
+      const saved = fixture.componentInstance['saveRecords']([{ id: 1, power: 82 }], () => undefined);
+      http.expectOne('/api/evaluation/players/').flush({ players: [{ id: 1, power: 82 }] });
+      await saved;
+      await tick(fixture);
+      expect(error()).toBe('');
+    });
+
+    it('a pasted list waits while another tab is looked at', async () => {
+      const fixture = await open(SUPERUSER, undefined, players, data);
+      const el = fixture.nativeElement as HTMLElement;
+      button(fixture, 'Vyplniť všetkým').click();
+      await tick(fixture);
+      const box = el.querySelector<HTMLTextAreaElement>('#ev-bulk-text')!;
+      box.value = 'Nikto 5';
+      box.dispatchEvent(new Event('input'));
+      for (const tab of ['settings', undefined]) {
+        fixture.componentRef.setInput('tab', tab);
+        await tick(fixture);
+      }
+      expect(el.querySelector<HTMLTextAreaElement>('#ev-bulk-text')!.value).toBe('Nikto 5');
+    });
   });
 
   it('never asks on the server', () => {

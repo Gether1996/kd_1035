@@ -18,7 +18,7 @@ import { ArmoryApi } from '../../core/armory';
 import { Auth } from '../../core/auth';
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
-import { KINGDOM_ZONE, zoneName } from '../../core/kingdom-zone';
+import { KINGDOM_ZONE, otherYear, zoneName } from '../../core/kingdom-zone';
 import { MarchCommander, marchCommandersUrl } from '../../core/marches-api';
 import { Seo } from '../../core/seo';
 import { agreeToDrop, askBeforeUnload } from '../../core/unsaved';
@@ -30,7 +30,7 @@ import { EvalEquipmentTab } from './equipment-tab';
 import { EvaluationApi, EvaluationData, RecordChange } from './evaluation-api';
 import { Overview, overviewChanges, overviewRows } from './overview';
 import { EvalOverviewTab } from './overview-tab';
-import { EvalResultsTab } from './results-tab';
+import { BulkDraft, EvalResultsTab } from './results-tab';
 import { EvalPlayer, evaluate } from './scoring';
 import { EvalSettings, normalizeSettings, toSave } from './settings';
 import { EvalSettingsTab } from './settings-tab';
@@ -150,7 +150,9 @@ const TABS: Tab[] = ['settings', 'results', 'overview', 'equipment'];
               [texts]="x"
               [dirty]="dirty()"
               [superuser]="superuser()"
-              [failed]="recordFailed()"
+              [failed]="failedNames()"
+              [agreed]="agreed()"
+              [bulk]="bulk"
               [(usePower)]="usePower"
               [filter]="filterQuery()"
               [focus]="focus()"
@@ -229,7 +231,15 @@ export class EvaluationPage {
   protected readonly unknownNames = signal<string[]>([]);
   /** the variables, the pair table or the formations were changed elsewhere meanwhile – the save was refused */
   protected readonly stalePairs = signal(false);
-  protected readonly recordFailed = signal(false);
+  /** whose note was not saved, until that player's next save; 0 = the pasted list */
+  private readonly unsaved = signal<readonly number[]>([]);
+  protected readonly failedNames = computed(() =>
+    this.unsaved().map((id) => {
+      const player = this.players().find((p) => p.id === id);
+      return player ? player.ingame_name || player.name : '';
+    }),
+  );
+  protected readonly bulk = new BulkDraft();
   /** ?tab=settings opens the variables, ?tab=overview the published overview, so a reload or a shared link shows
    * them; no query = the table */
   readonly query = input<string>(undefined, { alias: 'tab' });
@@ -270,6 +280,7 @@ export class EvaluationPage {
   protected readonly published = linkedSignal<Overview>(() =>
     this.loaded() ? this.loaded()!.overview : { published_at: null, rows: [] },
   );
+  protected readonly agreed = computed(() => new Map(this.published().rows.map((r) => [r.id, r.required])));
   protected readonly changes = computed(() => overviewChanges(this.published().rows, overviewRows(this.evaluation())));
   protected readonly publishing = signal(false);
   protected readonly publishFailed = signal(false);
@@ -286,6 +297,7 @@ export class EvaluationPage {
       minute: '2-digit',
       timeZone: KINGDOM_ZONE,
       ...zoneName(this.i18n.locale()),
+      ...otherYear(new Date(iso)),
     }).format(new Date(iso));
   });
 
@@ -454,9 +466,13 @@ export class EvaluationPage {
     }
   }
 
+  private noteFailed(id: number, failed: boolean): void {
+    this.unsaved.update((ids) => [...ids.filter((x) => x !== id), ...(failed ? [id] : [])]);
+  }
+
   /** many players at once (the power or the acclaim pasted for everyone): saved first, then shown */
   protected async saveRecords(list: (RecordChange & { id: number })[], done: (saved: boolean) => void): Promise<void> {
-    this.recordFailed.set(false);
+    this.noteFailed(0, false);
     this.wrote();
     try {
       const { players } = await this.api.saveRecords(list);
@@ -475,9 +491,10 @@ export class EvaluationPage {
           };
         }),
       );
+      this.unsaved.update((ids) => ids.filter((id) => !sent.has(id)));
       done(true);
     } catch {
-      this.recordFailed.set(true);
+      this.noteFailed(0, true);
       done(false);
     } finally {
       this.wrote();
@@ -491,7 +508,7 @@ export class EvaluationPage {
     const only = (values: RecordChange): RecordChange =>
       Object.fromEntries(Object.entries(values).filter(([key]) => key in change));
     put(change);
-    this.recordFailed.set(false);
+    this.noteFailed(id, false);
     this.wrote();
     try {
       const saved = await this.api.saveRecord(id, change);
@@ -509,7 +526,7 @@ export class EvaluationPage {
           }),
         );
       }
-      this.recordFailed.set(true);
+      this.noteFailed(id, true);
     } finally {
       this.wrote();
     }

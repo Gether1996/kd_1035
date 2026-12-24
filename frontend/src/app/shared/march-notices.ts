@@ -3,7 +3,7 @@ import { monthStyle } from '../core/i18n/dates';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { I18n } from '../core/i18n/i18n';
-import { KINGDOM_ZONE } from '../core/kingdom-zone';
+import { KINGDOM_ZONE, otherYear } from '../core/kingdom-zone';
 import { Icon } from './icon';
 
 /** one player of the preview (backend accounts/notices.py preview()) */
@@ -315,8 +315,7 @@ export class MarchNotices {
       hour: 'numeric',
       minute: '2-digit',
       timeZone: KINGDOM_ZONE,
-    }).format(
-      new Date(iso),
-    );
+      ...otherYear(new Date(iso)),
+    }).format(new Date(iso));
   }
 }

@@ -35,7 +35,7 @@ const sk = {
     saves: 'ušetríš {pages}',
     same: 'rovnako ako bežne',
     title: 'Lacnejšie na konci KvK',
-    window: 'V našom KvK: od {from} (00:00 UTC) do konca sezóny {to}.',
+    window: 'V našom KvK: od {from} (00:00 UTC) do konca sezóny {to} (00:00 UTC).',
     rules: [
       'Platí len medzi kráľovstvami z toho istého KvK (Lost Kingdom), na tábore nezáleží.',
       'Okno sa otvorí o 00:00 UTC, keď sa sezóna vyhodnotí, a trvá 2 dni.',
@@ -94,7 +94,7 @@ const cs: PassportTexts = {
     saves: 'ušetříš {pages}',
     same: 'stejně jako běžně',
     title: 'Levnější na konci KvK',
-    window: 'V našem KvK: od {from} (00:00 UTC) do konce sezóny {to}.',
+    window: 'V našem KvK: od {from} (00:00 UTC) do konce sezóny {to} (00:00 UTC).',
     rules: [
       'Platí jen mezi královstvími ze stejného KvK (Lost Kingdom), na táboře nezáleží.',
       'Okno se otevře v 00:00 UTC, když se sezóna vyhodnotí, a trvá 2 dny.',
@@ -151,7 +151,7 @@ const en: PassportTexts = {
     saves: 'you save {pages}',
     same: 'the same as usual',
     title: 'Cheaper at the end of KvK',
-    window: 'In our KvK: from {from} (00:00 UTC) until the season ends on {to}.',
+    window: 'In our KvK: from {from} (00:00 UTC) until the season ends on {to} (00:00 UTC).',
     rules: [
       'Only between kingdoms of the same KvK (Lost Kingdom); the camp does not matter.',
       'The window opens at 00:00 UTC once the season is tallied and lasts 2 days.',

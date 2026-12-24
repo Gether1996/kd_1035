@@ -48,9 +48,9 @@
   <button
     type="button"
     class="pill-btn pill-btn--quiet ev-small"
-    [attr.aria-expanded]="bulkOpen()"
+    [attr.aria-expanded]="bulk().open()"
     aria-controls="ev-bulk"
-    (click)="bulkOpen.set(!bulkOpen())"
+    (click)="bulk().open.set(!bulk().open())"
   >
     <svg appIcon="pencil"></svg> {{ x.bulk.open }}
   </button>
@@ -59,16 +59,16 @@
   </button>
 </div>
 
-@if (bulkOpen()) {
+@if (bulk().open()) {
   <div class="ev-bulk" id="ev-bulk">
-    @let kind = x.bulk[bulkKind()];
+    @let kind = x.bulk[bulk().kind()];
     <div class="ev-bulk__actions">
       <div class="segmented" role="group" [attr.aria-label]="x.bulk.what">
         @for (k of bulkKinds; track k) {
           <button
             type="button"
-            [attr.aria-pressed]="bulkKind() === k"
-            [attr.aria-disabled]="bulkSaving() || null"
+            [attr.aria-pressed]="bulk().kind() === k"
+            [attr.aria-disabled]="bulk().saving() || null"
             (click)="setBulkKind(k)"
           >
             {{ x.bulk[k].name }}
@@ -78,12 +78,20 @@
     </div>
     <label class="ev-field__label" for="ev-bulk-text">{{ kind.label }}</label>
     <p class="ev-card__hint" id="ev-bulk-hint">{{ kind.hint }}</p>
-    <textarea #bulk id="ev-bulk-text" class="input ev-bulk__text" rows="6" aria-describedby="ev-bulk-hint"></textarea>
+    <textarea
+      #pasted
+      id="ev-bulk-text"
+      class="input ev-bulk__text"
+      rows="6"
+      aria-describedby="ev-bulk-hint"
+      [value]="bulk().text()"
+      (input)="bulk().text.set(pasted.value)"
+    ></textarea>
     <div class="ev-bulk__actions">
-      <button type="button" class="pill-btn ev-small" [attr.aria-disabled]="bulkSaving() || null" (click)="saveBulk(bulk)">
+      <button type="button" class="pill-btn ev-small" [attr.aria-disabled]="bulk().saving() || null" (click)="saveBulk()">
         {{ kind.save }}
       </button>
-      <p class="ev-note" role="status">{{ bulkResult() }}</p>
+      <p class="ev-note" role="status">{{ bulk().result() }}</p>
     </div>
   </div>
 }
@@ -124,7 +132,7 @@
 @if (dirty()) {
   <p class="ev-note ev-note--gold">{{ x.unsaved }}</p>
 }
-<p class="ev-note ev-note--error" role="status">{{ failed() ? x.saveFailed : '' }}</p>
+<p class="ev-note ev-note--error" role="status">{{ failedText() }}</p>
 
 <div class="ev-scroll ev-scroll--results">
   <table class="ev-table ev-results">
@@ -225,7 +233,7 @@
               inputmode="decimal"
               autocomplete="off"
               [attr.aria-label]="c.power + ': ' + who"
-              [value]="r.player.power ?? ''"
+              [value]="powerText(r)"
               (change)="setPower(r, $event)"
             />
           </td>
@@ -283,6 +291,9 @@
                     ({{ d.minimum }})
                   }
                 </p>
+                @if (agreedText(r); as agreed) {
+                  <p class="ev-detail__line">{{ agreed }}</p>
+                }
                 @if (r.missing) {
                   <p class="ev-detail__line">{{ missingText(r) }}</p>
                 }

@@ -41,6 +41,20 @@ describe('SkinsPage', () => {
   const total = (el: HTMLElement) => el.querySelector('.result__number')!.textContent!.replace(/\s/g, ' ');
   const gains = (el: HTMLElement) => Array.from(el.querySelectorAll('.march__gain strong'), (e) => e.textContent!.replace(/\s/g, ' '));
 
+  it('says when a skin comes, until the day of its Zenith is over', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-27T23:59:00Z'), toFake: ['Date'] });
+    try {
+      const { el } = await render();
+      const noted = (page: HTMLElement) => Array.from(page.querySelectorAll('option')).some((o) => /Zenith 27/.test(o.textContent!));
+      expect(noted(el)).toBe(true);
+      vi.setSystemTime(new Date('2026-12-28T00:00:00Z'));
+      TestBed.resetTestingModule();
+      expect(noted((await render()).el)).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('opens with the usual lineup and the skin of the coming Zenith', async () => {
     const { el } = await render();
     expect(el.querySelector('.own')).toBeNull();
