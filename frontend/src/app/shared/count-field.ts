@@ -113,7 +113,7 @@ export class CountField {
   template: `<p class="field__error" role="status" [id]="name()">{{ fields.unread(name()) ? text() : '' }}</p>`,
   styles: `
     /* takes no place, but is there for screen readers to notice the sentence */
-    p:empty {
+    :host:has(p:empty) {
       position: absolute;
     }
   `,
