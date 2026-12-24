@@ -361,4 +361,17 @@ test.describe('tools', () => {
     await expect(page.locator('#mat-leather-3')).toHaveValue('');
     await expect(page.locator('#mat-iron-3')).toHaveValue('');
   });
+
+  test('armaments: two armaments compared for a pair, the address keeps it @journey', async ({ page }) => {
+    await open(page, '/nastroje/armamenty');
+    await page.locator('#arm-pair').selectOption('achilles-gang-gamchan');
+    await page.locator('#arm-a-attack').fill('3,5');
+    await page.locator('#arm-b-damage').fill('1.5');
+    await expect(page.locator('.result__number')).toContainText('B');
+    await page.locator('#arm-b-damage').blur();
+    await expect(page).toHaveURL(/p=achilles-gang-gamchan&a=3\.5&b=___1\.5/);
+    await page.reload();
+    await expect(page.locator('#arm-a-attack')).toHaveValue('3,5');
+    await expect(page.locator('.result__number')).toContainText('B');
+  });
 });

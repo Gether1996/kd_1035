@@ -1,0 +1,123 @@
+@let t = x();
+
+<app-page-header [compact]="true" [crumbs]="crumbs()" [title]="t.title" [intro]="t.intro" />
+
+<div class="container content">
+  <div class="columns">
+    <section class="panel form" aria-labelledby="arm-form">
+      <header class="panel__head">
+        <h2 id="arm-form">{{ t.form.title }}</h2>
+      </header>
+      <div class="field">
+        <label class="field__label" for="arm-pair">{{ t.form.pair }}</label>
+        <select #chosen id="arm-pair" class="select" (change)="setPair(chosen.value)">
+          <option value="" [selected]="!pair()">{{ t.form.choose }}</option>
+          @for (group of groups; track group.troop) {
+            <optgroup [label]="t.troops[group.troop]">
+              @for (option of group.pairs; track option.id) {
+                <option [value]="option.id" [selected]="option.id === pair()?.id">{{ option.name }}</option>
+              }
+            </optgroup>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <span class="field__label" id="arm-equipment">{{ t.form.equipment }}</span>
+        <div class="segmented" role="group" aria-labelledby="arm-equipment">
+          @for (set of sets; track set) {
+            <button type="button" [attr.aria-pressed]="equipment() === set" (click)="setEquipment(set)">{{ t.form.sets[set] }}</button>
+          }
+        </div>
+      </div>
+
+      <div class="grid">
+        <span></span>
+        @for (side of sides; track side) {
+          <span class="grid__side" aria-hidden="true">{{ t.sides[side] }}</span>
+        }
+        @for (stat of stats; track stat) {
+          <span class="grid__stat" aria-hidden="true">{{ t.stats[stat] }}</span>
+          @for (side of sides; track side) {
+            <span class="percent">
+              <input
+                #field
+                class="input"
+                type="text"
+                inputmode="decimal"
+                maxlength="5"
+                autocomplete="off"
+                placeholder="0"
+                [id]="fieldId(side, stat)"
+                [attr.aria-label]="t.sides[side] + ', ' + t.stats[stat] + ' (%)'"
+                [value]="shown(side, stat)"
+                (input)="setBonus(side, stat, field.value)"
+                (change)="save()"
+                (blur)="typing.set(null)"
+              />
+              <span aria-hidden="true">%</span>
+            </span>
+          }
+        }
+      </div>
+      <p class="field__hint">{{ t.form.hint }}</p>
+    </section>
+
+    <section class="panel" aria-labelledby="arm-result">
+      <div role="status">
+        <h2 id="arm-result" class="result__title">{{ t.result.title }}</h2>
+        @if (result(); as r) {
+          <p class="result__number">{{ r.better ? t.sides[r.better] : t.result.even }}</p>
+          <p class="result__text">
+            {{ r.better ? t.result.by.replace('{n}', number(r.by)) : t.result.evenText }}
+          </p>
+        } @else {
+          <p class="result__text">{{ pair() ? t.result.fill : t.result.choose }}</p>
+        }
+      </div>
+      @if (result(); as r) {
+        <dl class="facts">
+          @for (side of sides; track side) {
+            <div>
+              <dt>{{ t.sides[side] }}</dt>
+              <dd>{{ t.result.score.replace('{n}', number(r[side])) }}</dd>
+            </div>
+          }
+        </dl>
+        <p class="note">{{ t.result.inscriptions }}</p>
+      }
+      @if (worth(); as rows) {
+        <h3 class="worth">{{ t.worth.title }}</h3>
+        <dl class="facts">
+          @for (row of rows; track row.stat) {
+            <div>
+              <dt>{{ t.stats[row.stat] }}</dt>
+              <dd>{{ t.result.score.replace('{n}', number(row.value, 2)) }}</dd>
+            </div>
+          }
+        </dl>
+      }
+    </section>
+  </div>
+
+  <app-tool-share page="armaments" [params]="params()" [title]="t.title" />
+
+  <div class="notes">
+    <section>
+      <h2>{{ t.tips.title }}</h2>
+      <p>{{ t.tips.text }}</p>
+    </section>
+    <section>
+      <h2>{{ t.method.title }}</h2>
+      <p>{{ t.method.text }}</p>
+      <p class="notes__sources">
+        {{ t.method.source }}:
+        <a href="https://codexhelper.com/tools/davor_toolkit/" target="_blank" rel="noopener noreferrer">Davor – Stats Weighting (12/2026)</a>
+      </p>
+      <p class="notes__sources">
+        {{ t.method.whole }}
+        <a href="https://codexhelper.com/tools/davor_toolkit/score-my-armaments/" target="_blank" rel="noopener noreferrer">Score my Armaments</a>.
+      </p>
+    </section>
+  </div>
+</div>

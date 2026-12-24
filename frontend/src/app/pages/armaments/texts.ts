@@ -1,0 +1,130 @@
+/** The texts of /nastroje/armamenty – with the page, not in sk.ts/cs.ts/en.ts (the initial bundle). */
+const sk = {
+  title: 'Ktorý armament je lepší',
+  intro: 'Porovnaj bonusy dvoch armamentov pre pár commanderov, ktorý ich bude nosiť.',
+  seo: {
+    title: 'Porovnanie armamentov – útok, obrana, zdravie alebo all damage',
+    description:
+      'Ktorý z dvoch armamentov má pre tvoj pár commanderov lepšie bonusy v Rise of Kingdoms: útok, obrana, zdravie a all damage prepočítané na jedno číslo.',
+  },
+  troops: { infantry: 'Pechota', cavalry: 'Jazda', archer: 'Lukostrelci', engineering: 'Siege' },
+  sides: { a: 'Armament A', b: 'Armament B' },
+  stats: { attack: 'Útok', defense: 'Obrana', health: 'Zdravie', damage: 'All damage' },
+  form: {
+    title: 'Bonusy armamentov',
+    pair: 'Pár commanderov',
+    choose: 'Vyber pár…',
+    equipment: 'Výbava marchu',
+    sets: { budget: 'Lacná', top: 'Najlepšia' },
+    hint: 'Zadaj len bonusy pre typ jednotiek svojho páru, bonusy pre iný typ mu nepomôžu.',
+  },
+  result: {
+    title: 'Lepšie bonusy má',
+    even: 'Narovnako',
+    evenText: 'Rozdiel je menší než presnosť výpočtu. Rozhodni sa podľa inscriptions.',
+    by: 'Lepší o toľko, čo {n} % útoku.',
+    score: '{n} % útoku',
+    choose: 'Vyber pár a zadaj bonusy oboch armamentov.',
+    fill: 'Zadaj bonusy oboch armamentov.',
+    inscriptions: 'Platí len pre bonusy. Dobrá inscription môže poradie otočiť.',
+  },
+  worth: { title: 'Koľko útoku sa vyrovná 1 % bonusu' },
+  tips: {
+    title: 'Na čo si dať pozor',
+    text: 'Najprv porovnaj inscriptions, až potom bonusy. Rovnaký armament môže byť pre iný pár horší, preto ho skús aj s ostatnými pármi rovnakého typu.',
+  },
+  method: {
+    title: 'Ako to počítame',
+    text: 'Každý bonus prepočítame na útok podľa toho, koľko pomáha danému páru. Pomery sú iné pri lacnej a pri najlepšej výbave, preto si ju vyber. Ak máš niečo medzi, skús obe.',
+    source: 'Zdroj hodnôt',
+    whole: 'Aj s inscriptions ti armamenty ohodnotí Davorov nástroj',
+  },
+};
+
+export type ArmamentTexts = typeof sk;
+
+const cs: ArmamentTexts = {
+  title: 'Který armament je lepší',
+  intro: 'Porovnej bonusy dvou armamentů pro pár commanderů, který je bude nosit.',
+  seo: {
+    title: 'Porovnání armamentů – útok, obrana, zdraví nebo all damage',
+    description:
+      'Který ze dvou armamentů má pro tvůj pár commanderů lepší bonusy v Rise of Kingdoms: útok, obrana, zdraví a all damage přepočítané na jedno číslo.',
+  },
+  troops: { infantry: 'Pěchota', cavalry: 'Jízda', archer: 'Lučištníci', engineering: 'Siege' },
+  sides: { a: 'Armament A', b: 'Armament B' },
+  stats: { attack: 'Útok', defense: 'Obrana', health: 'Zdraví', damage: 'All damage' },
+  form: {
+    title: 'Bonusy armamentů',
+    pair: 'Pár commanderů',
+    choose: 'Vyber pár…',
+    equipment: 'Výbava marchu',
+    sets: { budget: 'Levná', top: 'Nejlepší' },
+    hint: 'Zadej jen bonusy pro typ jednotek svého páru, bonusy pro jiný typ mu nepomůžou.',
+  },
+  result: {
+    title: 'Lepší bonusy má',
+    even: 'Nastejno',
+    evenText: 'Rozdíl je menší než přesnost výpočtu. Rozhodni se podle inscriptions.',
+    by: 'Lepší o tolik, co {n} % útoku.',
+    score: '{n} % útoku',
+    choose: 'Vyber pár a zadej bonusy obou armamentů.',
+    fill: 'Zadej bonusy obou armamentů.',
+    inscriptions: 'Platí jen pro bonusy. Dobrá inscription může pořadí otočit.',
+  },
+  worth: { title: 'Kolik útoku se vyrovná 1 % bonusu' },
+  tips: {
+    title: 'Na co si dát pozor',
+    text: 'Nejdřív porovnej inscriptions, až potom bonusy. Stejný armament může být pro jiný pár horší, proto ho zkus i s ostatními páry stejného typu.',
+  },
+  method: {
+    title: 'Jak to počítáme',
+    text: 'Každý bonus přepočítáme na útok podle toho, kolik pomáhá danému páru. Poměry jsou jiné u levné a u nejlepší výbavy, proto si ji vyber. Pokud máš něco mezi, zkus obě.',
+    source: 'Zdroj hodnot',
+    whole: 'I s inscriptions ti armamenty ohodnotí Davorův nástroj',
+  },
+};
+
+const en: ArmamentTexts = {
+  title: 'Which armament is better',
+  intro: 'Compare the bonuses of two armaments for the commander pair that will wear them.',
+  seo: {
+    title: 'Armament comparison – attack, defense, health or all damage',
+    description:
+      'Which of two armaments has the better bonuses for your commander pair in Rise of Kingdoms: attack, defense, health and all damage turned into one number.',
+  },
+  troops: { infantry: 'Infantry', cavalry: 'Cavalry', archer: 'Archers', engineering: 'Siege' },
+  sides: { a: 'Armament A', b: 'Armament B' },
+  stats: { attack: 'Attack', defense: 'Defense', health: 'Health', damage: 'All damage' },
+  form: {
+    title: 'Armament bonuses',
+    pair: 'Commander pair',
+    choose: 'Pick a pair…',
+    equipment: 'March equipment',
+    sets: { budget: 'Budget', top: 'Best' },
+    hint: 'Only enter bonuses for your pair’s troop type – bonuses for another type don’t help it.',
+  },
+  result: {
+    title: 'Better bonuses',
+    even: 'Even',
+    evenText: 'The gap is smaller than the numbers can tell. Let the inscriptions decide.',
+    by: 'Ahead by the worth of {n}% attack.',
+    score: '{n}% attack',
+    choose: 'Pick a pair and enter the bonuses of both armaments.',
+    fill: 'Enter the bonuses of both armaments.',
+    inscriptions: 'This covers the bonuses only. A good inscription can turn it around.',
+  },
+  worth: { title: 'How much attack 1% of a bonus equals' },
+  tips: {
+    title: 'Keep in mind',
+    text: 'Compare inscriptions first, bonuses second. The same armament can be worse for another pair, so try it with your other pairs of the same type too.',
+  },
+  method: {
+    title: 'How we count',
+    text: 'Each bonus is turned into attack by how much it helps the pair. The ratios differ between budget and best gear, so pick yours. If you’re in between, try both.',
+    source: 'Source of the values',
+    whole: 'To score armaments with their inscriptions, use Davor’s',
+  },
+};
+
+export const ARMAMENT_TEXTS = { sk, cs, en };

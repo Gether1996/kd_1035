@@ -131,6 +131,7 @@ export class SiteSearch {
       { title: t.guides.featured.skins.title, extra: words.skins, detail: '', link: this.i18n.path('skins') },
       { title: TOOL_TEXTS[lang].items.heads.title, extra: words.heads, detail: '', link: this.i18n.path('heads') },
       { title: TOOL_TEXTS[lang].items.materials.title, extra: words.materials, detail: '', link: this.i18n.path('materials') },
+      { title: TOOL_TEXTS[lang].items.armaments.title, extra: words.armaments, detail: '', link: this.i18n.path('armaments') },
     );
     this.sources.update((s) => ({ ...s, pages }));
     const tasks: Promise<void>[] = [

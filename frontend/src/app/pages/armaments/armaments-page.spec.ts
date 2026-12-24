@@ -1,0 +1,77 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from '../../app.routes';
+import { Scroll } from '../../core/scroll';
+import { Seo } from '../../core/seo';
+import { SAVE_DELAY_MS } from '../tools/tool-address';
+import { ArmamentsPage } from './armaments-page';
+
+describe('ArmamentsPage', () => {
+  async function render(url: string) {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(routes, withComponentInputBinding()),
+        { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } },
+        { provide: Seo, useValue: { set: () => undefined } },
+      ],
+    });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(url, ArmamentsPage);
+    const el = harness.routeNativeElement as HTMLElement;
+    const settle = async () => {
+      harness.detectChanges();
+      await new Promise((done) => setTimeout(done, SAVE_DELAY_MS + 20));
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+    };
+    const type = async (id: string, value: string, ...events: string[]) => {
+      const field = el.querySelector<HTMLInputElement | HTMLSelectElement>(`#${id}`)!;
+      field.value = value;
+      events.forEach((event) => field.dispatchEvent(new Event(event)));
+      await settle();
+      return field;
+    };
+    await settle();
+    return { el, settle, type, router: TestBed.inject(Router) };
+  }
+  const text = (el: HTMLElement, css: string) => el.querySelector(css)?.textContent!.replace(/\s+/g, ' ').trim();
+
+  it('asks for a pair and both armaments before it says anything', async () => {
+    const { el, type } = await render('/nastroje/armamenty');
+    expect(text(el, '.result__text')).toBe('Vyber pár a zadaj bonusy oboch armamentov.');
+    await type('arm-pair', 'achilles-gang-gamchan', 'change');
+    expect(text(el, '.result__text')).toBe('Zadaj bonusy oboch armamentov.');
+    expect(text(el, '.facts')).toContain('All damage2,47 % útoku');
+  });
+
+  it('compares and writes the choice into the address', async () => {
+    const { el, type, settle, router } = await render('/nastroje/armamenty?p=achilles-gang-gamchan&a=3.5');
+    const field = await type('arm-b-damage', '1,5', 'input', 'change', 'blur');
+    expect(field.value).toBe('1,5');
+    expect(text(el, '.result__number')).toBe('Armament B');
+    expect(text(el, '.result__text')).toBe('Lepší o toľko, čo 0,2 % útoku.');
+    expect(router.url).toBe('/nastroje/armamenty?p=achilles-gang-gamchan&a=3.5&b=___1.5');
+    // cheap equipment changes the ratios: now attack wins by a hair too small to call
+    Array.from(el.querySelectorAll('button')).find((b) => b.textContent!.trim() === 'Lacná')!.click();
+    await settle();
+    expect(text(el, '.result__number')).toBe('Narovnako');
+    expect(router.url).toContain('s=budget');
+  });
+
+  it('leaves half-typed numbers alone and cleans the field afterwards', async () => {
+    const { type } = await render('/nastroje/armamenty');
+    expect((await type('arm-a-attack', '2,', 'input')).value).toBe('2,');
+    await type('arm-a-attack', '2,5', 'input');
+    expect((await type('arm-a-attack', '2,', 'input')).value).toBe('2,'); // a digit deleted
+    expect((await type('arm-a-attack', '2,5x', 'input', 'change', 'blur')).value).toBe('2,5');
+  });
+
+  it('ignores nonsense in the address', async () => {
+    const { el } = await render('/nastroje/armamenty?p=nobody&a=x&b=1_2_3_4_5&s=zz');
+    expect(el.querySelector('.facts')).toBeNull();
+    expect(el.querySelector<HTMLSelectElement>('#arm-pair')!.value).toBe('');
+  });
+});

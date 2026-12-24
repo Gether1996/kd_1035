@@ -9,10 +9,13 @@ Gether 23. 12. 2026: „sprav na to nejakú sekciu tools, časom tam môžeme pr
 4. Výpočet oddelene od komponentu (`model.ts`) s testom na overené čísla. Stav v adrese, aby sa dal poslať odkazom.
 5. Pod nástrojom zdroje a čo výpočet zanedbáva. Cudzí nástroj nekopírujeme: vlastný kód, čísla s uvedením autora.
 
-Spoločné diely v `pages/tools/`: `toolPage(page, texts)` (omrvinky + SEO), `<app-tool-share>` (Kopírovať odkaz), `_tool.scss`. Stav, ktorý závisí od adresy, viaž cez `[attr.data-…]` alebo `[class.x]`, nie `[class]="…"` – hydratácia prerendrovanej stránky nechá pri `[class]` starú triedu (zdieľaný odkaz mal farby predvoľby; e2e „a shared address of a tool“).
+Spoločné diely v `pages/tools/`: `toolPage(page, texts)` (omrvinky + SEO), `toolAddress()` (stav v adrese pri textových políčkach: uloží o 300 ms, aby prechod stránky nezjedol ťuknutie na tlačidlo, a vlastná adresa neprepíše rozpísané), `<app-tool-share>` (Kopírovať odkaz), `_tool.scss`. Stav, ktorý závisí od adresy, viaž cez `[attr.data-…]` alebo `[class.x]`, nie `[class]="…"` – hydratácia prerendrovanej stránky nechá pri `[class]` starú triedu (zdieľaný odkaz mal farby predvoľby; e2e „a shared address of a tool“).
 
 ## Hlavy na skilly (`/nastroje/hlavy`, `pages/heads/`)
 Cena patrí poradiu vylepšenia, nie skillu: legendárny spolu 690, epický 440 (`COSTS` v `model.ts`; Heaven Guardian 16. 12. 2026, Packsify 3. 12. 2026). Ukazujeme len presný najlepší a najhorší prípad – šance hra nezverejňuje, priemer nevymýšľame. Bez 10 sôch na získanie a sôch na hviezdy. Adresa `?n=5111&t=5511&h=300&r=epic` (0 = zamknutý skill).
+
+## Ktorý armament je lepší (`/nastroje/armamenty`, `pages/armaments/`)
+Bonusy (útok, obrana, zdravie, all damage) prepočítané na % útoku podľa Davorovho **Stats Weighting** (codexhelper.com/tools/davor_toolkit, odčítané 24. 12. 2026): `PAIRS` v `model.ts` má pre každý pár jeho najdrahší a najlacnejší (Budget) set – poradie čísel `[zdravie, obrana, útok]` = koľko % sa vyrovná 1 % all damage. Pozor pri odčítaní: stránka po kliknutí na set chvíľu ukazuje predošlý, čakaj aspoň 0,7 s. Test stráži zhodu s `pages/skins/model.ts`. Zámerne bez inscriptions a bez tvrdenia „o X % silnejší“ (kritik), rozdiel pod 0,2 = nastejno; na celé hodnotenie odkazujeme na Davorov Score my Armaments. Adresa `?p=<pár>&a=2.5__1.8&b=…&s=budget`.
 
 ## Materiály na výbavu (`/nastroje/materialy`, `pages/materials/`)
 Počíta rovnako ako skill `/mats-count` (test na Getherov batoh z 9. 11. 2026 = 155): 4 : 1 len v rámci typu, truhla na výber = ktorýkoľvek typ svojej farby, žiadna sa nepoužije dvakrát; rozdelenie truhiel (`spare` v `model.ts`) je presné, nie odhad. **Zoznam kusov** `items.ts` má len ceny, na ktorých sa zhodli dva zdroje (Codex Helper + RoK Guides alebo RoK Hub); KvK zbrane a prilby majú zatiaľ jeden, hráč ich cenu zadá ručne. Adresa: `?l= i= e= b= c=` (počty od bielych, bodkou), `g=` kusy, `x=` vlastná cena.

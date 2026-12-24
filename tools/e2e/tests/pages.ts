@@ -14,6 +14,7 @@ export const PUBLIC = [
   '/nastroje/skiny',
   '/nastroje/hlavy',
   '/nastroje/materialy',
+  '/nastroje/armamenty',
   '/slovnik',
   '/podmienky',
   '/ochrana-udajov',

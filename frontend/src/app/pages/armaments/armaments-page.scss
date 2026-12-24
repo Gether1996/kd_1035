@@ -1,0 +1,73 @@
+@use '../tools/tool';
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+
+  .segmented {
+    width: fit-content;
+    max-width: 100%;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(96px, auto) repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 10px 12px;
+
+  @media (max-width: 360px) {
+    grid-template-columns: auto repeat(2, minmax(0, 1fr));
+    column-gap: 8px;
+  }
+}
+
+.grid__side {
+  color: var(--text-dim);
+  font-weight: 600;
+  text-align: center;
+}
+
+.grid__stat {
+  font-weight: 600;
+}
+
+.percent {
+  position: relative;
+
+  .input {
+    padding-right: 32px;
+    font-variant-numeric: tabular-nums;
+
+    @media (max-width: 360px) {
+      padding: 0 24px 0 10px;
+    }
+  }
+
+  span {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    color: var(--text-mute);
+    translate: 0 -50%;
+    pointer-events: none;
+
+    @media (max-width: 360px) {
+      right: 8px;
+    }
+  }
+}
+
+.note {
+  margin: 12px 0 0;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+.worth {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 1rem;
+}

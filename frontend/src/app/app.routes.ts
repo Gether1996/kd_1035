@@ -77,6 +77,7 @@ const pages = (): Routes => [
   { path: 'nastroje/skiny', loadComponent: () => import('./pages/skins/skins-page').then((m) => m.SkinsPage) },
   { path: 'nastroje/hlavy', loadComponent: () => import('./pages/heads/heads-page').then((m) => m.HeadsPage) },
   { path: 'nastroje/materialy', loadComponent: () => import('./pages/materials/materials-page').then((m) => m.MaterialsPage) },
+  { path: 'nastroje/armamenty', loadComponent: () => import('./pages/armaments/armaments-page').then((m) => m.ArmamentsPage) },
   // what is new on the website, linked from the version in the footer (Slim 30. 10. 2026)
   { path: 'novinky', loadComponent: () => import('./pages/changelog/changelog').then((m) => m.Changelog) },
   // guides too
