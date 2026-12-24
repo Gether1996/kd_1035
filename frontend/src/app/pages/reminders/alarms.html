@@ -95,11 +95,11 @@
                 type="number"
                 inputmode="numeric"
                 min="0"
-                max="14"
+                [max]="maxDays"
                 placeholder="0"
                 [value]="days() || ''"
                 [attr.aria-invalid]="error() === 'empty' || null"
-                (input)="days.set(number(d.value, 14)); error.set(null)"
+                (input)="days.set(number(d.value, maxDays)); error.set(null)"
               />
               <span class="unit__name">{{ r.units.days }}</span>
             </label>
@@ -111,11 +111,11 @@
                 type="number"
                 inputmode="numeric"
                 min="0"
-                max="23"
+                [max]="maxDays * 24"
                 placeholder="0"
                 [value]="hours() || ''"
                 [attr.aria-invalid]="error() === 'empty' || null"
-                (input)="hours.set(number(h.value, 23)); error.set(null)"
+                (input)="hours.set(number(h.value, maxDays * 24)); error.set(null)"
               />
               <span class="unit__name">{{ r.units.hours }}</span>
             </label>
@@ -127,11 +127,11 @@
                 type="number"
                 inputmode="numeric"
                 min="0"
-                max="59"
+                [max]="maxDays * 1440"
                 placeholder="0"
                 [value]="minutes() || ''"
                 [attr.aria-invalid]="error() === 'empty' || null"
-                (input)="minutes.set(number(m.value, 59)); error.set(null)"
+                (input)="minutes.set(number(m.value, maxDays * 1440)); error.set(null)"
               />
               <span class="unit__name">{{ r.units.minutes }}</span>
             </label>

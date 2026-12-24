@@ -1,16 +1,16 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { NavigationCancel, NavigationCancellationCode, NavigationEnd, NavigationError, Router, RouterLink } from '@angular/router';
 import { filter, take } from 'rxjs';
 import { Auth } from '../../core/auth';
 import { ENABLED_LANGS, I18n, Lang } from '../../core/i18n/i18n';
 import { LANGS } from '../../core/i18n/langs';
 
-/** Toggle of the website's two languages (SK / CZ on KD 1035; hidden on a website with one). Real links to the same page in the other language (crawlable, keeps the section and the query). */
+/** Switch of the website's languages (SK / CZ on KD 1035; hidden on a website with one). Real links to the same page in the other language (crawlable, keeps the section and the query). */
 @Component({
   selector: 'app-lang-switch',
   imports: [RouterLink],
   template: `
-    <div class="lang" role="group" [attr.aria-label]="i18n.t().nav.language" [class.is-cs]="i18n.lang() !== options[0].lang">
+    <div class="lang" role="group" [attr.aria-label]="i18n.t().nav.language" [style.--langs]="options.length" [style.--active]="active()">
       <span class="lang__thumb" aria-hidden="true"></span>
       @for (option of options; track option.lang) {
         <a
@@ -35,6 +35,12 @@ import { LANGS } from '../../core/i18n/langs';
               <rect width="30" height="10" fill="#fff" />
               <rect y="10" width="30" height="10" fill="#d7141a" />
               <path d="M0 0l15 10L0 20z" fill="#11457e" />
+            } @else {
+              <rect width="30" height="20" fill="#012169" />
+              <path d="M0 0l30 20M30 0L0 20" stroke="#fff" stroke-width="4" />
+              <path d="M0 0l30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6" />
+              <path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6.6" />
+              <path d="M15 0v20M0 10h30" stroke="#c8102e" stroke-width="4" />
             }
           </svg>
           <span class="lang__label">{{ option.label }}</span>
@@ -53,6 +59,9 @@ export class LangSwitch {
     lang,
     label: LANGS[lang].label,
   }));
+
+  /** where the gold thumb stands */
+  protected readonly active = computed(() => this.options.findIndex((o) => o.lang === this.i18n.lang()));
 
   /** The browser remembers the language; a signed-in player's profile follows it (the bot writes in it too). */
   protected pick(lang: Lang, click: MouseEvent): void {

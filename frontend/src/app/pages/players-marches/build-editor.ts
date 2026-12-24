@@ -16,6 +16,7 @@ import {
   viewChild,
 } from '@angular/core';
 import {
+  ArmoryIndex,
   ARMAMENT_ICONS,
   ARMAMENT_PIECES,
   ARMAMENT_WHEEL,
@@ -51,7 +52,7 @@ import { FormationIcon } from '../../shared/formation-icon';
 import { GearGrid } from '../../shared/gear-grid';
 import { SetBonuses } from '../../shared/set-bonuses';
 import { Icon } from '../../shared/icon';
-import { focusWhenLost } from '../../shared/keep-focus';
+import { focusWhenLost, showInvalid } from '../../shared/keep-focus';
 import { fold } from '../../shared/search';
 import { formatBonus, overCapText, readBonus, statLabel } from '../../shared/stat-label';
 
@@ -166,6 +167,8 @@ export class BuildEditor {
       this.goTo.set(null);
       this.showBelow(target);
     });
+    // a double tap: a pick puts something else under the finger, the second tap must not pick that
+    afterNextRender(() => this.dialog().nativeElement.addEventListener('click', (event) => this.dropSecondTap(event), true));
     // loaded before the catalog came
     effect(() => {
       if (!this.unchecked() || !this.index()) return;
@@ -371,7 +374,7 @@ export class BuildEditor {
    * under it (Gether 12. 10. 2026: "nájdené itemy sú skryté"). After the keyboard has opened.
    */
   protected searchFocused(input: HTMLInputElement): void {
-    if (!matchMedia('(max-width: 719px)').matches) return;
+    if (!matchMedia('(max-width: 719px), (max-height: 500px)').matches) return;
     setTimeout(() => input.scrollIntoView({ block: 'start', behavior: this.reducedMotion ? 'auto' : 'smooth' }), 300);
   }
 
@@ -533,16 +536,47 @@ export class BuildEditor {
     this.showBelow('.be__arm-panel');
   }
 
+  private lastTap: { at: number; x: number; y: number; target: Element } | null = null;
+
+  /** the second tap of a double tap on the same place, when the first one moved another button there */
+  private dropSecondTap(event: MouseEvent): void {
+    const target = event.target as Element;
+    const last = this.lastTap;
+    // detail 0 = the keyboard or a script
+    if (!event.detail || (last && last.target.closest('label')?.contains(target))) return;
+    const same = !!last && event.timeStamp - last.at < 400 && Math.hypot(event.clientX - last.x, event.clientY - last.y) < 24;
+    if (same && !last.target.contains(target) && !target.contains(last.target)) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    this.lastTap = { at: event.timeStamp, x: event.clientX, y: event.clientY, target };
+  }
+
   protected setFormation(id: string): void {
     const index = this.index();
     if (!index) return;
-    const formation = this.draft().formation === id ? '' : id;
+    // the one already chosen: only on to its armaments – a second tap must not take its gold and blue inscriptions
+    if (this.draft().formation !== id) this.changeFormation(index, id);
+    // like the game: the formation first, then the first armament not full
+    this.armPicked.set(this.armaments().find((a) => !a.full)?.piece ?? ARMAMENT_WHEEL[0]);
+    this.error.set(null);
+  }
+
+  protected clearFormation(): void {
+    const index = this.index();
+    if (!index) return;
+    this.changeFormation(index, '');
+    this.armPicked.set('formation');
+    this.error.set(null);
+    // the button went with the formation
+    focusWhenLost(this.environment, () => [document.querySelector<HTMLElement>('.be__formation')]);
+  }
+
+  private changeFormation(index: ArmoryIndex, formation: string): void {
     // the old formation's own inscriptions go, the common ones stay
     const common = new Set(index.data.common.map((i) => i.id));
     this.draft.update((d) => ({ ...d, formation, inscriptions: d.inscriptions.filter((i) => common.has(i)) }));
-    // a formation picked: on to its armaments, the first one not full (like the game: the formation first)
-    this.armPicked.set(formation ? (this.armaments().find((a) => !a.full)?.piece ?? ARMAMENT_WHEEL[0]) : 'formation');
-    this.error.set(null);
   }
 
   protected chosen(inscription: Inscription): boolean {
@@ -637,7 +671,7 @@ export class BuildEditor {
       this.tab.set('armaments');
       this.statsMissing.set(true);
       this.error.set(this.t().required.statsMarch);
-      return;
+      return showInvalid(this.injector, this.dialog().nativeElement);
     }
     if (this.showTooRare()) return;
     if (!this.dirty() && !this.loaded && !this.unsure.length) return this.close(); // nothing to save

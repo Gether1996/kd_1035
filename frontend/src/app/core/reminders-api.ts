@@ -92,6 +92,8 @@ export class RemindersApi {
   private readonly http = inject(HttpClient);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
+  /** a time kept while the picker was closing (typed, not added yet) */
+  readonly late = new Subject<{ id: number; offsets: number[] | null }>();
   /** a change that was not saved after its picker was closed (the event's dialog): the pages with a copy of the player's
    *  reminders take it back. `offsets` = the times the server has, null = none; `channel` = the superadmin's tab. */
   readonly undone = new Subject<{ id: number; offsets: number[] | null; channel: boolean }>();

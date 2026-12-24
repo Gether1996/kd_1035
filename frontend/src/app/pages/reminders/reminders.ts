@@ -292,6 +292,9 @@ export class Reminders {
       if (this.channel()) this.channelData.reload();
       else this.data.reload();
     });
+    this.api.late.pipe(takeUntilDestroyed()).subscribe(({ id, offsets }) => {
+      if (!this.channel()) this.changed(id, offsets);
+    });
     // closed before the save failed: the overview shows again what the server has
     this.api.undone.pipe(takeUntilDestroyed()).subscribe(({ id, offsets, channel }) => {
       if (channel !== this.channel()) return;

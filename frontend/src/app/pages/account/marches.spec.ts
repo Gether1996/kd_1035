@@ -304,8 +304,13 @@ describe('Marches', () => {
     // a formation picked: on to its first armament not full, the scroll
     slot('formation').click();
     await tick(fixture);
-    formations()[0].click();
+    // a double tap does not pick the inscription that came under the finger
+    const tap = (button: Element) => button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: 40, clientY: 40 }));
+    tap(formations()[0]);
     await tick(fixture);
+    tap(inscriptions()[0]);
+    await tick(fixture);
+    expect(inscriptions()[0].getAttribute('aria-pressed')).toBe('false');
     expect(slot('scroll').getAttribute('aria-pressed')).toBe('true');
     expect(text(slot('formation').querySelector('.be__slot-name'))).toBe('Delta');
     expect(names()).toEqual(['Thrasher']);
@@ -336,6 +341,13 @@ describe('Marches', () => {
     await tick(fixture);
     // gold where something is chosen (the formation picked)
     expect(slots().map((s) => s.classList.contains('is-some') || s.classList.contains('is-full'))).toEqual([true, true, false, false, true]);
+    // the chosen formation tapped again: nothing is lost, on to an armament not full yet
+    slot('formation').click();
+    await tick(fixture);
+    formations()[0].click();
+    await tick(fixture);
+    expect(text(slot('formation').querySelector('.be__slot-name'))).toBe('Delta');
+    expect(text(slot('instrument').querySelector('.be__piece-count'))).toBe('1/2');
     // another formation: its own inscriptions instead, the common one stays
     slot('formation').click();
     await tick(fixture);

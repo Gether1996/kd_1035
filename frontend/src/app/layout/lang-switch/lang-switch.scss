@@ -8,7 +8,7 @@
   --w: 62px;
   position: relative;
   display: grid;
-  grid-template-columns: repeat(2, var(--w));
+  grid-template-columns: repeat(var(--langs, 2), var(--w));
   padding: 3px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-pill);
@@ -50,11 +50,8 @@
   border-radius: var(--radius-pill);
   background: var(--gold-gradient);
   box-shadow: 0 2px 12px rgba(var(--gold-rgb), 0.3);
+  transform: translateX(calc(var(--w) * var(--active, 0)));
   transition: transform 0.45s var(--ease-out);
-
-  .is-cs & {
-    transform: translateX(var(--w));
-  }
 }
 
 // the national colours are the flags' own – an exception to the palette, like the Discord/Facebook brand colours

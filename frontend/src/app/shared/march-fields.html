@@ -92,7 +92,7 @@
   }
 }
 
-<dialog #picker class="modal modal--wide" (close)="pickerClosed()" [attr.aria-labelledby]="idPrefix() + '-picker-title'">
+<dialog #picker class="modal modal--wide picker" (close)="pickerClosed()" [attr.aria-labelledby]="idPrefix() + '-picker-title'">
   @if (picking(); as slot) {
     <div class="modal__body">
       <header class="modal__head">
@@ -106,7 +106,7 @@
           <svg appIcon="x"></svg>
         </button>
       </header>
-      <div class="field">
+      <div class="field picker__search">
         <label class="sr-only" [for]="idPrefix() + '-picker-search'">{{ m.search }}</label>
         <input
           #q

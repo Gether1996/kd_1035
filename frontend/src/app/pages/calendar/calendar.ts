@@ -224,6 +224,9 @@ export class Calendar {
   constructor() {
     // a reminder not saved after its dialog was closed: opened again it shows what the server has
     inject(RemindersApi)
+      .late.pipe(takeUntilDestroyed())
+      .subscribe((late) => this.changed(late));
+    inject(RemindersApi)
       .undone.pipe(takeUntilDestroyed())
       .subscribe(({ id, offsets, channel }) => {
         if (!channel) this.changed({ id, offsets });

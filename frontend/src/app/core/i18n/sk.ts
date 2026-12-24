@@ -363,7 +363,7 @@ export const sk = {
     survey: {
       budget: 'Koľko dávam do KvK',
       budgets: { to50: 'do 50 €', to100: 'do 100 €', to200: 'do 200 €', over200: 'nad 200 €' },
-      czk: { to50: '≈ 1 250 Kč', to100: '≈ 2 500 Kč', to200: '≈ 5 000 Kč', over200: '≈ 5 000+ Kč' },
+      czk: { to50: '', to100: '', to200: '', over200: '' }, // KD 1035 plays with Czechs: instances/kd1035/texts.json
       online: 'Kedy som online',
       onlines: {
         first_zone: 'Pri otvorení prvej zóny (zvyčajne piatok okolo 15:00 UTC)',
@@ -1158,7 +1158,7 @@ export const sk = {
           'Discord ID, používateľské a zobrazované meno.',
           'Avatar – uložíme iba jeho kód, obrázok sa načíta priamo z Discordu.',
           'Meno v hre – vyplníš ho po prvom prihlásení.',
-          'Jazyk webu a správ od bota (SK alebo CZ) – na začiatku podľa webu, na ktorom sa prvýkrát prihlásiš, zmeníš ho na stránke Môj účet alebo prepínačom jazyka v hlavičke.',
+          'Jazyk webu a správ od bota – na začiatku ten, v ktorom sa prvýkrát prihlásiš. Ak má web viac jazykov, zmeníš ho na stránke Môj účet alebo prepínačom jazyka v hlavičke.',
           'Čas registrácie a posledného prihlásenia.',
           'Kedy si súhlasil s podmienkami používania a s ktorou ich verziou.',
           'Či ťa správca schválil – nový hráč pridá marche a prihlášku na KvK až po schválení – a či ťa vo svojom zozname hráčov skryl ako neaktívneho (vidí to iba on).',
@@ -1351,7 +1351,7 @@ export const sk = {
     // the language of the website and of the bot's messages (Gether 17. 10. 2026)
     lang: {
       label: 'Jazyk webu a správ',
-      hint: 'Web sa ti otvorí v tomto jazyku a bot ti v ňom píše na Discorde. Zmeníš ho aj prepínačom SK/CZ v hlavičke.',
+      hint: 'Web sa ti otvorí v tomto jazyku a bot ti v ňom píše na Discorde. Zmeníš ho aj prepínačom jazyka v hlavičke.',
       saved: 'Uložené.',
       failed: 'Nepodarilo sa uložiť. Skús to znova.',
     },

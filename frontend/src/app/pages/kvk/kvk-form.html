@@ -122,6 +122,9 @@
       <!-- the survey (Gether 20. 10. 2026): how much into the KvK – one; when online – any; only a rough guess -->
       <fieldset class="survey" [attr.aria-invalid]="(formError() === 'survey' && !budget()) || null">
         <legend class="field__label">{{ k.survey.budget }}</legend>
+        @if (formError() === 'survey' && !budget()) {
+          <p class="field__error">{{ k.errors.survey }}</p>
+        }
         <div class="choices survey__budgets">
           @for (b of budgetChoices; track b) {
             <label class="choice">
@@ -133,6 +136,9 @@
       </fieldset>
       <fieldset class="survey" [attr.aria-invalid]="(formError() === 'survey' && !online().length) || null">
         <legend class="field__label">{{ k.survey.online }}</legend>
+        @if (formError() === 'survey' && budget() && !online().length) {
+          <p class="field__error">{{ k.errors.survey }}</p>
+        }
         <div class="chips">
           @for (o of onlineChoices; track o) {
             <label class="chip">

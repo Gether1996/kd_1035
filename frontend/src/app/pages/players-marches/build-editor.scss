@@ -483,6 +483,10 @@
   pointer-events: none;
 }
 
+.be__clear-formation {
+  margin-top: 10px;
+}
+
 .be__formation-name {
   margin-left: 8px;
   color: var(--gold-300);
@@ -493,7 +497,7 @@
 
 // ---------------------------------------------------------------- a phone: searching with the keyboard open
 
-@media (max-width: 719px) {
+@media (max-width: 719px), (max-height: 500px) {
   // the dialog scrolls the whole list – a list scrolling inside a sheet half covered by the keyboard hid the items found
   .be__items {
     max-height: none;

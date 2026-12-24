@@ -53,14 +53,14 @@
               [own]="true"
               [statsRequired]="true"
               [attr.data-march]="march.id"
-              (slotPick)="draft() ? null : builds.open(march, null, $event)"
-              (armamentsPick)="draft() ? null : builds.open(march, null, undefined, 'armaments', $event)"
+              (slotPick)="draft() ? toDraft() : builds.open(march, null, $event)"
+              (armamentsPick)="draft() ? toDraft() : builds.open(march, null, undefined, 'armaments', $event)"
             >
               <button
                 type="button"
                 class="pill-btn pill-btn--quiet march__build"
                 [attr.aria-disabled]="!!draft() || null"
-                (click)="draft() ? null : builds.open(march, $event)"
+                (click)="draft() ? toDraft() : builds.open(march, $event)"
               >
                 <svg appIcon="swords"></svg>{{ built(march) ? m.build.change : m.build.edit }}
               </button>

@@ -53,6 +53,9 @@ function setup(user: { name: string; approved: boolean; evaluation_settings?: bo
 }
 
 describe('PlayersMarches', () => {
+  // the search is kept in the history entry (back from a guide)
+  beforeEach(() => history.replaceState(null, ''));
+
   afterEach(() => vi.useRealTimers());
 
   it('lists the public marches as cards with their equipment, sorts and filters them', async () => {
@@ -136,6 +139,7 @@ describe('PlayersMarches', () => {
     search.dispatchEvent(new Event('input'));
     await tick(fixture);
     expect(Array.from(el.querySelectorAll('.player__name'), (n) => n.textContent)).toEqual(['bob']);
+    expect(history.state).toEqual({ search: 'BOB' }); // not in the address
 
     // three tabs: the player's own marches first (the plain /marches), the account at a glance, then the players'
     expect(Array.from(el.querySelectorAll('.tabs button'), (b) => b.textContent?.trim())).toEqual(['Prehľad marchov', 'Prehľad účtu', 'Marche hráčov']);

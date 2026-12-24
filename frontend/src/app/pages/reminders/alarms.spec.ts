@@ -95,9 +95,8 @@ describe('Alarms', () => {
       expect(el.querySelector('.alarm-form__summary')?.textContent).toContain('Zadaj');
 
       el.querySelector<HTMLButtonElement>('.idea')!.click();
-      const [, hours, minutes] = Array.from(el.querySelectorAll<HTMLInputElement>('.unit__input'));
-      type(hours, '7');
-      type(minutes, '30');
+      const [, , minutes] = Array.from(el.querySelectorAll<HTMLInputElement>('.unit__input'));
+      type(minutes, '450'); // 7 h 30 min, not cut down to 59 min
       const lead = el.querySelector<HTMLSelectElement>('#alarm-lead')!;
       lead.value = '15';
       lead.dispatchEvent(new Event('change'));

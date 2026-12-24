@@ -92,7 +92,26 @@ export class ReminderPicker {
   private destroyed = false;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => (this.destroyed = true));
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
+      this.keepTyped();
+    });
+  }
+
+  /** the own time typed in and not added yet */
+  private waiting: number | null = null;
+
+  protected typed(days: HTMLInputElement, hours: HTMLInputElement, mins: HTMLInputElement): void {
+    this.invalid.set(false);
+    const bad = [days, hours, mins].some((field) => field.validity?.badInput);
+    this.waiting = bad ? null : ownMinutes({ days: days.value, hours: hours.value, minutes: mins.value });
+  }
+
+  /** closed without "+": everything else here saves itself, so the typed time does too – never into the channel */
+  private keepTyped(): void {
+    const minutes = this.waiting;
+    if (minutes === null || this.saver() || !this.on() || this.full() || this.has(minutes)) return;
+    this.change([...this.offsets(), minutes]);
   }
 
   protected label(minutes: number): string {
@@ -143,6 +162,7 @@ export class ReminderPicker {
       return;
     }
     days.value = hours.value = mins.value = '';
+    this.waiting = null;
     if (!this.has(minutes)) this.change([...this.offsets(), minutes]);
   }
 
@@ -151,7 +171,10 @@ export class ReminderPicker {
     if (this.stored?.id !== id) this.stored = { id, offsets: this.offsets() };
     this.offsets.set([...offsets].sort((a, b) => leadOrder(b) - leadOrder(a)));
     this.invalid.set(false);
-    this.changed.emit(this.offsets().length ? this.offsets() : null);
+    const times = this.offsets().length ? this.offsets() : null;
+    // an output of a destroyed component cannot emit
+    if (this.destroyed) this.api.late.next({ id, offsets: times });
+    else this.changed.emit(times);
     void this.save();
   }
 

@@ -103,6 +103,9 @@ export class Alarms {
     this.error.set(null);
   }
 
+  /** MAX_ALARM_DAYS of the backend; "90" minutes or "48" hours are as good as 1 h 30 min and 2 days */
+  protected readonly maxDays = 14;
+
   protected number(value: string, max: number): number {
     const n = Math.floor(Number(value));
     return Number.isFinite(n) ? Math.min(Math.max(n, 0), max) : 0;

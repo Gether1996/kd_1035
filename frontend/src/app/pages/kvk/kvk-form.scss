@@ -27,6 +27,15 @@
     margin-bottom: 8px;
   }
 
+  .field__error {
+    margin: 0 0 8px;
+  }
+
+  // not answered: the choices themselves in red, the button that said so is far below on a phone
+  &[aria-invalid='true'] :is(.choice, .chip) > span {
+    border-color: var(--red-300);
+  }
+
   // the long "Pri otvorení prvej zóny…" wraps on a phone instead of running out of the card
   .chip {
     max-width: 100%;

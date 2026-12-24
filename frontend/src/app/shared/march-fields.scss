@@ -184,6 +184,28 @@ img.tile__box {
   overflow-y: auto;
 }
 
+// a phone, also on its side: one scroll, the search stays above it. The sheet has its full height from the start, so
+// the field does not move while the results change and the keyboard does not cover it
+@media (max-width: 599px), (max-height: 500px) {
+  .picker {
+    height: 92dvh;
+  }
+
+  .picker__search {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-block: 8px;
+    margin-block: -8px;
+    background: var(--bg-raised);
+  }
+
+  .picker-list {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
 .picker-group {
   margin: 12px 4px 4px;
   font-family: var(--font-body);

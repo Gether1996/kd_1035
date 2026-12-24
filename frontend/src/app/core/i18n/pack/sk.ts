@@ -114,5 +114,15 @@ export const texts: PackTexts = {
         "text": "Web prevádzkuje Gether, R4 kráľovstva {kd}, ako súkromnú nekomerčnú fanúšikovskú stránku. Ozvi sa mu na Discorde."
       }
     }
+  },
+  "kvk": {
+    "survey": {
+      "czk": {
+        "to50": "≈ 1 250 Kč",
+        "to100": "≈ 2 500 Kč",
+        "to200": "≈ 5 000 Kč",
+        "over200": "≈ 5 000+ Kč"
+      }
+    }
   }
 };

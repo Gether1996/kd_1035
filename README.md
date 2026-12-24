@@ -60,13 +60,13 @@ Ten istý kód, vlastný stack a vlastná databáza ([docs/multi-kd-plan.md](doc
 
 **Marche hráča z jedného webu na druhý** (oba na tom istom serveri, hráč sa už prihlásil na oboch cez Discord): `bash tools/copy-marches.sh <priečinok 1035> <priečinok 2492> <Discord ID>`. Zdroj sa iba číta; kto už v cieli marche má, tomu sa nič nezmení, kým nepridáš `--replace` (prepíše ich).
 
-**Úplne nové KD** – balík vytvorí jeden príkaz (číslo a jazyky, prvý je predvolený), commitni ho a pokračuj krokmi vyššie:
+**Úplne nové KD** – balík vytvorí jeden príkaz (číslo a jazyky oddelené čiarkou bez medzier, prvý je predvolený – napr. `en` alebo `sk,en`), commitni ho a pokračuj krokmi vyššie. Port v `WEB_PORT` aj v proxy zvoľ voľný (9005 a 9012 už majú 1035 a 2492):
 
 ```bash
 tools/new-kd.sh 3000 en
 ```
 
-Začína všeobecne: návody, kalendár s eventmi, prázdna databáza, neutrálny hrad. Nič z 1035 sa doň nedostane. V `site.json` potom doplň, čo vieš: `seed` = aliancia (`{"tag": "", "name": "…"}`), vedenie a odkazy na prvý štart (alebo neskôr v admine), `kvkStart` = odpočet do KvK, `kvkMigration` = okno lacnejšej migrácie na konci KvK (`["2027-01-09", "2027-01-11"]`), `launched` = deň spustenia (Novinky ukazujú len to, čo pribudlo po ňom), `design` = predvolený dizajn (superadmin ho zmení na `/design`, [docs/dizajny.md](docs/dizajny.md)). Vlastné vety namiesto všeobecných: `texts.json` ako v `instances/kd1035/`.
+Začína všeobecne: návody, kalendár s eventmi, prázdna databáza, neutrálny hrad. Nič z 1035 sa doň nedostane. V `site.json` potom doplň, čo vieš: `seed` = aliancia (`{"tag": "", "name": "…"}`), vedenie a odkazy na prvý štart (alebo neskôr v admine; vzor vedenia je v balíku 2492, odkaz je `{"platform": "discord", "url": "https://discord.gg/…"}` – `discord` alebo `facebook`, iné kľúče backend pri štarte odmietne), `timeZone` = časové pásmo kráľovstva (podľa neho sú časy v správach bota), `kvkStart` = odpočet do KvK, `kvkMigration` = okno lacnejšej migrácie na konci KvK (`["2027-01-09", "2027-01-11"]`), `launched` = deň spustenia (Novinky ukazujú len to, čo pribudlo po ňom), `design` = predvolený dizajn (superadmin ho zmení na `/design`, [docs/dizajny.md](docs/dizajny.md)). Vlastné vety namiesto všeobecných: `texts.json` ako v `instances/kd1035/`. Web s angličtinou a ďalším jazykom: dotazník KvK má v angličtine časy v UTC (06:00–12:00 UTC), v SK/CZ časti dňa (Rána) – zjednoť ich v `texts.json` (`kvk.survey.onlines`), inak vedenie číta odpovede rôzne.
 
 Grafika KD: `docker run --rm -v "$PWD:/work" kd1035-artgen --instance instances/kd2492 --raster --discord` (do balíka idú len súbory, ktoré sa od 1035 líšia).
 

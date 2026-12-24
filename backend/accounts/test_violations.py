@@ -194,6 +194,9 @@ class FirstRulesTests(TestCase):
         ViolationSettings.objects.all().delete()
         self.assertEqual(ViolationSettings.load().levels, default_violation_levels())
         ViolationSettings.objects.all().delete()
+        with override_settings(INSTANCE={**settings.INSTANCE, 'langs': ['cs'], 'defaultLang': 'cs'}):
+            self.assertIn('týden kick', ViolationSettings.load().description)
+        ViolationSettings.objects.all().delete()
         with override_settings(INSTANCE={**settings.INSTANCE, 'langs': ['en'], 'defaultLang': 'en'}):
             rules = ViolationSettings.load()
             self.assertEqual([level['penalty'] for level in rules.levels], ['Kicked from the alliance'] * 2 + ['Zeroed'])

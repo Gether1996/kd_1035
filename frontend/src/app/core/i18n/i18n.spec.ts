@@ -59,7 +59,7 @@ describe('dictionaries', () => {
   it('are true of any kingdom: nothing about Slovaks and Czechs, KD 1035 or its people', () => {
     // such a sentence belongs to the pack: instances/kd1035/texts.json (then node scripts/instance.mjs ../instances/kd1035)
     // the languages by name are fine (the switch, the event's "Názov (CZ)", the data protection offices)
-    const claims = /CZ\/SK|CS35|Slovák|Slovac|Čech[^a-z]|Češi|Czechs?\b|slovensk\S*[ -](a |či |alebo )?česk|česk\S*[ -](a |nebo )?slovensk|překladač|prekladač|1035|R4 kráľovstva \{kd\}|R4 království \{kd\}/;
+    const claims = /CZ\/SK|SK\/CZ|SK (alebo|nebo) CZ|CS35|Slovák|Slovac|Čech[^a-z]|Češi|Czechs?\b|slovensk\S*[ -](a |či |alebo )?česk|česk\S*[ -](a |nebo )?slovensk|překladač|prekladač|1035|R4 kráľovstva \{kd\}|R4 království \{kd\}/;
     const found = (value: unknown): string[] =>
       typeof value === 'string'
         ? claims.test(value) ? [value] : []
@@ -85,13 +85,13 @@ describe('dictionaries', () => {
   it('have no empty texts', () => {
     const texts = (value: unknown): string[] =>
       typeof value === 'string' ? [value] : Object.values(value as object).flatMap(texts);
-    for (const dict of [sk, cs]) {
-      expect(texts(dict).filter((t) => !t.trim())).toEqual([]);
+    expect(texts(cs).filter((t) => !t.trim())).toEqual([]);
+    // only Czech has the koruna hint next to the € amounts of the KvK survey (and KD 1035 in its pack)
+    for (const dict of [sk, en]) {
+      const { czk, ...survey } = dict.kvk.survey;
+      expect(Object.values(czk).every((t) => t === '')).toBe(true);
+      expect(texts({ ...dict, kvk: { ...dict.kvk, survey } }).filter((t) => !t.trim())).toEqual([]);
     }
-    // English has no koruna hint next to the € amounts of the KvK survey
-    const { czk, ...survey } = en.kvk.survey;
-    expect(Object.values(czk).every((t) => t === '')).toBe(true);
-    expect(texts({ ...en, kvk: { ...en.kvk, survey } }).filter((t) => !t.trim())).toEqual([]);
   });
 
   it('English names the kingdom only through {kd}', () => {

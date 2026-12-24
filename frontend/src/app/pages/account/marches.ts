@@ -23,7 +23,7 @@ import { March, REQUIRED_STATS, marchHasProblem } from '../../core/kvk-api';
 import { MarchChange, MarchCommander, MarchesApi, OwnMarches, marchCommandersUrl } from '../../core/marches-api';
 import { UnsavedWork } from '../../core/unsaved';
 import { Icon } from '../../shared/icon';
-import { KeepFocus, focusWhenLost, showInvalid } from '../../shared/keep-focus';
+import { focusWhenLost, KeepFocus, showInvalid, toField } from '../../shared/keep-focus';
 import { ArmyDraft, ArmyError, MarchFields, armyDraft, armyError } from '../../shared/march-fields';
 import { reloadOnReturn } from '../../shared/reload-on-return';
 import { MarchBuild } from '../../shared/march-build';
@@ -240,6 +240,12 @@ export class Marches {
     this.draftError.set(null);
     this.error.set(null);
     this.editing++;
+  }
+
+  /** another card tapped while a march is being filled in: on to that form – it is saved or cancelled first */
+  protected toDraft(): void {
+    const title = this.host.nativeElement.querySelector<HTMLElement>('.march--editing .march__title');
+    if (title) toField(title);
   }
 
   /** a change in MarchFields */

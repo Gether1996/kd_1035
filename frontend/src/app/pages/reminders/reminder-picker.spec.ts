@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { ReminderEvent } from '../../core/reminders-api';
+import { ReminderEvent, RemindersApi } from '../../core/reminders-api';
 import { cs } from '../../core/i18n/cs';
 import { en } from '../../core/i18n/en';
 import { sk } from '../../core/i18n/sk';
@@ -231,6 +231,21 @@ describe('ReminderPicker', () => {
     expect(flush(null).method).toBe('DELETE');
     await fixture.whenStable();
     expect(el.querySelector('.chips')).toBeNull();
+  });
+
+  it('a time typed in but not added is saved when the picker closes – never into the channel', async () => {
+    const type = (el: HTMLElement, hours: string) => {
+      const field = el.querySelectorAll<HTMLInputElement>('.unit__input')[1];
+      field.value = hours;
+      field.dispatchEvent(new Event('input'));
+    };
+    const { fixture, el } = await render({ offsets: [10] });
+    const late: unknown[] = [];
+    TestBed.inject(RemindersApi).late.subscribe((change) => late.push(change));
+    type(el, '2');
+    fixture.destroy();
+    expect(flush([120, 10]).body).toEqual({ offsets: [120, 10] });
+    expect(late).toEqual([{ id: expect.any(Number), offsets: [120, 10] }]);
   });
 
   it('a removed own time hands the focus to the next one, then to the button that adds a time', async () => {

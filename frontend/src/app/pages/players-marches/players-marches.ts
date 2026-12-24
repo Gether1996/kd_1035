@@ -83,7 +83,13 @@ export class PlayersMarches {
     () => new Map((this.commanderData.hasValue() ? this.commanderData.value() : []).map((c) => [c.name, c.icon])),
   );
 
-  protected readonly search = signal('');
+  /** kept with this place in the browser's history: back from a guide shows the same players. Not in the address – the
+   *  server's log would then keep players' names */
+  protected readonly search = signal<string>(this.isBrowser ? (history.state?.search ?? '') : '');
+  protected setSearch(value: string): void {
+    this.search.set(value);
+    history.replaceState({ ...history.state, search: value }, '');
+  }
   /** the most recently changed first (Gether 12. 10. 2026), the most marches, or the name; the superadmin also the
    *  most red marches first (Gether 30. 10. 2026: "na vrch chybných vyplnení") – only they get the problems */
   protected readonly sorts = computed<Sort[]>(() =>
@@ -186,20 +192,20 @@ export class PlayersMarches {
     if (tab === 'players' && (this.mine() || this.account())) this.data.reload();
     // merged: the tabs keep ?cmd= and the commander keeps ?tab=; ?player= belongs to the players' tab, it would keep it open
     const queryParams = tab === 'players' ? { tab } : { tab, player: null };
-    void this.router.navigate([], { queryParams, queryParamsHandling: 'merge', replaceUrl: true });
+    void this.router.navigate([], { queryParams, queryParamsHandling: 'merge', replaceUrl: true, state: { search: this.search() } });
   }
 
   /** the commander filter in the address (?cmd=), so a reload or a shared link shows the same players */
   protected setCommander(name: string): void {
     this.commander.set(name);
-    void this.router.navigate([], { queryParams: { cmd: name || null }, queryParamsHandling: 'merge', replaceUrl: true });
+    void this.router.navigate([], { queryParams: { cmd: name || null }, queryParamsHandling: 'merge', replaceUrl: true, state: { search: this.search() } });
   }
 
   /** the chip of ?player= removed: everyone again, without a new history entry */
   protected clearPlayer(): void {
     // everyone of the players' tab – without ?player= the plain address would be the own marches
     void this.router
-      .navigate([], { queryParams: { player: null, tab: 'players' }, queryParamsHandling: 'merge', replaceUrl: true })
+      .navigate([], { queryParams: { player: null, tab: 'players' }, queryParamsHandling: 'merge', replaceUrl: true, state: { search: this.search() } })
       // the pressed button is gone; not into the search, that would open a phone's keyboard
       .then(() => focusWhenLost(this.environment, () => [document.querySelector<HTMLElement>('.tabs [aria-pressed="true"]')], { preventScroll: true }));
   }

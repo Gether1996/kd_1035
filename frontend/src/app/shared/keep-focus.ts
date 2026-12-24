@@ -58,7 +58,7 @@ export function showInvalid(injector: Injector, host: HTMLElement): void {
     () => {
       const wrong = host.querySelector<HTMLElement>('[aria-invalid="true"], .is-invalid');
       if (!wrong) return;
-      const field = wrong.matches('input, select, textarea, button') ? wrong : wrong.querySelector<HTMLElement>('input, select, textarea, button');
+      const field = wrong.matches('input, select, textarea, button') ? wrong : (wrong.querySelector<HTMLElement>('[aria-invalid="true"]') ?? wrong.querySelector<HTMLElement>('input, select, textarea, button'));
       if (field) toField(field, wrong);
     },
     { injector },

@@ -254,6 +254,10 @@
               </div>
               @if (!draft().formation) {
                 <p class="field__hint">{{ b.pickFormation }}</p>
+              } @else {
+                <button type="button" class="pill-btn pill-btn--quiet be__clear-formation" (click)="clearFormation()">
+                  <svg appIcon="x"></svg>{{ b.clearSlot }}
+                </button>
               }
             }
           </div>

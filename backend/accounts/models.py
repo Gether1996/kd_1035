@@ -377,6 +377,14 @@ DEFAULT_VIOLATION_DESCRIPTION = (
 
 # the same start on a website whose default language is not Slovak (site.default_lang()) – leadership writes one text
 VIOLATION_DEFAULTS = {
+    'cs': {
+        'description': '1. strike – týden kick z aliance.\n2. strike – dva týdny kick z aliance.\n3. strike – zero.',
+        'levels': [
+            {'name': '1. strike', 'penalty': 'Kick z aliance', 'days': 7},
+            {'name': '2. strike', 'penalty': 'Kick z aliance', 'days': 14},
+            {'name': '3. strike', 'penalty': 'Zero', 'days': 0},
+        ],
+    },
     'en': {
         'description': '1st strike – kicked from the alliance for a week.\n'
         '2nd strike – kicked from the alliance for two weeks.\n3rd strike – zeroed.',

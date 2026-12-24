@@ -6,8 +6,10 @@
 .search {
   width: min(100% - 2 * var(--gutter), 640px);
 
+  // as tall as it gets from the start: the field stays at the top while the results change, above the phone's keyboard
   @media (max-width: 599px) {
     width: 100%;
+    height: 92dvh;
   }
 }
 
