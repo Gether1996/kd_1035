@@ -101,9 +101,21 @@
           <ul class="picked">
             @for (piece of picked(); track $index) {
               <li>
-                <img [src]="'/static/guides/gear/' + piece.id + '.webp'" alt="" width="32" height="32" loading="lazy" />
-                <span>{{ piece.name }}</span>
-                <button type="button" [attr.aria-label]="t.goal.remove.replace('{name}', piece.name)" (click)="drop($index); item.focus()">
+                <img [src]="'/static/guides/gear/' + piece.item.id + '.webp'" alt="" width="32" height="32" loading="lazy" />
+                <span class="picked__name">{{ piece.item.name }}</span>
+                @if (stepsOf(piece.item); as steps) {
+                  <select
+                    #step
+                    class="select"
+                    [attr.aria-label]="t.goal.step.replace('{name}', piece.item.name)"
+                    (change)="setStep($index, step.value)"
+                  >
+                    @for (option of steps; track option) {
+                      <option [value]="option" [selected]="option === piece.step">{{ stepName(option) }}</option>
+                    }
+                  </select>
+                }
+                <button type="button" [attr.aria-label]="t.goal.remove.replace('{name}', piece.item.name)" (click)="drop($index); item.focus()">
                   <svg appIcon="x"></svg>
                 </button>
               </li>
@@ -168,6 +180,9 @@
               </div>
             }
           </dl>
+          @if (blueprints(); as list) {
+            <p class="goal__note">{{ t.goal.blueprints }}: {{ list }}</p>
+          }
           @if (gold()) {
             <p class="goal__note">{{ t.goal.gold.replace('{n}', number(gold())) }}</p>
           }
@@ -189,7 +204,8 @@
       <p>{{ t.method.text }}</p>
       <p class="notes__sources">
         {{ t.method.sources }}:
-        <a href="https://codexhelper.com/tools/equipment/crafting-calculator/" target="_blank" rel="noopener noreferrer">Codex Helper (12/2026)</a>,
+        <a href="https://codexhelper.com/tools/equipment/refining-awakening/" target="_blank" rel="noopener noreferrer">Codex Helper (12/2026)</a>,
+        <a href="https://gacha-data.com/rise-of-kingdoms/gear_upgrades/" target="_blank" rel="noopener noreferrer">GachaData (10/2026)</a>,
         <a href="https://riseofkingdomsguides.com/rise-of-kingdoms-equipment-guide/" target="_blank" rel="noopener noreferrer">Rise of Kingdoms Guides (1/2026)</a>,
         <a href="https://rokhub.xyz/rok-guides/equipment-guide" target="_blank" rel="noopener noreferrer">RoK Hub (11/2026)</a>
       </p>

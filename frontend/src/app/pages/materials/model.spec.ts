@@ -1,4 +1,4 @@
-import { ITEMS } from './items';
+import { ITEMS, blueprints, parsePieces, pieceCost, stepsOf, writePieces } from './items';
 import { Bag, Cost, TYPES, add, craft, goal, parseCounts, spare, total, writeCounts } from './model';
 
 const none = [0, 0, 0, 0, 0];
@@ -68,12 +68,41 @@ describe('equipment materials', () => {
     for (const bad of [undefined, 'abc', '-5', '1.2.3.4.5.6', '99999999', '1e5']) expect(parseCounts(bad), bad).toEqual(none);
   });
 
-  it('every piece on the list has a whole cost', () => {
-    for (const item of ITEMS) {
-      const sum = TYPES.reduce((n, type) => n + item.cost[type], 0);
-      expect([40, 60, 90, 120], item.id).toContain(sum);
-      expect([15, 20, 50], item.id).toContain(item.gold);
+  it('lists every piece once, with costs that make sense', () => {
+    for (const { id, slot, cost, gold, iconic } of ITEMS) {
+      const sum = (c: Cost) => TYPES.reduce((n, type) => n + c[type], 0);
+      if (cost) {
+        expect([15, 25, 35, 40, 60, 80, 90, 100, 120], id).toContain(sum(cost));
+        expect([15, 20, 30, 50], id).toContain(gold);
+      }
+      expect(cost ?? iconic, id).not.toBeNull();
+      if (!iconic) continue;
+      const kvk = !cost;
+      const sums = { weapon: kvk ? [30, 55, 75, 120] : [20, 35, 50, 80], helmet: kvk ? [25, 30, 55, 90] : [15, 20, 35, 60] };
+      const expected = { ...sums, chest: [15, 20, 35, 60], legs: [15, 20, 35, 60], gloves: [10, 15, 20, 40], boots: [10, 15, 20, 40], accessory: [35, 50, 70, 100] };
+      expect(iconic.map(sum), id).toEqual(expected[slot]);
     }
     expect(new Set(ITEMS.map((item) => item.id)).size).toBe(ITEMS.length);
+  });
+
+  it('adds up crafting and Iconic tiers', () => {
+    const [craftHorn, hornAll, hammer, one] = parsePieces('horn-of-fury.horn-of-fury~15.hammer-of-the-sun-and-moon~23.hope-cloak~12');
+    expect(pieceCost(craftHorn)).toEqual(cost({ leather: 40, iron: 40, ebony: 40 }));
+    // II 10/10/15, III 15/15/20, IV 20/30/20, V 40/30/30
+    expect(pieceCost(hornAll)).toEqual(cost({ leather: 85, iron: 85, ebony: 85 }));
+    expect(pieceCost(hammer)).toEqual(cost({ leather: 5, iron: 45, ebony: 5 }));
+    expect(pieceCost(one)).toEqual(cost({ iron: 15 }));
+    expect([craftHorn, hornAll, hammer, one].map(blueprints)).toEqual([1, 4, 1, 1]);
+  });
+
+  it('offers only the steps whose cost is known and keeps them in the address', () => {
+    const steps = (id: string) => stepsOf(ITEMS.find((item) => item.id === id)!);
+    expect(steps('hope-cloak')).toEqual(['craft', '12', '13', '14', '15', '23', '24', '25', '34', '35', '45']);
+    expect(steps('sacred-dominion')).not.toContain('craft');
+    expect(steps('timeless-amber')).toEqual(['craft']);
+    expect(writePieces(parsePieces('hope-cloak.horn-of-fury~14'))).toBe('hope-cloak.horn-of-fury~14');
+    // nonsense: unknown pieces skipped, impossible steps the first possible one
+    expect(writePieces(parsePieces('x~14.hope-cloak~41.sacred-dominion.timeless-amber~12'))).toBe('hope-cloak.sacred-dominion~12.timeless-amber');
+    expect(writePieces(parsePieces(''))).toBeUndefined();
   });
 });

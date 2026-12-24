@@ -7,7 +7,7 @@ import { typedEarly } from '../../shared/typed-early';
 import { toolAddress } from '../tools/tool-address';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
-import { ITEMS, Item, SLOTS } from './items';
+import { ITEMS, Piece, ROMAN, SLOTS, Step, blueprints, parsePieces, pieceCost, stepsOf, tiersOf, writePieces } from './items';
 import { Bag, Cost, Counts, MaterialType, TIERS, TYPES, add, craft, goal, parseCounts, total, writeCounts } from './model';
 import { MATERIAL_TEXTS } from './texts';
 
@@ -21,7 +21,8 @@ const MAX_ITEMS = 16;
 /**
  * /nastroje/materialy – what the materials in the bag make in legendary ones and whether that is enough for the
  * equipment picked (autopilot, Gether 23. 12. 2026: new tools for players; the counting is the one of /mats-count).
- * Address: ?l=857.40.23.2.23&i=…&e=…&b=…&c=… (normal to legendary), ?g=hope-cloak.horn-of-fury, ?x= own cost.
+ * Address: ?l=857.40.23.2.23&i=…&e=…&b=…&c=… (normal to legendary), ?g=hope-cloak.horn-of-fury~14 (~14 = Iconic I to IV),
+ * ?x= own cost.
  */
 @Component({
   selector: 'app-materials-page',
@@ -47,6 +48,7 @@ export class MaterialsPage {
   protected readonly rows = ROWS;
   protected readonly tiers = TIERS;
   protected readonly types = TYPES;
+  protected readonly stepsOf = stepsOf;
   protected readonly slots = SLOTS.map((slot) => ({ slot, items: ITEMS.filter((item) => item.slot === slot) }));
 
   private readonly firstCount = viewChild<ElementRef<HTMLInputElement>>('count');
@@ -62,12 +64,9 @@ export class MaterialsPage {
     const params: Record<Row, string | undefined> = { leather: this.l(), iron: this.i(), ebony: this.e(), bone: this.b(), chest: this.c() };
     return byRow((row) => parseCounts(params[row]).map((n, tier) => digits(this.early[row][tier]()) || n));
   });
-  protected readonly picked = this.address.linked<readonly Item[]>(() =>
+  protected readonly picked = this.address.linked<readonly Piece[]>(() =>
     // a repeated ?g= comes as an array
-    String(this.g() ?? '')
-      .split(/[.,]/)
-      .flatMap((id) => ITEMS.find((item) => item.id === id) ?? [])
-      .slice(0, MAX_ITEMS),
+    parsePieces(String(this.g() ?? '')).slice(0, MAX_ITEMS),
   );
   protected readonly own = this.address.linked<Counts>(() =>
     parseCounts(this.x(), TYPES.length).map((n, i) => digits(this.earlyOwn[i]()) || n),
@@ -87,9 +86,15 @@ export class MaterialsPage {
 
   protected readonly cost = computed<Cost>(() => {
     const own = Object.fromEntries(TYPES.map((type, i) => [type, this.own()[i]])) as Cost;
-    return add([...this.picked().map((item) => item.cost), own]);
+    return add([...this.picked().map(pieceCost), own]);
   });
-  protected readonly gold = computed(() => this.picked().reduce((sum, item) => sum + item.gold, 0));
+  protected readonly gold = computed(() => this.picked().reduce((sum, { item, step }) => sum + (step === 'craft' ? item.gold : 0), 0));
+  /** "1 × Hope Cloak, 3 × Horn of Fury", the count stays on the line with the name */
+  protected readonly blueprints = computed(() => {
+    const counts = new Map<string, number>();
+    for (const piece of this.picked()) counts.set(piece.item.name, (counts.get(piece.item.name) ?? 0) + blueprints(piece));
+    return [...counts].map(([name, n]) => `${n}\u00a0×\u00a0${name}`).join(', ');
+  });
   protected readonly goal = computed(() => {
     const cost = this.cost();
     const needed = TYPES.filter((type) => cost[type]);
@@ -112,7 +117,7 @@ export class MaterialsPage {
       e: writeCounts(counts.ebony),
       b: writeCounts(counts.bone),
       c: writeCounts(counts.chest),
-      g: this.picked().map((item) => item.id).join('.') || undefined,
+      g: writePieces(this.picked()),
       x: writeCounts(this.own()),
     };
     return Object.fromEntries(Object.entries(params).filter(([, value]) => value)) as Record<string, string>;
@@ -138,10 +143,20 @@ export class MaterialsPage {
   }
 
   protected pick(id: string): void {
-    const item = ITEMS.find((candidate) => candidate.id === id);
-    if (!item || this.picked().length >= MAX_ITEMS) return;
-    this.picked.update((picked) => [...picked, item]);
+    const [piece] = parsePieces(id);
+    if (!piece || this.picked().length >= MAX_ITEMS) return;
+    this.picked.update((picked) => [...picked, piece]);
     this.save();
+  }
+
+  protected setStep(index: number, step: string): void {
+    this.picked.update((picked) => picked.map((piece, i) => (i === index ? { ...piece, step: step as Step } : piece)));
+    this.save();
+  }
+
+  protected stepName(step: Step): string {
+    const [from, to] = tiersOf(step);
+    return step === 'craft' ? this.texts().goal.craft : `Iconic ${ROMAN[from]} → ${ROMAN[to]}`;
   }
 
   protected drop(index: number): void {

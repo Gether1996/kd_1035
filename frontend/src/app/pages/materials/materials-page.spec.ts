@@ -98,6 +98,21 @@ describe('MaterialsPage', () => {
     expect(text(el, '.result__number')).toBe('5 zlatých materiálov');
   });
 
+  it('counts Iconic tiers and the blueprints they take', async () => {
+    const { el, settle, router } = await render('/nastroje/materialy?g=hope-cloak');
+    const step = el.querySelector<HTMLSelectElement>('.picked select')!;
+    expect(step.value).toBe('craft');
+    expect(text(el, '.goal__result')).toContain('Výroba stojí aj 15 mil. zlata.');
+    step.value = '15';
+    step.dispatchEvent(new Event('change'));
+    await settle();
+    expect(router.url).toBe('/nastroje/materialy?g=hope-cloak~15');
+    // iron 15 + 10 + 25 + 40, leather and ebony 5 + 5 + 10
+    expect(text(el, '.verdict')).toBe('Chýba ti ešte 130 zlatých materiálov.');
+    expect(text(el, '.goal__result')).toContain('Blueprinty: 4 × Hope Cloak');
+    expect(text(el, '.goal__result')).not.toContain('mil. zlata');
+  });
+
   it('says the chests are counted in even when they make no gold on their own', async () => {
     const { el } = await render('/nastroje/materialy?i=...1&c=...3&x=.2');
     expect(text(el, '.verdict')).toBe('Chýba ti ešte 1 zlatý materiál.');
