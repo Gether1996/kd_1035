@@ -68,6 +68,15 @@ describe('equipment materials', () => {
     for (const bad of [undefined, 'abc', '-5', '1.2.3.4.5.6', '99999999', '1e5']) expect(parseCounts(bad), bad).toEqual(none);
   });
 
+  const KVK = ['hammer-of-the-sun-and-moon', 'the-hydras-blast', 'sacred-dominion', 'ancestral-mask-of-night', 'helm-of-the-conqueror', 'pride-of-the-khan'];
+
+  it('a KvK piece takes most of the material its Iconic tiers take', () => {
+    for (const item of ITEMS.filter(({ id }) => KVK.includes(id))) {
+      const main = TYPES.reduce((a, b) => (item.iconic![0][a] >= item.iconic![0][b] ? a : b));
+      expect(item.cost![main], item.id).toBe(item.slot === 'weapon' ? 70 : 50);
+    }
+  });
+
   it('lists every piece once, with costs that make sense', () => {
     for (const { id, slot, cost, gold, iconic } of ITEMS) {
       const sum = (c: Cost) => TYPES.reduce((n, type) => n + c[type], 0);
@@ -77,7 +86,7 @@ describe('equipment materials', () => {
       }
       expect(cost ?? iconic, id).not.toBeNull();
       if (!iconic) continue;
-      const kvk = !cost;
+      const kvk = KVK.includes(id);
       const sums = { weapon: kvk ? [30, 55, 75, 120] : [20, 35, 50, 80], helmet: kvk ? [25, 30, 55, 90] : [15, 20, 35, 60] };
       const expected = { ...sums, chest: [15, 20, 35, 60], legs: [15, 20, 35, 60], gloves: [10, 15, 20, 40], boots: [10, 15, 20, 40], accessory: [35, 50, 70, 100] };
       expect(iconic.map(sum), id).toEqual(expected[slot]);
@@ -98,11 +107,11 @@ describe('equipment materials', () => {
   it('offers only the steps whose cost is known and keeps them in the address', () => {
     const steps = (id: string) => stepsOf(ITEMS.find((item) => item.id === id)!);
     expect(steps('hope-cloak')).toEqual(['craft', '12', '13', '14', '15', '23', '24', '25', '34', '35', '45']);
-    expect(steps('sacred-dominion')).not.toContain('craft');
+    expect(steps('sacred-dominion')).toContain('craft');
     expect(steps('timeless-amber')).toEqual(['craft']);
     expect(writePieces(parsePieces('hope-cloak.horn-of-fury~14'))).toBe('hope-cloak.horn-of-fury~14');
     // nonsense: unknown pieces skipped, impossible steps the first possible one
-    expect(writePieces(parsePieces('x~14.hope-cloak~41.sacred-dominion.timeless-amber~12'))).toBe('hope-cloak.sacred-dominion~12.timeless-amber');
+    expect(writePieces(parsePieces('x~14.hope-cloak~41.sacred-dominion.timeless-amber~12'))).toBe('hope-cloak.sacred-dominion.timeless-amber');
     expect(writePieces(parsePieces(''))).toBeUndefined();
   });
 });

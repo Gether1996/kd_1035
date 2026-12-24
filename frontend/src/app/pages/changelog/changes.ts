@@ -26,8 +26,11 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-24',
-    version: '1.87.0',
+    version: '1.87.1',
     sk: [
+      'Hlavy na skilly rátajú so zámkom skillov: 5511 stojí presne 190 hláv, aj keď máš odomknuté všetky štyri skilly.',
+      'Porovnanie skinov pozná aj skiny s 10 a 15 % a skiny pre siege, spolu 13 nových.',
+      'Materiály na výbavu vedia aj cenu výroby KvK zbraní a prilieb.',
       'Kalkulačka migrácie ukáže aj lacnejšiu migráciu na konci KvK: koľko pasov treba do kráľovstva z toho istého KvK, kedy sa okno otvorí a aké sú podmienky.',
       'Oprava: hľadanie nájde commanderov aj bez prihlásenia a otvorí návod, v ktorom sú.',
       'Adresy stránok sú po anglicky (napr. /guides, /calendar, /tools). Staré odkazy fungujú ďalej, presmerujú sa samy.',
@@ -49,6 +52,9 @@ export const CHANGES: Change[] = [
       'Požadovaný acclaim sa obnoví, keď sa vrátiš na otvorenú stránku.',
     ],
     cs: [
+      'Hlavy na skilly počítají se zámkem skillů: 5511 stojí přesně 190 hlav, i když máš odemčené všechny čtyři skilly.',
+      'Porovnání skinů zná i skiny s 10 a 15 % a skiny pro siege, celkem 13 nových.',
+      'Materiály na výbavu umí i cenu výroby KvK zbraní a helem.',
       'Kalkulačka migrace ukáže i levnější migraci na konci KvK: kolik pasů je potřeba do království ze stejného KvK, kdy se okno otevře a jaké jsou podmínky.',
       'Oprava: hledání najde commandery i bez přihlášení a otevře návod, ve kterém jsou.',
       'Adresy stránek jsou anglicky (např. /guides, /calendar, /tools). Staré odkazy fungují dál, přesměrují se samy.',
@@ -70,6 +76,9 @@ export const CHANGES: Change[] = [
       'Požadovaný acclaim se obnoví, když se vrátíš na otevřenou stránku.',
     ],
     en: [
+      'Heads for skills counts with the skill lock: 5511 costs exactly 190 heads even with all four skills open.',
+      'The skin comparison also knows the 10% and 15% skins and the siege skins, 13 new ones in total.',
+      'Equipment materials knows the crafting cost of KvK weapons and helmets too.',
       'The migration calculator also shows the cheaper migration at the end of KvK: how many passports you need for a kingdom of the same KvK, when the window opens and the conditions.',
       'Fixed: the search finds commanders without signing in too and opens the guide they are in.',
       'The addresses of the pages are in English (e.g. /guides, /calendar, /tools). Old links keep working, they redirect on their own.',

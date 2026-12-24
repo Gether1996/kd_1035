@@ -340,7 +340,7 @@ test.describe('tools', () => {
   test('a shared address of a tool shows its own choice, colours too @journey @player', async ({ page }) => {
     // the prerendered page has the default choice; hydration once left its classes on the new one
     await open(page, '/tools/heads?n=5111&t=5511');
-    await expect(page.locator('.result__number')).toContainText('140 – 640');
+    await expect(page.locator('.result__number')).toContainText('140 hláv');
     await expect(page.locator('.steps li').first()).toHaveAttribute('data-state', 'done');
     await expect(page.locator('.steps li').first()).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)'); // done: no border
 
@@ -457,7 +457,7 @@ test.describe('tools', () => {
     await page.locator('#ap-p3').fill('2');
     await page.locator('#ap-days').fill('5');
     // straight from the field to the button: the tap must not get lost
-    await page.getByRole('button', { name: 'KvK 300' }).click();
+    await page.getByRole('button', { name: 'Level 11+ 300' }).click();
     await expect(page.locator('.result__number')).toContainText('42');
     await expect(page).toHaveURL(/n=1000&p=\.\.\.2&d=5&f=300/);
     await page.reload();

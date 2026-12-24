@@ -40,7 +40,7 @@ const sk = {
     craft: 'Vyrobiť',
     blueprints: 'Blueprinty',
     own: 'Iný kus – zlaté materiály podľa hry',
-    ownHint: 'Cenu výroby KvK zbraní a prilieb uvádzajú zdroje rôzne, opíš ju z hry.',
+    ownHint: 'Pre kus, ktorý v zozname nie je – cenu opíš z hry.',
     enough: 'Materiálov máš dosť.',
     enoughChests: 'Máš dosť, ak chýbajúce doplníš z truhiel na výber.',
     missing: {
@@ -109,7 +109,7 @@ const cs: MaterialTexts = {
     craft: 'Vyrobit',
     blueprints: 'Blueprinty',
     own: 'Jiný kus – zlaté materiály podle hry',
-    ownHint: 'Cenu výroby KvK zbraní a helem uvádějí zdroje různě, opiš ji ze hry.',
+    ownHint: 'Pro kus, který v seznamu není – cenu opiš ze hry.',
     enough: 'Materiálů máš dost.',
     enoughChests: 'Máš dost, pokud chybějící doplníš z truhel na výběr.',
     missing: {
@@ -176,7 +176,7 @@ const en: MaterialTexts = {
     craft: 'Craft',
     blueprints: 'Blueprints',
     own: 'Another piece – gold materials as shown in the game',
-    ownHint: 'Sources disagree on what KvK weapons and helmets cost to craft – copy it from the game.',
+    ownHint: 'For a piece that isn’t in the list – copy the cost from the game.',
     enough: 'You have enough materials.',
     enoughChests: 'You have enough if choice chests cover what’s missing.',
     missing: {

@@ -1,6 +1,6 @@
 import { DEFAULT_LINEUP, PAIRS, SKINS, improvement, overall, pairFor, pairOf, skinOf, troopFor } from './model';
 
-/** what Davor's City Skin Comparator showed (B vs A, percent) in the videos of WarDaddyChadski (7/2026 and 12/2026) and
+/** what Davor's City Skin Comparator showed (B vs A, percent) in the videos of WarDaddyChadski (22. 8. and 20. 11. 2026) and
  * ROK with Cao (12/2026) */
 const MARCHES: [pair: string, a: string, b: string, shown: number][] = [
   ['arthur-ivan', 'd8', 'a16', 5.25],
@@ -46,6 +46,9 @@ const LINEUPS: [pairs: readonly string[], a: string, b: string, shown: number][]
   [[...D, 'attila-david'], 'd8', 'd16', 6.06],
   [['arthur-ivan', 'qin-zhuge', 'suntzu-ivar', 'baiqi-vercingetorix', 'scipio-liuche'], 'd8', 'id20', 2.61],
   [['arthur-ivan', 'achilles-gang', 'attila-david', 'suntzu-liuche', 'qin-yiss'], 'a16', 'cd20', -2.04],
+  // the two worst: one weight per troop type cannot hit every lineup, close to 0 even the sign can differ
+  [['arthur-ivan', 'achilles-gang', 'baiqi-liuche', 'alp-hermann', 'qin-yiss'], 'd8', 'ch20', 1.43],
+  [['arthur-ivan', 'qin-zhuge', 'suntzu-ivar', 'baiqi-vercingetorix', 'scipio-liuche', 'achilles-gang', 'alp-hermann'], 'd8', 'id20', 0.1],
 ];
 
 describe('city skin comparator', () => {
@@ -59,7 +62,7 @@ describe('city skin comparator', () => {
   it('gives the results Davor’s tool shows for a whole lineup', () => {
     for (const [pairs, a, b, shown] of LINEUPS) {
       const ours = overall(pairs.map((id) => pairOf(id)!), skinOf(a), skinOf(b)) * 100;
-      expect(Math.abs(ours - shown), `${a} → ${b}: ${ours.toFixed(2)} vs ${shown}`).toBeLessThan(0.3);
+      expect(Math.abs(ours - shown), `${a} → ${b}: ${ours.toFixed(2)} vs ${shown}`).toBeLessThan(0.35);
     }
   });
 
@@ -69,6 +72,15 @@ describe('city skin comparator', () => {
     expect(improvement(pair, undefined, skinOf('ia20'))).toBe(0);
     expect(improvement(pair, skinOf('d16'), skinOf('d16'))).toBe(0);
     expect(overall([], skinOf('d8'), skinOf('d16'))).toBe(0);
+  });
+
+  it('has every kind of skin the game had on 24. 12. 2026, from 8% up', () => {
+    const inGame = SKINS.filter((s) => !s.future).map((s) => `${s.troop ?? 'all'} ${s.stat} ${s.value}`);
+    const all = ['attack 12', 'attack 16', 'defense 8', 'defense 12', 'defense 16'].map((s) => `all ${s}`);
+    const cavalry = ['attack', 'defense'].flatMap((stat) => [10, 15, 20].map((v) => `cavalry ${stat} ${v}`));
+    const foot = ['infantry', 'archer'].flatMap((troop) => ['attack', 'defense'].flatMap((stat) => [10, 15, 20].map((v) => `${troop} ${stat} ${v}`)));
+    const health = ['cavalry health 10', 'cavalry health 15', 'cavalry health 20', 'infantry health 10', 'infantry health 15', 'archer health 10', 'archer health 15'];
+    expect(inGame.sort()).toEqual([...all, ...cavalry, ...foot, ...health, 'engineering attack 10', 'engineering attack 20'].sort());
   });
 
   it('has unique ids that fit in the address and a sensible worth for every pair', () => {
@@ -121,6 +133,9 @@ describe('city skin comparator', () => {
   it('a skin of one troop type leaves siege alone and helps a mix by a third', () => {
     const [siege, mix] = [pairOf('other-engineering')!, pairOf('other-mixed')!];
     expect(improvement(siege, undefined, skinOf('ca20'))).toBe(0);
+    expect(improvement(siege, undefined, skinOf('sa20'))).toBeCloseTo(0.148, 4);
+    expect(improvement(mix, undefined, skinOf('sa20'))).toBe(0);
+    expect(improvement(pairOf('arthur-ivan')!, undefined, skinOf('sa20'))).toBe(0);
     expect(improvement(siege, undefined, skinOf('a16'))).toBeCloseTo(0.1184, 4);
     expect(improvement(mix, undefined, skinOf('ca20'))).toBeCloseTo(0.16 / 3, 4);
     expect(improvement(mix, undefined, skinOf('a16'))).toBeCloseTo(0.128, 4);

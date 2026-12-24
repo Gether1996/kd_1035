@@ -22,11 +22,25 @@ describe('sculptures for skills', () => {
     expect(heads('5511', '5555')).toEqual([500, 500]);
   });
 
-  it('has a worst case once an upgrade can land elsewhere', () => {
-    expect(heads('1111', '5511')).toEqual([190, 690]);
-    // the third skill to 4: at worst the fourth is full by then and only one level of the third is left
-    expect(heads('5511', '5541')).toEqual([140, 420]);
-    expect(plan('legendary', skills('5511', '5541')).worst.upgrades).toBe(7);
+  it('is exact with the skill lock, however many skills are open; without it luck decides', () => {
+    for (const [now, target, price, unlocked] of [
+      ['1111', '5511', 190, 690],
+      ['1111', '5551', 380, 690],
+      // the lock on the first skill until it is at 5, then on the second
+      ['1111', '5411', 150, 690],
+      // the third skill to 4: without the lock the fourth may be full by then
+      ['5511', '5541', 140, 420],
+    ] as const) {
+      expect(heads(now, target), `${now} → ${target}`).toEqual([price, price]);
+      expect(plan('legendary', skills(now, target)).unlocked.heads).toBe(unlocked);
+    }
+  });
+
+  it('cannot skip an earlier skill: the second one takes upgrades meant for the third', () => {
+    const { best, worst } = plan('legendary', skills('1111', '5151'));
+    expect([best.upgrades, worst.upgrades]).toEqual([8, 12]);
+    // one level more on the second: the first may take it once it is not at 5
+    expect(plan('legendary', skills('4111', '4211')).worst.upgrades).toBe(2);
   });
 
   /** every order in which the game can hand out the upgrades */
@@ -44,6 +58,7 @@ describe('sculptures for skills', () => {
   }
 
   it.each([
+    ['1111', '5511'],
     ['3300', '5400'],
     ['4311', '5411'],
     ['4431', '5541'],
@@ -51,8 +66,32 @@ describe('sculptures for skills', () => {
     ['2210', '3310'],
     ['5511', '5522'],
   ])('best and worst of %s → %s match trying every order', (now, target) => {
-    const { best, worst } = plan('legendary', skills(now, target));
-    expect([best.upgrades, worst.upgrades]).toEqual(extremes([...now].map(Number), [...target].map(Number)));
+    const { best, unlocked } = plan('legendary', skills(now, target));
+    expect([best.upgrades, unlocked.upgrades]).toEqual(extremes([...now].map(Number), [...target].map(Number)));
+  });
+
+  it('the price with the lock is the fewest upgrades that always suffice, counted from the target back', () => {
+    const levels = [1, 2, 3, 4, 5];
+    const states = levels.flatMap((a) => levels.flatMap((b) => levels.flatMap((c) => levels.map((d) => [a, b, c, d]))));
+    for (const target of ['5511', '5151', '1515', '4433', '2222', '1115']) {
+      const aimed = [...target].map(Number);
+      const needs = new Map(states.filter((s) => s.every((l, i) => l >= aimed[i])).map((s) => [s.join(''), 0]));
+      // a state is safe within n when some lock leaves only upgrades that lead to a state safe within n - 1
+      for (let n = 1; n <= 16; n++) {
+        const safe = states.filter((s) => {
+          if (needs.has(s.join(''))) return false;
+          return [1, 2, 3, 4].some((lock) => {
+            const next = s.flatMap((l, i) => (i < lock && l < 5 ? [s.map((x, j) => (j === i ? l + 1 : x)).join('')] : []));
+            return next.length > 0 && next.every((key) => needs.has(key));
+          });
+        });
+        safe.forEach((s) => needs.set(s.join(''), n));
+      }
+      for (const now of ['1111', '2131', '3121', '5211', '4321', '1141'])
+        expect(plan('legendary', skills(now, target)).worst.upgrades, `${now} → ${target}`).toBe(
+          needs.get(skills(now, target).map((s) => s.now).join('')),
+        );
+    }
   });
 
   it('needs nothing at the target', () => {
@@ -60,11 +99,12 @@ describe('sculptures for skills', () => {
   });
 
   it('marks the sixteen steps', () => {
+    expect(plan('legendary', skills('5111', '5151')).steps.filter((s) => s.state === 'maybe').length).toBe(4);
     const states = plan('legendary', skills('5110', '5510')).steps.map((s) => s.state);
     expect(states).toEqual([
       ...Array(4).fill('done'),
       ...Array(4).fill('need'),
-      ...Array(4).fill('maybe'),
+      ...Array(4).fill('rest'),
       ...Array(4).fill('locked'),
     ]);
   });

@@ -9,6 +9,7 @@ const sk = {
       'Porovnanie skinov mesta zo Zenith of Power, hlavy na skilly commanderov, materiály na výbavu, porovnanie armamentov, AP na barbarské forty, postup Crystal Tech, hľadanie párov commanderov a kalkulačka pasov na migráciu v Rise of Kingdoms.',
   },
   gate: {
+    waiting: 'Zisťujem, či si prihlásený…',
     signIn: 'Nástroje sú pre prihlásených hráčov kráľovstva.',
     failed: 'Nepodarilo sa zistiť, či si prihlásený. Skús to znova o chvíľu.',
   },
@@ -16,7 +17,7 @@ const sk = {
   open: 'Otvoriť',
   items: {
     skins: { title: 'Porovnanie skinov mesta', text: 'Ktorý skin zo Zenithu ti pomôže najviac, podľa tvojich marchov.' },
-    heads: { title: 'Hlavy na skilly', text: 'Koľko hláv treba na 5511 či 5555, v najlepšom aj najhoršom prípade.' },
+    heads: { title: 'Hlavy na skilly', text: 'Koľko hláv treba na 5511, 5551 či 5555 a ako ich neminúť zbytočne.' },
     materials: { title: 'Materiály na výbavu', text: 'Koľko zlatých spravíš z batohu a čo chýba na kus, ktorý chceš.' },
     armaments: { title: 'Ktorý armament je lepší', text: 'Bonusy dvoch armamentov prepočítané na útok pre tvoj pár commanderov.' },
     ap: { title: 'Na koľko fortov máš AP', text: 'AP, flašky a dopĺňanie do konca týždňa prerátané na barbarské forty.' },
@@ -40,6 +41,7 @@ const cs: ToolTexts = {
       'Porovnání skinů města ze Zenith of Power, hlavy na skilly commanderů, materiály na výbavu, porovnání armamentů, AP na barbarské forty, postup Crystal Tech, hledání párů commanderů a kalkulačka pasů na migraci v Rise of Kingdoms.',
   },
   gate: {
+    waiting: 'Zjišťuji, jestli jsi přihlášený…',
     signIn: 'Nástroje jsou pro přihlášené hráče království.',
     failed: 'Nepodařilo se zjistit, jestli jsi přihlášený. Zkus to znovu za chvíli.',
   },
@@ -47,7 +49,7 @@ const cs: ToolTexts = {
   open: 'Otevřít',
   items: {
     skins: { title: 'Porovnání skinů města', text: 'Který skin ze Zenithu ti pomůže nejvíc, podle tvých marchů.' },
-    heads: { title: 'Hlavy na skilly', text: 'Kolik hlav je potřeba na 5511 či 5555, v nejlepším i nejhorším případě.' },
+    heads: { title: 'Hlavy na skilly', text: 'Kolik hlav je potřeba na 5511, 5551 či 5555 a jak je neutratit zbytečně.' },
     materials: { title: 'Materiály na výbavu', text: 'Kolik zlatých uděláš z batohu a co chybí na kus, který chceš.' },
     armaments: { title: 'Který armament je lepší', text: 'Bonusy dvou armamentů přepočítané na útok pro tvůj pár commanderů.' },
     ap: { title: 'Na kolik fortů máš AP', text: 'AP, flašky a doplňování do konce týdne přepočítané na barbarské forty.' },
@@ -68,6 +70,7 @@ const en: ToolTexts = {
       'City skin comparison for Zenith of Power, heads for commander skills, equipment materials, an armament comparison, action points for barbarian forts, a Crystal Tech path, a commander pair finder and a migration passport calculator for Rise of Kingdoms.',
   },
   gate: {
+    waiting: 'Checking whether you are signed in…',
     signIn: 'The tools are for signed-in players of the kingdom.',
     failed: 'We could not find out whether you are signed in. Try again in a moment.',
   },
@@ -75,7 +78,7 @@ const en: ToolTexts = {
   open: 'Open',
   items: {
     skins: { title: 'City skin comparison', text: 'Which Zenith skin helps you the most, based on your marches.' },
-    heads: { title: 'Heads for skills', text: 'How many heads 5511 or 5555 takes, at best and at worst.' },
+    heads: { title: 'Heads for skills', text: 'How many heads 5511, 5551 or 5555 takes and how not to waste them.' },
     materials: { title: 'Equipment materials', text: 'How many gold ones your bag makes and what a piece you want still needs.' },
     armaments: { title: 'Which armament is better', text: 'The bonuses of two armaments turned into attack for your commander pair.' },
     ap: { title: 'How many forts your AP covers', text: 'AP, potions and the refill until the week ends, turned into barbarian forts.' },

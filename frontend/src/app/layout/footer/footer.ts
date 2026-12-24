@@ -12,9 +12,10 @@ import { INSTANCE } from '../../core/instance';
   imports: [RouterLink, Logo, Icon],
   template: `
     <div class="container footer__top">
-      <a class="brand" [routerLink]="i18n.path('home')" fragment="top" [attr.aria-label]="instance.siteName">
+      <a class="brand" [routerLink]="i18n.path('home')" fragment="top">
+        <span class="sr-only">{{ instance.siteName }}</span>
         <svg appLogo class="brand__logo"></svg>
-        <span class="brand__name">Kingdom <strong>{{ instance.kd }}</strong></span>
+        <span class="brand__name" aria-hidden="true">Kingdom <strong>{{ instance.kd }}</strong></span>
       </a>
       <div class="social">
         @if (api.links().discord; as url) {

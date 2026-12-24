@@ -27,7 +27,9 @@ const sk = {
     heads: { one: 'hlavu', few: 'hlavy', many: 'hlavy', other: 'hláv' },
     done: 'Cieľ už máš.',
     exact: 'Presne, vylepšenie nemá kam padnúť vedľa.',
-    range: 'Podľa šťastia: vylepšenie padne na ktorýkoľvek odomknutý skill, ktorý ešte nemá 5.',
+    lock: 'Presne, ak v hre použiješ zámok skillov.',
+    range: 'Podľa šťastia: ani so zámkom skillov sa nedá preskočiť skorší skill, ktorý ešte nemá 5.',
+    unlocked: 'Bez zámku to môže byť až {n}.',
     missing: 'Chýba ti',
     enough: 'Máš dosť',
     missingMaybe: 'Ak nebudeš mať šťastie, chýba ti až',
@@ -42,12 +44,12 @@ const sk = {
   },
   tips: {
     title: 'Ako ušetriť',
-    text: 'Skilly sa odomykajú hviezdami. Kým sú ďalšie zamknuté, všetky hlavy idú do odomknutých – 5500 so zamknutým 3. a 4. skillom stojí presne 190 hláv. So všetkými odomknutými môže 5511 stáť 190, ale aj 690.',
+    text: 'Použi zámok skillov: pri skilloch commandera ťukni na ozubené koliesko a posuň zámok na skill, ktorý chceš vylepšiť. Hlavy potom idú len do skillov po zámok, ktoré ešte nemajú 5. Začni prvým skillom a zámok posúvaj ďalej – legendárny commander sa tak dostane z 1111 na 5511 presne za 190 hláv.',
     guide: 'Komu sa oplatí dať zlaté hlavy',
   },
   method: {
     title: 'Ako to počítame',
-    text: 'Cena závisí od poradia vylepšenia, nie od skillu. Najlepší a najhorší prípad sú presné, pravdepodobnosť medzi nimi hra nezverejňuje. Nepočíta sa 10 sôch na získanie commandera ani sochy na hviezdy.',
+    text: 'Cena závisí od poradia vylepšenia, nie od skillu. Najlepší a najhorší prípad sú presné a rátajú so zámkom skillov, pravdepodobnosť medzi nimi hra nezverejňuje. Nepočíta sa 10 sôch na získanie commandera ani sochy na hviezdy.',
     sources: 'Zdroje',
   },
 };
@@ -82,7 +84,9 @@ const cs: HeadTexts = {
     heads: { one: 'hlavu', few: 'hlavy', many: 'hlavy', other: 'hlav' },
     done: 'Cíl už máš.',
     exact: 'Přesně, vylepšení nemá kam padnout vedle.',
-    range: 'Podle štěstí: vylepšení padne na kterýkoli odemčený skill, který ještě nemá 5.',
+    lock: 'Přesně, pokud ve hře použiješ zámek skillů.',
+    range: 'Podle štěstí: ani se zámkem skillů nejde přeskočit dřívější skill, který ještě nemá 5.',
+    unlocked: 'Bez zámku to může být až {n}.',
     missing: 'Chybí ti',
     enough: 'Máš dost',
     missingMaybe: 'Když nebudeš mít štěstí, chybí ti až',
@@ -97,12 +101,12 @@ const cs: HeadTexts = {
   },
   tips: {
     title: 'Jak ušetřit',
-    text: 'Skilly se odemykají hvězdami. Dokud jsou další zamčené, všechny hlavy jdou do odemčených – 5500 se zamčeným 3. a 4. skillem stojí přesně 190 hlav. Se všemi odemčenými může 5511 stát 190, ale i 690.',
+    text: 'Použij zámek skillů: u skillů commandera ťukni na ozubené kolečko a posuň zámek na skill, který chceš vylepšit. Hlavy pak jdou jen do skillů po zámek, které ještě nemají 5. Začni prvním skillem a zámek posouvej dál – legendární commander se tak dostane z 1111 na 5511 přesně za 190 hlav.',
     guide: 'Komu se vyplatí dát zlaté hlavy',
   },
   method: {
     title: 'Jak to počítáme',
-    text: 'Cena závisí na pořadí vylepšení, ne na skillu. Nejlepší a nejhorší případ jsou přesné, pravděpodobnost mezi nimi hra nezveřejňuje. Nepočítá se 10 soch na získání commandera ani sochy na hvězdy.',
+    text: 'Cena závisí na pořadí vylepšení, ne na skillu. Nejlepší a nejhorší případ jsou přesné a počítají se zámkem skillů, pravděpodobnost mezi nimi hra nezveřejňuje. Nepočítá se 10 soch na získání commandera ani sochy na hvězdy.',
     sources: 'Zdroje',
   },
 };
@@ -135,7 +139,9 @@ const en: HeadTexts = {
     heads: { one: 'head', few: 'heads', many: 'heads', other: 'heads' },
     done: 'You’re already there.',
     exact: 'Exactly – no upgrade can land anywhere else.',
-    range: 'Depends on luck: an upgrade lands on any unlocked skill that isn’t at 5 yet.',
+    lock: 'Exactly, if you use the skill lock in the game.',
+    range: 'Depends on luck: even the skill lock can’t skip an earlier skill that isn’t at 5 yet.',
+    unlocked: 'Without the lock it can take up to {n}.',
     missing: 'You’re missing',
     enough: 'You have enough',
     missingMaybe: 'If you’re unlucky, you’re missing up to',
@@ -150,12 +156,12 @@ const en: HeadTexts = {
   },
   tips: {
     title: 'How to save heads',
-    text: 'Stars unlock skills. While the others stay locked, every head goes into the unlocked ones – 5500 with skills 3 and 4 locked costs exactly 190 heads. With everything unlocked, 5511 can cost 190, but also 690.',
+    text: 'Use the skill lock: on the commander’s skills tap the cog and drag the lock to the skill you want to level. Heads then go only into the skills up to the lock that aren’t at 5 yet. Start with the first skill and move the lock on – that way a legendary commander gets from 1111 to 5511 for exactly 190 heads.',
     guide: 'Who deserves your gold heads',
   },
   method: {
     title: 'How we count',
-    text: 'The price depends on the order of the upgrade, not on the skill. The best and the worst case are exact; the game doesn’t publish the odds in between. The 10 sculptures to summon the commander and star sculptures aren’t included.',
+    text: 'The price depends on the order of the upgrade, not on the skill. The best and the worst case are exact and count with the skill lock; the game doesn’t publish the odds in between. The 10 sculptures to summon the commander and star sculptures aren’t included.',
     sources: 'Sources',
   },
 };

@@ -4,7 +4,7 @@
  * Combat Effectiveness (damage dealt and damage taken together) of a march grows linearly with each stat, and the
  * stats multiply: +1% attack is worth `attack` percent of the march without a skin, and so on. `measured` pairs are
  * fitted to the results Davor's City Skin Comparator 1.1 showed in WarDaddyChadski's and Cao's videos (model.spec.ts
- * holds them, all within 0.2 of a point); the other pairs and the health of infantry and archers come from the ratios
+ * holds them, a march within 0.25 of a point, a whole lineup within 0.35); the other pairs and the health of infantry and archers come from the ratios
  * of his Stats Weighting (codexhelper.com/tools/davor_toolkit, 11/2026) on the average level of the troop type.
  */
 import { ROSTER } from './roster';
@@ -14,14 +14,18 @@ export type Stat = 'attack' | 'defense' | 'health';
 
 export const TROOPS: readonly Troop[] = ['cavalry', 'infantry', 'archer'];
 
-/** the troops of a march: one type, siege (no skin of its own), or a mix = a third of each of the three */
+/** the troops of a march: one type, siege, or a mix = a third of each of the three */
 export type Army = Troop | 'engineering' | 'mixed';
 export const ARMIES: readonly Army[] = [...TROOPS, 'engineering', 'mixed'];
+
+/** whose skins there are; siege has only attack */
+export const SKIN_TROOPS = [...TROOPS, 'engineering'] as const;
+export type SkinTroop = (typeof SKIN_TROOPS)[number];
 
 export interface Skin {
   id: string;
   /** null = the whole army */
-  troop: Troop | null;
+  troop: SkinTroop | null;
   stat: Stat;
   /** in percent */
   value: number;
@@ -31,7 +35,7 @@ export interface Skin {
   future?: boolean;
 }
 
-const skin = (id: string, troop: Troop | null, stat: Stat, value: number, more: Partial<Skin> = {}): Skin => ({
+const skin = (id: string, troop: SkinTroop | null, stat: Stat, value: number, more: Partial<Skin> = {}): Skin => ({
   id,
   troop,
   stat,
@@ -39,6 +43,8 @@ const skin = (id: string, troop: Troop | null, stat: Stat, value: number, more: 
   ...more,
 });
 
+/** every bonus of 8% and more a skin of the game has (app.rokstats.online/city-skins, read 24. 12. 2026); the skins of 3 and
+ * 5% are left out */
 export const SKINS: readonly Skin[] = [
   skin('d8', null, 'defense', 8),
   skin('d12', null, 'defense', 12),
@@ -47,21 +53,34 @@ export const SKINS: readonly Skin[] = [
   skin('a16', null, 'attack', 16),
   skin('a20', null, 'attack', 20, { future: true }),
   skin('cd10', 'cavalry', 'defense', 10),
+  skin('cd15', 'cavalry', 'defense', 15),
   skin('cd20', 'cavalry', 'defense', 20),
+  skin('ca10', 'cavalry', 'attack', 10),
+  skin('ca15', 'cavalry', 'attack', 15),
   skin('ca20', 'cavalry', 'attack', 20),
+  skin('ch10', 'cavalry', 'health', 10),
   skin('ch15', 'cavalry', 'health', 15),
   skin('ch20', 'cavalry', 'health', 20, { from: '2026-12-27' }),
   skin('id10', 'infantry', 'defense', 10),
+  skin('id15', 'infantry', 'defense', 15),
   skin('id20', 'infantry', 'defense', 20),
+  skin('ia10', 'infantry', 'attack', 10),
+  skin('ia15', 'infantry', 'attack', 15),
   skin('ia20', 'infantry', 'attack', 20),
+  skin('ih10', 'infantry', 'health', 10),
   skin('ih15', 'infantry', 'health', 15),
   skin('ih20', 'infantry', 'health', 20, { future: true }),
   skin('rd10', 'archer', 'defense', 10),
+  skin('rd15', 'archer', 'defense', 15),
   skin('rd20', 'archer', 'defense', 20),
   skin('ra10', 'archer', 'attack', 10),
+  skin('ra15', 'archer', 'attack', 15),
   skin('ra20', 'archer', 'attack', 20),
+  skin('rh10', 'archer', 'health', 10),
   skin('rh15', 'archer', 'health', 15),
   skin('rh20', 'archer', 'health', 20, { future: true }),
+  skin('sa10', 'engineering', 'attack', 10),
+  skin('sa20', 'engineering', 'attack', 20),
 ];
 
 /** a commander of a pair: what players call him and the file of his portrait (backend/guides/roster.py) */
@@ -197,6 +216,7 @@ export const PAIRS: readonly Pair[] = [
   estimated('cavalry', 'huo', 'joan', 1.12, 1.23),
   estimated('cavalry', 'huo', 'belisarius', 1.04, 1.24),
   estimated('cavalry', 'joan', 'arthur', 1.26, 1.18),
+  estimated('cavalry', 'joan', 'belisarius', 1.16, 1.23),
   estimated('cavalry', 'nevsky', 'joan', 1.03, 1),
   ...withCaesar(
     'cavalry',
@@ -270,7 +290,7 @@ export function pairOf(id: string): Pair | undefined {
 
 /** the march with the skin, relative to the march without any (1) */
 function effect(pair: Pair, s: Skin | undefined): number {
-  const part = !s?.troop || s.troop === pair.troop ? 1 : pair.troop === 'mixed' ? 1 / 3 : 0;
+  const part = !s?.troop || s.troop === pair.troop ? 1 : pair.troop === 'mixed' && s.troop !== 'engineering' ? 1 / 3 : 0;
   return s ? 1 + (part * pair.worth[s.stat] * s.value) / 100 : 1;
 }
 

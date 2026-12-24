@@ -73,6 +73,13 @@ export class HeadsPage {
 
   protected readonly plan = computed(() => plan(this.rarity(), this.skills()));
   protected readonly exact = computed(() => this.plan().best.heads === this.plan().worst.heads);
+  protected readonly note = computed(() => {
+    const { worst, unlocked } = this.plan();
+    const t = this.x().result;
+    if (!worst.heads) return t.done;
+    if (unlocked.heads === worst.heads) return this.exact() ? t.exact : t.range;
+    return `${this.exact() ? t.lock : t.range} ${this.fill(t.unlocked, unlocked.heads)}`;
+  });
   protected readonly missing = computed(() => {
     const own = this.heads();
     if (own === null) return null;

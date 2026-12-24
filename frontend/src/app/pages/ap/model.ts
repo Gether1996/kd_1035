@@ -7,8 +7,8 @@ export const POTIONS = [50, 100, 500, 1000] as const;
 const REFILL_A_DAY = 86_400 / 45;
 
 /**
- * A fort at home (GachaData 22. 10. 2026; RoK Nut Academy 30. 11. 2026: 140 with every talent) and in KvK, to start or
- * to join (Rise of Kingdoms Guides 2. 1. 2026, GachaData).
+ * A fort of level 1–10 (GachaData 22. 10. 2026; RoK Nut Academy 30. 11. 2026: 140 with every talent) and of level 11 up –
+ * the ones in KvK –, to start or to join (Rise of Kingdoms Guides 2. 1. 2026, GachaData).
  */
 export const FORTS = { home: 150, kvk: 300 } as const;
 

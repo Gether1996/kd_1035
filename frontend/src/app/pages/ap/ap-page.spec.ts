@@ -55,7 +55,7 @@ describe('ApPage', () => {
     expect(text(el, '.result__number')).toBe('40 fortov');
     expect(text(el, '.result__text')).toBe('To je asi 16 denne.');
     expect(router.url).toBe('/tools/action-points?n=1000&p=.2&d=2.5');
-    Array.from(el.querySelectorAll('button')).find((b) => b.textContent!.trim() === 'KvK 300')!.click();
+    Array.from(el.querySelectorAll('button')).find((b) => b.textContent!.trim() === 'Level 11+ 300')!.click();
     await settle();
     expect(text(el, '.result__number')).toBe('20 fortov');
     expect(router.url).toBe('/tools/action-points?n=1000&p=.2&d=2.5&f=300');

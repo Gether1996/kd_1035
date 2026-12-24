@@ -28,8 +28,8 @@ import {
   PAIRS,
   Pair,
   SKINS,
+  SKIN_TROOPS,
   Skin,
-  TROOPS,
   improvement,
   overall,
   pairFor,
@@ -44,6 +44,8 @@ const NONE = 'none';
 /** the skin most players have against the one of the coming Zenith of Power */
 const DEFAULT_A = 'd8';
 const DEFAULT_B = 'ch20';
+/** a smaller change of a march (0.25 of a point) is within the error of the estimate */
+const SAME = 0.0025;
 /** a full bar; the biggest differences between two skins are around 14% */
 const FULL_BAR = 0.12;
 /** rows of the ranking before "show all" */
@@ -104,7 +106,7 @@ export class SkinsPage {
 
   /** the options of both selects, by the troops they help */
   protected readonly skinGroups = computed(() =>
-    ([null, ...TROOPS] as const).map((troop) => ({
+    ([null, ...SKIN_TROOPS] as const).map((troop) => ({
       name: this.x().skins.groups[troop ?? 'all'],
       skins: SKINS.filter((s) => s.troop === troop),
     })),
@@ -130,10 +132,11 @@ export class SkinsPage {
     if (gain > 0) return gain < 0.02 ? r.better : r.muchBetter;
     return gain > -0.02 ? r.worse : r.muchWorse;
   });
-  /** how many marches get stronger and weaker, when it is not the same for all of them */
+  /** how many marches get stronger and weaker, when it is not the same for all of them; a difference our estimate cannot tell
+   * from its own error (0.25 of a point) is neither */
   protected readonly split = computed(() => {
     const { split } = this.x().result;
-    const tones = this.marches().map((march) => this.tone(march.gain));
+    const tones = this.marches().map((march) => (Math.abs(march.gain) < SAME ? 'zero' : this.tone(march.gain)));
     const counts = (['plus', 'minus', 'zero'] as const)
       .map((tone) => ({ tone, n: tones.filter((t) => t === tone).length }))
       .filter(({ n }) => n);

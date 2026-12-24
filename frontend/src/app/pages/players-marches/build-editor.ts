@@ -160,6 +160,8 @@ export class BuildEditor {
     this.draft.set(draftOf(march));
     this.initial.set(this.draft());
     this.unsure = [];
+    // a failed save of the equipment that is gone from the screen now
+    this.error.set(null);
   }
 
   /** the march was removed on another device: an untouched editor closes, a changed one says so when it is saved */

@@ -51,7 +51,7 @@ describe('SkinsPage', () => {
 
   it('counts the marches by what the change does to them, not by the troops of the skin', async () => {
     const { el, pick } = await render('/tools/skins?a=ca20&b=cd10');
-    expect(el.querySelector('.result__text')!.textContent).toBe('Nový skin je citeľne horší. Marche: slabšie 2, bez zmeny 4.');
+    expect(el.querySelector('.result__text')!.textContent).toBe('Nový skin je citeľne horší. Marche: slabšie 2, skoro rovnaké 4.');
     await pick(el.querySelector('#skin-a')!, 'cd10');
     expect(el.querySelector('.result__text')!.textContent!.trim()).toBe('Vybral si dvakrát to isté.');
   });

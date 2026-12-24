@@ -73,6 +73,7 @@ describe('the tools are for signed-in, approved players', () => {
     const waiting = await render('/tools/action-points', ApPage, null, { ready: false, failed: false });
 
     expect(waiting.el.querySelector('.gate')).toBeNull();
+    expect(waiting.el.querySelector('.gate__wait')?.textContent).toBe('Zisťujem, či si prihlásený…');
     expect(waiting.el.querySelector('input')).toBeNull();
     TestBed.resetTestingModule();
 

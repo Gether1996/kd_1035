@@ -25,7 +25,7 @@ export function toolsOpen() {
   imports: [RouterLink, PendingApproval],
   template: `
     @if (!auth.ready()) {
-      <div class="gate__wait" aria-hidden="true"></div>
+      <div class="gate__wait"><p>{{ x().gate.waiting }}</p></div>
     } @else if (auth.failed()) {
       <p class="gate">{{ x().gate.failed }}</p>
     } @else if (!auth.user()) {
@@ -57,6 +57,20 @@ export function toolsOpen() {
 
     .gate__wait {
       min-height: 220px;
+      color: var(--text-dim);
+      text-align: center;
+    }
+
+    /* usually the answer is here at once: the words come only when it takes longer */
+    .gate__wait p {
+      padding-top: 40px;
+      animation: gate-wait 0.2s 1.2s backwards;
+    }
+
+    @keyframes gate-wait {
+      from {
+        opacity: 0;
+      }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

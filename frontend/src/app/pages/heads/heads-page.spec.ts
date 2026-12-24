@@ -52,10 +52,18 @@ describe('HeadsPage', () => {
   });
 
   it('shows the best and the worst case and what own heads are missing', async () => {
-    const { el } = await render('/tools/heads?n=1111&t=5511&h=300');
-    expect(text(el, '.result__number')).toBe('190 – 690 hláv');
-    expect(text(el, '.facts')).toContain('Ak nebudeš mať šťastie, chýba ti až390');
+    const { el } = await render('/tools/heads?n=1111&t=5151&h=300');
+    expect(text(el, '.result__number')).toBe('190 – 380 hláv');
+    expect(text(el, '.result__text')).toContain('Podľa šťastia');
+    expect(text(el, '.result__text')).toContain('Bez zámku to môže byť až 690.');
+    expect(text(el, '.facts')).toContain('Ak nebudeš mať šťastie, chýba ti až80');
     expect(text(el, '.facts')).toContain('10 vylepšení, ostane 20');
+  });
+
+  it('says that the price holds with the skill lock', async () => {
+    const { el } = await render('/tools/heads?n=1111&t=5511');
+    expect(text(el, '.result__number')).toBe('190 hláv');
+    expect(text(el, '.result__text')).toBe('Presne, ak v hre použiješ zámok skillov. Bez zámku to môže byť až 690.');
   });
 
   it('writes the choice into the address and fits the target to the level', async () => {

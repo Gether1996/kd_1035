@@ -2,7 +2,9 @@
 
 <div class="bar">
   <div class="container bar__inner">
-    <a class="brand" [routerLink]="i18n.path('home')" fragment="top" (click)="close()" [attr.aria-label]="instance.siteName">
+    <a class="brand" [routerLink]="i18n.path('home')" fragment="top" (click)="close()">
+      <!-- not an aria-label: it would have to repeat the number drawn on the crest too -->
+      <span class="sr-only">{{ instance.siteName }}</span>
       <svg appLogo class="brand__logo"></svg>
       <span class="brand__text" aria-hidden="true">
         <span class="brand__small">Kingdom</span>&ngsp;

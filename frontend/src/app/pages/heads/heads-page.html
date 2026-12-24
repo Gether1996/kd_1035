@@ -86,7 +86,7 @@
         <p class="result__number">
           {{ span(p.best.heads, p.worst.heads) }} <small>{{ plural(t.result.heads, p.worst.heads) }}</small>
         </p>
-        <p class="result__text">{{ !p.worst.heads ? t.result.done : exact() ? t.result.exact : t.result.range }}</p>
+        <p class="result__text">{{ note() }}</p>
       </div>
 
       @if (heads() !== null || p.full !== p.worst.heads) {
@@ -155,7 +155,8 @@
       <p class="notes__sources">
         {{ t.method.sources }}:
         <a href="https://heaven-guardian.com/rise-of-kingdoms-commander-sculptures-guide/" target="_blank" rel="noopener noreferrer">Heaven Guardian (12/2026)</a>,
-        <a href="https://www.packsify.com/blogs/rise-of-kingdoms-commander-sculptures-guide" target="_blank" rel="noopener noreferrer">Packsify (12/2026)</a>
+        <a href="https://www.packsify.com/blogs/rise-of-kingdoms-commander-sculptures-guide" target="_blank" rel="noopener noreferrer">Packsify (12/2026)</a>,
+        <a href="https://touchscreengaming.com/commander-skill-lock-and-reset-guide-for-rise-of-kingdoms/" target="_blank" rel="noopener noreferrer">Touch, Tap, Play – Skill Lock (1/2024)</a>
       </p>
     </section>
   </div>

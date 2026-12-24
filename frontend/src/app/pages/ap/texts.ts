@@ -5,7 +5,7 @@ const sk = {
   seo: {
     title: 'Kalkulačka AP na barbarské forty – Rise of Kingdoms',
     description:
-      'Na koľko barbarských fortov ti v Rise of Kingdoms vystačia akčné body: AP, ktoré máš, flašky a dopĺňanie za zvyšné dni, doma aj v KvK. A koľko AP chýba na tvoj cieľ.',
+      'Na koľko barbarských fortov ti v Rise of Kingdoms vystačia akčné body: AP, ktoré máš, flašky a dopĺňanie za zvyšné dni. A koľko AP chýba na tvoj cieľ.',
   },
   form: {
     title: 'Čo máš',
@@ -15,7 +15,7 @@ const sk = {
     days: 'Koľko dní ešte',
     bonus: 'Bonus k dopĺňaniu (%)',
     fort: 'AP za jeden fort',
-    forts: { home: 'Doma', kvk: 'KvK' },
+    forts: { home: 'Level 1 – 10', kvk: 'Level 11+' },
     fortHint: 'S talentmi stojí fort menej, presné číslo opíš z hry.',
     target: 'Koľko fortov chceš',
   },
@@ -54,7 +54,7 @@ const cs: ApTexts = {
   seo: {
     title: 'Kalkulačka AP na barbarské forty – Rise of Kingdoms',
     description:
-      'Na kolik barbarských fortů ti v Rise of Kingdoms vystačí akční body: AP, která máš, flašky a doplňování za zbývající dny, doma i v KvK. A kolik AP chybí na tvůj cíl.',
+      'Na kolik barbarských fortů ti v Rise of Kingdoms vystačí akční body: AP, která máš, flašky a doplňování za zbývající dny. A kolik AP chybí na tvůj cíl.',
   },
   form: {
     title: 'Co máš',
@@ -64,7 +64,7 @@ const cs: ApTexts = {
     days: 'Kolik dní ještě',
     bonus: 'Bonus k doplňování (%)',
     fort: 'AP za jeden fort',
-    forts: { home: 'Doma', kvk: 'KvK' },
+    forts: { home: 'Level 1 – 10', kvk: 'Level 11+' },
     fortHint: 'S talenty stojí fort méně, přesné číslo opiš ze hry.',
     target: 'Kolik fortů chceš',
   },
@@ -101,7 +101,7 @@ const en: ApTexts = {
   seo: {
     title: 'Action point calculator for barbarian forts – Rise of Kingdoms',
     description:
-      'How many barbarian forts your action points cover in Rise of Kingdoms: the AP you have, potions and the refill over the days left, at home and in KvK – and how much AP your target still needs.',
+      'How many barbarian forts your action points cover in Rise of Kingdoms: the AP you have, potions and the refill over the days left – and how much AP your target still needs.',
   },
   form: {
     title: 'What you have',
@@ -111,7 +111,7 @@ const en: ApTexts = {
     days: 'Days left',
     bonus: 'Refill bonus (%)',
     fort: 'AP per fort',
-    forts: { home: 'Home', kvk: 'KvK' },
+    forts: { home: 'Level 1 – 10', kvk: 'Level 11+' },
     fortHint: 'Talents make forts cheaper – copy the exact number from the game.',
     target: 'Forts you want',
   },

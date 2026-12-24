@@ -1,9 +1,11 @@
 /**
  * How many sculptures the skills of a commander cost (/tools/heads). The price belongs to the order of the upgrade, not to
- * the skill: the first upgrade of any skill costs 10, the sixteenth 80. Which open skill an upgrade lands on is up to
- * the game, so a target with more open skills has a best and a worst case – both exact, no averages (nobody has
- * published the odds). Costs: Heaven Guardian (16. 12. 2026) and Packsify (3. 12. 2026), the same numbers; 690 for a
- * whole legendary commander also matches Gether's screenshot of a reset (84 + 606, guide reset-commandera).
+ * the skill: the first upgrade of any skill costs 10, the sixteenth 80. An upgrade lands on any open skill under 5 up to
+ * the skill lock, which the player moves (Touch, Tap, Play 30. 1. 2024): set on the second skill, nothing falls on the
+ * third and fourth. So most targets have one exact price; where luck stays, there is a best and a worst case with the lock
+ * used well – exact too, no averages (nobody has published the odds). Costs: Heaven Guardian (16. 12. 2026) and Packsify
+ * (3. 12. 2026), the same numbers; 690 for a whole legendary commander also matches Gether's screenshot of a reset
+ * (84 + 606, guide reset-commandera).
  */
 export type Rarity = 'legendary' | 'epic';
 
@@ -26,9 +28,11 @@ export interface Skill {
 export type StepState = 'done' | 'need' | 'maybe' | 'rest' | 'locked';
 
 export interface Plan {
-  /** upgrades and sculptures when every upgrade lands where it should / where it helps the least */
+  /** upgrades and sculptures when every upgrade lands where it should / where it helps the least, the lock used well */
   best: { upgrades: number; heads: number };
   worst: { upgrades: number; heads: number };
+  /** the worst luck without the lock */
+  unlocked: { upgrades: number; heads: number };
   /** what the open skills cost to the maximum */
   full: number;
   steps: { cost: number; state: StepState }[];
@@ -42,17 +46,41 @@ function progress(skills: readonly Skill[]): { done: number; room: number } {
   return { done: sum(open.map((s) => s.now - 1)), room: sum(open.map((s) => MAX_LEVEL - s.now)) };
 }
 
+/** the fewest upgrades that reach the target whatever the luck: before each one the player puts the lock where it helps most */
+function guaranteed(skills: readonly Skill[]): number {
+  const known = new Map<string, number>();
+  const from = (now: number[]): number => {
+    if (now.every((level, i) => level >= skills[i].target)) return 0;
+    const key = now.join('');
+    let fewest = known.get(key);
+    if (fewest !== undefined) return fewest;
+    fewest = Infinity;
+    // the lock on skill 1, 2, …: the worst of the skills up to it
+    let worst = 0;
+    now.forEach((level, i) => {
+      if (!level) return;
+      if (level < MAX_LEVEL) worst = Math.max(worst, 1 + from(now.map((l, j) => (j === i ? l + 1 : l))));
+      if (worst) fewest = Math.min(fewest!, worst);
+    });
+    known.set(key, fewest);
+    return fewest;
+  };
+  return from(skills.map((s) => s.now));
+}
+
 export function plan(rarity: Rarity, skills: readonly Skill[]): Plan {
   const costs = COSTS[rarity];
   const { done, room } = progress(skills);
   const missing = skills.filter((s) => s.now > 0 && s.target > s.now);
   const best = sum(missing.map((s) => s.target - s.now));
-  // the worst luck: everything else is at the maximum before the last wanted skill gets its last level
-  const worst = missing.length ? room - Math.min(...missing.map((s) => MAX_LEVEL - s.target)) : 0;
+  // the worst luck without the lock: everything else is at the maximum before the last wanted skill gets its last level
+  const unlocked = missing.length ? room - Math.min(...missing.map((s) => MAX_LEVEL - s.target)) : 0;
+  const worst = guaranteed(skills);
   const price = (upgrades: number) => ({ upgrades, heads: sum(costs.slice(done, done + upgrades)) });
   return {
     best: price(best),
     worst: price(worst),
+    unlocked: price(unlocked),
     full: price(room).heads,
     steps: costs.map((cost, i) => ({
       cost,
