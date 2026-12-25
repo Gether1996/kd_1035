@@ -27,6 +27,7 @@ import { focusWhenLost, KeepFocus, showInvalid, toField } from '../../shared/kee
 import { ArmyDraft, ArmyError, MarchFields, armyDraft, armyError } from '../../shared/march-fields';
 import { reloadOnReturn } from '../../shared/reload-on-return';
 import { MarchBuild } from '../../shared/march-build';
+import { MarchNext } from './march-next';
 import { BuildEditor } from '../players-marches/build-editor';
 
 /** The march being edited: a new one (id null) or a saved one; nothing is sent before "Uložiť". */
@@ -43,7 +44,7 @@ type Draft = ArmyDraft & { id: number | null };
  */
 @Component({
   selector: 'app-marches',
-  imports: [BuildEditor, Icon, KeepFocus, MarchBuild, MarchFields, NgTemplateOutlet],
+  imports: [BuildEditor, Icon, KeepFocus, MarchBuild, MarchFields, MarchNext, NgTemplateOutlet],
   templateUrl: './marches.html',
   styleUrls: ['../kvk/kvk.scss', './marches.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -85,6 +86,8 @@ export class Marches {
   /** every commander a march may name with its portrait (backend/guides/roster.py) */
   private readonly commanderData = httpResource<MarchCommander[]>(() => (this.isBrowser ? marchCommandersUrl : undefined));
   protected readonly allCommanders = computed(() => (this.commanderData.hasValue() ? this.commanderData.value() : []));
+  /** null while they load; a failed request = none, the cards work without them */
+  protected readonly known = computed(() => (this.commanderData.isLoading() ? null : this.allCommanders()));
   // every portrait – a march saved before a commander was left out keeps its picture
   protected readonly portraits = computed(() => new Map(this.allCommanders().map((c) => [c.name, c.icon])));
 

@@ -16,7 +16,7 @@ import { ResultBar } from '../tools/result-bar';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
 import { MAX_LEVEL, RARITIES, Rarity, SKILLS, Skill, StepState, VIP_HEADS, afford, aim, daysFor, income, pairUp, parseLevels, plan, setLevel } from './model';
-import { MySkills, mySkills, takeOver } from './my-skills';
+import { MySkills, PRESETS, mySkills, takeOver } from './my-skills';
 import { HEAD_TEXTS } from './texts';
 
 /** two open skills to 5, the usual way to start a commander */
@@ -57,7 +57,7 @@ export class HeadsPage {
   protected readonly open = toolsOpen();
   protected readonly max = MAX_HEADS;
   protected readonly rarities = RARITIES;
-  protected readonly presets = ['5111', '5511', '5551', '5555'];
+  protected readonly presets = PRESETS;
   protected readonly legend: readonly StepState[] = ['done', 'need', 'maybe', 'rest', 'locked'];
 
   private readonly address = toolAddress(
@@ -196,7 +196,7 @@ export class HeadsPage {
     this.taken.set(name);
     this.rarity.set('legendary');
     if (!this.goal()) this.goal.set(this.skills());
-    this.setSkills(takeOver(levels, this.goal()!, this.presets));
+    this.setSkills(takeOver(levels, this.goal()!));
   }
 
   protected isTaken({ name, levels }: MySkills): boolean {

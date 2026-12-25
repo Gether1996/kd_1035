@@ -62,10 +62,12 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 446px), 1fr));
 }
 
-// cards of a row equally tall
+// cards of a row equally tall, what is under the equipment stays at the bottom
 .march {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  grid-auto-rows: auto;
 }
 
 // beside the link to the pairs and three round buttons
@@ -80,6 +82,7 @@
 
 .march--editing {
   display: grid;
+  grid-template-rows: none;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   margin: 8px 0;

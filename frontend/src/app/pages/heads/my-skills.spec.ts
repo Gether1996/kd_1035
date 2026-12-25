@@ -6,7 +6,6 @@ import { mySkills, takeOver } from './my-skills';
 const march = (primary: string, primary_skills: string, secondary = '', secondary_skills = '5555') =>
   ({ primary, primary_skills, secondary, secondary_skills }) as March;
 const commanders = ['Edward', 'Scipio', 'Attila'].map((name) => ({ name, icon: '', pick: true }) as MarchCommander);
-const PRESETS = ['5111', '5511', '5551', '5555'];
 
 describe('skills of the own marches', () => {
   it('lists every unfinished commander once with the highest levels, in the order of the marches', () => {
@@ -26,8 +25,8 @@ describe('skills of the own marches', () => {
 
   it('keeps the targets, never under the levels; with nothing left it goes for the next usual target', () => {
     const levels = (skills: { now: number; target: number }[]) => [skills.map((s) => s.now).join(''), skills.map((s) => s.target).join('')];
-    expect(levels(takeOver('5211', pairUp([1, 1, 1, 1], [5, 5, 1, 1]), PRESETS))).toEqual(['5211', '5511']);
-    expect(levels(takeOver('5511', pairUp([1, 1, 0, 0], [5, 5, 0, 0]), PRESETS))).toEqual(['5511', '5551']);
-    expect(levels(takeOver('5554', pairUp([1, 1, 0, 0], [5, 5, 0, 0]), PRESETS))).toEqual(['5554', '5555']);
+    expect(levels(takeOver('5211', pairUp([1, 1, 1, 1], [5, 5, 1, 1])))).toEqual(['5211', '5511']);
+    expect(levels(takeOver('5511', pairUp([1, 1, 0, 0], [5, 5, 0, 0])))).toEqual(['5511', '5551']);
+    expect(levels(takeOver('5554', pairUp([1, 1, 0, 0], [5, 5, 0, 0])))).toEqual(['5554', '5555']);
   });
 });

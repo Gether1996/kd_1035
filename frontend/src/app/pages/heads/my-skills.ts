@@ -31,11 +31,19 @@ export function mySkills(marches: readonly March[], commanders: readonly MarchCo
   return [...mine].map(([name, levels]) => ({ name, levels })).filter(({ levels }) => levels !== EXPERTISE);
 }
 
-/** the levels of a commander with the targets set before, never under them; when nothing is left to do, the next usual target */
-export function takeOver(levels: string, before: readonly Skill[], presets: readonly string[]): Skill[] {
+const open = (skills: readonly Skill[]) => skills.some((s) => s.target > s.now);
+
+/** the usual targets in the order players go for them */
+export const PRESETS: readonly string[] = ['5111', '5511', '5551', EXPERTISE];
+
+/** the levels with the first usual target they do not reach yet */
+export function nextTarget(levels: string): Skill[] | undefined {
   const now = [...levels].map(Number);
-  const open = (skills: readonly Skill[]) => skills.some((s) => s.target > s.now);
-  const kept = pairUp(now, before.map((s) => s.target));
-  if (open(kept)) return kept;
-  return presets.map((preset) => aim(pairUp(now, now), preset)).find(open) ?? kept;
+  return PRESETS.map((preset) => aim(pairUp(now, now), preset)).find(open);
+}
+
+/** the levels of a commander with the targets set before, never under them; when nothing is left to do, the next usual target */
+export function takeOver(levels: string, before: readonly Skill[]): Skill[] {
+  const kept = pairUp([...levels].map(Number), before.map((s) => s.target));
+  return open(kept) ? kept : (nextTarget(levels) ?? kept);
 }

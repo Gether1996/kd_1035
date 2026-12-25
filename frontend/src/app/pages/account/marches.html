@@ -100,6 +100,7 @@
                 }
               </span>
             </app-march-build>
+            <app-march-next [march]="march" [marches]="marches()" [commanders]="known()" />
             @if (notMoved() === march.id) {
               <p class="form__state is-error march__failed" role="alert">{{ m.failed }}</p>
             }
