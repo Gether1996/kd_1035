@@ -149,6 +149,13 @@ describe('FinderPage', () => {
     input!.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     expect(el.querySelector('.finder__empty')?.textContent).toContain('Takého commandera tu nemáme');
+    // the pairs of another commander are no answer to it
+    expect(el.querySelector('.result')).toBeNull();
+    input!.dispatchEvent(new Event('blur'));
+    await fixture.whenStable();
+    expect(input!.value).toBe('xyz');
+    input!.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
 
     press(input!, 'Escape');
     await fixture.whenStable();

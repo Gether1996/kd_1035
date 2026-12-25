@@ -68,6 +68,28 @@ describe('passports', () => {
     }
   });
 
+  it('more troops than the power allows is a typo, not one page', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } }] });
+    const fixture = TestBed.createComponent(PassportsPage);
+    const el = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    const type = async (id: string, value: string) => {
+      const field = el.querySelector<HTMLInputElement>('#passports-' + id)!;
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+    };
+    await type('power', '72,4');
+    await type('t5', '20M');
+    expect(el.querySelector('.is-error')?.textContent).toContain('aspoň toľko sily ako celý účet');
+    expect(el.querySelector('#passports-t5')!.getAttribute('aria-invalid')).toBe('true');
+    await type('t5', '100K');
+    expect(el.querySelector('.is-error')).toBeNull();
+    expect(el.querySelector('.result__number')).not.toBeNull();
+    await type('power', '');
+    await type('t5', '');
+  });
+
   it('keeps the power typed before the prerendered page came alive', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } }] });
     const early = Object.assign(document.createElement('input'), { id: 'passports-power', value: '42,5' });

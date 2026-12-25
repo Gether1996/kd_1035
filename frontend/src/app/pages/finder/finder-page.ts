@@ -96,6 +96,8 @@ export class FinderPage {
     const found = all.filter((c) => fold(c.name).includes(query));
     return [...found.filter((c) => fold(c.name).startsWith(query)), ...found.filter((c) => !fold(c.name).startsWith(query))];
   });
+  /** the name typed is not here: the pairs of the previous commander would answer another question */
+  protected readonly noMatch = computed(() => !!this.query() && !this.options().length && this.data.hasValue());
   protected readonly activeId = computed(() =>
     this.open() && this.options().length ? `finder-option-${this.active()}` : null,
   );
@@ -148,9 +150,11 @@ export class FinderPage {
   }
 
   /** the pairs below always belong to the name in the field: a whole name typed counts as chosen, an emptied field drops
-   * the choice, anything else goes back to the chosen name */
+   * the choice, a part of a name goes back to the chosen one. A name that is not here stays with its message: the pairs
+   * coming back would push the links below away from under the mouse */
   protected leave(): void {
     this.open.set(false);
+    if (this.noMatch()) return;
     const text = fold(this.query());
     const selected = this.selected();
     const typed = text && this.all().find((c) => fold(c.name) === text);

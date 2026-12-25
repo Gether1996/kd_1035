@@ -65,11 +65,11 @@
         </ul>
       </div>
 
-      @if (query() && !options().length && data.hasValue()) {
+      @if (noMatch()) {
         <p class="finder__empty" role="status">{{ f.noMatch }}</p>
       }
 
-      @if (selected(); as c) {
+      @if (!noMatch() && selected(); as c) {
         <div class="result">
           <p class="sr-only" role="status">{{ c.name }}: {{ count() }}</p>
           @for (group of groups(); track group.role) {
@@ -116,7 +116,7 @@
         </div>
       }
     </section>
-    @if (selected()) {
+    @if (!noMatch() && selected()) {
       <app-tool-share page="finder" [params]="shared()" [title]="f.title" />
     }
   }

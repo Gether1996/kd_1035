@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
 import { Icon } from '../../shared/icon';
@@ -13,16 +13,16 @@ import { CRYSTAL_TECH_TEXTS } from './texts';
   selector: 'app-crystal-page',
   imports: [RouterLink, Icon, PageHeader, CrystalTechTree, ToolGate],
   template: `
-    @let t = x();
-    <app-page-header [compact]="true" [crumbs]="crumbs()" [title]="t.title" [intro]="t.intro" />
+    @let x = texts();
+    <app-page-header [compact]="true" [crumbs]="crumbs()" [title]="x.title" [intro]="x.intro" />
     <div class="container content">
       @if (!open()) {
         <app-tool-gate />
       } @else {
-      <app-crystal-tech />
+      <app-crystal-tech [t]="t()" [s]="s()" />
       <p class="links">
         <a class="pill-btn" [routerLink]="i18n.guidePath('tipy', 'crystal-tech')">
-          <svg appIcon="scroll-text"></svg> {{ t.guide }}
+          <svg appIcon="scroll-text"></svg> {{ x.guide }}
         </a>
       </p>
       }
@@ -44,7 +44,9 @@ import { CRYSTAL_TECH_TEXTS } from './texts';
 })
 export class CrystalPage {
   protected readonly i18n = inject(I18n);
-  protected readonly x = computed(() => CRYSTAL_TECH_TEXTS[this.i18n.lang()].page);
-  protected readonly crumbs = toolPage('crystal', this.x);
+  readonly t = input<string>();
+  readonly s = input<string>();
+  protected readonly texts = computed(() => CRYSTAL_TECH_TEXTS[this.i18n.lang()].page);
+  protected readonly crumbs = toolPage('crystal', this.texts);
   protected readonly open = toolsOpen();
 }

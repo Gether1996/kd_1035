@@ -111,10 +111,26 @@ describe('BuilderPage', () => {
     expect(el.textContent).toContain('pridá 1 pár');
     expect(JSON.parse(localStorage.getItem(OWNED_KEY)!)).toEqual(['achilles', 'attila']);
 
-    el.querySelector<HTMLButtonElement>('.pill-btn')!.click();
+    // a double tap: both clicks come before the button changes
+    const clear = el.querySelector<HTMLButtonElement>('.pill-btn')!;
+    clear.click();
+    clear.click();
     await fixture.whenStable();
     expect(localStorage.getItem(OWNED_KEY)).toBeNull();
     expect(el.textContent).toContain('Začni tým');
+
+    // one wrong tap: the whole choice is back
+    const undo = el.querySelector<HTMLButtonElement>('.pill-btn')!;
+    expect(undo.textContent).toBe('Vrátiť výber');
+    // the second tap of a double tap does not bring it back
+    undo.click();
+    await fixture.whenStable();
+    expect(localStorage.getItem(OWNED_KEY)).toBeNull();
+    await new Promise((done) => setTimeout(done, 420));
+    undo.click();
+    await fixture.whenStable();
+    expect(JSON.parse(localStorage.getItem(OWNED_KEY)!)).toEqual(['achilles', 'attila']);
+    expect(el.textContent).not.toContain('Vrátiť výber');
   });
 
   it('restores the saved choice and filters the list without diacritics', async () => {

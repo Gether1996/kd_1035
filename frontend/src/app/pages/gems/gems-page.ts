@@ -147,7 +147,9 @@ export class GemsPage {
     const plan = [...r.picks.map((pick) => t.events[pick.event.id]), ...(r.tierCost ? [t.events.tier] : []), ...(r.revealCost ? [t.events.reveal] : [])];
     if (!plan.length) return { title: t.result.nothing, value: `${this.format(r.budget)} ${t.result.unit}` };
     // what the plan costs, not the whole budget: next to the events the number reads as their price
-    return { title: plan.join(' · '), value: `≈ ${this.format(r.budget - r.left)} ${t.result.unit}` };
+    const [first, ...others] = plan;
+    const title = others.length ? `${first} ${this.fill(t.result.more, { n: String(others.length) })}` : first;
+    return { title, value: `≈ ${this.format(r.budget - r.left)} ${t.result.unit}` };
   });
 
   protected setDay(gems: number): void {

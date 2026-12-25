@@ -1,11 +1,13 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { Auth } from '../../core/auth';
 import { Scroll } from '../../core/scroll';
 import { Seo } from '../../core/seo';
+import { ResultBar } from '../tools/result-bar';
 import { SAVE_DELAY_MS } from '../tools/tool-address';
 import { HeadsPage } from './heads-page';
 
@@ -37,7 +39,8 @@ describe('HeadsPage', () => {
       await settle();
     };
     await settle();
-    return { el, settle, pick, router: TestBed.inject(Router) };
+    const bar = () => harness.fixture.debugElement.query(By.directive(ResultBar)).componentInstance as ResultBar;
+    return { el, settle, pick, bar, router: TestBed.inject(Router) };
   }
   const text = (el: HTMLElement, css: string) => el.querySelector(css)!.textContent!.replace(/\s+/g, ' ').trim();
   const button = (el: HTMLElement, label: string) =>
@@ -92,6 +95,18 @@ describe('HeadsPage', () => {
     expect(text(el, '.result__text')).toContain('Bez zámku to môže byť až 690.');
     expect(text(el, '.facts')).toContain('Ak nebudeš mať šťastie, chýba ti až80');
     expect(text(el, '.facts')).toContain('10 vylepšení, ostane 20');
+  });
+
+  it('the bar on phones says what is missing with own heads', async () => {
+    const brief = async (url: string) => {
+      TestBed.resetTestingModule();
+      const { bar } = await render(url);
+      return `${bar().title()}: ${bar().value()}`;
+    };
+    expect(await brief('/tools/heads')).toBe('Potrebuješ: 190 hláv');
+    expect(await brief('/tools/heads?h=100')).toBe('Chýba ti: 90 hláv');
+    expect(await brief('/tools/heads?h=189')).toBe('Chýba ti: 1 hlava');
+    expect(await brief('/tools/heads?h=300')).toBe('Potrebuješ 190 hláv: Máš dosť');
   });
 
   it('says that the price holds with the skill lock', async () => {

@@ -3,17 +3,21 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  Injectable,
+  Injector,
   PLATFORM_ID,
+  afterNextRender,
   computed,
   inject,
+  input,
   signal,
   viewChild,
 } from '@angular/core';
 import { I18n } from '../../core/i18n/i18n';
 import { Icon } from '../../shared/icon';
+import { toolAddress } from '../tools/tool-address';
+import { ToolShare } from '../tools/tool-share';
 import { CrystalTech, TROOPS, Troop } from './model';
-import { walk } from './plan';
+import { PLAN, walk } from './plan';
 import { CRYSTAL_TECH_TEXTS } from './texts';
 import { TECHS } from './tree';
 
@@ -28,22 +32,16 @@ const ICON = 52;
 /** the specialty tag of the troops (the coloured ones of the site) */
 const troopIcon = (troop: Troop) => `/static/guides/specialties/${troop === 'siege' ? 'engineering' : troop}.webp`;
 
-/** where the visitor is in the plan – the page in the other language is a new component */
-@Injectable({ providedIn: 'root' })
-export class CrystalTechChoice {
-  readonly troop = signal<Troop>('infantry');
-  readonly step = signal(0);
-}
-
 /**
  * The Crystal Tech tree of /tools/crystal-tech (until 24. 12. 2026 above the guide; Gether 2. 12. 2026: "klikací so správnymi obrázkami a postupom"): the whole tree of the KvK with
  * the game's icons and lines, and the order of the guide step by step for the chosen main troops – a step shows the
  * levels reached and what it raised, its crystals and the total; a tech opens its detail (bonus, cost, requirements).
+ * The place in the plan is in the address: ?t=cavalry&s=7 – a player comes back to it during the whole KvK.
  * The arithmetic is the simulator's (plan.ts, model.ts), its data tree.ts (tools/crystal-tech/build.mjs).
  */
 @Component({
   selector: 'app-crystal-tech',
-  imports: [Icon],
+  imports: [Icon, ToolShare],
   templateUrl: './crystal-tech.html',
   styleUrl: './crystal-tech.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,7 +49,13 @@ export class CrystalTechChoice {
 export class CrystalTechTree {
   private readonly i18n = inject(I18n);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly injector = inject(Injector);
   private readonly box = viewChild<ElementRef<HTMLElement>>('box');
+  private readonly strip = viewChild<ElementRef<HTMLElement>>('strip');
+  private readonly slot = viewChild<ElementRef<HTMLElement>>('slot');
+
+  readonly t = input<string>();
+  readonly s = input<string>();
 
   protected readonly x = computed(() => CRYSTAL_TECH_TEXTS[this.i18n.lang()]);
   protected readonly troops = TROOPS;
@@ -60,9 +64,19 @@ export class CrystalTechTree {
   protected readonly width = PAD * 2 + 19 * COL;
   protected readonly height = PAD * 2 + 4 * ROW;
 
-  private readonly choice = inject(CrystalTechChoice);
-  protected readonly troop = this.choice.troop;
-  protected readonly step = this.choice.step;
+  private readonly address = toolAddress(
+    () => ({ t: this.t(), s: this.s() }),
+    () => this.params(),
+  );
+  protected readonly troop = this.address.linked<Troop>(() => TROOPS.find((troop) => troop === this.t()) ?? TROOPS[0]);
+  protected readonly step = this.address.linked<number>(() => {
+    const n = Number(this.s());
+    return Number.isInteger(n) && n >= 1 && n <= PLAN.length ? n - 1 : 0;
+  });
+  protected readonly params = computed<Record<string, string>>(() => ({
+    ...(this.troop() === TROOPS[0] ? {} : { t: this.troop() }),
+    ...(this.step() ? { s: String(this.step() + 1) } : {}),
+  }));
   protected readonly selected = signal<string | null>(null);
 
   protected readonly steps = computed(() => walk(TECHS, this.troop()));
@@ -121,6 +135,14 @@ export class CrystalTechTree {
     };
   });
 
+  /** the button the detail was opened from */
+  private opener: HTMLElement | null = null;
+
+  constructor() {
+    // a shared step may be far to the right
+    afterNextRender(() => this.step() && this.reveal());
+  }
+
   protected tech(id: string): CrystalTech {
     return TECHS.find((t) => t.id === id)!;
   }
@@ -152,35 +174,61 @@ export class CrystalTechTree {
 
   protected pickTroop(troop: Troop): void {
     this.troop.set(troop);
+    this.address.save();
     this.reveal();
   }
 
   protected pickStep(index: number): void {
     this.step.set(Math.max(0, Math.min(this.steps().length - 1, index)));
+    this.address.save();
     this.reveal();
   }
 
-  protected pick(id: string): void {
-    this.selected.set(this.selected() === id ? null : id);
+  /** the detail is under the tree, from a tech of the step on a phone more than a screen away: it comes into sight */
+  protected pick(id: string, opener: HTMLElement): void {
+    this.opener = opener;
+    // tapped again while its detail is off the screen: the player wants to see it, not to close it
+    const again = this.selected() === id;
+    this.selected.set(again && this.inSight() ? null : id);
+    if (!this.selected()) return;
+    afterNextRender(
+      () => this.slot()?.nativeElement.scrollIntoView({ block: 'nearest', behavior: this.behavior() }),
+      { injector: this.injector },
+    );
   }
 
-  /** the cross goes with the detail: the focus back on the tech in the tree */
+  /** the cross goes with the detail: the focus back on the button that opened it, or on the tech in the tree */
   protected close(id: string): void {
     this.selected.set(null);
-    document.getElementById(`ct-${id}`)?.focus({ preventScroll: true });
+    if (this.opener?.isConnected) this.opener.focus();
+    else document.getElementById(`ct-${id}`)?.focus();
   }
 
-  /** the tree scrolls to the first tech of the step (browser only, the step is rendered first) */
+  private inSight(): boolean {
+    const box = this.slot()?.nativeElement.getBoundingClientRect();
+    return !box || (box.top < window.innerHeight && box.bottom > 0);
+  }
+
+  private behavior(): ScrollBehavior {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  }
+
+  /** the strip of the steps (phones) scrolls to the step, the tree to its first tech (browser only, the step is rendered first) */
   private reveal(): void {
     if (!this.isBrowser) return;
     requestAnimationFrame(() => {
+      const strip = this.strip()?.nativeElement;
+      const on = strip?.children[this.step()];
+      if (strip && on) {
+        const [a, b] = [strip.getBoundingClientRect(), on.getBoundingClientRect()];
+        strip.scrollTo({ left: strip.scrollLeft + b.left - a.left - (a.width - b.width) / 2, behavior: this.behavior() });
+      }
       const box = this.box()?.nativeElement;
       const first = this.current().changes[0];
       if (!box || !first) return;
       const node = this.nodes().find((n) => n.tech.id === first.id);
       if (!node) return;
-      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      box.scrollTo({ left: Math.max(0, node.left - COL), behavior: smooth ? 'smooth' : 'auto' });
+      box.scrollTo({ left: Math.max(0, node.left - COL), behavior: this.behavior() });
     });
   }
 }

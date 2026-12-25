@@ -15,7 +15,7 @@
   </div>
 
   <div class="ct__layout">
-    <ol class="ct__steps" [attr.aria-label]="t.steps">
+    <ol #strip class="ct__steps" [attr.aria-label]="t.steps">
       @for (p of t.plan; track $index; let i = $index) {
         <li>
           <button type="button" class="ct__step" [class.is-on]="step() === i" [attr.aria-current]="step() === i ? 'step' : null" (click)="pickStep(i)">
@@ -40,7 +40,7 @@
           @for (ch of c.changes; track ch.id) {
             @let tc = tech(ch.id);
             <li>
-              <button type="button" class="ct__change" [class.is-selected]="selected() === ch.id" (click)="pick(ch.id)">
+              <button type="button" #chip class="ct__change" [class.is-selected]="selected() === ch.id" [attr.aria-pressed]="selected() === ch.id" (click)="pick(ch.id, chip)">
                 <img [src]="'/img/crystal-tech/' + tc.icon + '.webp'" alt="" width="28" height="28" />
                 <span class="ct__change-name">{{ tc.name }}</span>
                 <span class="ct__change-lvl">{{ ch.from }} → {{ ch.to }}</span>
@@ -88,6 +88,7 @@
       </svg>
       @for (n of nodes(); track n.tech.id) {
         <button
+          #node
           type="button"
           class="ct__node is-{{ n.state }}"
           [id]="'ct-' + n.tech.id"
@@ -95,7 +96,7 @@
           [style.left.px]="n.left"
           [style.top.px]="n.top"
           [attr.aria-pressed]="selected() === n.tech.id"
-          (click)="pick(n.tech.id)"
+          (click)="pick(n.tech.id, node)"
         >
           <img class="ct__icon" [src]="'/img/crystal-tech/' + n.tech.icon + '.webp'" alt="" width="52" height="52" loading="lazy" />
           <span class="ct__lvl">{{ n.level }}/{{ n.tech.max }}</span>
@@ -105,7 +106,7 @@
     </div>
   </div>
 
-  <div class="ct__detail-slot" aria-live="polite">
+  <div #slot class="ct__detail-slot" aria-live="polite">
     @if (detail(); as d) {
       <article class="ct__detail">
         <img class="ct__detail-icon" [src]="'/img/crystal-tech/' + d.tech.icon + '.webp'" alt="" width="64" height="64" />
@@ -157,6 +158,8 @@
       </article>
     }
   </div>
+
+  <app-tool-share page="crystal" [params]="params()" [title]="t.title" />
 
   <p class="ct__muted">{{ t.order }}</p>
   <p class="ct__sim">

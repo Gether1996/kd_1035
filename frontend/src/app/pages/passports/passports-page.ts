@@ -129,8 +129,12 @@ export class PassportsPage {
   protected readonly power = computed(() => parsePower(this.text()));
   protected readonly result = computed(() => {
     const [power, t4, t5] = [this.power(), this.t4(), this.t5()];
-    return power && t4 !== null && t5 !== null ? passportsFor(power, { t4, t5 }) : null;
+    if (!power || t4 === null || t5 === null) return null;
+    const result = passportsFor(power, { t4, t5 });
+    // nothing left: a typo, not one page
+    return result.power ? result : null;
   });
+  protected readonly tooMany = computed(() => !!this.power() && this.t4() !== null && this.t5() !== null && !this.result());
   /** the row below: how many pages a little less power would cost */
   protected readonly lower = computed(() => {
     const result = this.result();

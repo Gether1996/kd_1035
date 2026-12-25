@@ -30,6 +30,7 @@ import { BUILDER_TEXTS } from './texts';
 export const OWNED_KEY = storageKey('commanders');
 /** how many "one commander missing" suggestions are shown */
 const SUGGESTIONS = 6;
+const DOUBLE_TAP_MS = 400;
 
 export interface Suggestion {
   commander: CommanderRef;
@@ -89,6 +90,9 @@ export class BuilderPage {
   );
 
   protected readonly owned = signal<ReadonlySet<string>>(new Set());
+  /** what 'clear' took away */
+  protected readonly cleared = signal<ReadonlySet<string> | null>(null);
+  private clearedAt = 0;
   protected readonly filter = linkedSignal(typedEarly('builder-filter'));
 
   protected readonly shown = computed(() => {
@@ -134,8 +138,21 @@ export class BuilderPage {
   }
 
   protected clear(): void {
+    const before = this.owned();
+    // the second tap of a double tap still finds this button: nothing left to clear, the choice to bring back stays
+    if (!before.size) return;
     this.save(new Set());
+    this.cleared.set(before);
+    this.clearedAt = performance.now();
     // the button goes with the choice
+    document.getElementById('builder-count')?.focus();
+  }
+
+  /** thirty commanders ticked and one wrong tap: back until another one is ticked */
+  protected undo(): void {
+    // the second tap of a double tap: 'undo' has just appeared where 'clear' was
+    if (performance.now() - this.clearedAt < DOUBLE_TAP_MS) return;
+    this.save(new Set(this.cleared()));
     document.getElementById('builder-count')?.focus();
   }
 
@@ -155,6 +172,7 @@ export class BuilderPage {
 
   private save(owned: Set<string>): void {
     this.owned.set(owned);
+    this.cleared.set(null);
     try {
       if (owned.size) localStorage.setItem(OWNED_KEY, JSON.stringify([...owned].sort()));
       else localStorage.removeItem(OWNED_KEY);

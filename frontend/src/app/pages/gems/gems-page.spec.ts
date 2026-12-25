@@ -113,10 +113,13 @@ describe('GemsPage', () => {
     const costs = plan(el)
       .filter((row) => !row.startsWith('Zostane'))
       .map((row) => Number(row.split(' | ')[1].replace(/\D/g, '')));
-    expect(bar().title()).toContain('Wheel of Fortune');
+    expect(bar().title()).toBe('Holy Knight’s Treasure a ďalšie (2)');
     expect(Number(bar().value()!.replace(/\D/g, ''))).toBe(costs.reduce((sum, n) => sum + n, 0));
     await press('25 000', '[aria-labelledby=gems-tier]');
-    expect(bar().title()).toContain('More Than Gems');
+    // the tier belongs to the plan and its price
+    const [first] = plan(el)[0].split(' | ');
+    expect(bar().title().startsWith(first)).toBe(true);
+    expect(Number(bar().value()!.replace(/\D/g, ''))).toBeGreaterThanOrEqual(100_000);
   });
 
   it('opens the values a shared address brings', async () => {

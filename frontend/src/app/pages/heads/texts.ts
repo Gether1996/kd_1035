@@ -30,6 +30,8 @@ const sk = {
     lock: 'Presne, ak v hre použiješ zámok skillov.',
     range: 'Podľa šťastia: ani so zámkom skillov sa nedá preskočiť skorší skill, ktorý ešte nemá 5.',
     unlocked: 'Bez zámku to môže byť až {n}.',
+    /** "Chýba ti 1 …" – another case than after "Potrebuješ" */
+    missingOne: '{n} hlava',
     missing: 'Chýba ti',
     enough: 'Máš dosť',
     missingMaybe: 'Ak nebudeš mať šťastie, chýba ti až',
@@ -103,6 +105,8 @@ const cs: HeadTexts = {
     lock: 'Přesně, pokud ve hře použiješ zámek skillů.',
     range: 'Podle štěstí: ani se zámkem skillů nejde přeskočit dřívější skill, který ještě nemá 5.',
     unlocked: 'Bez zámku to může být až {n}.',
+    /** "Chýba ti 1 …" – another case than after "Potrebuješ" */
+    missingOne: '{n} hlava',
     missing: 'Chybí ti',
     enough: 'Máš dost',
     missingMaybe: 'Když nebudeš mít štěstí, chybí ti až',
@@ -174,6 +178,8 @@ const en: HeadTexts = {
     lock: 'Exactly, if you use the skill lock in the game.',
     range: 'Depends on luck: even the skill lock can’t skip an earlier skill that isn’t at 5 yet.',
     unlocked: 'Without the lock it can take up to {n}.',
+    /** "Chýba ti 1 …" – another case than after "Potrebuješ" */
+    missingOne: '{n} head',
     missing: 'You’re missing',
     enough: 'You have enough',
     missingMaybe: 'If you’re unlucky, you’re missing up to',

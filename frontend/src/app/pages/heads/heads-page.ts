@@ -148,10 +148,18 @@ export class HeadsPage {
     } as Record<string, string>;
   });
 
-  /** the result in one line for the bar on phones */
+  /** the result in one line for the bar on phones: with own heads what is still missing */
   protected readonly brief = computed(() => {
     const { best, worst } = this.plan();
-    return worst.heads ? `${this.span(best.heads, worst.heads)} ${this.plural(this.x().result.heads, worst.heads)}` : null;
+    const t = this.x().result;
+    const heads = (from: number, to: number) => `${this.span(from, to)} ${this.plural(t.heads, to)}`;
+    const missing = this.missing();
+    if (!worst.heads) return { title: t.title, value: null };
+    if (!missing) return { title: t.title, value: heads(best.heads, worst.heads) };
+    if (!missing.worst) return { title: `${t.title} ${heads(best.heads, worst.heads)}`, value: t.enough };
+    const lacking = (from: number, to: number) => (to === 1 ? t.missingOne.replace('{n}', '1') : heads(from, to));
+    if (!missing.best) return { title: t.missingMaybe, value: lacking(missing.worst, missing.worst) };
+    return { title: t.missing, value: lacking(missing.best, missing.worst) };
   });
 
   protected setRarity(rarity: Rarity): void {

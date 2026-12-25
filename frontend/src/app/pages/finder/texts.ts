@@ -12,7 +12,7 @@ const sk = {
   label: 'Meno commandera',
   placeholder: 'Napr. Attila',
   clear: 'Vymazať',
-  noMatch: 'Takého commandera tu nemáme – ponúkame len meta commanderov.',
+  noMatch: 'Takého commandera tu nemáme. Skontroluj meno – ponúkame len meta commanderov.',
   roles: {
     primary: 'Ako primárny',
     secondary: 'Ako sekundárny',
@@ -37,7 +37,7 @@ const cs: FinderTexts = {
   label: 'Jméno commandera',
   placeholder: 'Např. Attila',
   clear: 'Vymazat',
-  noMatch: 'Takového commandera tu nemáme – nabízíme jen meta commandery.',
+  noMatch: 'Takového commandera tu nemáme. Zkontroluj jméno – nabízíme jen meta commandery.',
   roles: {
     primary: 'Jako primární',
     secondary: 'Jako sekundární',
@@ -60,7 +60,7 @@ const en: FinderTexts = {
   label: 'Commander name',
   placeholder: 'E.g. Attila',
   clear: 'Clear',
-  noMatch: 'That commander is not offered here – only the meta ones are.',
+  noMatch: 'No such commander here. Check the name – only the meta ones are offered.',
   roles: {
     primary: 'As primary',
     secondary: 'As secondary',

@@ -43,7 +43,7 @@ export class ToolShare {
 
   /** No `await` before the copy: the clipboard needs the click's user activation. */
   protected copy(): void {
-    const query = new URLSearchParams(this.params());
-    this.status.copy(`${this.doc.location.origin}${this.i18n.path(this.page())}?${query}`, this.title());
+    const query = new URLSearchParams(this.params()).toString();
+    this.status.copy(`${this.doc.location.origin}${this.i18n.path(this.page())}${query && '?' + query}`, this.title());
   }
 }

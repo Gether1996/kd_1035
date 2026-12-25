@@ -423,6 +423,14 @@
 
 // ---------------------------------------------------------------- detail
 
+app-tool-share {
+  margin-top: 18px;
+}
+
+.ct__detail-slot {
+  scroll-margin: calc(var(--header-h) + 12px) 0 16px; // it scrolls into sight under the fixed header
+}
+
 .ct__detail-slot:not(:empty) {
   margin-top: 14px;
 }

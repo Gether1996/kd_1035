@@ -19,7 +19,7 @@
           autocomplete="off"
           [placeholder]="p.powerPlaceholder"
           [value]="text()"
-          [attr.aria-invalid]="(text() && !power()) || null"
+          [attr.aria-invalid]="(text() && !power()) || tooMany() || null"
           aria-describedby="passports-power-hint"
           (input)="type('power', powerInput.value)"
         />
@@ -31,11 +31,11 @@
         <div class="troops">
           <div class="field">
             <label class="field__label" for="passports-t4">{{ p.t4 }}</label>
-            <input #t4Input id="passports-t4" class="input" type="text" autocomplete="off" placeholder="0" [value]="t4Text()" [attr.aria-invalid]="t4() === null || null" (input)="type('t4', t4Input.value)" />
+            <input #t4Input id="passports-t4" class="input" type="text" autocomplete="off" placeholder="0" [value]="t4Text()" [attr.aria-invalid]="t4() === null || (tooMany() && !!t4()) || null" (input)="type('t4', t4Input.value)" />
           </div>
           <div class="field">
             <label class="field__label" for="passports-t5">{{ p.t5 }}</label>
-            <input #t5Input id="passports-t5" class="input" type="text" autocomplete="off" placeholder="0" [value]="t5Text()" [attr.aria-invalid]="t5() === null || null" (input)="type('t5', t5Input.value)" />
+            <input #t5Input id="passports-t5" class="input" type="text" autocomplete="off" placeholder="0" [value]="t5Text()" [attr.aria-invalid]="t5() === null || (tooMany() && !!t5()) || null" (input)="type('t5', t5Input.value)" />
           </div>
         </div>
       </details>
@@ -58,6 +58,8 @@
             <p class="kvk__number">{{ pages(r.kvkPages) }}</p>
             <p class="result__text result__note">{{ kvkText(r) }}</p>
           </div>
+        } @else if (tooMany()) {
+          <p class="result__text is-error">{{ p.troopsTooMany }}</p>
         } @else if (power()) {
           <p class="result__text is-error">{{ p.troopsInvalid }}</p>
         } @else if (text()) {

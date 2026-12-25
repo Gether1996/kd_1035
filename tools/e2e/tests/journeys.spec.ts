@@ -459,7 +459,7 @@ test.describe('tools', () => {
     await expect(page.locator('#gems-now')).toHaveValue('50000');
     const bar = page.locator('.result-bar');
     if (page.viewportSize()!.width > 960) return expect(bar).toBeHidden();
-    await expect(bar).toContainText(/Wheel of Fortune.*≈ \d/s);
+    await expect(bar).toContainText(/Treasure.*≈ \d/s);
     const before = await bar.innerText();
     await page.getByRole('button', { name: /^2.100$/ }).click();
     await expect(bar).not.toHaveText(before);
