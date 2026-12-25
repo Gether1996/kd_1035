@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { DOCUMENT, signal } from '@angular/core';
+import { WritableSignal, DOCUMENT, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Auth } from '../../core/auth';
@@ -79,6 +79,33 @@ describe('Guide pages', () => {
       .flush({ slug: 'cavalry-pairs', category: 'commanderi', specialty: '', specialty_icon: null, title_sk: 'Páry', title_cs: '', excerpt_sk: '', excerpt_cs: '', html_sk: '<p>x</p>', html_cs: '', updated_at: '2026-12-01T00:00:00Z' });
     await settle(fixture);
     expect(go).toHaveBeenCalledWith('/guides/commanders/cavalry-pairs', { replaceUrl: true });
+  });
+
+  it('has a button to the tool that counts what the guide is about, for who may open it', async () => {
+    const button = async (slug: string) => {
+      const fixture = TestBed.createComponent(GuidePage);
+      fixture.componentRef.setInput('category', 'tips');
+      fixture.componentRef.setInput('slug', slug);
+      fixture.detectChanges();
+      TestBed.inject(HttpTestingController)
+        .expectOne(`/api/guides/${slug}/`)
+        .flush({ slug, category: 'tipy', specialty: '', specialty_icon: null, title_sk: 'Návod', title_cs: '', excerpt_sk: '', excerpt_cs: '', html_sk: '<p>x</p>', html_cs: '', updated_at: '2026-12-01T00:00:00Z' });
+      await settle(fixture);
+      const href = (fixture.nativeElement as HTMLElement).querySelector('.guide-tool a')?.getAttribute('href') ?? null;
+      fixture.destroy();
+      return href;
+    };
+    expect(await button('more-than-gems')).toBe('/tools/gems');
+    expect(await button('wheel-of-fortune')).toBe('/tools/gems');
+    expect(await button('maximum-speedups-from-forts')).toBe('/tools/action-points');
+    expect(await button('commander-reset')).toBe('/tools/heads');
+    expect(await button('mge')).toBeNull();
+    for (const nobody of [null, { approved: false }]) {
+      (TestBed.inject(Auth).user as unknown as WritableSignal<unknown>).set(nobody);
+      expect(await button('commander-reset')).toBeNull();
+      // migration is for players who are not in the kingdom yet
+      expect(await button('before-migration')).toBe('/tools/migration');
+    }
   });
 
   it('keeps an unknown category out of search results and offers a way home', async () => {

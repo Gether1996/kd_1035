@@ -57,7 +57,7 @@
         <p class="result__number">
           {{ number(total()) }} <small>{{ plural(t.result.unit, total()) }}</small>
         </p>
-        @if (fields.anyUnread()) {
+        @if (fields.unread('count-note')) {
           <p class="result__text">{{ t.result.unread }}</p>
         } @else if (empty()) {
           <p class="result__text">{{ t.result.empty }}</p>
@@ -223,6 +223,9 @@
               {{ g.chests ? t.goal.enoughChests : t.goal.enough }}
             }
           </p>
+          @if (fields.anyUnread()) {
+            <p class="goal__note">{{ t.result.unread }}</p>
+          }
           @if (g.missing) {
             <p class="goal__note">
               {{ t.goal.purple.replace('{n}', number(g.missing * 4)) }}

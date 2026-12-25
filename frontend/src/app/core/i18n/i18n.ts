@@ -28,6 +28,7 @@ export type Page =
   | 'materials'
   | 'armaments'
   | 'ap'
+  | 'healing'
   | 'crystal'
   | 'finder'
   | 'builder'
@@ -86,6 +87,7 @@ const FIXED_PATHS = {
   materials: '/tools/materials',
   armaments: '/tools/armaments',
   ap: '/tools/action-points',
+  healing: '/tools/healing',
   crystal: '/tools/crystal-tech',
   finder: '/tools/pair-finder',
   builder: '/tools/what-can-i-build',

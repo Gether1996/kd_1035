@@ -49,6 +49,17 @@ describe('GemsPage', () => {
   const text = (node: Element | null | undefined) => node?.textContent!.replace(/\s+/g, ' ').trim();
   const plan = (el: HTMLElement) => Array.from(el.querySelectorAll('.plan li'), (li) => Array.from(li.children, text).join(' | '));
 
+  it('gives no plan while a number is marked', async () => {
+    const { el, type } = await render('/tools/gems?g=50000&d=1400');
+    const field = Array.from(el.querySelectorAll<HTMLInputElement>('input')).find((i) => i.value.replace(/\s/g, '') === '50000')!;
+    expect(el.querySelector('.result__number')).not.toBeNull();
+    await type(field.id, '1,5');
+    expect(el.querySelector('.result__number')).toBeNull();
+    expect(text(el.querySelector('.result__text'))).toBe('Najprv oprav označené číslo.');
+    await type(field.id, '50000');
+    expect(el.querySelector('.result__number')).not.toBeNull();
+  });
+
   it('plans the gems of 8 weeks and keeps them in the address', async () => {
     const { el, press, type, router } = await render('/tools/gems');
     expect(text(el.querySelector('.result__text'))).toBe('Zadaj, koľko gemov máš alebo získaš za deň.');

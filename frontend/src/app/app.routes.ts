@@ -82,6 +82,7 @@ const pages = (): Routes => [
   { path: 'tools/materials', loadComponent: () => import('./pages/materials/materials-page').then((m) => m.MaterialsPage) },
   { path: 'tools/armaments', loadComponent: () => import('./pages/armaments/armaments-page').then((m) => m.ArmamentsPage) },
   { path: 'tools/action-points', loadComponent: () => import('./pages/ap/ap-page').then((m) => m.ApPage) },
+  { path: 'tools/healing', loadComponent: () => import('./pages/healing/healing-page').then((m) => m.HealingPage) },
   // moved from the guides and /about, which keep a button (Gether 24. 12. 2026: "nech je to v rámci tools")
   { path: 'tools/crystal-tech', loadComponent: () => import('./pages/crystal-tech/crystal-page').then((m) => m.CrystalPage) },
   { path: 'tools/pair-finder', loadComponent: () => import('./pages/finder/finder-page').then((m) => m.FinderPage) },

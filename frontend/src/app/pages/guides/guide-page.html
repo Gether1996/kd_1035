@@ -34,10 +34,12 @@
           <app-guide-events [events]="events()" />
         }
       }
-      @if (toolsOpen() && tool(); as tool) {
-        <div class="guide-tool">
-          <a class="pill-btn" [routerLink]="tool.link"><svg [appIcon]="tool.icon"></svg> {{ tool.label }}</a>
-        </div>
+      @if (tool(); as tool) {
+        @if (tool.open || toolsOpen()) {
+          <div class="guide-tool">
+            <a class="pill-btn" [routerLink]="tool.link"><svg [appIcon]="tool.icon"></svg> {{ tool.label }}</a>
+          </div>
+        }
       }
       <div #prose class="prose" [innerHTML]="content()" (click)="zoom($event)" (keydown.enter)="zoom($event)" (keydown.space)="zoom($event)"></div>
     </div>

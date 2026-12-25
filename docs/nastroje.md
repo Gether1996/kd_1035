@@ -39,6 +39,9 @@ Plán na 8 týždňov (najkratší cyklus, v ktorom je každý event). **Všetky
 ## Na koľko fortov máš AP (`/tools/action-points`, `pages/ap/`)
 AP + flašky + dopĺňanie (≈ 1 AP za 45 s, odhad hráčov, len kým ukazovateľ nie je plný) delené cenou fortu. Fort levelu 1–10 150 (GachaData; s talentmi 140 podľa RoK Nut Academy), level 11+ (v KvK) 300 za spustenie aj pripojenie (Rise of Kingdoms Guides, GachaData) – hráč cenu prepíše. Kritik: hovoríme „AP vystačia na“, nikdy nie koľko fortov stihneš; bonus k dopĺňaniu zadá hráč (0), flašky z fortov nerátame. Adresa `?n=1000&p=2.3.1.1&d=5&b=10&f=300&t=40`.
 
+## Koľko liečiť naraz (`/tools/healing`, `pages/healing/`)
+Dávka = pomoci × čas jednej pomoci × (1 + bonus na liečenie) ÷ čas jednotky, zaokrúhlená nadol. Pomoc = 1 % zostávajúceho času, najmenej 60 s + Together We Rise 15/30/45/75/120 s (Fandom, Theria, Codex Helper); do 100 pomocí vždy vyhrá minimum. T4 3 s, T5 4 s a suroviny sú rovnaké v Codex Helperi (12/2026) a Zenith-One/rok-compensation (2020). Hráč si výsledok overí časom v nemocnici, ten od časov jednotiek nezávisí. Zámerne bez speedupov, kill pointov a acclaimu (Gether také kalkulačky nechce) a bez zľavy na suroviny.
+
 ## Porovnanie skinov mesta (`/tools/skins`, `pages/skins/`)
 Podľa **City Skin Comparatora 1.1 od Davora** (offline HTML, buymeacoffee.com/davorrok; nesťahovali sme ho). Výsledky jeho nástroja sme odčítali z videí ROK with Cao (`DAKSCQxr7jQ`) a WarDaddyChadski (`L78-bErtMXg`, `AZXfP7u2XoM`) a model na ne napasovali.
 

@@ -84,6 +84,7 @@ export class ToolsPage {
       key: 'spending',
       tools: [
         { key: 'gems', icon: 'gift', link: this.i18n.path('gems'), isNew: true },
+        { key: 'healing', icon: 'heart', link: this.i18n.path('healing'), isNew: true },
         { key: 'crystal', icon: 'gem', link: this.i18n.path('crystal') },
         { key: 'ap', icon: 'flame', link: this.i18n.path('ap') },
         { key: 'passports', icon: 'map', link: this.i18n.path('passports') },

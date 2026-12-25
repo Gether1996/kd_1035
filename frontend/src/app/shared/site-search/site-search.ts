@@ -182,6 +182,7 @@ export class SiteSearch {
         { title: TOOL_TEXTS[lang].items.materials.title, extra: words.materials, detail: '', link: this.i18n.path('materials') },
         { title: TOOL_TEXTS[lang].items.armaments.title, extra: words.armaments, detail: '', link: this.i18n.path('armaments') },
         { title: TOOL_TEXTS[lang].items.ap.title, extra: words.ap, detail: '', link: this.i18n.path('ap') },
+        { title: TOOL_TEXTS[lang].items.healing.title, extra: words.healing, detail: '', link: this.i18n.path('healing') },
         { title: TOOL_TEXTS[lang].items.crystal.title, extra: words.crystal, detail: '', link: this.i18n.path('crystal') },
         { title: TOOL_TEXTS[lang].items.finder.title, extra: words.finder, detail: '', link: this.i18n.path('finder') },
         { title: TOOL_TEXTS[lang].items.builder.title, extra: words.builder, detail: '', link: this.i18n.path('builder') },

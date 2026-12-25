@@ -1,0 +1,139 @@
+@let t = x();
+
+<app-page-header [compact]="true" [crumbs]="crumbs()" [title]="t.title" [intro]="t.intro" />
+
+@if (!open()) {
+  <div class="container content"><app-tool-gate /></div>
+} @else {
+<div class="container content">
+  <div class="columns">
+    <section class="panel form" aria-labelledby="heal-form">
+      <header class="panel__head">
+        <h2 id="heal-form">{{ t.form.title }}</h2>
+      </header>
+
+      <div class="field">
+        <span class="field__label" id="heal-tier">{{ t.form.tier }}</span>
+        <div class="segmented" role="group" aria-labelledby="heal-tier">
+          @for (option of tiers; track option) {
+            <button type="button" [attr.aria-pressed]="tier() === option" (click)="tier.set(option); save()">T{{ option }}</button>
+          }
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="heal-speed">{{ t.form.speed }}</label>
+        <input
+          #speedField
+          id="heal-speed"
+          class="input"
+          type="text"
+          inputmode="decimal"
+          maxlength="6"
+          autocomplete="off"
+          placeholder="0"
+          aria-describedby="heal-speed-hint"
+          [value]="speed()"
+          (input)="speedField.value = setSpeed(speedField.value)"
+          (change)="save()"
+        />
+        <p class="field__hint" id="heal-speed-hint">{{ t.form.speedHint }}</p>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="heal-helps">{{ t.form.helps }}</label>
+        <input
+          appCount
+          id="heal-helps"
+          class="input"
+          type="text"
+          inputmode="numeric"
+          maxlength="4"
+          autocomplete="off"
+          placeholder="0"
+          aria-describedby="heal-helps-hint"
+          [count]="helps()"
+          [max]="maxHelps"
+          (counted)="helps.set($event); address.typed()"
+          (change)="save()"
+        />
+        <app-count-note />
+        <p class="field__hint" id="heal-helps-hint">{{ t.form.helpsHint }}</p>
+      </div>
+
+      <details class="fold" [open]="unfolded()">
+        <summary>{{ t.form.fold }}</summary>
+        <div class="fold__body">
+          <div class="field">
+            <span class="field__label" id="heal-level">{{ t.form.level }}</span>
+            <div class="segmented" role="group" aria-labelledby="heal-level" aria-describedby="heal-level-hint">
+              @for (option of levels; track option) {
+                <button type="button" [attr.aria-pressed]="level() === option" (click)="level.set(option); save()">{{ option }}</button>
+              }
+            </div>
+            <p class="field__hint" id="heal-level-hint">{{ t.form.levelHint.replace('{time}', time(helpSeconds[level()])) }}</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="heal-kind">{{ t.form.kind }}</label>
+            <select #chosen id="heal-kind" class="select" (change)="setKind(chosen.value)">
+              @for (option of kinds; track option) {
+                <option [value]="option" [selected]="option === kind()">{{ t.kinds[option] }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="panel" aria-labelledby="heal-result">
+      <div role="status">
+        <h2 id="heal-result" class="result__title">{{ t.result.title }}</h2>
+        @if (result(); as r) {
+          <p class="result__number">{{ format(r.troops) }} <small>T{{ tier() }}</small></p>
+          <p class="result__text">{{ most(r.seconds) }}</p>
+          @if (!number(speed())) {
+            <p class="result__text no-speed">{{ t.result.noSpeed }}</p>
+          }
+        } @else {
+          <p class="result__text">{{ marked.anyUnread() ? t.result.unread : t.result.noHelps }}</p>
+        }
+      </div>
+      @if (result(); as r) {
+        <h3 class="costs">{{ t.result.costs }} <small>({{ t.kinds[kind()] }})</small></h3>
+        <dl class="facts">
+          @for (resource of resources; track resource; let i = $index) {
+            @if (r.costs[i]) {
+              <div>
+                <dt>{{ t.result[resource] }}</dt>
+                <dd>{{ format(r.costs[i]) }}</dd>
+              </div>
+            }
+          }
+        </dl>
+      }
+    </section>
+  </div>
+
+  <app-tool-share page="healing" [params]="params()" [title]="t.title" />
+
+  <div class="notes">
+    <section>
+      <h2>{{ t.tips.title }}</h2>
+      <p>{{ t.tips.text }}</p>
+    </section>
+    <section>
+      <h2>{{ t.method.title }}</h2>
+      <p>{{ t.method.text }}</p>
+      <p class="notes__sources">
+        {{ t.method.sources }}:
+        <a href="https://riseofkingdoms.fandom.com/wiki/Buildings/Alliance_Center" target="_blank" rel="noopener noreferrer">Fandom: Alliance Center (9/2026)</a>,
+        <a href="https://riseofkingdoms.fandom.com/wiki/Alliance_Technology/Together_We_Rise" target="_blank" rel="noopener noreferrer">Together We Rise</a>,
+        <a href="https://theriagames.com/rise-of-kingdoms/calculators/healing" target="_blank" rel="noopener noreferrer">Theria (11/2026)</a>,
+        <a href="https://codexhelper.com/tools/speedups/" target="_blank" rel="noopener noreferrer">Codex Helper (12/2026)</a>,
+        <a href="https://github.com/Zenith-One/rok-compensation" target="_blank" rel="noopener noreferrer">Zenith-One (12/2020)</a>
+      </p>
+    </section>
+  </div>
+</div>
+<app-result-bar for="heal-result" [title]="t.result.title" [value]="brief()" />
+}

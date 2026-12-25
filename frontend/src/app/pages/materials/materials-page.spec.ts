@@ -64,6 +64,17 @@ describe('MaterialsPage', () => {
     expect(document.activeElement?.id).toBe('mat-leather-0');
   });
 
+  it('says next to the total only about a marked number that belongs to it', async () => {
+    const { el, type } = await render('/tools/materials?l=...12');
+    const unread = 'Označené číslo v tom nie je, oprav ho.';
+    const own = el.querySelector<HTMLInputElement>('#cost-leather')!;
+    await type(own.id, '1,5');
+    expect(own.getAttribute('aria-invalid')).toBe('true');
+    expect(text(el, '.result__text') ?? '').not.toBe(unread);
+    await type('mat-leather-2', '1,5');
+    expect(text(el, '.result__text')).toBe(unread);
+  });
+
   it('typing counts right away and lands in the address', async () => {
     const { el, type, router } = await render('/tools/materials');
     expect(text(el, '.result__text')).toBe('Zadaj počty a hneď uvidíš výsledok.');

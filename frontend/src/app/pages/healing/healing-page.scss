@@ -1,0 +1,35 @@
+@use '../tools/tool';
+
+.form,
+.fold__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.fold__body {
+  padding-top: 12px;
+}
+
+.input {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-speed {
+  color: var(--text-dim);
+}
+
+.costs {
+  margin: 20px 0 0;
+  font: 600 1rem/1.4 var(--font-body);
+
+  small {
+    color: var(--text-dim);
+    font-size: 0.9375rem;
+    font-weight: 400;
+  }
+}
+
+.costs + .facts {
+  margin-top: 6px;
+}

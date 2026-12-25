@@ -194,6 +194,19 @@ describe('FinderPage', () => {
     expect(navigate).toHaveBeenLastCalledWith([], expect.objectContaining({ queryParams: { commander: null } }));
   });
 
+  it('keeps the link when the field is left before the commanders arrive', async () => {
+    const fixture = TestBed.createComponent(FinderPage);
+    fixture.componentRef.setInput('commander', 'attila');
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    fixture.detectChanges();
+    const input = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('input[role="combobox"]')!;
+    input.dispatchEvent(new Event('blur'));
+    TestBed.inject(HttpTestingController).expectOne('/api/commanders/').flush(INDEX);
+    await fixture.whenStable();
+    expect(navigate).not.toHaveBeenCalled();
+    expect(input.value).toBe('Attila');
+  });
+
   it('lists the pairs of the chosen commander by role, one card per pair with a link to each guide', async () => {
     const { el, input } = await render('attila');
     expect(input!.value).toBe('Attila');

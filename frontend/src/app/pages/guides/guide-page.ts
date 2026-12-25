@@ -74,13 +74,23 @@ export class GuidePage {
     const g = this.guide();
     return g ? this.guides.title(g) : '';
   });
-  /** the guide's own tool in /tools – a button above the text */
-  protected readonly tool = computed<{ link: string; icon: IconName; label: string } | null>(() => {
+  /** the tool in /tools that counts what the guide is about – a button above the text; `open` = for visitors too */
+  protected readonly tool = computed<{ link: string; icon: IconName; label: string; open?: boolean } | null>(() => {
+    const tools = TOOL_TEXTS[this.i18n.lang()].items;
     switch (this.slug()) {
       case 'zenith-of-power':
         return { link: this.i18n.path('skins'), icon: 'castle', label: this.i18n.t().guides.featured.skins.cta };
       case 'crystal-tech':
-        return { link: this.i18n.path('crystal'), icon: 'gem', label: TOOL_TEXTS[this.i18n.lang()].items.crystal.title };
+        return { link: this.i18n.path('crystal'), icon: 'gem', label: tools.crystal.title };
+      case 'more-than-gems':
+      case 'wheel-of-fortune':
+        return { link: this.i18n.path('gems'), icon: 'gift', label: tools.gems.title };
+      case 'maximum-speedups-from-forts':
+        return { link: this.i18n.path('ap'), icon: 'flame', label: tools.ap.title };
+      case 'commander-reset':
+        return { link: this.i18n.path('heads'), icon: 'crown', label: tools.heads.title };
+      case 'before-migration':
+        return { link: this.i18n.path('passports'), icon: 'map', label: tools.passports.title, open: true };
       default:
         return null;
     }

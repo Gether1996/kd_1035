@@ -499,6 +499,18 @@ test.describe('tools', () => {
     await expect(page.locator('#ap-fort')).toHaveValue('300');
   });
 
+  test('healing: the batch the helps finish, the address keeps it @journey @player', async ({ page }) => {
+    await open(page, '/tools/healing');
+    await expect(page.locator('.result__number')).toContainText(/1\s350/);
+    await page.locator('#heal-speed').fill('100');
+    await page.locator('#heal-speed').blur();
+    await expect(page.locator('.result__number')).toContainText(/2\s700/);
+    await page.locator('[aria-labelledby=heal-tier] button', { hasText: 'T4' }).click();
+    await expect(page).toHaveURL(/t=4&s=100$/);
+    await page.reload();
+    await expect(page.locator('.result__number')).toContainText(/3\s600/);
+  });
+
   test('armaments: two armaments compared for a pair, the address keeps it @journey @player', async ({ page }) => {
     await open(page, '/tools/armaments');
     await page.locator('#arm-pair').selectOption('achilles-gang-gamchan');
