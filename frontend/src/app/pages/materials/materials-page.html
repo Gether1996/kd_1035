@@ -140,7 +140,7 @@
         <div class="field">
           <label class="field__label" for="mat-item">{{ t.goal.add }}</label>
           <div class="pick">
-            <select #item id="mat-item" class="select">
+            <select #item id="mat-item" class="select" (pointerdown)="tapped = true" (keydown)="tapped = false" (change)="tapped && pick(item)">
               <option value="">{{ t.goal.choose }}</option>
               @for (group of slots; track group.slot) {
                 <optgroup [label]="t.goal.slots[group.slot]">
@@ -158,6 +158,8 @@
         <div role="status">
           @if (full()) {
             <p class="field__hint">{{ t.goal.full.replace('{n}', '' + maxItems) }}</p>
+          } @else if (added()) {
+            <p class="sr-only">{{ t.goal.added.replace('{name}', added()) }}</p>
           }
         </div>
         @if (picked().length) {

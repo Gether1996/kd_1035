@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DOCUMENT, ElementRef, computed, inject, input, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, ElementRef, computed, inject, input, viewChild, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
 import { MarchesApi } from '../../core/marches-api';
@@ -189,6 +189,12 @@ export class MaterialsPage {
     heading?.closest('section')?.scrollIntoView({ block: 'start', behavior: this.scroll.reducedMotion ? 'auto' : 'smooth' });
   }
 
+  /** a piece chosen by a finger or a mouse is added at once; arrows on a closed select fire `change` for every piece they
+   * pass, so from the keyboard only the button adds */
+  protected tapped = false;
+  /** the piece added last, for screen readers */
+  protected readonly added = signal('');
+
   protected pick(select: HTMLSelectElement): void {
     if (this.full()) return; // the piece stays chosen, the hint under it says why
     const [piece] = parsePieces(select.value);
@@ -196,6 +202,7 @@ export class MaterialsPage {
     select.focus();
     if (!piece) return;
     this.picked.update((picked) => [...picked, piece]);
+    this.added.set(piece.item.name);
     this.save();
   }
 

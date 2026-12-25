@@ -56,7 +56,8 @@ const known = (id: string | undefined, fallback: string) => (id === NONE || skin
 /**
  * /tools/skins – two city skins compared for the player's marches (Gether 23. 12. 2026: "potrebujem ten tool na porovnanie
  * zenith skinov zapracovať ku nám na web", after Davor's City Skin Comparator). The arithmetic is in model.ts; the
- * whole choice is in the address (?a=d8&b=ch20&m=arthur-ivan.qin-yiss), so it can be sent to a friend.
+ * choice is in the address (?a=d8&b=ch20&m=arthur-ivan.qin-yiss; without m= everyone's own marches), the copied link has
+ * all of it for a friend.
  */
 @Component({
   selector: 'app-skins-page',

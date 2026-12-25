@@ -26,8 +26,9 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-25',
-    version: '1.93.0',
+    version: '1.93.1',
     sk: [
+      'V Materiáloch na výbavu sa kus pridá hneď, ako ho vyberieš.',
       'Porovnanie skinov hneď počíta tvoje marche a pri výsledku povie, ktorý skin je pre ne najlepší.',
       'Crystal Tech si v prehliadači pamätá tvoj krok, Koľko liečiť naraz tvoje čísla.',
       'Nájdi pár nájde commandera aj s preklepom, armamenty ponúknu najprv páry z tvojich marchov.',
@@ -44,6 +45,7 @@ export const CHANGES: Change[] = [
       'Nástroje: číslo, ktorému web nerozumie, ostane v poli označené s vysvetlením. Crystal Tech ťa po „Ďalší krok“ vráti na začiatok kroku.',
     ],
     cs: [
+      'V Materiálech na výbavu se kus přidá hned, jak ho vybereš.',
       'Porovnání skinů hned počítá tvoje marche a u výsledku řekne, který skin je pro ně nejlepší.',
       'Crystal Tech si v prohlížeči pamatuje tvůj krok, Kolik léčit najednou tvoje čísla.',
       'Najdi pár najde commandera i s překlepem, armamenty nabídnou nejdřív páry z tvých marchů.',
@@ -60,6 +62,7 @@ export const CHANGES: Change[] = [
       'Nástroje: číslo, kterému web nerozumí, zůstane v poli označené s vysvětlením. Crystal Tech tě po „Další krok“ vrátí na začátek kroku.',
     ],
     en: [
+      'In Equipment materials a piece is added as soon as you pick it.',
       'The skin comparison counts your marches right away and says next to the result which skin is best for them.',
       'Crystal Tech remembers your step in this browser, How many to heal at once your numbers.',
       'Find a pair finds a commander even with a typo, armaments offer the pairs of your marches first.',

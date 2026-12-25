@@ -71,6 +71,13 @@ describe('HealingPage', () => {
     expect(text((await render('/tools/healing?t=4')).el, '.no-speed')).toContain('bez bonusu');
   });
 
+  it('a remembered level opens its fold', async () => {
+    const first = await render('/tools/healing?r=3');
+    await first.type('heal-speed', '95', 'input', 'change');
+    TestBed.resetTestingModule();
+    expect((await render('/tools/healing')).el.querySelector<HTMLDetailsElement>('.fold')!.open).toBe(true);
+  });
+
   it('opens a shared batch with its fold', async () => {
     const { el } = await render('/tools/healing?t=4&s=82.5&h=10&r=0');
     expect(el.querySelector<HTMLInputElement>('#heal-speed')!.value).toBe('82,5');

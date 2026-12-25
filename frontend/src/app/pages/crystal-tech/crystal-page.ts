@@ -38,6 +38,13 @@ import { CRYSTAL_TECH_TEXTS } from './texts';
 
     .links {
       margin: 0;
+
+      a {
+        max-width: 100%;
+        padding-block: 8px;
+        line-height: 1.3;
+        white-space: normal;
+      }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

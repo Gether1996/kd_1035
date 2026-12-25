@@ -106,6 +106,18 @@ describe('MaterialsPage', () => {
     expect(router.url).toContain('x=.70');
   });
 
+  it('adds a piece at once when it was tapped, not chosen by the keyboard', async () => {
+    const { el, type } = await render('/tools/materials');
+    await type('mat-item', '', 'pointerdown');
+    await type('mat-item', 'hope-cloak', 'change');
+    expect(el.querySelectorAll('.picked li').length).toBe(1);
+    expect(el.querySelector<HTMLSelectElement>('#mat-item')!.value).toBe('');
+    expect(text(el, '.goal__form > [role=status]')).toBe('Pridané: Hope Cloak');
+    await type('mat-item', '', 'keydown');
+    await type('mat-item', 'horn-of-fury', 'change');
+    expect(el.querySelectorAll('.picked li').length).toBe(1);
+  });
+
   it('keeps what is typed while the address of the previous field is being written', async () => {
     const { el, settle, router } = await render('/tools/materials');
     const fill = (id: string, value: string, ...events: string[]) => {

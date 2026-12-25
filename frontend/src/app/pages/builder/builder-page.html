@@ -101,7 +101,8 @@
         }
 
         @if (r.missing.length) {
-          <h2 class="result__role">{{ b.missing }}</h2>
+          <details class="missing" [open]="!r.ready.length">
+          <summary><h2 class="result__role">{{ b.missing }} · {{ r.missing.length }}</h2></summary>
           <p class="builder__lead">{{ b.missingIntro }}</p>
           <ul class="cards">
             @for (s of r.missing; track s.commander.icon) {
@@ -119,6 +120,7 @@
               </li>
             }
           </ul>
+          </details>
         }
       }
     </section>
