@@ -33,6 +33,9 @@
           } @else if (cleared()) {
             <button type="button" class="pill-btn pill-btn--quiet" (click)="undo()">{{ b.undo }}</button>
           }
+          @if (fromMarches().length) {
+            <button type="button" class="pill-btn is-long" (click)="addOwn()"><svg appIcon="swords"></svg> {{ b.own }}</button>
+          }
         </div>
 
         <ul class="picker__grid" [attr.aria-label]="b.listLabel" [attr.aria-busy]="!data.hasValue()">

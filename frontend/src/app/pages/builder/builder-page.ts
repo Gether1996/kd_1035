@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
+import { MarchesApi } from '../../core/marches-api';
 import { storageKey } from '../../core/storage';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
@@ -92,7 +93,8 @@ export class BuilderPage {
   protected readonly owned = signal<ReadonlySet<string>>(new Set());
   /** what 'clear' took away */
   protected readonly cleared = signal<ReadonlySet<string> | null>(null);
-  private clearedAt = 0;
+  /** when a button of the bar changed the choice – another button is under the finger at once */
+  private changedAt = -DOUBLE_TAP_MS;
   protected readonly filter = linkedSignal(typedEarly('builder-filter'));
 
   protected readonly shown = computed(() => {
@@ -103,6 +105,16 @@ export class BuilderPage {
   protected readonly ownedCount = computed(
     () => this.commanders().filter((c) => this.owned().has(commanderKey(c.name))).length,
   );
+  /** the own marches – only of who sees the tool (the API gives them to approved players) */
+  private readonly marches = inject(MarchesApi).list(() => this.open());
+  /** commanders of the player's marches that are not ticked yet */
+  protected readonly fromMarches = computed(() => {
+    const marches = this.marches.hasValue() ? this.marches.value().marches : [];
+    const used = new Set(marches.flatMap((m) => [m.primary, m.secondary]).filter(Boolean).map((name) => commanderKey(name)));
+    return this.commanders()
+      .map((c) => commanderKey(c.name))
+      .filter((key) => used.has(key) && !this.owned().has(key));
+  });
   protected readonly result = computed(() => plan(this.pairs(), this.owned()));
 
   constructor() {
@@ -131,27 +143,36 @@ export class BuilderPage {
   }
 
   protected toggle(c: CommanderRef): void {
+    if (this.secondTap()) return;
     const next = new Set(this.owned());
     const key = commanderKey(c.name);
     if (!next.delete(key)) next.add(key);
     this.save(next);
   }
 
+  /** only adds: what the player ticked by hand stays */
+  protected addOwn(): void {
+    this.save(new Set([...this.owned(), ...this.fromMarches()]));
+    this.changedAt = performance.now();
+    // the button goes once nothing is left to add
+    document.getElementById('builder-count')?.focus();
+  }
+
   protected clear(): void {
+    if (this.secondTap()) return;
     const before = this.owned();
     // the second tap of a double tap still finds this button: nothing left to clear, the choice to bring back stays
     if (!before.size) return;
     this.save(new Set());
     this.cleared.set(before);
-    this.clearedAt = performance.now();
+    this.changedAt = performance.now();
     // the button goes with the choice
     document.getElementById('builder-count')?.focus();
   }
 
   /** thirty commanders ticked and one wrong tap: back until another one is ticked */
   protected undo(): void {
-    // the second tap of a double tap: 'undo' has just appeared where 'clear' was
-    if (performance.now() - this.clearedAt < DOUBLE_TAP_MS) return;
+    if (this.secondTap()) return;
     this.save(new Set(this.cleared()));
     document.getElementById('builder-count')?.focus();
   }
@@ -168,6 +189,11 @@ export class BuilderPage {
   protected count(n: number, forms: { one: string; few: string; other: string }): string {
     const rule = new Intl.PluralRules(this.i18n.lang()).select(n);
     return (rule === 'one' ? forms.one : rule === 'few' ? forms.few : forms.other).replace('{n}', String(n));
+  }
+
+  /** the second tap of a double tap on the bar: 'undo' or 'clear' has just appeared where the first one landed */
+  private secondTap(): boolean {
+    return performance.now() - this.changedAt < DOUBLE_TAP_MS;
   }
 
   private save(owned: Set<string>): void {

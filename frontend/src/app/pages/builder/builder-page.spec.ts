@@ -73,16 +73,37 @@ describe('BuilderPage', () => {
     });
   });
 
-  async function render() {
+  async function render(marches: { primary: string; secondary: string }[] = []) {
     const fixture = TestBed.createComponent(BuilderPage);
     fixture.detectChanges();
     TestBed.inject(HttpTestingController).expectOne('/api/commanders/').flush(INDEX);
+    TestBed.inject(HttpTestingController).expectOne('/api/me/marches/').flush({ marches });
     await fixture.whenStable();
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
 
   const tile = (el: HTMLElement, name: string) =>
     Array.from(el.querySelectorAll<HTMLButtonElement>('.tile')).find((b) => b.textContent?.includes(name))!;
+
+  it('adds the commanders of the own marches, never takes away what was ticked by hand', async () => {
+    localStorage.setItem(OWNED_KEY, '["subutai"]');
+    // Sun Tzu is not offered here (KvK1), the secondary may be missing
+    const { fixture, el } = await render([{ primary: 'Attila', secondary: 'Achilles' }, { primary: 'Sun Tzu', secondary: '' }]);
+    const own = () => Array.from(el.querySelectorAll<HTMLButtonElement>('.picker__bar button')).find((b) => b.textContent?.includes('Pridať z mojich marchov'));
+    own()!.click();
+    await fixture.whenStable();
+    expect(JSON.parse(localStorage.getItem(OWNED_KEY)!)).toEqual(['achilles', 'attila', 'subutai']);
+    expect(own()).toBeUndefined();
+    // the second tap of a double tap lands on 'clear', which took its place
+    const clear = el.querySelector<HTMLButtonElement>('.picker__bar button')!;
+    clear.click();
+    await fixture.whenStable();
+    expect(JSON.parse(localStorage.getItem(OWNED_KEY)!)).toHaveLength(3);
+    await new Promise((done) => setTimeout(done, 420));
+    tile(el, 'Attila').click();
+    await fixture.whenStable();
+    expect(own()).toBeDefined();
+  });
 
   it('ticked in another tab meanwhile: a choice here goes on from it', async () => {
     const { fixture, el } = await render();

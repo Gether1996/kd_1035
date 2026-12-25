@@ -193,6 +193,8 @@
   color: var(--text-dim);
 
   a {
+    display: inline-block; // a line of text is only 18 px for a finger
+    padding-block: 5px;
     color: var(--gold-300);
     text-decoration: underline;
     text-decoration-color: rgba(var(--gold-rgb), 0.35);
