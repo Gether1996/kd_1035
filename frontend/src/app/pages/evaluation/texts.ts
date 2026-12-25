@@ -436,7 +436,7 @@ const cs: EvalTexts = {
   armoryError: 'Katalog výbavy se nenačetl – výbava se teď nepočítá.',
   tabs: { results: 'Odhad acclaimu', settings: 'Proměnné', overview: 'Požadovaný acclaim', equipment: 'Top 5 equip' },
   introOverview: 'Kolik acclaimu má každý hráč nahrát na KvK.',
-  introEquipment: 'Kdo má nejlepší výbavu a formaci na pěchotu, jízdu a lučištníky.',
+  introEquipment: 'Kdo má nejlepší výbavu a formaci na pěchotu, jízdu a lukostřelce.',
 
   history: {
     title: 'Historie změn',
@@ -800,7 +800,7 @@ const cs: EvalTexts = {
   kinds: {
     infantry: 'Pěchota',
     cavalry: 'Jízda',
-    archer: 'Lučištníci',
+    archer: 'Lukostřelci',
     leadership: 'Leadership',
     engineering: 'Siege',
     garrison: 'Garrison',

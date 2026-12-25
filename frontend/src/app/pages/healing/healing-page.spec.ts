@@ -10,6 +10,8 @@ import { SAVE_DELAY_MS } from '../tools/tool-address';
 import { HealingPage } from './healing-page';
 
 describe('HealingPage', () => {
+  afterEach(() => localStorage.clear());
+
   async function render(url: string) {
     TestBed.configureTestingModule({
       providers: [
@@ -58,6 +60,15 @@ describe('HealingPage', () => {
     await settle();
     expect(text(el, '#heal-level-hint')).toContain('1 min 15 s');
     expect(router.url).toBe('/tools/healing?t=4&s=100&r=1&u=cavalry');
+  });
+
+  it('remembers the own numbers in this browser, a shared link wins', async () => {
+    const first = await render('/tools/healing');
+    await first.type('heal-speed', '95', 'input'); // not left yet
+    TestBed.resetTestingModule();
+    expect(text((await render('/tools/healing')).el, '.result__number')).toBe('2 632 T5');
+    TestBed.resetTestingModule();
+    expect(text((await render('/tools/healing?t=4')).el, '.no-speed')).toContain('bez bonusu');
   });
 
   it('opens a shared batch with its fold', async () => {

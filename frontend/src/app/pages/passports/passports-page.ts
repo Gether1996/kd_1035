@@ -8,6 +8,7 @@ import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { parsePower } from '../../shared/power';
 import { typedEarly } from '../../shared/typed-early';
+import { ResultBar } from '../tools/result-bar';
 import { toolPage } from '../tools/tool-page';
 import { PASSPORT_TEXTS } from './texts';
 
@@ -86,7 +87,7 @@ export class PassportInput {
  */
 @Component({
   selector: 'app-passports-page',
-  imports: [RouterLink, Icon, PageHeader],
+  imports: [RouterLink, Icon, PageHeader, ResultBar],
   templateUrl: './passports-page.html',
   styleUrl: './passports-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -133,6 +134,11 @@ export class PassportsPage {
     const result = passportsFor(power, { t4, t5 });
     // nothing left: a typo, not one page
     return result.power ? result : null;
+  });
+  /** the result in one line for the bar on phones */
+  protected readonly brief = computed(() => {
+    const result = this.result();
+    return result && this.pages(result.pages);
   });
   protected readonly tooMany = computed(() => !!this.power() && this.t4() !== null && this.t5() !== null && !this.result());
   /** the row below: how many pages a little less power would cost */

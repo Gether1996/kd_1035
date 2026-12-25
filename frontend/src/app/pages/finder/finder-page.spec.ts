@@ -194,6 +194,21 @@ describe('FinderPage', () => {
     expect(navigate).toHaveBeenLastCalledWith([], expect.objectContaining({ queryParams: { commander: null } }));
   });
 
+  it('finds a name with one letter wrong, missing or extra', async () => {
+    const { fixture, el, input } = await render();
+    for (const typed of ['atil', 'atilla', 'atrila']) {
+      input!.value = typed;
+      input!.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      expect(options(el), typed).toEqual(['Attila']);
+    }
+    input!.value = 'dragon';
+    input!.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(options(el)).toEqual([]);
+    expect(el.querySelector('.finder__empty')?.textContent).toContain('Takého commandera tu nemáme');
+  });
+
   it('keeps the link when the field is left before the commanders arrive', async () => {
     const fixture = TestBed.createComponent(FinderPage);
     fixture.componentRef.setInput('commander', 'attila');

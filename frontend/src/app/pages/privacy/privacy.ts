@@ -26,6 +26,6 @@ export class Privacy {
     { label: this.t().nav.privacy, link: this.i18n.path('privacy') },
   ]);
   // same date format in Slovak and Czech; change both when the page changes
-  private readonly since = '2026-12-24';
+  private readonly since = '2026-12-25';
   protected readonly validFrom = computed(() => ({ iso: this.since, text: dayMonthOfIso(this.since, this.i18n.locale(), true) }));
 }

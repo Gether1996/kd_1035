@@ -93,7 +93,7 @@ describe('MaterialsPage', () => {
     await settle();
     expect(el.querySelector<HTMLSelectElement>('#mat-item')!.value).toBe('');
     expect(text(el, '.verdict')).toBe('Chýbajú ti ešte 2 zlaté materiály.');
-    expect(text(el, '.goal .facts')).toContain('8 z 10');
+    expect(text(el, '.goal .facts')).toContain('8 / 10');
     await type('mat-chest-4', '2');
     expect(text(el, '.verdict')).toBe('Máš dosť, ak chýbajúce doplníš z truhiel na výber.');
     expect(router.url).toContain('g=hope-cloak');

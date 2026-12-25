@@ -3,6 +3,7 @@ import { I18n } from '../../core/i18n/i18n';
 import { CountField, CountFields, CountNote, countText } from '../../shared/count-field';
 import { PageHeader } from '../../shared/page-header';
 import { number } from '../ap/model';
+import { remembered } from '../tools/remembered';
 import { ResultBar } from '../tools/result-bar';
 import { toolAddress } from '../tools/tool-address';
 import { ToolGate, toolsOpen } from '../tools/tool-gate';
@@ -44,15 +45,20 @@ export class HealingPage {
   protected readonly maxHelps = MAX_HELPS;
   protected readonly number = number;
 
+  private readonly memory = remembered('healing');
+  /** without anything in the address the own numbers of the last visit */
+  private readonly given = computed<Record<string, string | undefined>>(() =>
+    this.t() || this.s() || this.h() || this.r() || this.u() ? { s: this.s(), h: this.h(), r: this.r() } : this.memory.read(),
+  );
   protected readonly address = toolAddress(
     () => ({ t: this.t(), s: this.s(), h: this.h(), r: this.r(), u: this.u() }),
     () => this.params(),
   );
   protected readonly tier = this.address.linked<Tier>(() => (this.t() === '4' ? 4 : 5));
   /** the text of the field: "82," is on the way to 82,5; the address has a dot */
-  protected readonly speed = this.address.linked(() => percent(String(this.s() ?? '')).replace('.', this.comma()));
-  protected readonly helps = this.address.linked(() => (this.h() === undefined ? DEFAULT_HELPS : countText(this.h(), MAX_HELPS)));
-  protected readonly level = this.address.linked<number>(() => (/^[0-5]$/.test(String(this.r() ?? '')) ? Number(this.r()) : MAX_LEVEL));
+  protected readonly speed = this.address.linked(() => percent(String(this.given()['s'] ?? '')).replace('.', this.comma()));
+  protected readonly helps = this.address.linked(() => (this.given()['h'] === undefined ? DEFAULT_HELPS : countText(this.given()['h'], MAX_HELPS)));
+  protected readonly level = this.address.linked<number>(() => (/^[0-5]$/.test(String(this.given()['r'] ?? '')) ? Number(this.given()['r']) : MAX_LEVEL));
   protected readonly kind = this.address.linked<Kind>(() => KINDS.find((kind) => kind === this.u()) ?? KINDS[0]);
 
   protected readonly result = computed(() => {
@@ -74,19 +80,23 @@ export class HealingPage {
     return Object.fromEntries(Object.entries(params).filter(([, value]) => value)) as Record<string, string>;
   });
 
+  /** the shared link always says something, or it would open the recipient's own numbers */
+  protected readonly shared = computed(() => ({ t: String(this.tier()), ...this.params() }));
+
   /** the result in one line for the bar on phones */
   protected readonly brief = computed(() => {
     const r = this.result();
     return r && `${this.format(r.troops)} T${this.tier()}`;
   });
 
-  /** a shared address with a value from the fold opens it, a tap in the form does not */
-  protected readonly unfolded = this.address.linked(() => !!this.r() || !!this.u());
+  /** a value from the fold in the address or remembered opens it, a tap in the form does not */
+  protected readonly unfolded = this.address.linked(() => !!this.given()['r'] || !!this.u());
 
   /** returns what the field should show */
   protected setSpeed(text: string): string {
     const speed = percent(text);
     this.speed.set(speed);
+    this.remember();
     this.address.typed();
     return speed;
   }
@@ -96,8 +106,20 @@ export class HealingPage {
     this.save();
   }
 
+  protected setHelps(text: string): void {
+    this.helps.set(text);
+    this.remember();
+    this.address.typed();
+  }
+
   protected save(): void {
+    this.remember();
     this.address.save();
+  }
+
+  private remember(): void {
+    const { s, h, r } = this.params();
+    this.memory.save(Object.fromEntries(Object.entries({ s, h: h === '0' ? '' : h, r }).filter(([, value]) => value)));
   }
 
   protected format(value: number): string {

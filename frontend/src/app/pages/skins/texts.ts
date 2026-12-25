@@ -25,6 +25,10 @@ const sk = {
   },
   result: {
     title: 'Celá zostava',
+    sample: 'Ukážková zostava',
+    best: 'Najlepší pre tieto marche:',
+    isBest: 'Pre tieto marche je to najlepší skin.',
+    noBetter: 'Lepší skin ako tvoj pre tieto marche zatiaľ nie je.',
     same: 'Vybral si dvakrát to isté.',
     equal: 'Prakticky rovnaké, rozdiel v boji neucítiš.',
     better: 'Nový skin je o niečo lepší.',
@@ -92,6 +96,10 @@ const cs: SkinTexts = {
   },
   result: {
     title: 'Celá sestava',
+    sample: 'Ukázková sestava',
+    best: 'Nejlepší pro tyto marche:',
+    isBest: 'Pro tyto marche je to nejlepší skin.',
+    noBetter: 'Lepší skin než tvůj pro tyto marche zatím není.',
     same: 'Vybral jsi dvakrát totéž.',
     equal: 'Prakticky stejné, rozdíl v boji nepocítíš.',
     better: 'Nový skin je o něco lepší.',
@@ -157,6 +165,10 @@ const en: SkinTexts = {
   },
   result: {
     title: 'Whole lineup',
+    sample: 'Sample line-up',
+    best: 'Best for these marches:',
+    isBest: 'For these marches this is the best skin.',
+    noBetter: 'There is no better skin than yours for these marches yet.',
     same: 'You picked the same thing twice.',
     equal: 'Practically the same, you will not feel it in battle.',
     better: 'The new skin is slightly better.',

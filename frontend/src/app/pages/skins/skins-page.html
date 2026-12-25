@@ -44,10 +44,24 @@
     </div>
 
     <div class="result" role="status">
-      <h2 class="result__title">{{ t.result.title }}</h2>
+      <h2 class="result__title">{{ sample() ? t.result.sample : t.result.title }}</h2>
       <strong class="result__number" [attr.data-tone]="tone(total())">{{ percent(total()) }}</strong>
       <ng-container *ngTemplateOutlet="gainBar; context: { $implicit: total() }" />
       <p class="result__text">{{ verdict() }} {{ split() }}</p>
+    </div>
+    <div class="best">
+      @if (best(); as top) {
+        @if (top.skin.id === idB()) {
+          <p class="result__best">{{ t.result.isBest }}</p>
+        } @else {
+          <button type="button" class="result__best" (click)="pickBest(top.skin.id)">
+            {{ t.result.best }} <b>{{ skinName(top.skin) }}{{ skinNote(top.skin) ? ' (' + skinNote(top.skin) + ')' : '' }}</b>&ngsp;
+            <strong data-tone="plus">{{ percent(top.gain) }}</strong>
+          </button>
+        }
+      } @else {
+        <p class="result__best">{{ t.result.noBetter }}</p>
+      }
     </div>
   </section>
 
@@ -58,7 +72,7 @@
         <button type="button" class="pill-btn pill-btn--quiet" (click)="reset()">{{ t.lineup.reset }}</button>
       </header>
       <p class="panel__hint">{{ t.lineup.hint }}</p>
-      @if (ownLineup().length) {
+      @if (ownLineup().length && !isOwn()) {
         <button type="button" class="pill-btn own" (click)="useOwn()">
           <svg appIcon="swords"></svg> {{ t.lineup.own }}
         </button>

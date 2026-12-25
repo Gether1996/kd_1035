@@ -95,10 +95,16 @@ export class SkinsPage {
   });
   protected readonly lineup = linkedSignal<readonly string[]>(() => {
     const ids = String(this.m() ?? '').split(/[.,]/).filter((id) => pairOf(id));
-    const shared = ids.length ? ids.slice(0, MAX_MARCHES) : DEFAULT_LINEUP;
+    // no marches in the address: the player's own, a sample until they are known and for who has none
+    const own = this.ownLineup();
+    const shared = ids.length ? ids.slice(0, MAX_MARCHES) : own.length ? own : DEFAULT_LINEUP;
     const early = this.earlyMarches.map((read) => read());
     return shared.map((id, i) => (early[i] && pairOf(early[i]) ? early[i] : id));
   });
+
+  /** the line-up was chosen (or came in a link): only then it is in the address, a sample shown while the own marches
+   * load must not stay there instead of them */
+  private readonly chosen = linkedSignal(() => !!this.m());
 
   protected readonly skinA = computed(() => skinOf(this.idA()));
   protected readonly skinB = computed(() => skinOf(this.idB()));
@@ -123,6 +129,10 @@ export class SkinsPage {
   );
   protected readonly total = computed(() => overall(this.pairs(), this.skinA(), this.skinB()));
 
+  /** the result is of the usual marches, not of the player's */
+  protected readonly sample = computed(() => String(this.lineup()) === String(DEFAULT_LINEUP));
+  protected readonly isOwn = computed(() => String(this.lineup()) === String(this.ownLineup()));
+
   protected readonly verdict = computed(() => {
     const r = this.x().result;
     const gain = this.total();
@@ -145,8 +155,16 @@ export class SkinsPage {
 
   protected readonly allSkins = signal(false);
   private readonly ranked = computed(() =>
-    SKINS.map((skin) => ({ skin, gain: overall(this.pairs(), this.skinA(), skin) })).sort((p, q) => q.gain - p.gain),
+    SKINS.map((skin) => ({ skin, gain: overall(this.pairs(), this.skinA(), skin) })).sort(
+      // a skin nobody can get yet is not an answer: last
+      (p, q) => Number(!!p.skin.future) - Number(!!q.skin.future) || q.gain - p.gain,
+    ),
   );
+  /** the answer to "which one" next to the result: the best skin against the one the player has, null = none is better */
+  protected readonly best = computed(() => {
+    const first = this.ranked()[0];
+    return first.gain > SAME ? first : null;
+  });
   protected readonly ranking = computed(() => (this.allSkins() ? this.ranked() : this.ranked().slice(0, SHORT_RANKING)));
 
   /** the player's own marches as pairs of this page, all of them whatever their type (Gether 24. 12. 2026) */
@@ -164,6 +182,12 @@ export class SkinsPage {
   protected pick(side: 'a' | 'b', id: string): void {
     (side === 'a' ? this.idA : this.idB).set(id);
     this.save();
+  }
+
+  /** the button of the best skin turns into a sentence: the focus goes to what it changed */
+  protected pickBest(id: string): void {
+    this.pick('b', id);
+    this.host.nativeElement.querySelector<HTMLElement>('#skin-b')?.focus();
   }
 
   protected swap(): void {
@@ -195,6 +219,7 @@ export class SkinsPage {
 
   protected useOwn(): void {
     this.setLineup(this.ownLineup());
+    this.focusMarch(0); // the button is gone
   }
 
   /** "+5,2 %", "−0,6 %" */
@@ -259,11 +284,13 @@ export class SkinsPage {
 
   private setLineup(ids: readonly string[]): void {
     this.lineup.set(ids);
+    this.chosen.set(true);
     this.save();
   }
 
   private save(): void {
-    void this.router.navigate([], { queryParams: this.params(), queryParamsHandling: 'merge', replaceUrl: true });
+    const { a, b, m } = this.params();
+    void this.router.navigate([], { queryParams: { a, b, m: this.chosen() ? m : null }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
   private focusMarch(index: number): void {

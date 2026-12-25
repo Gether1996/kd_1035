@@ -4,19 +4,21 @@ import { Router, provideRouter, withComponentInputBinding } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { Auth } from '../../core/auth';
+import { MarchesApi } from '../../core/marches-api';
 import { Scroll } from '../../core/scroll';
 import { Seo } from '../../core/seo';
 import { SAVE_DELAY_MS } from '../tools/tool-address';
 import { ArmamentsPage } from './armaments-page';
 
 describe('ArmamentsPage', () => {
-  async function render(url: string) {
+  async function render(url: string, marches: object[] = []) {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),
         { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } },
         { provide: Seo, useValue: { set: () => undefined } },
         // the tools are for approved players (tool-gate.ts)
+        { provide: MarchesApi, useValue: { list: () => ({ hasValue: () => true, value: () => ({ marches }) }) } },
         { provide: Auth, useValue: { ready: () => true, failed: () => false, user: signal({ approved: true }) } },
       ],
     });
@@ -41,6 +43,19 @@ describe('ArmamentsPage', () => {
     return { el, settle, type, router: TestBed.inject(Router) };
   }
   const text = (el: HTMLElement, css: string) => el.querySelector(css)?.textContent!.replace(/\s+/g, ' ').trim();
+
+  it('offers the pairs of the own marches first, whoever leads, each once', async () => {
+    const { el } = await render('/tools/armaments?p=bai-qi-liu-che', [
+      { primary: 'Liu Che', secondary: 'Bai Qi' },
+      { primary: 'Hector', secondary: '' },
+      { primary: 'Arthur Pendragon', secondary: 'Ivan IV' },
+    ]);
+    const first = el.querySelector('#arm-pair optgroup')!;
+    expect(first.getAttribute('label')).toBe('Z tvojich marchov');
+    expect(Array.from(first.children, (o) => o.textContent)).toEqual(['Bai Qi + Liu Che', 'Arthur + Ivan']);
+    expect(Array.from(el.querySelectorAll('#arm-pair option')).filter((o) => o.textContent === 'Bai Qi + Liu Che').length).toBe(1);
+    expect(el.querySelector<HTMLSelectElement>('#arm-pair')!.value).toBe('bai-qi-liu-che');
+  });
 
   it('keeps a number it cannot read, marks it and says so', async () => {
     const { el, type } = await render('/tools/armaments?p=yi-to-bai-qi&b=2');

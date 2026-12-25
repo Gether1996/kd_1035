@@ -1,5 +1,6 @@
 import { PAIRS as SKIN_PAIRS } from '../skins/model';
-import { EQUIPMENT, NO_BONUSES, PAIRS, compare, pairOf, parseBonuses, parsePercent, score, writeBonuses } from './model';
+import { ROSTER } from '../skins/roster';
+import { EQUIPMENT, NO_BONUSES, PAIRS, compare, pairOf, parseBonuses, parsePercent, score, writeBonuses, commandersOf } from './model';
 
 describe('armament bonuses', () => {
   const gang = pairOf('achilles-gang-gamchan')!;
@@ -69,5 +70,10 @@ describe('armament bonuses', () => {
     expect(parseBonuses('2.5__1.8')).toEqual(bonuses);
     expect(writeBonuses(NO_BONUSES)).toBeUndefined();
     for (const bad of [undefined, 'x', '1_2_3_4_5', '-1']) expect(parseBonuses(bad)).toEqual(NO_BONUSES);
+  });
+
+  it('knows every commander by the name the marches use', () => {
+    const roster = new Set<string>(Object.values(ROSTER).flat());
+    expect(PAIRS.flatMap(commandersOf).filter((name) => !roster.has(name))).toEqual([]);
   });
 });

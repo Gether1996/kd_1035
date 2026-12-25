@@ -25,7 +25,7 @@ const sk = {
   unlocks: { one: 'pridá {n} pár', few: 'pridá {n} páry', other: 'pridá {n} párov' },
   lineup: {
     title: 'Zostava',
-    summary: '{n} z {all}',
+    summary: '{n} / {all}',
     intro: 'Marche do poľa, v ktorých sa žiadny commander neopakuje.',
     mix: 'Počet marchov podľa jednotiek',
     limit: 'Najviac 3 marche jedného typu a 7 spolu.',
@@ -76,7 +76,7 @@ const cs: BuilderTexts = {
   unlocks: { one: 'přidá {n} pár', few: 'přidá {n} páry', other: 'přidá {n} párů' },
   lineup: {
     title: 'Sestava',
-    summary: '{n} z {all}',
+    summary: '{n} / {all}',
     intro: 'Marche do pole, ve kterých se žádný commander neopakuje.',
     mix: 'Počet marchů podle jednotek',
     limit: 'Nejvíc 3 marche jednoho typu a 7 celkem.',
@@ -85,7 +85,7 @@ const cs: BuilderTexts = {
     troops: {
       cavalry: 'Jízda',
       infantry: 'Pěchota',
-      archer: 'Lučištníci'
+      archer: 'Lukostřelci'
     },
     own: 'tvůj march',
     empty: {

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { I18n } from '../../core/i18n/i18n';
+import { MarchesApi } from '../../core/marches-api';
 import { PageHeader } from '../../shared/page-header';
 import { typedEarly } from '../../shared/typed-early';
 import { toolAddress } from '../tools/tool-address';
@@ -7,7 +8,7 @@ import { ToolGate, toolsOpen } from '../tools/tool-gate';
 import { ResultBar } from '../tools/result-bar';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
-import { Bonuses, EQUIPMENT, Equipment, PAIRS, STATS, Stat, TROOPS, compare, pairOf, parseBonuses, readPercent, writeBonuses } from './model';
+import { Bonuses, EQUIPMENT, Equipment, PAIRS, STATS, Stat, TROOPS, compare, commandersOf, pairOf, parseBonuses, readPercent, writeBonuses } from './model';
 import { ARMAMENT_TEXTS } from './texts';
 
 type Side = 'a' | 'b';
@@ -41,7 +42,18 @@ export class ArmamentsPage {
   protected readonly sides = SIDES;
   protected readonly stats = STATS;
   protected readonly sets = EQUIPMENT;
-  protected readonly groups = TROOPS.map((troop) => ({ troop, pairs: PAIRS.filter((pair) => pair.troop === troop) }));
+  /** the own marches – only of who sees the tool */
+  private readonly marches = inject(MarchesApi).list(() => this.open());
+  protected readonly ownPairs = computed(() => {
+    const marches = this.marches.hasValue() ? this.marches.value().marches : [];
+    return PAIRS.filter((pair) => {
+      const names = commandersOf(pair);
+      return marches.some((m) => names.includes(m.primary) && names.includes(m.secondary));
+    });
+  });
+  protected readonly groups = computed(() =>
+    TROOPS.map((troop) => ({ troop, pairs: PAIRS.filter((pair) => pair.troop === troop && !this.ownPairs().includes(pair)) })),
+  );
 
   private readonly address = toolAddress(
     () => ({ p: this.p(), a: this.a(), b: this.b(), s: this.s() }),

@@ -99,6 +99,7 @@ export class FinderPage {
     const all = this.all();
     if (!query || query === fold(this.selected()?.name ?? '')) return all;
     const found = all.filter((c) => fold(c.name).includes(query));
+    if (!found.length && !this.hidden()) return all.filter((c) => nearly(fold(c.name), query));
     return [...found.filter((c) => fold(c.name).startsWith(query)), ...found.filter((c) => !fold(c.name).startsWith(query))];
   });
   /** the name typed is not here: the pairs of the previous commander would answer another question */
@@ -107,10 +108,12 @@ export class FinderPage {
   protected readonly unknown = computed(() => !!this.commander() && this.data.hasValue() && !this.selected() && !this.query());
   /** what to say about it: a typo, or a commander left out on purpose */
   protected readonly missing = computed(() => {
-    const t = this.t();
+    const hidden = this.hidden();
+    return hidden ? this.t().hidden.replace('{name}', hidden) : this.t().noMatch;
+  });
+  private readonly hidden = computed(() => {
     const [typed, key] = [fold(this.query()), this.commander()];
-    const hidden = [...HIDDEN_COMMANDERS].find((name) => (typed ? typed.length > 2 && fold(name).startsWith(typed) : commanderKey(name) === key));
-    return hidden ? t.hidden.replace('{name}', hidden) : t.noMatch;
+    return [...HIDDEN_COMMANDERS].find((name) => (typed ? typed.length > 2 && fold(name).startsWith(typed) : commanderKey(name) === key));
   });
   protected readonly activeId = computed(() =>
     this.open() && this.options().length ? `finder-option-${this.active()}` : null,
@@ -245,4 +248,19 @@ export class FinderPage {
   private remember(key: string | null): void {
     void this.router.navigate([], { queryParams: { commander: key }, queryParamsHandling: 'merge', replaceUrl: true });
   }
+}
+
+/** a typo: some word of the name starts with the text but for one letter wrong, missing or extra; "Atilla" = "Attila" */
+function nearly(fullName: string, text: string): boolean {
+  const [name, typed] = [fullName, text].map((s) => s.replace(/(\p{L})\1/gu, '$1'));
+  if (typed.length < 4) return false;
+  const starts = [...name.matchAll(/(?<![\p{L}\p{N}])[\p{L}\p{N}]/gu)].map((m) => m.index);
+  return starts.some((start) => [-1, 0, 1].some((more) => oneOff(name.slice(start, start + typed.length + more), typed)));
+}
+
+function oneOff(a: string, b: string): boolean {
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  const [x, y] = [a.slice(i), b.slice(i)];
+  return x.slice(1) === y.slice(1) || x === y.slice(1) || x.slice(1) === y;
 }

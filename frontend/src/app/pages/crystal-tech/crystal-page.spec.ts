@@ -18,7 +18,10 @@ describe('CrystalPage', () => {
     Element.prototype.scrollTo = vi.fn() as never;
     vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
   });
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+  });
 
   async function render(url: string) {
     TestBed.configureTestingModule({
@@ -55,6 +58,20 @@ describe('CrystalPage', () => {
     await press('.ct__nav button:last-child');
     expect(step(el)).toBe('2');
     expect(router.url).toBe('/tools/crystal-tech?t=archer&s=2');
+  });
+
+  it('comes back to the last step in this browser, a shared one wins and does not replace it', async () => {
+    const first = await render('/tools/crystal-tech');
+    await first.press('.ct__troops button:nth-child(2)');
+    await first.press('.ct__nav button:last-child');
+    TestBed.resetTestingModule();
+    const again = await render('/tools/crystal-tech');
+    expect(step(again.el)).toBe('2');
+    expect(again.el.querySelector<HTMLSelectElement>('.ct__jump')!.selectedIndex).toBe(1);
+    TestBed.resetTestingModule();
+    expect(step((await render('/tools/crystal-tech?s=4')).el)).toBe('4');
+    TestBed.resetTestingModule();
+    expect(step((await render('/tools/crystal-tech')).el)).toBe('2');
   });
 
   it('opens the shared step, a nonsense one is the first', async () => {

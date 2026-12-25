@@ -54,7 +54,7 @@
           aria-describedby="heal-helps-hint"
           [count]="helps()"
           [max]="maxHelps"
-          (counted)="helps.set($event); address.typed()"
+          (counted)="setHelps($event)"
           (change)="save()"
         />
         <app-count-note />
@@ -114,7 +114,7 @@
     </section>
   </div>
 
-  <app-tool-share page="healing" [params]="params()" [title]="t.title" />
+  <app-tool-share page="healing" [params]="shared()" [title]="t.title" />
 
   <div class="notes">
     <section>

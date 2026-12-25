@@ -15,7 +15,14 @@
         <label class="field__label" for="arm-pair">{{ t.form.pair }}</label>
         <select #chosen id="arm-pair" class="select" (change)="setPair(chosen.value)">
           <option value="" [selected]="!pair()">{{ t.form.choose }}</option>
-          @for (group of groups; track group.troop) {
+          @if (ownPairs().length) {
+            <optgroup [label]="t.form.own">
+              @for (option of ownPairs(); track option.id) {
+                <option [value]="option.id" [selected]="option.id === pair()?.id">{{ option.name }}</option>
+              }
+            </optgroup>
+          }
+          @for (group of groups(); track group.troop) {
             <optgroup [label]="t.troops[group.troop]">
               @for (option of group.pairs; track option.id) {
                 <option [value]="option.id" [selected]="option.id === pair()?.id">{{ option.name }}</option>

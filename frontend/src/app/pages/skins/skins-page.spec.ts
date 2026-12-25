@@ -12,14 +12,14 @@ import { SkinsPage } from './skins-page';
 
 describe('SkinsPage', () => {
   /** `marches` = the own marches of a signed-in player */
-  async function render(url = '/tools/skins', marches: object[] | null = null) {
+  async function render(url = '/tools/skins', marches: object[] | null = null, loaded = signal(true)) {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),
         { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } },
         { provide: Seo, useValue: { set: () => undefined } },
         { provide: Auth, useValue: { ready: () => true, failed: () => false, user: signal({ approved: true }) } },
-        { provide: MarchesApi, useValue: { list: () => ({ hasValue: () => !!marches, value: () => ({ marches }) }) } },
+        { provide: MarchesApi, useValue: { list: () => ({ hasValue: () => !!marches && loaded(), value: () => ({ marches }) }) } },
       ],
     });
     const harness = await RouterTestingHarness.create();
@@ -39,6 +39,7 @@ describe('SkinsPage', () => {
     return { el, settle, pick, router: TestBed.inject(Router) };
   }
   const total = (el: HTMLElement) => el.querySelector('.result__number')!.textContent!.replace(/\s/g, ' ');
+  const text = (el: HTMLElement, css: string) => el.querySelector(css)?.textContent!.replace(/\s+/g, ' ').trim();
   const gains = (el: HTMLElement) => Array.from(el.querySelectorAll('.march__gain strong'), (e) => e.textContent!.replace(/\s/g, ' '));
 
   it('says when a skin comes, until the day of its Zenith is over', async () => {
@@ -113,6 +114,25 @@ describe('SkinsPage', () => {
     expect(first.getAttribute('aria-pressed')).toBe('true');
   });
 
+  it('names the best skin next to the result, never one that is not in the game', async () => {
+    const { el, settle } = await render('/tools/skins?a=d8&b=d12&m=arthur-ivan');
+    const best = el.querySelector<HTMLButtonElement>('button.result__best')!;
+    expect(best.textContent).toContain('zdravie jazdy');
+    best.click();
+    await settle();
+    expect(el.querySelector<HTMLSelectElement>('#skin-b')!.value).toBe('ch20');
+    expect(text(el, '.result__best')).toBe('Pre tieto marche je to najlepší skin.');
+    expect(document.activeElement?.id).toBe('skin-b');
+    TestBed.resetTestingModule();
+    expect(text((await render('/tools/skins?a=ch20&b=d12&m=arthur-ivan')).el, '.result__best')).toContain('Lepší skin ako tvoj');
+    TestBed.resetTestingModule();
+    const all = await render('/tools/skins');
+    all.el.querySelectorAll<HTMLButtonElement>('button[aria-expanded]').forEach((b) => b.click());
+    await all.settle();
+    const future = Array.from(all.el.querySelectorAll('.rank'), (r) => r.textContent!.includes('ešte nie je v hre'));
+    expect(future.lastIndexOf(false)).toBeLessThan(future.indexOf(true));
+  });
+
   it('ranks against the skin the player has, takes ten marches of a long address and says a clear gain is clear', async () => {
     const { el, settle } = await render(`/tools/skins?a=d8&b=d12&m=${Array(MAX_MARCHES + 1).fill('arthur-ivan').join('.')}`);
     expect(el.querySelectorAll('.march').length).toBe(MAX_MARCHES);
@@ -130,35 +150,52 @@ describe('SkinsPage', () => {
       { id: 2, position: 1, kind: 'engineering', primary: 'Gajah Mada', secondary: '' },
       { id: 3, position: 2, kind: 'archer', primary: 'Artemisia I', secondary: '' },
     ]);
+    // without marches in the address the own ones are there at once, no button needed
+    expect(text(el, '.result__title')).toBe('Celá zostava');
+    expect(el.querySelector('.own')).toBeNull();
+    expect(Array.from(el.querySelectorAll<HTMLSelectElement>('.march__pair'), (s) => s.value)).toEqual(['arthur-ivan', 'engineering--gajah-mada', 'archer--artemisia-i']);
+    // the usual ones and back
+    el.querySelector<HTMLButtonElement>('.panel__head .pill-btn')!.click();
+    await settle();
+    expect(text(el, '.result__title')).toBe('Ukážková zostava');
     el.querySelector<HTMLButtonElement>('.own')!.click();
     await settle();
-    expect(Array.from(el.querySelectorAll<HTMLSelectElement>('.march__pair'), (s) => s.value)).toEqual(['arthur-ivan', 'engineering--gajah-mada', 'archer--artemisia-i']);
+    expect(el.querySelectorAll('.march').length).toBe(3);
+  });
+
+  it('a skin picked before the own marches are here does not keep the sample', async () => {
+    const loaded = signal(false);
+    const { el, settle, pick, router } = await render('/tools/skins', [{ id: 1, position: 0, kind: 'cavalry', primary: 'Ivan IV', secondary: 'Arthur Pendragon' }], loaded);
+    expect(text(el, '.result__title')).toBe('Ukážková zostava');
+    await pick(el.querySelector<HTMLSelectElement>('#skin-a')!, 'none');
+    expect(router.url).toContain('a=none');
+    expect(router.url).not.toContain('m=');
+    loaded.set(true);
+    await settle();
+    expect(text(el, '.result__title')).toBe('Celá zostava');
+    expect(el.querySelectorAll('.march').length).toBe(1);
   });
 
   it('fills in every march, whatever its type', async () => {
     const kinds = ['cavalry', 'leadership', 'garrison', 'conquering', 'engineering', 'infantry', '', 'archer'];
-    const { el, settle } = await render(
+    const { el } = await render(
       '/tools/skins',
       kinds.map((kind, i) => ({ id: i, position: i, kind, primary: i === 5 ? '' : 'Hector', secondary: i > 5 ? 'Brand New' : '' })),
     );
-    el.querySelector<HTMLButtonElement>('.own')!.click();
-    await settle();
     expect(el.querySelectorAll('.march').length).toBe(kinds.length);
     expect(Array.from(el.querySelectorAll<HTMLSelectElement>('.march__pair'), (s) => s.value)).not.toContain('');
   });
 
   it('shows own marches with Caesar and rare pairs by name, a mixed one by its commanders', async () => {
-    const { el, settle, pick, router } = await render('/tools/skins', [
+    const { el, pick, router } = await render('/tools/skins', [
       { id: 1, position: 0, kind: 'cavalry', primary: 'William Marshal', secondary: 'Julius Caesar Prime' },
       { id: 2, position: 1, kind: 'leadership', primary: 'Selim I', secondary: 'Julius Caesar Prime' },
     ]);
-    el.querySelector<HTMLButtonElement>('.own')!.click();
-    await settle();
     const shown = () => Array.from(el.querySelectorAll<HTMLSelectElement>('.march__pair'), (s) => s.selectedOptions[0].textContent);
     expect(shown()).toEqual(['Marshal / Caesar Prime ≈', 'Selim I / Caesar Prime ≈']);
     expect(el.querySelectorAll('.march__faces img').length).toBe(4);
-    expect(router.url).toContain('m=cavalry--william-marshal--julius-caesar-prime.infantry--selim-i--julius-caesar-prime');
     await pick(el.querySelectorAll<HTMLSelectElement>('.march__pair')[0], 'arthur-ivan');
+    expect(router.url).toContain('m=arthur-ivan.infantry--selim-i--julius-caesar-prime');
     expect(shown()).toEqual(['Arthur / Ivan IV', 'Selim I / Caesar Prime ≈']);
   });
 });

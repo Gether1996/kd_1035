@@ -19,7 +19,7 @@ it('shows the marches, what is missing and the own march; the buttons stop at th
   fixture.componentRef.setInput('marches', [{ kind: 'cavalry', primary: 'Attila', secondary: 'Achilles' }]);
   await fixture.whenStable();
   const el: HTMLElement = fixture.nativeElement;
-  expect(el.querySelector('h2')!.textContent).toContain('Zostava · 1 z 2');
+  expect(el.querySelector('h2')!.textContent).toContain('Zostava · 1 / 2');
   const rows = Array.from(el.querySelectorAll('.row')).map((r) => r.textContent!.replace(/\s+/g, ' '));
   expect(rows[0]).toContain('Attila + Achilles');
   expect(rows[0]).toContain('tvoj march');

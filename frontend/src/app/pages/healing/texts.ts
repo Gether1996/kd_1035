@@ -63,7 +63,7 @@ const cs: HealingTexts = {
     levelHint: 'Alianční technologie. Jedna pomoc ti teď ubere {time}.',
     kind: 'Typ jednotek (kvůli surovinám)',
   },
-  kinds: { infantry: 'Pěchota', cavalry: 'Jízda', archer: 'Lučištníci', engineering: 'Siege' },
+  kinds: { infantry: 'Pěchota', cavalry: 'Jízda', archer: 'Lukostřelci', engineering: 'Siege' },
   result: {
     title: 'Léč najednou nejvíc',
     time: 'S Together We Rise {level} může nemocnice ukázat nejvíc {time}.',

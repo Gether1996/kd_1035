@@ -88,6 +88,36 @@
   line-height: 1.5;
 }
 
+.best {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
+.result__best {
+  margin: 0;
+  color: var(--text-dim);
+  font: 400 1rem/1.5 var(--font-body);
+
+  b {
+    color: var(--text);
+    font-weight: 600;
+  }
+}
+
+button.result__best {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--field-bg);
+  cursor: pointer;
+  transition: border-color 0.2s;
+
+  &:hover {
+    border-color: var(--gold-400);
+  }
+}
+
 // ------------------------------------------------------------- bar: from the middle, right = better
 
 .bar {
@@ -145,7 +175,8 @@
   align-items: center;
   gap: 8px 12px;
 
-  @media (max-width: 640px) {
+  // two columns of the page on a small screen: beside the bar the names of a pair would be cut
+  @media (max-width: 640px), (min-width: 961px) and (max-width: 1240px) {
     grid-template-columns: 78px minmax(0, 1fr) 44px;
     grid-template-areas:
       'pair pair remove'

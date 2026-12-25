@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { I18n } from '../../core/i18n/i18n';
 import { Icon } from '../../shared/icon';
+import { remembered } from '../tools/remembered';
 import { toolAddress } from '../tools/tool-address';
 import { ToolShare } from '../tools/tool-share';
 import { CrystalTech, TROOPS, Troop } from './model';
@@ -36,7 +37,8 @@ const troopIcon = (troop: Troop) => `/static/guides/specialties/${troop === 'sie
  * The Crystal Tech tree of /tools/crystal-tech (until 24. 12. 2026 above the guide; Gether 2. 12. 2026: "klikací so správnymi obrázkami a postupom"): the whole tree of the KvK with
  * the game's icons and lines, and the order of the guide step by step for the chosen main troops – a step shows the
  * levels reached and what it raised, its crystals and the total; a tech opens its detail (bonus, cost, requirements).
- * The place in the plan is in the address: ?t=cavalry&s=7 – a player comes back to it during the whole KvK.
+ * The place in the plan is in the address: ?t=cavalry&s=7 – and in this browser, a player comes back to it during the
+ * whole KvK.
  * The arithmetic is the simulator's (plan.ts, model.ts), its data tree.ts (tools/crystal-tech/build.mjs).
  */
 @Component({
@@ -51,7 +53,6 @@ export class CrystalTechTree {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly injector = inject(Injector);
   private readonly box = viewChild<ElementRef<HTMLElement>>('box');
-  private readonly strip = viewChild<ElementRef<HTMLElement>>('strip');
   private readonly slot = viewChild<ElementRef<HTMLElement>>('slot');
   private readonly card = viewChild<ElementRef<HTMLElement>>('card');
 
@@ -65,19 +66,24 @@ export class CrystalTechTree {
   protected readonly width = PAD * 2 + 19 * COL;
   protected readonly height = PAD * 2 + 4 * ROW;
 
+  private readonly memory = remembered('crystal');
+  /** the place of the address, without one the last one of this browser */
+  private readonly place = computed(() => (this.t() || this.s() ? { t: this.t(), s: this.s() } : this.memory.read()));
   private readonly address = toolAddress(
     () => ({ t: this.t(), s: this.s() }),
     () => this.params(),
   );
-  protected readonly troop = this.address.linked<Troop>(() => TROOPS.find((troop) => troop === this.t()) ?? TROOPS[0]);
+  protected readonly troop = this.address.linked<Troop>(() => TROOPS.find((troop) => troop === this.place()['t']) ?? TROOPS[0]);
   protected readonly step = this.address.linked<number>(() => {
-    const n = Number(this.s());
+    const n = Number(this.place()['s']);
     return Number.isInteger(n) && n >= 1 && n <= PLAN.length ? n - 1 : 0;
   });
   protected readonly params = computed<Record<string, string>>(() => ({
     ...(this.troop() === TROOPS[0] ? {} : { t: this.troop() }),
     ...(this.step() ? { s: String(this.step() + 1) } : {}),
   }));
+  /** the shared link always says the place, or it would open the recipient's own */
+  protected readonly shared = computed(() => ({ t: this.troop(), s: String(this.step() + 1) }));
   protected readonly selected = signal<string | null>(null);
 
   protected readonly steps = computed(() => walk(TECHS, this.troop()));
@@ -181,15 +187,20 @@ export class CrystalTechTree {
 
   protected pickTroop(troop: Troop): void {
     this.troop.set(troop);
-    this.address.save();
+    this.save();
     this.reveal();
   }
 
   protected pickStep(index: number): void {
     this.step.set(Math.max(0, Math.min(this.steps().length - 1, index)));
-    this.address.save();
+    this.save();
     this.reveal();
     this.showCard();
+  }
+
+  private save(): void {
+    this.memory.save(this.params());
+    this.address.save();
   }
 
   /** the detail is under the tree, from a tech of the step on a phone more than a screen away: it comes into sight */
@@ -212,7 +223,7 @@ export class CrystalTechTree {
     else document.getElementById(`ct-${id}`)?.focus();
   }
 
-  /** "next step" is under a long card: on a phone the name of the new step would be above the screen */
+  /** a step picked from further down: its name comes back into sight */
   private showCard(): void {
     requestAnimationFrame(() => {
       const card = this.card()?.nativeElement;
@@ -230,16 +241,10 @@ export class CrystalTechTree {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
   }
 
-  /** the strip of the steps (phones) scrolls to the step, the tree to its first tech (browser only, the step is rendered first) */
+  /** the tree scrolls to the first tech of the step (browser only, the step is rendered first) */
   private reveal(): void {
     if (!this.isBrowser) return;
     requestAnimationFrame(() => {
-      const strip = this.strip()?.nativeElement;
-      const on = strip?.children[this.step()];
-      if (strip && on) {
-        const [a, b] = [strip.getBoundingClientRect(), on.getBoundingClientRect()];
-        strip.scrollTo({ left: strip.scrollLeft + b.left - a.left - (a.width - b.width) / 2, behavior: this.behavior() });
-      }
       const box = this.box()?.nativeElement;
       const first = this.current().changes[0];
       if (!box || !first) return;

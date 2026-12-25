@@ -117,7 +117,7 @@ export class ApPage {
   /** the result in one line for the bar on phones */
   protected readonly brief = computed(() => {
     const r = this.result();
-    return r && `${this.format(r.forts)} ${this.plural(r.forts, this.x().result.unit)}`;
+    return r && `${this.format(r.forts)} ${this.plural(r.forts, this.x().result.unit)} ${this.x().result.each.replace('{n}', this.fields().fort)}`;
   });
 
   protected setFort(price: number): void {

@@ -1,11 +1,11 @@
 /** The texts of /tools/heads – with the page, not in sk.ts/cs.ts/en.ts (the initial bundle). */
 const sk = {
   title: 'Hlavy na skilly',
-  intro: 'Koľko sôch potrebuješ, aby si commanderovi dostal skilly tam, kam chceš.',
+  intro: 'Koľko hláv potrebuješ, aby si commanderovi dostal skilly tam, kam chceš.',
   seo: {
     title: 'Koľko hláv na 5511 a 5555 – kalkulačka skillov, Rise of Kingdoms',
     description:
-      'Kalkulačka sôch na skilly commanderov v Rise of Kingdoms: koľko zlatých hláv treba na 5511, 5551 či 5555 v najlepšom a najhoršom prípade.',
+      'Kalkulačka hláv na skilly commanderov v Rise of Kingdoms: koľko zlatých hláv treba na 5511, 5551 či 5555 v najlepšom a najhoršom prípade.',
   },
   form: {
     title: 'Skilly commandera',
@@ -79,11 +79,11 @@ export type HeadTexts = typeof sk;
 
 const cs: HeadTexts = {
   title: 'Hlavy na skilly',
-  intro: 'Kolik soch potřebuješ, abys commanderovi dostal skilly tam, kam chceš.',
+  intro: 'Kolik hlav potřebuješ, abys commanderovi dostal skilly tam, kam chceš.',
   seo: {
     title: 'Kolik hlav na 5511 a 5555 – kalkulačka skillů, Rise of Kingdoms',
     description:
-      'Kalkulačka soch na skilly commanderů v Rise of Kingdoms: kolik zlatých hlav je potřeba na 5511, 5551 či 5555 v nejlepším a nejhorším případě.',
+      'Kalkulačka hlav na skilly commanderů v Rise of Kingdoms: kolik zlatých hlav je potřeba na 5511, 5551 či 5555 v nejlepším a nejhorším případě.',
   },
   form: {
     title: 'Skilly commandera',

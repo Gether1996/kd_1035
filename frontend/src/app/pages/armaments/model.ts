@@ -91,6 +91,16 @@ export const PAIRS: readonly Pair[] = [
   pair('engineering', 'Gajah Mada', 'Gonzalo de Cordoba', [2, 2.2, 2.65], [2, 2.1, 2.45]),
 ];
 
+/** the names of the marches (backend/guides/roster.py) of who is shorter here */
+const ROSTER_NAMES: Record<string, string> = {
+  Arthur: 'Arthur Pendragon',
+  Ivan: 'Ivan IV',
+  Ivar: 'Ivar the Boneless',
+  'Ragnar Prime': 'Ragnar Lodbrok Prime',
+  'Scipio Prime': 'Scipio Africanus Prime',
+};
+export const commandersOf = (pair: Pair): string[] => pair.name.split(' + ').map((name) => ROSTER_NAMES[name] ?? name);
+
 export const pairOf = (id: string | undefined): Pair | undefined => PAIRS.find((p) => p.id === id);
 
 export const NO_BONUSES: Bonuses = { attack: 0, defense: 0, health: 0, damage: 0 };
