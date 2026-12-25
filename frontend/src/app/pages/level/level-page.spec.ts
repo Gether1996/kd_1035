@@ -70,7 +70,7 @@ describe('LevelPage', () => {
     expect(targets(el)).toEqual(['60']);
     expect(text(el, '#lvl-result')).toBe('Treba na level 60');
     await type('lvl-now', '60', 'change');
-    expect(text(el, '[role=status] .result__text')).toBe('Level 60 je najvyšší, viac netreba.');
+    expect(text(el, '.result .result__text')).toBe('Level 60 je najvyšší, viac netreba.');
     expect(el.querySelector('.tomes')).toBeNull();
   });
 

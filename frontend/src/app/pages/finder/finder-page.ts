@@ -22,13 +22,14 @@ import { PageHeader } from '../../shared/page-header';
 import { fold } from '../../shared/search';
 import { typedEarly } from '../../shared/typed-early';
 import { CommanderEntry, CommanderRef, IndexedCommander, commanderKey } from '../../core/commander-index';
-import { HIDDEN_COMMANDERS, shownCommander } from '../../core/hidden-commanders';
+import { shownCommander } from '../../core/hidden-commanders';
 import { pick } from '../../core/i18n/pick';
 import { TOOL_TEXTS } from '../tools/texts';
 import { SAVE_DELAY_MS } from '../tools/tool-address';
 import { ToolGate, toolsOpen } from '../tools/tool-gate';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
+import { absent } from './absent';
 import { FINDER_TEXTS } from './texts';
 
 type Role = CommanderEntry['role'];
@@ -108,13 +109,11 @@ export class FinderPage {
   protected readonly unknown = computed(() => !!this.commander() && this.data.hasValue() && !this.selected() && !this.query());
   /** what to say about it: a typo, or a commander left out on purpose */
   protected readonly missing = computed(() => {
-    const hidden = this.hidden();
-    return hidden ? this.t().hidden.replace('{name}', hidden) : this.t().noMatch;
+    const known = this.hidden();
+    if (!known) return this.t().noMatch;
+    return (known.hidden ? this.t().hidden : this.t().noPairs).replace('{name}', known.name);
   });
-  private readonly hidden = computed(() => {
-    const [typed, key] = [fold(this.query()), this.commander()];
-    return [...HIDDEN_COMMANDERS].find((name) => (typed ? typed.length > 2 && fold(name).startsWith(typed) : commanderKey(name) === key));
-  });
+  private readonly hidden = computed(() => absent(this.query(), this.commander()));
   protected readonly activeId = computed(() =>
     this.open() && this.options().length ? `finder-option-${this.active()}` : null,
   );

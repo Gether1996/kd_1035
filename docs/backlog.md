@@ -4,6 +4,7 @@ Udržiava ho workflow `kd-improve` (fáza Backlog). Stav k 19. 10. 2026 – v1.3
 
 ## Hotové
 
+- **25. 12. 2026 – v1.95.1 (autopilot, dvaja testeri: mobil a klávesnica):** v Materiáloch sa z výberu kusu nedalo odísť klávesnicou (od v1.93.1; `(keydown)="x = false"` v šablóne vráti `false` a Angular zruší kláves – priradenie `false` v obsluhe klávesov nepoužívaj), batoh sa pamätá, lišta ukáže, čo chýba na kus; `app-announce` (`shared/announce.ts`) hovorí čítačke výsledok až po dopísaní. Ostáva: po „späť“ je focus na začiatku stránky (`app.ts`), Materiály a Liečenie ohlasujú výsledok po každom znaku.
 - **25. 12. 2026 – v1.95.0 (autopilot):** nový nástroj Tomy na level commandera (`/tools/commander-level`, detail `docs/nastroje.md`).
 - **25. 12. 2026 – v1.94.0 (autopilot, `march-next-step` v menšom podľa kd-critic):** „Čo ďalej“ pod vlastným marchom (`pages/account/march-next.ts`) – zbalený riadok s najbližším skillom (najmenej hláv v najhoršom prípade) a Iconic stupňom (najmenej materiálov), odkazy otvoria kalkulačky vyplnené. Celá cena, lebo batoh nepoznáme; nikdy „najlepšie“. Ďalší kandidát: tomy na level commandera (`docs/nastroje.md` zatiaľ nič, dva zdroje sa zhodujú).
 - **25. 12. 2026 – v1.93.1 (autopilot):** v Materiáloch sa ťuknutý kus pridá hneď (z klávesnice stále tlačidlom), v Čo môžem postaviť je „Chýba ti jeden commander“ zbalené, hľadanie nájde pod „kalkulačka“ všetky kalkulačky.

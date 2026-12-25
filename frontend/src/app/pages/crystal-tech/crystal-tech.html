@@ -38,10 +38,10 @@
 
     <article #card class="ct__card" aria-live="polite">
       <div class="ct__nav">
-        <button type="button" class="pill-btn pill-btn--quiet" [disabled]="step() === 0" (click)="pickStep(step() - 1)">
+        <button type="button" class="pill-btn pill-btn--quiet" [attr.aria-disabled]="step() === 0 || null" (click)="pickStep(step() - 1)">
           <svg appIcon="arrow-left"></svg><span class="ct__prev">{{ t.prev }}</span>
         </button>
-        <button type="button" class="pill-btn" [disabled]="step() === steps().length - 1" (click)="pickStep(step() + 1)">
+        <button type="button" class="pill-btn" [attr.aria-disabled]="step() === steps().length - 1 || null" (click)="pickStep(step() + 1)">
           {{ t.next }}<svg appIcon="arrow-right"></svg>
         </button>
       </div>
@@ -112,12 +112,12 @@
     </div>
   </div>
 
-  <div #slot class="ct__detail-slot" aria-live="polite">
+  <div #slot class="ct__detail-slot">
     @if (detail(); as d) {
-      <article class="ct__detail">
+      <article class="ct__detail" (keydown.escape)="close(d.tech.id)">
         <img class="ct__detail-icon" [src]="'/img/crystal-tech/' + d.tech.icon + '.webp'" alt="" width="64" height="64" />
         <div class="ct__detail-body">
-          <h3 class="ct__detail-title">{{ d.tech.name }}</h3>
+          <h3 class="ct__detail-title" tabindex="-1">{{ d.tech.name }}</h3>
           <p class="ct__muted">{{ stat(d.tech) }} · {{ levelText(d.level, d.tech.max) }}</p>
           <dl class="ct__sums ct__sums--detail">
             <div>

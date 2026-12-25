@@ -38,6 +38,7 @@
           }
         </div>
 
+        <app-announce [text]="found()" />
         <ul class="picker__grid" [attr.aria-label]="b.listLabel" [attr.aria-busy]="!data.hasValue()">
           @for (c of shown(); track c.icon) {
             <li>
@@ -55,7 +56,7 @@
             </li>
           } @empty {
             @if (data.hasValue()) {
-              <li class="picker__empty">{{ b.noMatch }}</li>
+              <li class="picker__empty">{{ missing() }}</li>
             }
           }
         </ul>

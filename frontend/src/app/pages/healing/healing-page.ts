@@ -48,18 +48,18 @@ export class HealingPage {
   private readonly memory = remembered('healing');
   /** without anything in the address the own numbers of the last visit */
   private readonly given = computed<Record<string, string | undefined>>(() =>
-    this.t() || this.s() || this.h() || this.r() || this.u() ? { s: this.s(), h: this.h(), r: this.r() } : this.memory.read(),
+    this.t() || this.s() || this.h() || this.r() || this.u() ? { t: this.t(), s: this.s(), h: this.h(), r: this.r(), u: this.u() } : this.memory.read(),
   );
   protected readonly address = toolAddress(
     () => ({ t: this.t(), s: this.s(), h: this.h(), r: this.r(), u: this.u() }),
     () => this.params(),
   );
-  protected readonly tier = this.address.linked<Tier>(() => (this.t() === '4' ? 4 : 5));
+  protected readonly tier = this.address.linked<Tier>(() => (this.given()['t'] === '4' ? 4 : 5));
   /** the text of the field: "82," is on the way to 82,5; the address has a dot */
   protected readonly speed = this.address.linked(() => percent(String(this.given()['s'] ?? '')).replace('.', this.comma()));
   protected readonly helps = this.address.linked(() => (this.given()['h'] === undefined ? DEFAULT_HELPS : countText(this.given()['h'], MAX_HELPS)));
   protected readonly level = this.address.linked<number>(() => (/^[0-5]$/.test(String(this.given()['r'] ?? '')) ? Number(this.given()['r']) : MAX_LEVEL));
-  protected readonly kind = this.address.linked<Kind>(() => KINDS.find((kind) => kind === this.u()) ?? KINDS[0]);
+  protected readonly kind = this.address.linked<Kind>(() => KINDS.find((kind) => kind === this.given()['u']) ?? KINDS[0]);
 
   protected readonly result = computed(() => {
     const helps = Number(this.helps());
@@ -90,7 +90,7 @@ export class HealingPage {
   });
 
   /** a value from the fold in the address or remembered opens it, a tap in the form does not */
-  protected readonly unfolded = this.address.linked(() => !!this.given()['r'] || !!this.u());
+  protected readonly unfolded = this.address.linked(() => !!this.given()['r'] || !!this.given()['u']);
 
   /** returns what the field should show */
   protected setSpeed(text: string): string {
@@ -118,8 +118,8 @@ export class HealingPage {
   }
 
   private remember(): void {
-    const { s, h, r } = this.params();
-    this.memory.save(Object.fromEntries(Object.entries({ s, h: h === '0' ? '' : h, r }).filter(([, value]) => value)));
+    const { h, ...rest } = this.params();
+    this.memory.save(Object.fromEntries(Object.entries({ ...rest, h: h === '0' ? '' : h }).filter(([, value]) => value)));
   }
 
   protected format(value: number): string {

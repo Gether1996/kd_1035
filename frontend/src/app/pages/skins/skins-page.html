@@ -44,7 +44,7 @@
     </div>
 
     <div class="result" role="status">
-      <h2 class="result__title">{{ sample() ? t.result.sample : t.result.title }}</h2>
+      <h2 id="skins-result" class="result__title">{{ sample() ? t.result.sample : t.result.title }}</h2>
       <strong class="result__number" [attr.data-tone]="tone(total())">{{ percent(total()) }}</strong>
       <ng-container *ngTemplateOutlet="gainBar; context: { $implicit: total() }" />
       <p class="result__text">{{ verdict() }} {{ split() }}</p>
@@ -134,10 +134,10 @@
         <h2 id="skins-ranking">{{ t.ranking.title }}</h2>
       </header>
       <p class="panel__hint">{{ t.ranking.hint }}</p>
-      <ol class="ranking">
+      <ol #list class="ranking">
         @for (row of ranking(); track row.skin.id) {
           <li>
-            <button type="button" class="rank" [attr.aria-pressed]="idB() === row.skin.id" (click)="pick('b', row.skin.id)">
+            <button type="button" class="rank" [attr.aria-pressed]="idB() === row.skin.id" (click)="pick('b', row.skin.id); fromRanking.set(true)">
               <span class="rank__name">
                 {{ skinName(row.skin) }}
                 @if (skinNote(row.skin); as note) {
@@ -150,7 +150,7 @@
           </li>
         }
       </ol>
-      <button type="button" class="pill-btn pill-btn--quiet" [attr.aria-expanded]="allSkins()" (click)="allSkins.set(!allSkins())">
+      <button type="button" class="pill-btn pill-btn--quiet" [attr.aria-expanded]="allSkins()" (click)="toggleAll()">
         {{ allSkins() ? t.ranking.less : t.ranking.all }}
       </button>
     </section>
@@ -179,4 +179,8 @@
     </section>
   </div>
 </div>
+<!-- the result is far above the ranking on a phone: after a tap in it the way back up -->
+@if (skinB(); as skin) {
+  <app-result-bar for="skins-result" [above]="true" [title]="skinName(skin)" [value]="fromRanking() ? percent(total()) : null" />
+}
 }

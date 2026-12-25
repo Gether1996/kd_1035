@@ -71,7 +71,7 @@
     </section>
 
     <section class="panel" aria-labelledby="lvl-result">
-      <div role="status">
+      <div class="result">
         <h2 id="lvl-result" class="result__title">{{ title() }}</h2>
         @if (result(); as r) {
           <p class="result__number">{{ format(r.need) }} <small>XP</small></p>
@@ -119,5 +119,5 @@
     </section>
   </div>
 </div>
-<app-result-bar for="lvl-result" [title]="title()" [value]="brief()" />
+<app-result-bar for="lvl-result" [announce]="brief() ? title() + ': ' + brief() : t.result.max" [title]="title()" [value]="brief()" />
 }

@@ -9,6 +9,7 @@ import { PageHeader } from '../../shared/page-header';
 import { typedEarly } from '../../shared/typed-early';
 import { toolAddress } from '../tools/tool-address';
 import { ToolGate, toolsOpen } from '../tools/tool-gate';
+import { remembered } from '../tools/remembered';
 import { ResultBar } from '../tools/result-bar';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
@@ -71,8 +72,14 @@ export class MaterialsPage {
     () => ({ l: this.l(), i: this.i(), e: this.e(), b: this.b(), c: this.c(), g: this.g(), x: this.x() }),
     () => this.params(),
   );
+  private readonly memory = remembered('materials');
+  /** without a bag in the address (also on a link to one piece) the bag of the last visit */
+  private readonly bag = computed<Record<string, string | undefined>>(() =>
+    this.l() || this.i() || this.e() || this.b() || this.c() ? { l: this.l(), i: this.i(), e: this.e(), b: this.b(), c: this.c() } : this.memory.read(),
+  );
   protected readonly counts = this.address.linked<Record<Row, Counts>>(() => {
-    const params: Record<Row, string | undefined> = { leather: this.l(), iron: this.i(), ebony: this.e(), bone: this.b(), chest: this.c() };
+    const bag = this.bag();
+    const params: Record<Row, string | undefined> = { leather: bag['l'], iron: bag['i'], ebony: bag['e'], bone: bag['b'], chest: bag['c'] };
     return byRow((row) => parseCounts(params[row]).map((n, tier) => digits(this.early[row][tier]()) || n));
   });
   protected readonly picked = this.address.linked<readonly Piece[]>(() =>
@@ -172,8 +179,37 @@ export class MaterialsPage {
   /** the result in one line for the bar on phones */
   protected readonly brief = computed(() => (this.total() ? `${this.number(this.total())} ${this.plural(this.texts().result.unit, this.total())}` : null));
 
+  /** with a goal the bar says what is missing for it, that is what the player came for */
+  protected readonly goalBrief = computed(() => {
+    const goal = this.goal();
+    if (!goal) return null;
+    const t = this.texts();
+    const [first, second] = this.picked();
+    const value = goal.missing ? t.gear.lack.replace('{n}', this.number(goal.missing)) : goal.chests ? t.gear.chests : t.gear.ok;
+    return { title: first && !second && this.own().every((n) => !n) ? first.item.name : t.goal.title, value };
+  });
+
+  /** opened with somebody else's bag in the address: the own one stays saved, playing with theirs must not replace it */
+  private foreign: boolean | undefined;
+
+  /** before the first change, while the address is still the one opened */
+  private checkForeign(): void {
+    if (this.foreign !== undefined) return;
+    const saved = this.memory.read();
+    const bag = this.bag();
+    this.foreign = ['l', 'i', 'e', 'b', 'c'].some((row) => saved[row]) && ['l', 'i', 'e', 'b', 'c'].some((row) => (saved[row] || '') !== (bag[row] || ''));
+  }
+
+  private remember(): void {
+    if (this.foreign) return;
+    const { l, i, e, b, c } = this.params();
+    this.memory.save(Object.fromEntries(Object.entries({ l, i, e, b, c }).filter(([, value]) => value)));
+  }
+
   protected setCount(row: Row, tier: number, text: string): void {
+    this.checkForeign();
     this.counts.update((counts) => ({ ...counts, [row]: counts[row].map((n, i) => (i === tier ? digits(text) : n)) }));
+    this.remember();
     this.address.typed();
   }
 
@@ -192,6 +228,12 @@ export class MaterialsPage {
   /** a piece chosen by a finger or a mouse is added at once; arrows on a closed select fire `change` for every piece they
    * pass, so from the keyboard only the button adds */
   protected tapped = false;
+
+  /** not an assignment in the template: a handler that gives back `false` prevents the key, not even Tab got out */
+  protected byTap(tap: boolean): void {
+    this.tapped = tap;
+  }
+
   /** the piece added last, for screen readers */
   protected readonly added = signal('');
 
@@ -222,8 +264,12 @@ export class MaterialsPage {
   }
 
   protected clear(): void {
+    this.checkForeign();
     this.counts.set(byRow<Counts>(() => parseCounts(undefined)));
     this.fields.clear();
+    this.remember();
+    // what is typed into the empty fields is the player's own
+    this.foreign = false;
     this.save();
     // the button goes away with the counts
     this.firstCount()?.nativeElement.focus();

@@ -97,6 +97,11 @@ describe('CrystalPage', () => {
     await press('.ct__close');
     expect(el.querySelector('.ct__detail')).toBeNull();
     expect(document.activeElement?.classList.contains('ct__change')).toBe(true);
+    // from the keyboard: the focus goes to the detail, Esc closes it
+    await press('.ct__change');
+    expect(document.activeElement?.classList.contains('ct__detail-title')).toBe(true);
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(document.activeElement?.classList.contains('ct__change')).toBe(true);
     // the technology is not in the next step: the focus goes to it in the tree
     await press('.ct__change');
     await press('.ct__nav button:last-child');

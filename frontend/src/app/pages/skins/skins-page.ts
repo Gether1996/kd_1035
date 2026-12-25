@@ -9,6 +9,7 @@ import {
   input,
   linkedSignal,
   signal,
+  viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
@@ -17,6 +18,7 @@ import { MarchesApi } from '../../core/marches-api';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { typedEarly } from '../../shared/typed-early';
+import { ResultBar } from '../tools/result-bar';
 import { ToolGate, toolsOpen } from '../tools/tool-gate';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
@@ -61,7 +63,7 @@ const known = (id: string | undefined, fallback: string) => (id === NONE || skin
  */
 @Component({
   selector: 'app-skins-page',
-  imports: [NgTemplateOutlet, RouterLink, Icon, PageHeader, ToolShare, ToolGate],
+  imports: [NgTemplateOutlet, RouterLink, Icon, PageHeader, ToolShare, ResultBar, ToolGate],
   templateUrl: './skins-page.html',
   styleUrl: './skins-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -128,6 +130,8 @@ export class SkinsPage {
   protected readonly marches = computed(() =>
     this.pairs().map((pair) => ({ pair, gain: improvement(pair, this.skinA(), this.skinB()) })),
   );
+  /** a skin was tapped in the ranking */
+  protected readonly fromRanking = signal(false);
   protected readonly total = computed(() => overall(this.pairs(), this.skinA(), this.skinB()));
 
   /** the result is of the usual marches, not of the player's */
@@ -155,6 +159,15 @@ export class SkinsPage {
   });
 
   protected readonly allSkins = signal(false);
+  private readonly list = viewChild<ElementRef<HTMLElement>>('list');
+
+  /** the new rows come above the button: on to the first of them, or the keyboard would have to go back */
+  protected toggleAll(): void {
+    this.allSkins.set(!this.allSkins());
+    if (!this.allSkins()) return;
+    afterNextRender(() => this.list()?.nativeElement.querySelectorAll('button')[SHORT_RANKING]?.focus({ preventScroll: true }), { injector: this.injector });
+  }
+
   private readonly ranked = computed(() =>
     SKINS.map((skin) => ({ skin, gain: overall(this.pairs(), this.skinA(), skin) })).sort(
       // a skin nobody can get yet is not an answer: last

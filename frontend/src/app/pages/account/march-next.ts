@@ -12,10 +12,13 @@ import { nextSteps } from '../materials/my-gear';
 
 type Forms = { one: string; few: string; many: string; other: string };
 
-const TEXTS: Record<Lang, { title: string; hint: string; heads: Forms; materials: Forms; blueprint: string; locked: string }> = {
+const TEXTS: Record<Lang, { title: string; both: string; skill: string; piece: string; cost: string; heads: Forms; materials: Forms; blueprint: string; locked: string }> = {
   sk: {
     title: 'Čo ďalej',
-    hint: 'Najbližší skill a kus výbavy. Je to celá cena, bez toho, čo už máš.',
+    both: 'Najbližší skill a kus výbavy.',
+    skill: 'Najbližší skill.',
+    piece: 'Najbližší kus výbavy.',
+    cost: 'Je to celá cena, bez toho, čo už máš.',
     heads: { one: 'hlava', few: 'hlavy', many: 'hlavy', other: 'hláv' },
     materials: { one: 'zlatý materiál', few: 'zlaté materiály', many: 'zlatého materiálu', other: 'zlatých materiálov' },
     blueprint: 'blueprint',
@@ -23,7 +26,10 @@ const TEXTS: Record<Lang, { title: string; hint: string; heads: Forms; materials
   },
   cs: {
     title: 'Co dál',
-    hint: 'Nejbližší skill a kus výbavy. Je to celá cena, bez toho, co už máš.',
+    both: 'Nejbližší skill a kus výbavy.',
+    skill: 'Nejbližší skill.',
+    piece: 'Nejbližší kus výbavy.',
+    cost: 'Je to celá cena, bez toho, co už máš.',
     heads: { one: 'hlava', few: 'hlavy', many: 'hlavy', other: 'hlav' },
     materials: { one: 'zlatý materiál', few: 'zlaté materiály', many: 'zlatého materiálu', other: 'zlatých materiálů' },
     blueprint: 'blueprint',
@@ -31,13 +37,19 @@ const TEXTS: Record<Lang, { title: string; hint: string; heads: Forms; materials
   },
   en: {
     title: 'What next',
-    hint: 'The closest skill and piece of equipment. It is the full cost, without what you already have.',
+    both: 'The closest skill and piece of equipment.',
+    skill: 'The closest skill.',
+    piece: 'The closest piece of equipment.',
+    cost: 'It is the full cost, without what you already have.',
     heads: { one: 'head', few: 'heads', many: 'heads', other: 'heads' },
     materials: { one: 'gold material', few: 'gold materials', many: 'gold materials', other: 'gold materials' },
     blueprint: 'blueprint',
     locked: 'if no skill is locked',
   },
 };
+
+/** the rows left open, so that back from a calculator finds them as they were */
+const opened = new Set<number>();
 
 const NONE = [0, 0, 0, 0, 0];
 const EMPTY_BAG: Bag = { leather: NONE, iron: NONE, ebony: NONE, bone: NONE };
@@ -80,9 +92,9 @@ export function closestPiece(march: March) {
   template: `
     @if (skill() || piece() || waiting()) {
       @let t = x();
-      <details class="next">
+      <details class="next" [open]="open()" (toggle)="keep($event)">
         <summary><span>{{ t.title }}<span class="sr-only">: {{ i18n.t().marches.march.replace('{n}', '' + march().position) }}</span></span><svg appIcon="chevron-down"></svg></summary>
-        <p class="next__hint">{{ t.hint }}</p>
+        <p class="next__hint">{{ skill() ? (piece() ? t.both : t.skill) : t.piece }} {{ t.cost }}</p>
         @if (skill(); as s) {
           <a class="next__link" [routerLink]="i18n.path('heads')" [queryParams]="{ n: s.from, t: s.to }">
             <svg appIcon="crown"></svg>
@@ -115,6 +127,9 @@ export class MarchNext {
   /** null = still loading */
   readonly commanders = input.required<readonly MarchCommander[] | null>();
 
+  /** the player came back by the browser's back button */
+  readonly back = input(false);
+
   protected readonly i18n = inject(I18n);
   protected readonly x = computed(() => TEXTS[this.i18n.lang()]);
   protected readonly skill = computed(() => closestSkill(this.march(), this.marches(), this.commanders() ?? []));
@@ -124,6 +139,13 @@ export class MarchNext {
     const { primary_skills, secondary_skills } = this.march();
     return !this.commanders() && [primary_skills, secondary_skills].some((levels) => levels && levels !== '5555');
   });
+
+  protected readonly open = computed(() => this.back() && opened.has(this.march().id));
+
+  protected keep(event: Event): void {
+    if ((event.target as HTMLDetailsElement).open) opened.add(this.march().id);
+    else opened.delete(this.march().id);
+  }
 
   protected count(n: number, forms: Forms): string {
     return `${new Intl.NumberFormat(this.i18n.locale()).format(n)}\u00a0${forms[new Intl.PluralRules(this.i18n.lang()).select(n) as keyof Forms]}`;

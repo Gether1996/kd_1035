@@ -15,6 +15,7 @@ const sk = {
   noMatch: 'Takého commandera tu nemáme. Skontroluj meno – ponúkame len meta commanderov.',
   // known, but left out on purpose (core/hidden-commanders.ts)
   hidden: '{name} nepatrí medzi meta commanderov, z ktorých sa tu vyberá. Páry s týmto commanderom hľadaj v návodoch.',
+  noPairs: 'Pre commandera {name} zatiaľ nemáme v návodoch žiadny pár.',
   roles: {
     primary: '{name} ako primárny',
     secondary: '{name} ako sekundárny',
@@ -42,6 +43,7 @@ const cs: FinderTexts = {
   noMatch: 'Takového commandera tu nemáme. Zkontroluj jméno – nabízíme jen meta commandery.',
   // known, but left out on purpose (core/hidden-commanders.ts)
   hidden: '{name} nepatří mezi meta commandery, ze kterých se tu vybírá. Páry s tímto commanderem hledej v návodech.',
+  noPairs: 'Pro commandera {name} zatím nemáme v návodech žádný pár.',
   roles: {
     primary: '{name} jako primární',
     secondary: '{name} jako sekundární',
@@ -67,6 +69,7 @@ const en: FinderTexts = {
   noMatch: 'No such commander here. Check the name – only the meta ones are offered.',
   // known, but left out on purpose (core/hidden-commanders.ts)
   hidden: '{name} is not one of the meta commanders offered here. Look for pairs with this commander in the guides.',
+  noPairs: 'Our guides have no pair for {name} yet.',
   roles: {
     primary: '{name} as primary',
     secondary: '{name} as secondary',

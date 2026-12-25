@@ -11,6 +11,8 @@ import { SAVE_DELAY_MS } from '../tools/tool-address';
 import { MaterialsPage } from './materials-page';
 
 describe('MaterialsPage', () => {
+  afterEach(() => localStorage.clear());
+
   async function render(url: string, marches: object[] = []) {
     TestBed.configureTestingModule({
       providers: [
@@ -118,6 +120,15 @@ describe('MaterialsPage', () => {
     expect(el.querySelectorAll('.picked li').length).toBe(1);
   });
 
+  it('leaves the keys of the select to the browser (they were all prevented, Tab too)', async () => {
+    const { el } = await render('/tools/materials');
+    for (const key of ['Tab', 'ArrowDown', ' ']) {
+      const event = new KeyboardEvent('keydown', { key, cancelable: true, bubbles: true });
+      el.querySelector('#mat-item')!.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+    }
+  });
+
   it('keeps what is typed while the address of the previous field is being written', async () => {
     const { el, settle, router } = await render('/tools/materials');
     const fill = (id: string, value: string, ...events: string[]) => {
@@ -205,6 +216,27 @@ describe('MaterialsPage', () => {
     step.dispatchEvent(new Event('change'));
     await settle();
     expect(text(el, '.gear button')).toBe('Pridané');
+  });
+
+  it('remembers the bag, also for a link to one piece; a bag in the address wins, Clear forgets it', async () => {
+    const again = async (url: string) => {
+      TestBed.resetTestingModule();
+      return render(url);
+    };
+    const count = (el: HTMLElement) => el.querySelector<HTMLInputElement>('#mat-leather-4')!.value;
+    const first = await render('/tools/materials');
+    await first.type('mat-leather-4', '7');
+    expect(count((await again('/tools/materials')).el)).toBe('7');
+    expect(count((await again('/tools/materials?g=hope-cloak~12')).el)).toBe('7');
+    const theirs = await again('/tools/materials?i=1');
+    expect(count(theirs.el)).toBe('');
+    // playing with a bag of a shared link leaves the own one saved
+    await theirs.type('mat-leather-4', '3');
+    expect(count((await again('/tools/materials')).el)).toBe('7');
+    const last = await again('/tools/materials');
+    last.el.querySelector<HTMLButtonElement>('.panel__head .pill-btn')!.click();
+    await last.settle();
+    expect(count((await again('/tools/materials')).el)).toBe('');
   });
 
   it('ignores nonsense in the address', async () => {

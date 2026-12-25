@@ -192,7 +192,8 @@ export class CrystalTechTree {
   }
 
   protected pickStep(index: number): void {
-    this.step.set(Math.max(0, Math.min(this.steps().length - 1, index)));
+    if (!this.steps()[index]) return; // the first and the last one
+    this.step.set(index);
     this.save();
     this.reveal();
     this.showCard();
@@ -211,7 +212,12 @@ export class CrystalTechTree {
     this.selected.set(again && this.inSight() ? null : id);
     if (!this.selected()) return;
     afterNextRender(
-      () => this.slot()?.nativeElement.scrollIntoView({ block: 'nearest', behavior: this.behavior() }),
+      () => {
+        const slot = this.slot()?.nativeElement;
+        // the detail is far under the button in the order of the page: Tab goes on from it, Esc goes back
+        slot?.querySelector<HTMLElement>('.ct__detail-title')?.focus({ preventScroll: true });
+        slot?.scrollIntoView({ block: 'nearest', behavior: this.behavior() });
+      },
       { injector: this.injector },
     );
   }

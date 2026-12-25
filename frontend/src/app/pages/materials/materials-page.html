@@ -140,7 +140,7 @@
         <div class="field">
           <label class="field__label" for="mat-item">{{ t.goal.add }}</label>
           <div class="pick">
-            <select #item id="mat-item" class="select" (pointerdown)="tapped = true" (keydown)="tapped = false" (change)="tapped && pick(item)">
+            <select #item id="mat-item" class="select" (pointerdown)="byTap(true)" (keydown)="byTap(false)" (change)="tapped && pick(item)">
               <option value="">{{ t.goal.choose }}</option>
               @for (group of slots; track group.slot) {
                 <optgroup [label]="t.goal.slots[group.slot]">
@@ -217,8 +217,8 @@
       </div>
 
       @if (goal(); as g) {
-        <div class="goal__result">
-          <p class="verdict" [class.is-plus]="!g.missing" role="status">
+        <div class="goal__result" data-result>
+          <p id="mat-verdict" class="verdict" [class.is-plus]="!g.missing" role="status">
             @if (g.missing) {
               {{ plural(t.goal.missing, g.missing) }}
             } @else {
@@ -283,5 +283,9 @@
     </section>
   </div>
 </div>
-<app-result-bar for="mat-result" [title]="t.result.title" [value]="brief()" />
+@if (goalBrief(); as g) {
+  <app-result-bar for="mat-verdict" [title]="g.title" [value]="g.value" />
+} @else {
+  <app-result-bar for="mat-result" [title]="t.result.title" [value]="brief()" />
+}
 }

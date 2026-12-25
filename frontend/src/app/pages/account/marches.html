@@ -53,6 +53,8 @@
               [own]="true"
               [statsRequired]="true"
               [attr.data-march]="march.id"
+              role="group"
+              [attr.aria-label]="m.march.replace('{n}', '' + march.position)"
               (slotPick)="draft() ? toDraft() : builds.open(march, null, $event)"
               (armamentsPick)="draft() ? toDraft() : builds.open(march, null, undefined, 'armaments', $event)"
             >
@@ -100,7 +102,7 @@
                 }
               </span>
             </app-march-build>
-            <app-march-next [march]="march" [marches]="marches()" [commanders]="known()" />
+            <app-march-next [march]="march" [marches]="marches()" [commanders]="known()" [back]="back" />
             @if (notMoved() === march.id) {
               <p class="form__state is-error march__failed" role="alert">{{ m.failed }}</p>
             }

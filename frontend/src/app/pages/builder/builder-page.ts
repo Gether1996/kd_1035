@@ -16,6 +16,7 @@ import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
 import { MarchesApi } from '../../core/marches-api';
 import { storageKey } from '../../core/storage';
+import { Announce } from '../../shared/announce';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
 import { fold } from '../../shared/search';
@@ -27,6 +28,7 @@ import { TOOL_TEXTS } from '../tools/texts';
 import { toolAddress } from '../tools/tool-address';
 import { ToolGate, toolsOpen } from '../tools/tool-gate';
 import { toolPage } from '../tools/tool-page';
+import { absent } from '../finder/absent';
 import { LineUp } from './line-up';
 import { FieldGuide, Mix, parseMix, writeMix } from './solve';
 import { BUILDER_TEXTS } from './texts';
@@ -71,7 +73,7 @@ export function plan(pairs: Pair[], owned: ReadonlySet<string>): { ready: Pair[]
  */
 @Component({
   selector: 'app-builder-page',
-  imports: [RouterLink, Icon, PageHeader, ToolGate, LineUp],
+  imports: [Announce, RouterLink, Icon, PageHeader, ToolGate, LineUp],
   templateUrl: './builder-page.html',
   styleUrls: ['../finder/finder-page.scss', './builder-page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -116,6 +118,18 @@ export class BuilderPage {
   protected readonly shown = computed(() => {
     const query = fold(this.filter());
     return query ? this.commanders().filter((c) => fold(c.name).includes(query)) : this.commanders();
+  });
+  /** nobody found: a typo, or a commander the guides have no pair for */
+  protected readonly missing = computed(() => {
+    const known = absent(this.filter());
+    if (!known) return this.t().noMatch;
+    return (known.hidden ? this.t().hidden : this.t().noPairs).replace('{name}', known.name);
+  });
+  /** the filter for screen readers */
+  protected readonly found = computed(() => {
+    if (!this.filter().trim()) return '';
+    const n = this.shown().length;
+    return n ? this.t().found.replace('{n}', String(n)) : this.missing();
   });
   /** only commanders the guides know count – a key kept from an older list does not */
   protected readonly usable = computed(

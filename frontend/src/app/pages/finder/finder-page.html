@@ -38,8 +38,10 @@
             <svg appIcon="x"></svg>
           </button>
         }
+        <!-- tabindex: a scrolling list takes the focus from Tab, leaving the field hides it -->
         <ul
           #list
+          tabindex="-1"
           id="finder-options"
           class="finder__options"
           role="listbox"

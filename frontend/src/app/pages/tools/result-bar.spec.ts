@@ -64,4 +64,20 @@ describe('ResultBar', () => {
     expect(heading.closest('section')!.scrollIntoView).toHaveBeenCalled();
     expect(document.activeElement).toBe(heading);
   });
+
+  it('with `above` leads up as well', async () => {
+    const fixture = TestBed.createComponent(ResultBar);
+    fixture.componentRef.setInput('for', 'the-result');
+    fixture.componentRef.setInput('title', 'Skin');
+    fixture.componentRef.setInput('value', '+6 %');
+    fixture.componentRef.setInput('above', true);
+    await fixture.whenStable();
+    const icon = () => (fixture.nativeElement as HTMLElement).querySelector('button use')?.getAttribute('href');
+    seen([{ isIntersecting: false, boundingClientRect: { top: -900 } }]);
+    await fixture.whenStable();
+    expect(icon()).toContain('chevron-up');
+    seen([{ isIntersecting: false, boundingClientRect: { top: 900 } }]);
+    await fixture.whenStable();
+    expect(icon()).toContain('chevron-down');
+  });
 });

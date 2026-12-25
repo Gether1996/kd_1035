@@ -17,6 +17,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { AddOnce } from '../../core/add-once';
+import { Router } from '@angular/router';
 import { emptyParts, hasBuild } from '../../core/armory';
 import { I18n } from '../../core/i18n/i18n';
 import { March, REQUIRED_STATS, marchHasProblem } from '../../core/kvk-api';
@@ -54,6 +55,9 @@ export class Marches {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private readonly environment = inject(EnvironmentInjector);
+  private readonly router = inject(Router);
+  /** opened by the browser's back button; the page waits for the account, by then the navigation is over */
+  protected readonly back = (this.router.currentNavigation() ?? this.router.lastSuccessfulNavigation())?.trigger === 'popstate';
   protected readonly i18n = inject(I18n);
   protected readonly t = computed(() => this.i18n.t().marches);
 

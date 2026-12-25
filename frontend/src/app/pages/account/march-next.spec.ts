@@ -9,12 +9,13 @@ const commanders = ['Attila', 'Hector'].map((name) => ({ name, icon: '', pick: t
 const worn = (item: string, iconic: number) => ({ item, iconic });
 
 describe('MarchNext', () => {
-  function render(own: March, list: MarchCommander[] | null = commanders) {
+  function render(own: March, list: MarchCommander[] | null = commanders, back = false) {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(MarchNext);
     fixture.componentRef.setInput('march', own);
     fixture.componentRef.setInput('marches', [own]);
     fixture.componentRef.setInput('commanders', list);
+    fixture.componentRef.setInput('back', back);
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
@@ -52,6 +53,19 @@ describe('MarchNext', () => {
     expect(text(heads)).toContain('ak nemáš zamknutý skill');
     expect(materials.getAttribute('href')).toBe('/tools/materials?g=hope-cloak~12');
     expect(text(materials)).toMatch(/\d+ zlatých materiálov \+ 1 blueprint/);
+  });
+
+  it('says only what it shows; open again only on the way back', () => {
+    const own = march({ id: 7, gear: { chest: worn('hope-cloak', 1) } });
+    const el = render(own);
+    expect(text(el.querySelector('.next__hint'))).toBe('Najbližší kus výbavy. Je to celá cena, bez toho, čo už máš.');
+    const details = el.querySelector('details')!;
+    details.open = true;
+    details.dispatchEvent(new Event('toggle'));
+    TestBed.resetTestingModule();
+    expect(render(own, commanders, true).querySelector('details')!.open).toBe(true);
+    TestBed.resetTestingModule();
+    expect(render(own).querySelector('details')!.open).toBe(false);
   });
 
   it('is not there with nothing to raise; keeps its place while the commanders load', () => {

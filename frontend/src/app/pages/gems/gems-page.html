@@ -213,5 +213,5 @@
     </section>
   </div>
 </div>
-<app-result-bar for="gems-result" [title]="brief().title" [value]="brief().value" />
+<app-result-bar for="gems-result" [announce]="result() && !result()!.missing ? brief().title + ': ' + brief().value : ''" [title]="brief().title" [value]="brief().value" />
 }

@@ -251,5 +251,5 @@
     </section>
   </div>
 </div>
-<app-result-bar for="heads-result" [title]="brief().title" [value]="brief().value" />
+<app-result-bar for="heads-result" [announce]="heads() !== null && brief().value ? brief().title + ': ' + brief().value : ''" [title]="brief().title" [value]="brief().value" />
 }

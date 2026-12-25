@@ -218,6 +218,7 @@
 
 .goal__result {
   min-width: 0;
+  scroll-margin-top: calc(var(--header-h) + 24px); // the result bar scrolls here
 }
 
 .verdict {
