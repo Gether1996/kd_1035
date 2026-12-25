@@ -564,8 +564,13 @@ describe('Marches', () => {
     page['update']({ ...page['draft']()!, secondary: 'Takeda Shingen' });
     const lost = await send();
     expect(Object.keys(lost.request.body)).toEqual(['secondary', 'secondary_skills']);
+    // refused: nothing was saved, the same again
+    lost.flush('no', { status: 429, statusText: 'Too Many Requests' });
+    await settle(fixture);
+    const same = await send();
+    expect(Object.keys(same.request.body)).toEqual(['secondary', 'secondary_skills']);
     // no answer: the server may have it or not, so all of it goes
-    lost.error(new ProgressEvent('error'));
+    same.error(new ProgressEvent('error'));
     await settle(fixture);
     const again = await send();
     expect(Object.keys(again.request.body)).toHaveLength(5);

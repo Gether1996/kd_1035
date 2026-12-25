@@ -15,6 +15,8 @@ import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
 import { Icon } from '../../shared/icon';
 import { KeepFocus, focusWhenLost } from '../../shared/keep-focus';
+import { dropReload, lastAnswer } from '../../shared/last-answer';
+import { reloadOnReturn } from '../../shared/reload-on-return';
 import { duration } from './format';
 
 /** "pripomenúť … vopred" choices, minutes */
@@ -58,8 +60,10 @@ export class Alarms {
   protected readonly leads = LEADS;
 
   protected readonly data = this.api.list();
-  protected readonly alarms = linkedSignal<Alarm[]>(() => (this.data.hasValue() ? this.data.value().alarms : []));
-  protected readonly max = computed(() => (this.data.hasValue() ? this.data.value().max : 5));
+  // asking again failed: the list stays
+  protected readonly answer = lastAnswer(this.data);
+  protected readonly alarms = linkedSignal<Alarm[]>(() => this.answer()?.alarms ?? []);
+  protected readonly max = computed(() => this.answer()?.max ?? 5);
   /** the waiting ones – a sent alarm leaves the list when its time comes (the server lists only unsent ones) */
   protected readonly waiting = computed(() => this.alarms().filter((a) => Date.parse(a.remind_at) > this.now().getTime()));
   protected readonly full = computed(() => this.waiting().length >= this.max());
@@ -89,6 +93,10 @@ export class Alarms {
   });
 
   constructor() {
+    // alarms added or cancelled on another device; the form keeps what is typed in it
+    reloadOnReturn(() => {
+      if (!this.saving() && !this.removing().size) this.data.reload();
+    });
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       // the list's "o 2 h 10 min" and the form's "in …" move on with the clock
@@ -125,8 +133,11 @@ export class Alarms {
     this.saving.set(false);
     if (typeof result === 'string') {
       this.error.set(result);
+      // more of them than shown here: added on another device
+      if (result === 'limit') this.data.reload();
       return;
     }
+    dropReload(this.data);
     this.alarms.update((list) => [...list.filter((a) => a.id !== result.id), result].sort((a, b) => a.remind_at.localeCompare(b.remind_at)));
     this.error.set(null);
     this.open.set(false);
@@ -149,6 +160,7 @@ export class Alarms {
     });
     this.removeFailed.set(!ok);
     if (!ok) return;
+    dropReload(this.data);
     this.alarms.update((list) => list.filter((a) => a.id !== alarm.id));
     // the row goes with its button: on to the next one
     focusWhenLost(this.injector, () => {

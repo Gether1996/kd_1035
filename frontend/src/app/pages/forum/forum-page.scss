@@ -625,6 +625,11 @@
   min-height: 52px;
   max-height: 34vh;
   field-sizing: content;
+
+  // a phone on its side: two lines, the thread stays in sight
+  @media (max-height: 500px) {
+    max-height: 76px;
+  }
 }
 
 .composer__send {

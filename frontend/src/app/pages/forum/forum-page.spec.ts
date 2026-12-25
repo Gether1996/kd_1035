@@ -114,6 +114,62 @@ describe('ForumPage', () => {
     el.remove();
   });
 
+  it('a message without an answer is sent again as the same one; the quote and an open edit wait for the return', async () => {
+    const { fixture, http, el } = await setup('/?thread=3');
+    const page = fixture.componentInstance as ForumPage;
+    const open = async () => {
+      http.expectOne((r) => r.method === 'GET' && r.url === '/api/forum/3/').flush({ thread: thread(2, at(2)), posts: [post(1), post(2, { mine: true })], now: at(2), wait: 0 });
+      await tick(fixture);
+    };
+    await open();
+    page['startReply'](page['posts']()[0]);
+    page['setMessage']('Idem');
+    page['startEdit'](page['posts']()[1]);
+    page['setDraft']('nový text');
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/');
+    await tick(fixture);
+    http.expectOne((r) => r.url === '/api/forum/').flush({ threads: [], wait: 0 });
+    await router.navigateByUrl('/?thread=3');
+    await tick(fixture);
+    await open();
+    expect(page['replyTo']()?.id).toBe(1);
+    page['startEdit'](page['posts']()[1]);
+    expect(page['draft']()).toBe('nový text');
+    page['cancelEdit']();
+    page['startEdit'](page['posts']()[1]);
+    expect(page['draft']()).toBe(page['posts']()[1].body);
+    page['cancelEdit']();
+
+    const send = async () => {
+      void page['send'](new Event('submit'), { value: '' } as HTMLInputElement);
+      await tick(fixture);
+      return http.expectOne((r) => r.method === 'POST');
+    };
+    const first = await send();
+    first.error(new ProgressEvent('error'));
+    await tick(fixture);
+    // another text is another message
+    page['setMessage']('Nejdem');
+    const other = await send();
+    expect(other.request.body.key).not.toBe(first.request.body.key);
+    other.flush({ detail: 'busy' }, { status: 429, statusText: 'Too Many Requests' });
+    await tick(fixture);
+    page['setMessage']('Idem');
+    const lost = await send();
+    lost.error(new ProgressEvent('error'));
+    await tick(fixture);
+    const second = await send();
+    expect(second.request.body.key).toMatch(/^[0-9a-f]{32}$/);
+    expect(second.request.body.key).toBe(lost.request.body.key);
+    second.flush({ ...post(3, { mine: true }), wait: 300 });
+    await tick(fixture);
+    http.match(() => true);
+    expect(page['message']()).toBe('');
+    expect(page['replyTo']()).toBeNull();
+    expect(el.querySelector('#forum-post-3')).not.toBeNull();
+  });
+
   it('a failed list or thread is asked for again on its own', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
     try {

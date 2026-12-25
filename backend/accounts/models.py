@@ -825,6 +825,9 @@ class ForumPost(models.Model):
     reply_to = models.ForeignKey(
         'self', on_delete=models.SET_NULL, null=True, blank=True, related_name='+', verbose_name='odpoveď na'
     )
+    # a random number of this one message from the page that wrote it: sent again after a lost answer, the message is
+    # found instead of written twice ('t' before it: the first message of a new thread). It says nothing about the writer.
+    key = models.CharField(max_length=33, null=True, unique=True, editable=False)
     # how many browsers like it – which ones only their own cookie knows
     likes = models.PositiveIntegerField('páči sa', default=0)
 

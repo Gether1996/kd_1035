@@ -719,12 +719,22 @@ describe('KvkForm', () => {
       expect(form.dirty()).toBe(true);
       await click('.role-tabs button', 0);
       expect(note().value).toBe('večer aj ráno');
+      // the name retyped during a save, another tab before the answer
+      form['ingameName'].set('Nelly II');
+      void form['save'](new Event('submit'));
+      form['ingameName'].set('Nelly III');
+      await click('.role-tabs button', 1);
+      http.expectOne((r) => r.method === 'PUT').flush({ ...SIGNUP, note: 'večer aj ráno' });
+      await flushAll(fixture);
+      expect(form['ingameName']()).toBe('Nelly III');
+      expect(form.dirty()).toBe(true);
+      await click('.role-tabs button', 0);
       // only the name changed: asked about under another tab too
       form['cancel']();
       await flushAll(fixture);
       await click('.kvk-card .icon-btn');
       const name = el.querySelector<HTMLInputElement>('#kvk-name')!;
-      name.value = 'Nelly II';
+      name.value = 'Nelly IV';
       name.dispatchEvent(new Event('input'));
       await click('.role-tabs button', 1);
       expect(form.dirty()).toBe(true);

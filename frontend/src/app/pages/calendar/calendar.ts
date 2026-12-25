@@ -221,7 +221,12 @@ export class Calendar {
   /** the date of an irregular event: which one (null = choose) and the day clicked */
   protected readonly dating = signal<{ id: number | null; day: string | null } | null>(null);
 
+  /** a reminder not saved after its dialog was closed */
+  protected readonly closedFailed = signal(false);
+
   constructor() {
+    // said until another event is opened
+    effect(() => this.selected() && untracked(() => this.closedFailed.set(false)));
     // a reminder not saved after its dialog was closed: opened again it shows what the server has
     inject(RemindersApi)
       .late.pipe(takeUntilDestroyed())
@@ -229,7 +234,9 @@ export class Calendar {
     inject(RemindersApi)
       .undone.pipe(takeUntilDestroyed())
       .subscribe(({ id, offsets, channel }) => {
-        if (!channel) this.changed({ id, offsets });
+        if (channel) return;
+        this.changed({ id, offsets });
+        this.closedFailed.set(true);
       });
     // a date set or moved meanwhile, reminders changed on another device; an open dialog or form keeps what it shows
     reloadOnReturn(() => {

@@ -197,7 +197,7 @@ describe('Reminders on /reminders', () => {
     expect(dialog.querySelector('.remind__note')).toBeNull(); // no "set it up on Pripomienky eventov" – we are there
     dialog.querySelector<HTMLInputElement>('.switch')!.click();
     const put = http.expectOne('/api/me/reminders/2/');
-    expect(put.request.body).toEqual({ offsets: [10] });
+    expect(put.request.body).toMatchObject({ offsets: [10] });
     put.flush(event(2, { offsets: [10] }));
     await fixture.whenStable();
     expect(mine(el).map((row) => text(row.querySelector('.mine__name')))).toEqual([
@@ -232,6 +232,7 @@ describe('Reminders on /reminders', () => {
       vi.setSystemTime(new Date(at));
       document.dispatchEvent(new Event('visibilitychange'));
       TestBed.tick();
+      http.match('/api/me/alarms/').forEach((req) => req.flush({ alarms: [], max: 5 }));
     };
     const count = mine(el).length;
     back('2026-10-08T13:00:00Z');
@@ -292,7 +293,7 @@ describe('Reminders on /reminders', () => {
     await new Promise((done) => setTimeout(done));
     await fixture.whenStable();
     expect(mine(el).map((row) => text(row.querySelector('.mine__name')))).toEqual(['20 GH', 'Silk Road']);
-    expect(text(el.querySelector('.group__error'))).toContain('Nepodarilo sa uložiť');
+    expect(text(el.querySelector('.list-error'))).toContain('Nepodarilo sa uložiť');
   });
 
   it('an English name is searched and reaches the dialog (KD 2492)', async () => {
@@ -468,7 +469,7 @@ describe('Reminders on /reminders', () => {
     expect(dialog.querySelector('.everyone + [role="alert"]')?.textContent).toBe('Nepodarilo sa uložiť. Skús to znova.');
     dialog.querySelectorAll<HTMLInputElement>('.chip input')[1].click();
     const more = http.expectOne('/api/events/channel/2/');
-    expect(more.request.body).toEqual({ offsets: [60, 10] });
+    expect(more.request.body).toMatchObject({ offsets: [60, 10] });
     more.flush({});
     await answered();
     dialog.querySelector<HTMLButtonElement>('.modal__close')!.click();

@@ -286,6 +286,8 @@
   </div>
 }
 
+<p class="list-error" role="status">{{ closedFailed() ? r.failed : '' }}</p>
+
 @if (dialogItem(); as item) {
   <app-event-dialog
     [item]="item"

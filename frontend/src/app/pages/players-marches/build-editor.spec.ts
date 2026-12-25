@@ -126,6 +126,21 @@ describe('BuildEditor: Uložiť', () => {
     expect(sent).toEqual([{ gear_slots: { weapon: { item: 'sacred-dominion', crit: true, iconic: 1 } } }]);
   });
 
+  it('a march loaded after a save without an answer sends its whole equipment only', async () => {
+    const { el, sent, save, load, fail } = await open({ gear: { weapon: { item: 'sacred-dominion', crit: false, iconic: 1 } } });
+    el.querySelector<HTMLButtonElement>('.be__tabs button')!.click();
+    await new Promise((resolve) => setTimeout(resolve));
+    el.querySelector<HTMLButtonElement>('.gear__tile')!.click();
+    await new Promise((resolve) => setTimeout(resolve));
+    el.querySelector<HTMLInputElement>('.be__crit input')!.click();
+    await fail(() => new HttpErrorResponse({ status: 0 }));
+    await save();
+    await fail(null);
+    await load();
+    await save();
+    expect(sent.map((change) => ['gear' in change, 'gear_slots' in change])).toEqual([[false, true], [true, false]]);
+  });
+
   it('sends again what a save without an answer sent, also when it is the old value now', async () => {
     const { el, sent, save, fail } = await open({});
     el.querySelector<HTMLButtonElement>('.be__tabs button:last-child')!.click();

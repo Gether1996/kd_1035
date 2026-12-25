@@ -91,7 +91,7 @@ type ErrorKey = 'empty' | 'invalid' | 'cooldown' | 'links' | 'busy' | 'limit' | 
 
 const API = '/api/forum/';
 /** the keys of the new thread's draft */
-type NewDraft = 'new-title' | 'new-body' | 'new-closed';
+type NewDraft = 'new-title' | 'new-body' | 'new-closed' | `reply-${number}` | `edit-${number | 'title'}-${number}`;
 /** the open room asks for new messages this often (only while the tab is visible) */
 const POLL_MS = 10_000;
 /** what is typed in a thread and not sent yet – kept while the tab lives (the 5-minute pause, a look elsewhere) */
@@ -332,6 +332,10 @@ export class ForumPage {
       if (this.threadId() !== id) return;
       this.posts.set(res.posts);
       this.threadState.set('ready');
+      // the text waited here, and the message it answers
+      if (!this.message()) this.keepDraft(`reply-${id}`, '');
+      const answered = Number(this.readDraft(`reply-${id}`));
+      this.replyTo.set(res.posts.find((p) => p.id === answered) ?? null);
       // "Nové správy" above the first message from someone else since the last visit (none on the first one)
       const before = this.readSeen()[id]?.at;
       const first = before ? res.posts.find((p) => !p.mine && p.at > before) : undefined;
@@ -448,11 +452,12 @@ export class ForumPage {
     if (this.threadId() !== id) {
       // back in the list meanwhile: the sent text must not wait there as a draft
       this.keepDraft(id, rest(this.readDraft(id), sent));
+      this.keepDraft(`reply-${id}`, '');
       return;
     }
     // what was typed while the message was on its way stays in the box
     this.setMessage(rest(this.message(), sent));
-    this.replyTo.set(null);
+    this.setReply(null);
     this.posts.update((posts) => [...posts.filter((p) => p.id !== post.id), post]);
     this.thread.update((t) => (t ? { ...t, posts: t.posts + 1, last_post_at: post.at } : t));
     this.scrollDown(true);
@@ -561,7 +566,22 @@ export class ForumPage {
     this.confirm.set(null);
     this.error.set(null);
     this.editing.set(target === 'title' ? 'title' : target.id);
-    this.draft.set(target === 'title' ? (this.thread()?.title ?? '') : target.body);
+    // an edit left before saving goes on
+    this.draft.set(this.readDraft(this.editKey()) || (target === 'title' ? (this.thread()?.title ?? '') : target.body));
+  }
+
+  private editKey(target = this.editing()): NewDraft {
+    return `edit-${target ?? 0}-${this.threadId() ?? 0}`;
+  }
+
+  protected setDraft(text: string): void {
+    this.draft.set(text);
+    this.keepDraft(this.editKey(), text);
+  }
+
+  protected cancelEdit(): void {
+    this.keepDraft(this.editKey(), '');
+    this.editing.set(null);
   }
 
   /** the author's new text or title – no pause, the server marks a message "upravené" */
@@ -570,6 +590,7 @@ export class ForumPage {
     const target = this.editing();
     const id = this.threadId();
     const text = this.draft().trim();
+    const key = this.editKey(target);
     if (target === null || !id || this.sending()) return;
     if (!text) {
       this.error.set('empty');
@@ -585,6 +606,7 @@ export class ForumPage {
         const post = await firstValueFrom(this.http.patch<ForumPost>(`${API}posts/${target}/`, { body: text }));
         this.posts.update((posts) => posts.map((p) => (p.id === post.id ? post : p)));
       }
+      if (this.readDraft(key).trim() === text) this.keepDraft(key, '');
       // another message opened or more typed meanwhile stays
       if (this.editing() === target && this.draft().trim() === text) this.editing.set(null);
     } catch (err) {
@@ -628,8 +650,14 @@ export class ForumPage {
     }
   }
 
-  protected startReply(post: ForumPost): void {
+  protected setReply(post: ForumPost | null): void {
     this.replyTo.set(post);
+    const id = this.threadId();
+    if (id) this.keepDraft(`reply-${id}`, post ? String(post.id) : '');
+  }
+
+  protected startReply(post: ForumPost): void {
+    this.setReply(post);
     this.box()?.nativeElement.focus();
   }
 
@@ -681,18 +709,36 @@ export class ForumPage {
 
   // ---------------------------------------------------------------- shared
 
+  /** what was sent without an answer: the very same tried again within the pause is that message, not a second one;
+   *  anything changed in it makes another message */
+  private unanswered: { sent: string; key: string; until: number } | null = null;
+
+  private keyOf(sent: string): string {
+    if (this.unanswered?.sent === sent && Date.now() < this.unanswered.until) return this.unanswered.key;
+    // crypto.randomUUID needs https
+    return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  }
+
   /** POST with the bot guard: the hidden field and how long the form was open */
   private async write<T>(url: string, body: Record<string, unknown>): Promise<T | null> {
     this.sending.set(true);
     this.error.set(null);
+    const sent = JSON.stringify([url, body]);
+    const key = this.keyOf(sent);
     try {
       const res = await this.inTurn(() =>
-        firstValueFrom(this.http.post<T & { wait: number }>(url, { ...body, elapsed: Date.now() - this.opened })),
+        firstValueFrom(this.http.post<T & { wait: number }>(url, { ...body, key, elapsed: Date.now() - this.opened })),
       );
+      this.unanswered = null;
       this.setWait(res.wait);
       this.opened = Date.now();
       return res;
     } catch (err) {
+      if (err instanceof HttpErrorResponse && (err.status === 0 || err.status >= 500)) {
+        this.unanswered = { sent, key, until: this.unanswered?.key === key ? this.unanswered.until : Date.now() + 5 * 60_000 };
+      } else {
+        this.unanswered = null; // refused: it was not saved before either
+      }
       const detail = err instanceof HttpErrorResponse ? err.error?.detail : undefined;
       if (err instanceof HttpErrorResponse && typeof err.error?.wait === 'number') this.setWait(err.error.wait);
       const known: ErrorKey[] = ['invalid', 'cooldown', 'links', 'busy', 'named'];

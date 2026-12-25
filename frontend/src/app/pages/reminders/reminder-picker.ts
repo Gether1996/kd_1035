@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -179,6 +180,17 @@ export class ReminderPicker {
     void this.save();
   }
 
+  /** times another tab or device set meanwhile came back with the answer */
+  private show(answer: unknown): void {
+    if (this.saver() || !Array.isArray(answer) || this.stored?.id !== this.event().id) return;
+    const all = [...(answer as number[])].sort((a, b) => leadOrder(b) - leadOrder(a));
+    if (all.join() === this.offsets().join()) return;
+    this.stored = { id: this.stored.id, offsets: all };
+    this.offsets.set(all);
+    if (this.destroyed) this.api.late.next({ id: this.stored.id, offsets: all });
+    else this.changed.emit(all);
+  }
+
   private async save(): Promise<void> {
     if (this.saving) {
       this.queued = true;
@@ -186,17 +198,23 @@ export class ReminderPicker {
     }
     this.saving = true;
     this.state.set(null);
+    let answer: unknown;
     try {
       do {
         this.queued = false;
-        const saver = this.saver() ?? ((id: number, offsets: number[]) => this.api.setOffsets(id, offsets));
+        const was = this.stored?.offsets;
+        const saver = this.saver() ?? ((id: number, offsets: number[]) => this.api.setOffsets(id, offsets, was));
         const sent = { id: this.event().id, offsets: this.offsets() };
-        await saver(sent.id, sent.offsets);
+        answer = await saver(sent.id, sent.offsets);
         this.stored = sent;
       } while (this.queued);
+      this.show(answer);
       this.state.set('saved');
-    } catch {
+    } catch (error) {
       this.state.set('failed');
+      // too many together with those from another device: the saved ones are shown
+      const saved: unknown = error instanceof HttpErrorResponse && error.status === 400 ? error.error?.saved : null;
+      if (Array.isArray(saved) && this.stored) this.stored = { id: this.stored.id, offsets: saved.map(Number) };
       if (this.stored?.id === this.event().id) {
         const offsets = this.stored.offsets.length ? this.stored.offsets : null;
         this.offsets.set(this.stored.offsets);

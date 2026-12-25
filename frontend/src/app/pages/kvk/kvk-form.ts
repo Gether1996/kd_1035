@@ -450,7 +450,9 @@ export class KvkForm {
       // still filled in: not closed or switched away while it was being saved
       const open = () => this.key() === key && this.formOpen();
       const nameNow = this.ingameName();
-      const renamed = open() && tidy(nameNow) !== name;
+      // its form is there, perhaps under another tab by now, and was not cancelled
+      const waits = () => !this.signups()[key] || this.editing().includes(key);
+      const renamed = waits() && tidy(nameNow) !== name;
       // typed in the form of another sign-up meanwhile; a cancelled form has the old name again
       const retyped = renamed || (this.formOpen() && ![name, this.savedName()].includes(tidy(nameNow)));
       if (!this.nameLocked()) this.savedName.set(name);
@@ -460,8 +462,7 @@ export class KvkForm {
       // the saved sign-up fills its form again: what was typed meanwhile is put back and the form stays open
       const store = (saved: KvkSignup) => {
         const now = input();
-        // also under another tab by now, unless it was cancelled
-        const typed = (!this.signups()[key] || this.editing().includes(key)) && JSON.stringify(now) !== before;
+        const typed = waits() && JSON.stringify(now) !== before;
         const march = this.copies()[key];
         this.store(saved);
         if (!typed) {
@@ -493,7 +494,7 @@ export class KvkForm {
       }
       this.copies.update((all) => ({ ...all, [key]: all[key] === copy ? null : all[key] }));
       if (added) this.changed.emit();
-      if (typed || (open() && (renamed || this.ingameName().trim() !== name))) {
+      if (typed || renamed || (open() && this.ingameName().trim() !== name)) {
         this.openForm(key);
         if (added) this.unbuilt.add(key);
         return;

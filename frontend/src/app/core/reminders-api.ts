@@ -137,14 +137,15 @@ export class RemindersApi {
     }
   }
 
-  /** Remind of the event `offsets` minutes before each start; an empty list stops the reminders. */
-  async setOffsets(eventId: number, offsets: number[]): Promise<number[] | null> {
+  /** Remind of the event `offsets` minutes before each start; an empty list stops the reminders. `was` = the times the
+   *  page knew before: what another tab set meanwhile stays, the answer has all of them. */
+  async setOffsets(eventId: number, offsets: number[], was?: number[]): Promise<number[] | null> {
     const url = `${REMINDERS_URL}${eventId}/`;
     if (!offsets.length) {
       await firstValueFrom(this.http.delete(url));
       return null;
     }
-    return (await firstValueFrom(this.http.put<ReminderEvent>(url, { offsets }))).offsets;
+    return (await firstValueFrom(this.http.put<ReminderEvent>(url, { offsets, was }))).offsets;
   }
 
   /** Discord messages on/off, language of the messages (the site's language). */

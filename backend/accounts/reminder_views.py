@@ -16,6 +16,7 @@ from rest_framework.permissions import SAFE_METHODS, BasePermission
 from rest_framework.response import Response
 from rest_framework.throttling import UserRateThrottle
 
+from config.api import writes_in_turn
 from kingdom.event_icons import icon_url
 from kingdom.events import overlapping, upcoming
 from kingdom.models import KingdomEvent
@@ -185,8 +186,10 @@ def test_dm(request):
 @api_view(['PUT', 'DELETE'])
 @permission_classes([IsPlayer])
 @throttle_classes([WriteThrottle])
+@writes_in_turn
 def event_reminder(request, event_id):
-    """PUT {offsets: [60, 10]} subscribes or changes the times, DELETE unsubscribes. 404 for events players
+    """PUT {offsets: [60, 10], was?: [60]} subscribes or changes the times (`was` = those the page knew: other
+    ones saved meanwhile stay), DELETE unsubscribes. 404 for events players
     cannot see."""
     player = request.user.player
     event = get_object_or_404(visible_events(), pk=event_id)
@@ -195,6 +198,7 @@ def event_reminder(request, event_id):
         return Response(status=204)
     data = OffsetsSerializer(data=request.data)
     data.is_valid(raise_exception=True)
-    offsets = data.validated_data['offsets']
+    saved = player.event_reminders.filter(event=event).values_list('offsets', flat=True).first()
+    offsets = data.merged(saved or [])
     EventReminder.objects.update_or_create(player=player, event=event, defaults={'offsets': offsets})
     return Response(event_data(event, offsets, next_start(event, timezone.now())))

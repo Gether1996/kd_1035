@@ -68,6 +68,23 @@ describe('Alarms', () => {
     input.dispatchEvent(new Event('input'));
   };
 
+  it('too many added on another device: refused, and the list asked again', async () => {
+    const { fixture, el, http } = await render([]);
+    const page = fixture.componentInstance;
+    page['toggle']();
+    page['hours'].set(2);
+    void page['save'](new Event('submit'));
+    http.expectOne((r) => r.method === 'POST').flush({ detail: 'limit' }, { status: 400, statusText: 'Bad Request' });
+    await new Promise((done) => setTimeout(done));
+    fixture.detectChanges(); // whenStable would wait for the list
+    http
+      .expectOne('/api/me/alarms/')
+      .flush({ alarms: [{ id: 7, note: 'Z mobilu', target: '2026-10-11T19:30:00Z', remind_at: '2026-10-11T19:15:00Z' }], max: 5 });
+    await fixture.whenStable();
+    expect(page['hours']()).toBe(2);
+    expect(el.querySelector('.alarms__count')?.textContent).toBe('1/5');
+  });
+
   it('lists waiting alarms and cancels one', async () => {
     const { fixture, el, http } = await render();
     expect(el.querySelector('.alarm__note')?.textContent).toBe('Končí mi štít');

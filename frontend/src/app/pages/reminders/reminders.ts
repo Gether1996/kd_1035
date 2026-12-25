@@ -121,6 +121,8 @@ export class Reminders {
   /** "Zrušiť" in the overview: the events being stopped, and whether the last try failed */
   protected readonly stopping = signal<ReadonlySet<number>>(new Set());
   protected readonly stopFailed = signal(false);
+  /** a change not saved after its dialog was closed: said at the bottom of the screen, the overview can be far above */
+  protected readonly closedFailed = signal(false);
   /** shown in the dialog of the event */
   protected readonly everyoneFailed = signal(false);
 
@@ -275,6 +277,7 @@ export class Reminders {
   protected openEvent(event: ReminderEvent, click: Event): void {
     this.trigger = click.currentTarget as HTMLElement;
     this.stopFailed.set(false);
+    this.closedFailed.set(false);
     this.now.set(new Date());
     this.selectedId.set(event.id);
   }
@@ -299,7 +302,7 @@ export class Reminders {
     this.api.undone.pipe(takeUntilDestroyed()).subscribe(({ id, offsets, channel }) => {
       if (channel !== this.channel()) return;
       this.changed(id, offsets);
-      this.stopFailed.set(true);
+      this.closedFailed.set(true);
     });
   }
 

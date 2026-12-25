@@ -126,8 +126,23 @@ class OffsetsSerializer(serializers.Serializer):
         max_length=MAX_PLAYER_REMINDERS,
     )
 
+    # the times the page knew before the change: what another tab or device set meanwhile stays
+    was = serializers.ListField(child=Minutes(), max_length=MAX_PLAYER_REMINDERS, required=False)
+
     def validate_offsets(self, value):
         return sorted(set(value), key=lead_order, reverse=True)
+
+    def merged(self, saved: list) -> list:
+        """The saved times with only this change made; more than allowed = 400"""
+        sent, was = self.validated_data['offsets'], self.validated_data.get('was')
+        if was is None:
+            return sent
+        gone, added = set(was) - set(sent), set(sent) - set(was)
+        times = self.validate_offsets((set(saved) - gone) | added) or sent
+        if len(times) > MAX_PLAYER_REMINDERS:
+            # the page shows the saved ones then
+            raise serializers.ValidationError({'offsets': 'limit', 'saved': saved})
+        return times
 
 
 class ReminderSettingsSerializer(OnlyChanged, serializers.ModelSerializer):

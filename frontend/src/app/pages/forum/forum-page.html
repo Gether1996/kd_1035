@@ -45,11 +45,11 @@
                   maxlength="120"
                   autocomplete="off"
                   [value]="draft()"
-                  (input)="draft.set(titleEdit.value)"
+                  (input)="setDraft(titleEdit.value)"
                 />
                 <span class="edit__actions">
                   <button type="submit" class="pill-btn" [attr.aria-disabled]="sending() || null">{{ f.save }}</button>
-                  <button type="button" class="pill-btn pill-btn--quiet" (click)="editing.set(null)">{{ f.cancel }}</button>
+                  <button type="button" class="pill-btn pill-btn--quiet" (click)="cancelEdit()">{{ f.cancel }}</button>
                 </span>
               </form>
             } @else {
@@ -175,11 +175,11 @@
                       maxlength="1000"
                       [id]="'forum-edit-' + p.id"
                       [value]="draft()"
-                      (input)="draft.set(postEdit.value)"
+                      (input)="setDraft(postEdit.value)"
                     ></textarea>
                     <span class="edit__actions">
                       <button type="submit" class="pill-btn" [attr.aria-disabled]="sending() || null">{{ f.save }}</button>
-                      <button type="button" class="pill-btn pill-btn--quiet" (click)="editing.set(null)">
+                      <button type="button" class="pill-btn pill-btn--quiet" (click)="cancelEdit()">
                         {{ f.cancel }}
                       </button>
                     </span>
@@ -229,7 +229,7 @@
                 class="msg__tool"
                 [attr.aria-label]="f.cancelReply"
                 [title]="f.cancelReply"
-                (click)="replyTo.set(null)"
+                (click)="setReply(null)"
               >
                 <svg appIcon="x"></svg>
               </button>

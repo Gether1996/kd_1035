@@ -202,6 +202,17 @@ class RemindersApiTests(ApiTestCase):
         self.assertFalse(EventReminder.objects.exists())
         self.assertEqual(self.send('delete', url).status_code, 204)  # already gone
 
+    def test_times_set_in_another_tab_stay(self, _now):
+        url = f'{self.url}{make_event().pk}/'
+        self.send('put', url, {'offsets': [180, 45], 'was': []})
+        # a tab that knew nothing of them switches the event on
+        self.assertEqual(self.send('put', url, {'offsets': [1440], 'was': []}).json()['offsets'], [1440, 180, 45])
+        # one time removed, one added; another one was removed elsewhere
+        self.assertEqual(self.send('put', url, {'offsets': [180, 30], 'was': [1440, 180, 60]}).json()['offsets'], [180, 45, 30])
+        full = self.send('put', url, {'offsets': [1, 2, 3], 'was': []})  # six
+        self.assertEqual((full.status_code, full.json()['saved']), (400, ['180', '45', '30']))
+        self.assertEqual(EventReminder.objects.get().offsets, [180, 45, 30])
+
     def test_invalid_offsets(self, _now):
         url = f'{self.url}{make_event().pk}/'
         bad = [

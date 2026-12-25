@@ -185,6 +185,36 @@ class Forum(TestCase):
         with mock.patch('accounts.forum_views.time.time', return_value=time.time() + 360):
             self.assertEqual(self.send(self.as_nelly, 'post', f'/api/forum/{tid}/', {'body': 'Ešte'}).status_code, 201)
 
+    def test_a_message_sent_again_after_a_lost_answer_is_written_once(self):
+        def lost(client, url, **data):
+            """the server saved it, the browser never got the cookie of the answer"""
+            before = client.cookies.copy()
+            self.assertEqual(self.send(client, 'post', url, data).status_code, 201)
+            client.cookies = before
+
+        key = 'a' * 32
+        lost(self.as_nelly, '/api/forum/', title='Rally', body='Ahoj', key=key)
+        again = self.send(self.as_nelly, 'post', '/api/forum/', {'title': 'Rally', 'body': 'Ahoj', 'key': key})
+        self.assertEqual((again.status_code, again.json()['mine']), (200, True))
+        self.assertEqual(ForumThread.objects.count(), 1)
+        self.assertGreater(again.json()['wait'], 0)
+        url = f'/api/forum/{again.json()["id"]}/'
+        # the key finds that very message only: another text or signature never changes what is saved
+        lost(self.as_bob, url, body='Idem', named=True, key='b' * 32)
+        for other in ({'body': 'Idem'}, {'body': 'Nejdem', 'named': True}):
+            self.assertEqual(self.send(self.as_bob, 'post', url, {'key': 'b' * 32, **other}).status_code, 400)
+        same = {'body': 'Idem', 'named': True, 'key': 'b' * 32}
+        reply = self.send(self.as_bob, 'post', url, same).json()
+        self.assertEqual((reply['mine'], reply['signed']['name'], reply['alias'], reply['edited']), (True, 'Nelly', 0, None))
+        self.assertEqual(ForumPost.objects.count(), 2)
+        # the key of a reply is no key to the thread
+        stolen = self.send(self.as_bob, 'post', '/api/forum/', {'title': 'Moje', 'body': 'x', 'key': 'b' * 32})
+        self.assertEqual(stolen.status_code, 429)
+        # nor does it work for long
+        ForumPost.objects.filter(key='b' * 32).update(created_at=timezone.now() - timedelta(hours=1))
+        self.assertEqual(self.send(self.as_bob, 'post', url, same).status_code, 400)
+        self.assertEqual(self.send(self.as_eve, 'post', url, {'body': 'x', 'key': 'nie'}).status_code, 400)
+
     def test_the_pause_is_the_browsers_own(self):
         """the time of the last message is only in the browser's cookie – another browser of the same player writes"""
         self.thread()

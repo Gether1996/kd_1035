@@ -4,7 +4,7 @@
   <div class="alarms__head">
     <h2 class="alarms__title" id="alarms-title" tabindex="-1">
       {{ a.title }}
-      @if (data.hasValue()) {
+      @if (!!answer()) {
         <span class="alarms__count">{{ waiting().length }}/{{ max() }}</span>
       }
     </h2>
@@ -12,8 +12,8 @@
       <button
         type="button"
         class="pill-btn pill-btn--quiet"
-        [attr.aria-disabled]="full() || !data.hasValue() || null"
-        (click)="!full() && data.hasValue() && toggle()"
+        [attr.aria-disabled]="full() || !answer() || null"
+        (click)="!full() && !!answer() && toggle()"
       >
         <svg appIcon="plus"></svg>{{ a.add }}
       </button>
@@ -47,10 +47,10 @@
       }
     </ul>
     <p class="alarms__warn" role="status">{{ removeFailed() ? a.removeFailed : '' }}</p>
-  } @else if (data.error()) {
+  } @else if (data.error() && !answer()) {
     <!-- without the list the player would think there are none and run into the limit -->
     <p class="alarms__empty is-error">{{ a.loadError }}</p>
-  } @else if (data.hasValue() && !open()) {
+  } @else if (!!answer() && !open()) {
     <p class="alarms__empty">{{ a.empty }}</p>
   }
   @if (full()) {

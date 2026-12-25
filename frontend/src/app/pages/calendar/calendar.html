@@ -235,6 +235,8 @@
   <app-calendar-subscribe />
 </div>
 
+<p class="list-error calendar-error" role="status">{{ closedFailed() ? t().reminders.failed : '' }}</p>
+
 @if (selected(); as item) {
   <app-event-dialog
     [item]="item"

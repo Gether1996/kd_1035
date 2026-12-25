@@ -329,7 +329,7 @@ describe('Calendar', () => {
 
     dialog()!.querySelector<HTMLInputElement>('.switch')!.click();
     const put = http.expectOne('/api/me/reminders/11/');
-    expect(put.request.body).toEqual({ offsets: [15] });
+    expect(put.request.body).toEqual({ offsets: [15], was: [] });
     put.flush({ ...SETTINGS.events[0], offsets: [15] });
     await fixture.whenStable();
 

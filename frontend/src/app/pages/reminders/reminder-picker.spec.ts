@@ -131,6 +131,17 @@ describe('ReminderPicker', () => {
 
   afterEach(() => http.verify());
 
+  it('keeps the times another tab saved meanwhile', async () => {
+    const { fixture, el } = await render({ offsets: null });
+    el.querySelector<HTMLInputElement>('.switch')!.click();
+    const req = http.expectOne('/api/me/reminders/7/');
+    expect(req.request.body.was).toEqual([]);
+    req.flush({ ...EVENT, offsets: [...req.request.body.offsets, 17] });
+    await new Promise((done) => setTimeout(done));
+    await fixture.whenStable();
+    expect(el.querySelector('.chip__remove')?.closest('.chip')?.textContent).toContain('17');
+  });
+
   it("the kingdom's channel: the switch says so, nobody is reminded in private", async () => {
     await render();
     const fixture = TestBed.createComponent(ReminderPicker);
@@ -155,7 +166,7 @@ describe('ReminderPicker', () => {
     el.querySelector<HTMLInputElement>('.switch')!.click();
     const put = flush([10]);
     expect(put.method).toBe('PUT');
-    expect(put.body).toEqual({ offsets: [10] });
+    expect(put.body).toMatchObject({ offsets: [10] });
     await fixture.whenStable();
     expect(chips(el)).toEqual(['10 min vopred', '1 h vopred']);
     expect(el.querySelector<HTMLInputElement>('.chip input')!.checked).toBe(true);
@@ -166,11 +177,11 @@ describe('ReminderPicker', () => {
   it('a game event switches on with the evening before, listed where it falls (7–8 h)', async () => {
     const { fixture, el } = await render({ offered: [180, 1440, EVENING_BEFORE] });
     el.querySelector<HTMLInputElement>('.switch')!.click();
-    expect(flush([EVENING_BEFORE]).body).toEqual({ offsets: [EVENING_BEFORE] });
+    expect(flush([EVENING_BEFORE]).body).toMatchObject({ offsets: [EVENING_BEFORE] });
     await fixture.whenStable();
     expect(chips(el)).toEqual(['3 h vopred', 'deň vopred o 18:00', '1 deň vopred']);
     el.querySelectorAll<HTMLInputElement>('.chip input')[2].click();
-    expect(flush([1440, EVENING_BEFORE]).body).toEqual({ offsets: [1440, EVENING_BEFORE] });
+    expect(flush([1440, EVENING_BEFORE]).body).toMatchObject({ offsets: [1440, EVENING_BEFORE] });
   });
 
   it('changes made while saving are sent afterwards, in order', async () => {
@@ -179,10 +190,10 @@ describe('ReminderPicker', () => {
     hour.click(); // [60, 10] → request 1
     ten.click(); // [60] → waits
     const first = http.expectOne('/api/me/reminders/7/');
-    expect(first.request.body).toEqual({ offsets: [60, 10] });
+    expect(first.request.body).toMatchObject({ offsets: [60, 10] });
     first.flush({ ...EVENT, offsets: [60, 10] });
     await fixture.whenStable();
-    expect(flush([60]).body).toEqual({ offsets: [60] });
+    expect(flush([60]).body).toMatchObject({ offsets: [60] });
     await fixture.whenStable();
   });
 
@@ -204,14 +215,14 @@ describe('ReminderPicker', () => {
     expect(el.querySelector('.own__hint')?.textContent).toContain('1 min až 7 dní');
 
     addOwn(el, '1');
-    expect(flush([1440, 10]).body).toEqual({ offsets: [1440, 10] });
+    expect(flush([1440, 10]).body).toMatchObject({ offsets: [1440, 10] });
     await fixture.whenStable();
     expect([...fields].map((f) => f.value)).toEqual(['', '', '']); // cleared for the next one
     addOwn(el, '', '2');
-    expect(flush([1440, 120, 10]).body).toEqual({ offsets: [1440, 120, 10] });
+    expect(flush([1440, 120, 10]).body).toMatchObject({ offsets: [1440, 120, 10] });
     await fixture.whenStable();
     addOwn(el, '1', '6', '');
-    expect(flush([1800, 1440, 120, 10]).body).toEqual({ offsets: [1800, 1440, 120, 10] });
+    expect(flush([1800, 1440, 120, 10]).body).toMatchObject({ offsets: [1800, 1440, 120, 10] });
     await fixture.whenStable();
     expect(chips(el)).toEqual([
       '10 min vopred',
@@ -224,7 +235,7 @@ describe('ReminderPicker', () => {
     // own times are removed with their × (shortest first), removing the last times stops the reminders
     for (const left of [[1800, 1440, 10], [1800, 10], [10]]) {
       el.querySelector<HTMLButtonElement>('.chip__remove')!.click();
-      expect(flush(left).body).toEqual({ offsets: left });
+      expect(flush(left).body).toMatchObject({ offsets: left });
       await fixture.whenStable();
     }
     el.querySelector<HTMLInputElement>('.chip input')!.click();
@@ -244,7 +255,7 @@ describe('ReminderPicker', () => {
     TestBed.inject(RemindersApi).late.subscribe((change) => late.push(change));
     type(el, '2');
     fixture.destroy();
-    expect(flush([120, 10]).body).toEqual({ offsets: [120, 10] });
+    expect(flush([120, 10]).body).toMatchObject({ offsets: [120, 10] });
     expect(late).toEqual([{ id: expect.any(Number), offsets: [120, 10] }]);
   });
 

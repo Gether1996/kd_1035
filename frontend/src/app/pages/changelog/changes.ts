@@ -26,8 +26,9 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-25',
-    version: '1.95.3',
+    version: '1.95.4',
     sk: [
+      'Fórum po výpadku signálu neodošle správu dvakrát a rozpísaná úprava či citácia počká. Pripomienky a budíky nastavené na inom zariadení sa už neprepíšu.',
       'Marche otvorené naraz na počítači aj mobile si už neprepíšu výbavu ani commandera, rozpísaná prihláška na KvK sa prepnutím nestratí a z obsadeného slotu výbavy ideš jedným ťuknutím na ďalší prázdny.',
       'Čo môžem postaviť má páry zoskupené podľa návodu, takže zoznam je kratší a prehľadnejší.',
       'Materiály na výbavu si pamätajú tvoj batoh a hneď ukážu, čo chýba na vybraný kus. Liečenie si pamätá aj T4 a T5.',
@@ -50,6 +51,7 @@ export const CHANGES: Change[] = [
       'Nástroje: číslo, ktorému web nerozumie, ostane v poli označené s vysvetlením. Crystal Tech ťa po „Ďalší krok“ vráti na začiatok kroku.',
     ],
     cs: [
+      'Fórum po výpadku signálu neodešle zprávu dvakrát a rozepsaná úprava či citace počká. Připomínky a budíky nastavené na jiném zařízení se už nepřepíšou.',
       'Marche otevřené naráz na počítači i mobilu si už nepřepíšou výbavu ani commandera, rozepsaná přihláška na KvK se přepnutím neztratí a z obsazeného slotu výbavy jdeš jedním ťuknutím na další prázdný.',
       'Co můžu postavit má páry seskupené podle návodu, takže seznam je kratší a přehlednější.',
       'Materiály na výbavu si pamatují tvůj batoh a hned ukážou, co chybí na vybraný kus. Léčení si pamatuje i T4 a T5.',
@@ -72,6 +74,7 @@ export const CHANGES: Change[] = [
       'Nástroje: číslo, kterému web nerozumí, zůstane v poli označené s vysvětlením. Crystal Tech tě po „Další krok“ vrátí na začátek kroku.',
     ],
     en: [
+      'After a lost signal the forum no longer sends a message twice, and a half-written edit or quote waits for you. Reminders and alarms set on another device are no longer overwritten.',
       'Marches open on a computer and a phone at once no longer overwrite each other\'s equipment or commander, a half-filled KvK sign-up survives switching tabs, and one tap takes you from a filled equipment slot to the next empty one.',
       'What can I build groups the pairs by guide, so the list is shorter and clearer.',
       'Equipment materials remember your bag and show at once what the chosen piece is missing. Healing remembers T4 and T5 too.',

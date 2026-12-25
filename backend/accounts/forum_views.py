@@ -45,6 +45,8 @@ from .reminder_views import iso
 MAX_THREADS = 200
 MAX_POSTS = 300
 COOLDOWN = timedelta(minutes=5)
+# a message is found by its key this long (the page tries again within the pause)
+AGAIN = timedelta(minutes=10)
 
 COOKIE_AGE = 60 * 60 * 24 * 90
 SALT = 'accounts.forum'
@@ -85,6 +87,8 @@ class PostSerializer(serializers.Serializer):
 class NamedSerializer(PostSerializer):
     # "Pod menom" (Gether 12. 11. 2026): off = anonymous, the default
     named = serializers.BooleanField(required=False, default=False)
+    # the same number again = the same message sent again, its first answer got lost (sent_before)
+    key = serializers.RegexField(r'^[0-9a-f]{32}$', required=False)
 
 
 class ReplySerializer(NamedSerializer):
@@ -283,6 +287,29 @@ def refused(request, mine: Mine, texts: list[str], thread: bool = False) -> Resp
     return None
 
 
+def key_of(data: dict, thread: bool = False) -> str | None:
+    """a new thread has keys of its own: the key of a reply must not hand its writer the thread"""
+    key = data.get('key')
+    return ('t' if thread else '') + key if key else None
+
+
+def sent_before(data: dict, player, thread: ForumThread | None = None) -> ForumPost | Response | None:
+    """The message this browser wrote already but never heard about (the answer with the cookie got lost) – as it was
+    saved, never changed: a signature switched off or on would tell which "Anonym N" the name is. None = a new message;
+    refused = the key of another message, or an old one."""
+    key = key_of(data, thread=thread is None)
+    post = key and ForumPost.objects.select_related('thread', 'reply_to__signed_by', 'signed_by').filter(key=key).first()
+    if not post:
+        return None
+    same = (
+        post.body == data['body']
+        and post.signed_by_id == (player.pk if player else None)
+        and (post.thread_id == thread.pk if thread else post.thread.title == data['title'])
+        and timezone.now() - post.created_at < AGAIN
+    )
+    return post if same else Response({'detail': 'invalid'}, status=400)
+
+
 def alias_in(thread: ForumThread, mine: Mine) -> int:
     """my number in the thread – the next free one the first time I write there"""
     if alias := mine.aliases.get(str(thread.pk)):
@@ -296,6 +323,7 @@ def alias_in(thread: ForumThread, mine: Mine) -> int:
 @api_view(['GET', 'POST'])
 @authentication_classes([Csrf])
 @permission_classes([AllowAny])
+@writes_in_turn
 def threads(request):
     """GET: the threads, pinned and the latest activity first (?brief=1: only id, time and mine – the account menu).
     POST {title, body}: a new thread with its first message."""
@@ -322,6 +350,12 @@ def threads(request):
     player = signer(request, data['named'])
     if player is False:
         return Response({'detail': 'named'}, status=403)
+    if post := sent_before(data, player):
+        if isinstance(post, Response):
+            return post
+        thread = post.thread
+        mine.wrote(post, thread)
+        return mine.save(Response({**thread_data(thread, mine, thread.posts.count()), 'wait': mine.wait()}))
     if refusal := refused(request, mine, [data['title'], data['body']], thread=True):
         return refusal
     with transaction.atomic():
@@ -329,7 +363,7 @@ def threads(request):
         # a signed first message hands out no number
         alias = 0 if player else 1
         thread = ForumThread.objects.create(title=title, aliases=alias, last_post_at=timezone.now())
-        post = ForumPost.objects.create(thread=thread, alias=alias, body=data['body'], signed_by=player)
+        post = ForumPost.objects.create(thread=thread, alias=alias, body=data['body'], signed_by=player, key=key_of(data, thread=True))
         ForumThread.objects.filter(pk=thread.pk).update(last_post_at=post.created_at)
     mine.wrote(post, thread)
     return mine.save(Response({**thread_data(thread, mine, 1), 'wait': mine.wait()}, status=201))
@@ -414,6 +448,11 @@ def thread(request, thread_id):
     player = signer(request, serializer.validated_data['named'])
     if player is False:
         return Response({'detail': 'named'}, status=403)
+    if post := sent_before(serializer.validated_data, player, item):
+        if isinstance(post, Response):
+            return post
+        mine.wrote(post)
+        return mine.save(Response({**post_data(post, mine), 'wait': mine.wait()}))
     if refusal := refused(request, mine, [serializer.validated_data['body']]):
         return refusal
     # an answer to a message of this thread; a gone one is no answer
@@ -422,7 +461,12 @@ def thread(request, thread_id):
         # a signed message has no number, an anonymous one keeps the writer's number in the thread
         alias = 0 if player else alias_in(item, mine)
         post = ForumPost.objects.create(
-            thread=item, alias=alias, body=serializer.validated_data['body'], reply_to=answered, signed_by=player
+            thread=item,
+            alias=alias,
+            body=serializer.validated_data['body'],
+            reply_to=answered,
+            signed_by=player,
+            key=key_of(serializer.validated_data),
         )
         ForumThread.objects.filter(pk=item.pk).update(last_post_at=post.created_at)
     mine.wrote(post)
