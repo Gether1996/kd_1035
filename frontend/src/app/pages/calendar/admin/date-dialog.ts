@@ -14,11 +14,12 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { EventsAdminApi, ManageData, ManagedEvent } from '../../../core/events-admin-api';
+import { EventsAdminApi, ManageData, ManagedEvent, movedTo } from '../../../core/events-admin-api';
 import { I18n } from '../../../core/i18n/i18n';
 import { dayMonthOf, dayMonthOfIso } from '../../../core/i18n/dates';
 import { EventIcon } from '../../../shared/event-icon';
 import { Icon } from '../../../shared/icon';
+import { UnsavedWork } from '../../../core/unsaved';
 import { ourZone } from '../../../core/kingdom-zone';
 import { KINGDOM_ZONE, toInstant, wallClock, zoneOf } from './zone';
 import { pick } from '../../../core/i18n/pick';
@@ -71,13 +72,15 @@ export class DateDialog {
       return wallClock(Date.now(), KINGDOM_ZONE).date;
     },
   });
-  /** the hour of its current date, or its usual hour – follows the chosen event */
-  protected readonly time = linkedSignal(() => {
-    const event = this.chosen();
-    if (!event) return '20:00';
-    return event.next_start
-      ? wallClock(event.next_start, zoneOf(event.time_basis)).time
-      : event.usual_time;
+  /** the hour of its current date, or its usual hour – follows the chosen event, not a reload of the same one: the
+   *  hour typed here stays when the date was changed elsewhere */
+  protected readonly time = linkedSignal<ManagedEvent | null, string>({
+    source: this.chosen,
+    computation: (event, previous) => {
+      if (previous && previous.source?.id === event?.id) return previous.value;
+      if (!event) return '20:00';
+      return event.next_start ? wallClock(event.next_start, zoneOf(event.time_basis)).time : event.usual_time;
+    },
   });
   private readonly start = computed(() => toInstant(this.date(), this.time(), this.zone()));
   /** "our time, CET": which one it is on the picked day, for players of many countries */
@@ -108,6 +111,16 @@ export class DateDialog {
       : '';
   });
 
+  /** the date or the hour was changed by hand and is not saved */
+  private readonly touched = signal(false);
+  /** the event's date after a refused save (movedTo) */
+  private moved: { id: number; starts_at: string } | null = null;
+
+  protected pick(field: 'date' | 'time', value: string): void {
+    this[field].set(value);
+    this.touched.set(true);
+  }
+
   protected readonly busy = signal(false);
   protected readonly error = signal('');
 
@@ -123,8 +136,8 @@ export class DateDialog {
     const guess = event?.history?.guess;
     if (!event || !guess) return;
     const shown = wallClock(guess, zoneOf(event.time_basis));
-    this.date.set(shown.date);
-    this.time.set(shown.time);
+    this.pick('date', shown.date);
+    this.pick('time', shown.time);
   }
 
   /** "14. 10. 2026" */
@@ -133,6 +146,7 @@ export class DateDialog {
   }
 
   constructor() {
+    inject(UnsavedWork).watch(() => this.touched());
     const doc = inject(DOCUMENT);
     afterNextRender(() => {
       const dialog = this.dialog().nativeElement;
@@ -158,6 +172,12 @@ export class DateDialog {
     return `${weekday} ${dayMonthOf(date, locale, date.getFullYear() !== new Date().getFullYear())} ${time}`;
   }
 
+  /** ✕, "Zrušiť", Esc and the backdrop: a date not saved is not dropped without asking */
+  protected discard(event?: Event): void {
+    if (this.touched() && !confirm(this.i18n.t().leaveUnsaved)) return event?.preventDefault();
+    if (!event) this.close();
+  }
+
   protected close(): void {
     const dialog = this.dialog().nativeElement;
     if (dialog.open && typeof dialog.close === 'function') dialog.close();
@@ -169,7 +189,7 @@ export class DateDialog {
 
   protected backdrop(event: MouseEvent): void {
     const dialog = this.dialog().nativeElement;
-    if (event.target === dialog && this.pressed === dialog) this.close();
+    if (event.target === dialog && this.pressed === dialog) this.discard();
   }
 
   protected newEvent(): void {
@@ -188,7 +208,8 @@ export class DateDialog {
     // the server's rule (manage_api.irregular_date), said in the language of the page
     const ahead = new Date(start).getTime() - Date.now();
     if (ahead <= 0 || ahead > 366 * 86_400_000) return this.error.set(this.t().outOfRange);
-    await this.run(() => this.api.setDate(chosen.id, start));
+    const was = this.moved?.id === chosen.id ? this.moved.starts_at : chosen.starts_at;
+    await this.run(() => this.api.setDate(chosen.id, start, was));
   }
 
   protected async clear(): Promise<void> {
@@ -202,9 +223,17 @@ export class DateDialog {
     this.error.set('');
     try {
       await call();
+      this.touched.set(false);
       this.changed.emit();
       this.close();
     } catch (error) {
+      const now = movedTo(error);
+      const id = this.chosenId();
+      if (now && id) {
+        this.moved = { id, starts_at: now.starts_at };
+        this.changed.emit(); // the calendar behind shows it too
+        return this.error.set(this.t().moved.replace('{date}', now.next_start ? this.when(now.next_start) : '–'));
+      }
       const start =
         error instanceof HttpErrorResponse && error.status === 400 ? error.error?.start?.[0] : '';
       this.error.set(start || this.t().error);

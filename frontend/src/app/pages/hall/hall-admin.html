@@ -65,7 +65,7 @@
               <li class="archive__row">
                 @if (editingArchive() === a.id) {
                   <!-- the name and the days by hand (Gether 16. 11. 2026); empty days = the day it was saved -->
-                  <form class="archive__edit" appKeepFocus="input" [focusBack]="['.archive__change']" novalidate (submit)="$event.preventDefault(); editArchive(a.id, editLabel.value, editFrom.value, editTo.value)">
+                  <form class="archive__edit" appKeepFocus="input" [focusBack]="['.archive__change']" novalidate (input)="archiveTyped.set(true)" (submit)="$event.preventDefault(); editArchive(a.id, editLabel.value, editFrom.value, editTo.value)">
                     <div class="field">
                       <label class="field__label" [for]="k + '-label'">{{ ar.label }}</label>
                       <input #editLabel class="input" [id]="k + '-label'" maxlength="40" autocomplete="off" [value]="a.label" />
@@ -80,7 +80,7 @@
                     </div>
                     <div class="archive__edit-actions">
                       <button type="submit" class="pill-btn" [attr.aria-disabled]="busy() === k || null">{{ x.save }}</button>
-                      <button type="button" class="pill-btn pill-btn--quiet" (click)="editingArchive.set(null); archiveProblem.set(null)">{{ ar.cancel }}</button>
+                      <button type="button" class="pill-btn pill-btn--quiet" (click)="openArchive(null)">{{ ar.cancel }}</button>
                     </div>
                     <p class="slot__state archive__edit-state" role="status" [class.is-error]="!!archiveProblem()">
                       @if (archiveProblem(); as p) {
@@ -98,7 +98,7 @@
                       <button type="button" class="pill-btn pill-btn--quiet" (click)="confirm.set(null)">{{ x.no }}</button>
                     </span>
                   } @else {
-                    <button type="button" class="pill-btn pill-btn--quiet archive__change" (click)="editingArchive.set(a.id); archiveProblem.set(null)">
+                    <button type="button" class="pill-btn pill-btn--quiet archive__change" (click)="openArchive(a.id)">
                       <svg appIcon="pencil"></svg>{{ ar.edit }}
                     </button>
                     <button type="button" class="pill-btn pill-btn--quiet archive__delete" (click)="confirm.set(k)">

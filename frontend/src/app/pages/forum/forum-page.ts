@@ -736,8 +736,8 @@ export class ForumPage {
     } catch (err) {
       if (err instanceof HttpErrorResponse && (err.status === 0 || err.status >= 500)) {
         this.unanswered = { sent, key, until: this.unanswered?.key === key ? this.unanswered.until : Date.now() + 5 * 60_000 };
-      } else {
-        this.unanswered = null; // refused: it was not saved before either
+      } else if (err instanceof HttpErrorResponse && err.status === 400 && this.unanswered?.key === key) {
+        this.unanswered = null; // the key is no good any more; a limit or an old token refuses before it is looked at
       }
       const detail = err instanceof HttpErrorResponse ? err.error?.detail : undefined;
       if (err instanceof HttpErrorResponse && typeof err.error?.wait === 'number') this.setWait(err.error.wait);

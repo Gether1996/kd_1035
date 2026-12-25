@@ -296,8 +296,15 @@ describe('Violations – the Správa tab (Gether 18. 11. 2026)', () => {
       ...{ reset_days: 60, keep_days: 400, description: 'Nové pravidlá' },
       levels: [{ ...LEVELS[0], days: 10 }, LEVELS[1], { name: 'Ban', penalty: '', days: 0 }],
     };
-    expect(put.request.body).toEqual(saved);
-    put.flush(saved);
+    expect(put.request.body).toEqual({ ...saved, seen: answer.rules });
+    // the description was changed elsewhere too, the days of keeping only there
+    put.flush({ rules: { ...answer.rules, description: 'Iné' } }, { status: 409, statusText: 'Conflict' });
+    await tick(fixture);
+    expect(text(el.querySelector('.rules .is-error'))).toBe(x.changed);
+    await save();
+    const again = http.expectOne((r) => r.method === 'PUT');
+    expect(again.request.body).toEqual({ ...saved, seen: { ...answer.rules, description: 'Iné' } });
+    again.flush(saved);
     await tick(fixture);
     expect(el.querySelector('.rules__form')).toBeNull();
     expect(text(el.querySelector('.rules__description'))).toBe('Nové pravidlá');

@@ -145,8 +145,23 @@ describe('DateDialog – the dates an irregular event had (Gether 7. 11. 2026)',
     expect(text(el.querySelector('.error'))).toBe('Taký event už v ten deň je.');
     expect(changed).not.toHaveBeenCalled();
     submit();
+    http
+      .expectOne((r) => r.method === 'PUT')
+      .flush({ detail: 'moved', starts_at: '2027-01-20T19:00:00Z', next_start: '2027-01-20T19:00:00Z' }, { status: 409, statusText: 'Conflict' });
+    await settle();
+    expect(text(el.querySelector('.error'))).toContain('zmenil inde, teraz je');
+    // the calendar loaded the other date: what was typed here stays
+    const hour = el.querySelector<HTMLInputElement>('#date-time')!.value;
+    const loaded = fixture.componentInstance.data();
+    const elsewhere = loaded.events.map((e) => ({ ...e, starts_at: '2027-01-20T09:15:00Z', next_start: '2027-01-20T09:15:00Z' }));
+    fixture.componentRef.setInput('data', { ...loaded, events: elsewhere });
+    fixture.detectChanges();
+    expect(el.querySelector<HTMLInputElement>('#date-time')!.value).toBe(hour);
+    changed.mockClear();
+    submit();
     const put = http.expectOne((r) => r.method === 'PUT' && r.url === '/api/events/manage/1/date/');
     expect(put.request.body.start.slice(0, 10)).toBe(day);
+    expect(put.request.body.was).toBe('2027-01-20T19:00:00Z');
     put.flush(silk(null));
     await settle();
     expect(changed).toHaveBeenCalledTimes(1);

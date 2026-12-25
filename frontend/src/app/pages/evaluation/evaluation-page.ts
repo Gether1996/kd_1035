@@ -16,6 +16,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { ArmoryApi } from '../../core/armory';
 import { Auth } from '../../core/auth';
+import { decimalText } from '../../shared/decimal';
 import { I18n } from '../../core/i18n/i18n';
 import { monthStyle } from '../../core/i18n/dates';
 import { KINGDOM_ZONE, otherYear, zoneName } from '../../core/kingdom-zone';
@@ -245,9 +246,12 @@ export class EvaluationPage {
     this.unsaved().flatMap((id) => {
       if (!id) return '';
       const player = this.players().find((p) => p.id === id);
-      return player ? player.ingame_name || player.name : []; // gone meanwhile: nobody to save it for
+      const lost = this.lost()[id];
+      return player ? (player.ingame_name || player.name) + (lost ? ` (${lost})` : '') : []; // gone meanwhile: nobody to save it for
     }),
   );
+  /** the number that was not saved, by player: the field shows the saved one again */
+  private readonly lost = signal<Readonly<Record<number, string>>>({});
   protected readonly bulk = new BulkDraft();
   /** a pasted list not saved yet, of someone who still may save it */
   private readonly listWaits = computed(() => this.canEdit() && !!this.bulk.text().trim() && this.bulk.text() !== this.bulk.rest());
@@ -548,6 +552,9 @@ export class EvaluationPage {
           }),
         );
       }
+      const { power, current_acclaim, acclaim_bonus } = change;
+      const millions = power ?? (current_acclaim ?? acclaim_bonus ?? 0) / 1e6;
+      this.lost.update((all) => ({ ...all, [id]: millions ? `${decimalText(millions, this.i18n.lang())} M` : '' }));
       this.noteFailed(id, true);
     } finally {
       this.wrote();

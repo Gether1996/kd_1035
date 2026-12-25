@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import { HttpClient, httpResource } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { EventVariant } from './events-api';
@@ -69,6 +69,11 @@ export type FieldErrors = Partial<
   Record<keyof EventFields | 'non_field_errors' | 'start', string[]>
 >;
 
+/** the date was changed elsewhere meanwhile (409): the event's one now */
+export function movedTo(error: unknown): { starts_at: string; next_start: string | null } | null {
+  return error instanceof HttpErrorResponse && error.status === 409 && error.error?.detail === 'moved' ? error.error : null;
+}
+
 const URL = '/api/events/manage/';
 
 /** The superadmin's note to an event (Gether 12. 11. 2026: the order of players he emails after every 20 GH) */
@@ -99,7 +104,8 @@ export class EventsAdminApi {
     return firstValueFrom(this.http.post<ManagedEvent>(URL, fields));
   }
 
-  update(id: number, fields: Partial<EventFields>): Promise<ManagedEvent> {
+  /** `was` = the starts_at the page knew, sent with a new one: moved elsewhere since → 409 (movedTo) */
+  update(id: number, fields: Partial<EventFields> & { was?: string }): Promise<ManagedEvent> {
     return firstValueFrom(this.http.patch<ManagedEvent>(`${URL}${id}/`, fields));
   }
 
@@ -108,8 +114,8 @@ export class EventsAdminApi {
   }
 
   /** The next date of an irregular event (replaces the one set before). */
-  setDate(id: number, start: string): Promise<ManagedEvent> {
-    return firstValueFrom(this.http.put<ManagedEvent>(`${URL}${id}/date/`, { start }));
+  setDate(id: number, start: string, was: string): Promise<ManagedEvent> {
+    return firstValueFrom(this.http.put<ManagedEvent>(`${URL}${id}/date/`, { start, was }));
   }
 
   /** The type of the run starting at `start` (ISO); null = no type. */

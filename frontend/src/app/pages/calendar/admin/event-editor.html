@@ -377,6 +377,8 @@
         {{ error('non_field_errors') || a.failed }}
       } @else if (state() === 'error') {
         {{ a.error }}
+      } @else if (state() === 'moved') {
+        {{ movedText() }}
       }
     </p>
 

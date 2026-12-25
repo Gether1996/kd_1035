@@ -93,8 +93,9 @@ export class ViolationsApi {
     return firstValueFrom(this.http.delete<ViolationPlayer>(`${URL}${id}/`));
   }
 
-  saveRules(rules: ViolationRules): Promise<ViolationRules> {
-    return firstValueFrom(this.http.put<ViolationRules>(`${URL}settings/`, rules));
+  /** `seen` = the rules the form was opened with: changed elsewhere since → 409 {rules} */
+  saveRules(rules: ViolationRules, seen: ViolationRules | null): Promise<ViolationRules> {
+    return firstValueFrom(this.http.put<ViolationRules>(`${URL}settings/`, { ...rules, seen }));
   }
 }
 

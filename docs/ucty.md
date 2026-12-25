@@ -155,6 +155,7 @@ Gether 13. 10. 2026: Excel „KVK Requirements“ na webe, „nie 1:1 kópia, vy
 - Gether 18. 11. 2026: „pridávanie priestupkov … s nejakým časom a stupňovaním a časovým resetom, všetko dynamické a nastaviteľné“; striky („prvý priestupok 1 týždeň kick z Ali, druhý kumulatívny 2 týždne, tretí zero, ale po skončení priestupku sa to resetuje za X času“). Kód `accounts/violations.py`, `pages/violations/`.
 - `Violation` = hráč, deň, dôvod, kto pridal; len schválenému hráčovi, nie do budúcnosti, ten istý deň a dôvod len raz (400 `twice` – dvaja správcovia naraz). **Strike sa neukladá**, počíta ho `standing()` (za posledným strikom ostáva posledný): priestupok do konca trestu + `reset_days` je ďalší strike, neskorší znova prvý. Dlhší bežiaci trest beží ďalej aj po novom striku. Zmena pravidiel preto platí hneď aj spätne.
 - **Pravidlá** `ViolationSettings` (striky s trestom v dňoch, 0 = bez času; `reset_days`, `keep_days`, popis) mení **len superadmin**. `keep_days` (365) nesmie byť kratšie ako najdlhší trest + reset; staršie priestupky maže worker denne.
+- Pravidlá sa ukladajú s `seen` (pravidlá, s ktorými sa formulár otvoril); zmenené medzitým inde = 409 a formulár prevezme cudzie zmeny polí, ktoré sa tu nemenili (v1.95.5).
 - **Prehľad** pre každého schváleného: `GET /api/violations/board/` **bez dôvodov**. **Správa** (`?tab=manage`): superadmin a schválení hráči s prepínačom „Priestupky“ (`Player.violations_manager`) – `/api/violations/`, `/api/violations/<id>/`; `/api/violations/settings/` zapisuje len superadmin.
 
 ## Fórum (`/forum`)

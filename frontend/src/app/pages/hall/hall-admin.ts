@@ -52,7 +52,7 @@ type Problem = 'name' | 'photo' | 'failed' | 'changed';
 type EquipmentLoad = 'idle' | 'loading' | 'preview' | 'empty' | 'failed';
 
 /** "Uložiť do archívu": no label, no category with names, the request failed */
-type ArchiveProblem = 'label' | 'categories' | 'failed' | 'dates';
+type ArchiveProblem = 'label' | 'categories' | 'failed' | 'dates' | 'unsaved';
 
 /** what the box of the forts week says under its buttons */
 type FortsState =
@@ -182,8 +182,11 @@ export class HallAdmin {
   );
 
   constructor() {
-    inject(UnsavedWork).watch(() =>
-      Object.keys(this.drafts()).some((key) => this.dirty(key)),
+    inject(UnsavedWork).watch(
+      () =>
+        !!this.archiveLabel().trim() ||
+        this.archiveTyped() ||
+        Object.keys(this.drafts()).some((key) => this.dirty(key)),
     );
     if (isPlatformBrowser(inject(PLATFORM_ID))) void this.load();
   }
@@ -404,6 +407,14 @@ export class HallAdmin {
     this.saved.set(null);
   }
 
+  /** a place typed over and not saved would be archived with its old name; an unticked category may wait */
+  private archiveUnsaved(categories: HallCategory[]): boolean {
+    return Object.keys(this.drafts()).some((key) => {
+      const category = key.slice(0, key.lastIndexOf('-')) as HallCategory;
+      return this.dirty(key) && (categories.includes(category) || !this.filled().includes(category));
+    });
+  }
+
   /**
    * POST /api/hall/archive/: the names, numbers and reasons of the ticked categories as they are now ("KvK 3") – the
    * hall can be rewritten after it
@@ -415,6 +426,7 @@ export class HallAdmin {
     const label = this.archiveLabel().trim();
     const categories = this.picked().filter((category) => this.filled().includes(category));
     if (!label) return this.archiveProblem.set('label');
+    if (this.archiveUnsaved(categories)) return this.archiveProblem.set('unsaved');
     if (!categories.length) return this.archiveProblem.set('categories');
     await this.runArchive('archive', async () => {
       const saved = await firstValueFrom(
@@ -429,22 +441,36 @@ export class HallAdmin {
 
   /** the archive whose name and days are being edited by hand (Gether 16. 11. 2026) */
   protected readonly editingArchive = signal<number | null>(null);
+  /** something was typed in its form */
+  protected readonly archiveTyped = signal(false);
+
+  protected openArchive(id: number | null): void {
+    this.editingArchive.set(id);
+    this.archiveTyped.set(false);
+    this.archiveProblem.set(null);
+  }
 
   protected async editArchive(id: number, label: string, from: string, to: string): Promise<void> {
     label = label.trim();
     if (!label) return this.archiveProblem.set('label');
     // both days or neither, the first not after the last
     if (!!from !== !!to || (from && to < from)) return this.archiveProblem.set('dates');
+    // only what was changed here: the rest may be from another tab
+    const before = this.archives().find((a) => a.id === id);
+    const change = {
+      ...(label !== before?.label && { label }),
+      ...((from !== (before?.week_from ?? '') || to !== (before?.week_to ?? '')) && {
+        week_from: from || null,
+        week_to: to || null,
+      }),
+    };
+    if (!Object.keys(change).length) return this.openArchive(null);
     await this.runArchive(`archive-${id}`, async () => {
       const saved = await firstValueFrom(
-        this.http.patch<{ archive: HallArchive[] }>(`/api/hall/archive/${id}/`, {
-          label,
-          week_from: from || null,
-          week_to: to || null,
-        }),
+        this.http.patch<{ archive: HallArchive[] }>(`/api/hall/archive/${id}/`, change),
       );
       this.archives.set(saved.archive);
-      this.editingArchive.set(null);
+      this.openArchive(null);
       this.saved.set('archive');
     });
   }

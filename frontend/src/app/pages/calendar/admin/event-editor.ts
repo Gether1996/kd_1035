@@ -22,6 +22,7 @@ import {
   ManageData,
   ManagedEvent,
   TimeBasis,
+  movedTo,
 } from '../../../core/events-admin-api';
 import { ENABLED_LANGS, I18n } from '../../../core/i18n/i18n';
 import { dayMonthOfIso } from '../../../core/i18n/dates';
@@ -149,7 +150,7 @@ export class EventEditor {
   protected readonly active = linkedSignal(() => this.event()?.is_active ?? true);
 
   protected readonly errors = signal<FieldErrors>({});
-  protected readonly state = signal<'failed' | 'error' | null>(null);
+  protected readonly state = signal<'failed' | 'error' | 'moved' | null>(null);
   protected readonly busy = signal(false);
   protected readonly confirming = signal(false);
 
@@ -287,6 +288,16 @@ export class EventEditor {
     else this.closed.emit();
   }
 
+  /** the event's date after a save refused because it was changed elsewhere */
+  private readonly moved = signal<ReturnType<typeof movedTo>>(null);
+  protected readonly movedText = computed(() => {
+    const at = this.moved()?.next_start;
+    const shown = at
+      ? new Intl.DateTimeFormat(this.i18n.locale(), { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(at))
+      : '–';
+    return this.t().moved.replace('{date}', shown);
+  });
+
   protected async save(event: Event): Promise<void> {
     event.preventDefault();
     if (this.busy()) return; // aria-disabled: the button keeps the keyboard focus
@@ -296,7 +307,11 @@ export class EventEditor {
     this.state.set(null);
     try {
       const current = this.event();
-      if (current) await this.api.update(current.id, this.changes(current, fields));
+      if (current) {
+        const changes = this.changes(current, fields);
+        const was = this.moved()?.starts_at ?? current.starts_at;
+        await this.api.update(current.id, 'starts_at' in changes ? { ...changes, was } : changes);
+      }
       else await this.api.create(fields);
       this.changed.emit();
       this.close();
@@ -390,6 +405,13 @@ export class EventEditor {
   }
 
   private failed(error: unknown): void {
+    const now = movedTo(error);
+    if (now) {
+      this.moved.set(now);
+      this.state.set('moved');
+      this.changed.emit(); // the calendar behind shows it too
+      return;
+    }
     if (
       error instanceof HttpErrorResponse &&
       error.status === 400 &&

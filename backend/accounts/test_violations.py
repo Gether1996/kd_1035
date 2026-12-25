@@ -164,6 +164,14 @@ class ViolationTests(TestCase):
         self.assertEqual(put().json(), {'keep_days': ['short']})
         rules['keep_days'] = 52
         self.assertEqual(put().status_code, 200)
+        # opened before another tab saved: refused with the rules as they are now
+        old = {**rules, 'keep_days': 400}
+        rules['reset_days'], rules['seen'] = 30, old
+        refused = put()
+        self.assertEqual((refused.status_code, refused.json()['rules']['keep_days']), (409, 52))
+        rules['seen'] = refused.json()['rules']
+        self.assertEqual(put().status_code, 200)
+        self.assertEqual(put().status_code, 200)  # sent again after a lost answer
         rules['levels'] = []
         self.assertEqual(put().status_code, 400)
 

@@ -429,7 +429,9 @@ class ArchiveEditSerializer(serializers.Serializer):
     week_to = serializers.DateField(allow_null=True)
 
     def validate(self, data):
-        start, end = data['week_from'], data['week_to']
+        if 'week_from' not in data and 'week_to' not in data:
+            return data
+        start, end = data.get('week_from'), data.get('week_to')
         if bool(start) != bool(end) or (start and end < start):
             raise serializers.ValidationError({'week': 'range'})
         return data
@@ -439,17 +441,18 @@ class ArchiveEditSerializer(serializers.Serializer):
 @permission_classes([IsSuperuser])
 @throttle_classes([WriteThrottle])
 def archive_delete(request, archive_id):
-    """PATCH {label, week_from, week_to}: the archive's name and days; DELETE: the archive with all its names"""
+    """PATCH {label?, week_from + week_to?}: the archive's name and days, only what was changed; DELETE: the archive with all its names"""
     archive = get_object_or_404(HallArchive, pk=archive_id)
     if request.method == 'DELETE':
         archive.delete()
         return Response(status=204)
-    serializer = ArchiveEditSerializer(data=request.data)
+    serializer = ArchiveEditSerializer(data=request.data, partial=True)
     if not serializer.is_valid():
         return Response(serializer.errors, status=400)
     data = serializer.validated_data
-    archive.label, archive.week_from, archive.week_to = data['label'], data['week_from'], data['week_to']
-    archive.save(update_fields=['label', 'week_from', 'week_to'])
+    for name, value in data.items():
+        setattr(archive, name, value)
+    archive.save(update_fields=list(data))
     return Response({'archive': archives()})
 
 

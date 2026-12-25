@@ -26,7 +26,7 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-25',
-    version: '1.95.4',
+    version: '1.95.5',
     sk: [
       'Fórum po výpadku signálu neodošle správu dvakrát a rozpísaná úprava či citácia počká. Pripomienky a budíky nastavené na inom zariadení sa už neprepíšu.',
       'Marche otvorené naraz na počítači aj mobile si už neprepíšu výbavu ani commandera, rozpísaná prihláška na KvK sa prepnutím nestratí a z obsadeného slotu výbavy ideš jedným ťuknutím na ďalší prázdny.',

@@ -306,6 +306,9 @@ class HallArchiveTests(HallBase):
             [(a['label'], a['week_from'], a['week_to'], len(a['entries'])) for a in saved.json()['archive']],
             [('Ničitelia pevností', '2026-10-26', '2026-11-01', 1)],
         )
+        # the name alone leaves the days another tab set, and the other way round
+        named = patch(self.as_admin, {'label': 'Pevnosti'}).json()['archive'][0]
+        self.assertEqual((named['label'], named['week_from']), ('Pevnosti', '2026-10-26'))
         self.assertEqual(patch(self.as_admin, {**body, 'week_from': None, 'week_to': None}).json()['archive'][0]['week_from'], None)
         for bad in (
             {**body, 'week_to': None},

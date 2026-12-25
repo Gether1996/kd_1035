@@ -106,7 +106,9 @@ export class Violations {
   // ---------------------------------------------------------------- the rules
   protected readonly editing = signal(false);
   protected readonly draft = signal<ViolationRules | null>(null);
-  protected readonly rulesState = signal<'saved' | 'invalid' | 'keepShort' | 'failed' | null>(null);
+  protected readonly rulesState = signal<'saved' | 'invalid' | 'keepShort' | 'changed' | 'failed' | null>(null);
+  /** the rules the form stands on */
+  private seen: ViolationRules | null = null;
   protected readonly savingRules = signal(false);
 
   constructor() {
@@ -233,6 +235,7 @@ export class Violations {
   protected startEdit(): void {
     const rules = this.rules();
     if (!rules) return;
+    this.seen = rules;
     this.draft.set({ ...rules, levels: rules.levels.map((l) => ({ ...l })) });
     this.rulesState.set(null);
     this.editing.set(true);
@@ -272,6 +275,25 @@ export class Violations {
     return this.x().rules[state].replace('{n}', String(draft ? this.keepAtLeast(draft) : ''));
   }
 
+  /** saved elsewhere meanwhile: what was not changed here takes the new values, the superadmin checks and saves again */
+  private takeOver(now: ViolationRules): void {
+    const seen = this.seen;
+    const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+    this.draft.update((d) => {
+      if (!d || !seen) return d;
+      const pick = <K extends keyof ViolationRules>(key: K) => (same(d[key], seen[key]) ? now[key] : d[key]);
+      return {
+        reset_days: pick('reset_days'),
+        keep_days: pick('keep_days'),
+        description: pick('description'),
+        levels: pick('levels').map((l) => ({ ...l })),
+      };
+    });
+    this.seen = now;
+    this.rules.set(now);
+    this.rulesState.set('changed');
+  }
+
   protected async saveRules(event: Event): Promise<void> {
     event.preventDefault();
     const draft = this.draft();
@@ -299,7 +321,8 @@ export class Violations {
         ...draft,
         description: draft.description.trim(),
         levels: draft.levels.map((l) => ({ name: l.name.trim(), penalty: l.penalty.trim(), days: l.days })),
-      });
+      }, this.seen);
+      this.seen = saved;
       this.rules.set(saved);
       if (JSON.stringify(this.draft()) === sent) {
         this.editing.set(false);
@@ -308,7 +331,9 @@ export class Violations {
       // the levels and dates of every player follow the new rules
       this.data.reload();
     } catch (error) {
-      this.rulesState.set(error instanceof HttpErrorResponse && error.status === 400 ? 'invalid' : 'failed');
+      const now: ViolationRules | undefined = error instanceof HttpErrorResponse && error.status === 409 ? error.error?.rules : undefined;
+      if (now) this.takeOver(now);
+      else this.rulesState.set(error instanceof HttpErrorResponse && error.status === 400 ? 'invalid' : 'failed');
     } finally {
       this.savingRules.set(false);
     }

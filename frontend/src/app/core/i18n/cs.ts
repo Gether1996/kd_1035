@@ -518,6 +518,7 @@ export const cs: Dict = {
         cancel: 'Zrušit',
         yes: 'Smazat',
         errors: {
+          unsaved: 'Některá místa mají neuloženou změnu – nejdřív je ulož.',
           label: 'Napiš název archivu.',
           categories: 'Vyber aspoň jednu kategorii se jmény.',
           failed: 'Nepovedlo se to. Zkus to znovu.',
@@ -1040,6 +1041,7 @@ export const cs: Dict = {
     confirmDelete: 'Opravdu smazat',
     deleteHint: 'Smaže i připomínky, které si hráči nastavili ({players}), poznámky k eventu a jeho minulé termíny. Nedá se to vrátit.',
     required: 'Povinné.',
+    moved: 'Termín se mezitím změnil jinde, teď je {date}. Pokud má platit tvůj, ulož znovu.',
     outOfRange: 'Termín musí být v budoucnosti, nejvýš za rok.',
     invalid: 'Neplatná hodnota.',
     failed: 'Nepodařilo se uložit – oprav označená pole.',

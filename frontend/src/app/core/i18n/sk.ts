@@ -537,6 +537,7 @@ export const sk = {
         cancel: 'Zrušiť',
         yes: 'Zmazať',
         errors: {
+          unsaved: 'Niektoré miesta majú neuloženú zmenu – najprv ich ulož.',
           label: 'Napíš názov archívu.',
           categories: 'Vyber aspoň jednu kategóriu s menami.',
           failed: 'Nepodarilo sa to. Skús to znova.',
@@ -1075,6 +1076,7 @@ export const sk = {
     confirmDelete: 'Naozaj zmazať',
     deleteHint: 'Zmaže aj pripomienky, ktoré si hráči nastavili ({players}), poznámky k eventu a jeho minulé termíny. Nedá sa to vrátiť.',
     required: 'Povinné.',
+    moved: 'Termín sa medzitým zmenil inde, teraz je {date}. Ak má platiť tvoj, ulož znova.',
     outOfRange: 'Termín musí byť v budúcnosti, najviac o rok.',
     invalid: 'Neplatná hodnota.',
     failed: 'Nepodarilo sa uložiť – oprav označené polia.',

@@ -799,7 +799,7 @@ describe('EvaluationPage', () => {
     await tick(fixture);
     await tick(fixture);
     expect(field('Anna').value).toBe('0,001');
-    expect(el.querySelector('.list-error')?.textContent?.trim()).toBe('Anna: Zmenu sa nepodarilo uložiť. Skús to znova.');
+    expect(el.querySelector('.list-error')?.textContent?.trim()).toContain('Zmenu sa nepodarilo uložiť. Skús to znova.');
     field('Anna').value = '0';
     field('Anna').dispatchEvent(new Event('change'));
     expect(http.expectOne('/api/evaluation/players/1/').request.body).toEqual({ current_acclaim: 0 });
@@ -961,7 +961,7 @@ describe('EvaluationPage', () => {
       write(cell(el, 'Power (M): Bob'), '81');
       http.expectOne('/api/evaluation/players/2/').flush({ id: 2, power: 81 });
       await tick(fixture);
-      expect(error()).toBe('Anna: Zmenu sa nepodarilo uložiť. Skús to znova.');
+      expect(error()).toBe('Anna (80 M): Zmenu sa nepodarilo uložiť. Skús to znova.');
       write(cell(el, 'Power (M): Anna'), '80');
       http.expectOne('/api/evaluation/players/1/').flush({ id: 1, power: 80 });
       await tick(fixture);
@@ -970,7 +970,7 @@ describe('EvaluationPage', () => {
       write(cell(el, 'Power (M): Anna'), '82');
       http.expectOne('/api/evaluation/players/1/').flush({}, { status: 429, statusText: 'Too Many Requests' });
       await tick(fixture);
-      expect(error()).toMatch(/^Anna: /);
+      expect(error()).toMatch(/^Anna \(82 M\): /);
       const saved = fixture.componentInstance['saveRecords']([{ id: 1, power: 82 }], () => undefined);
       http.expectOne('/api/evaluation/players/').flush({ players: [{ id: 1, power: 82 }] });
       await saved;

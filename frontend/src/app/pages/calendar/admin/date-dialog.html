@@ -5,6 +5,7 @@
   #dialog
   class="modal"
   aria-labelledby="date-title"
+  (cancel)="discard($event)"
   (close)="closed.emit()"
   (mousedown)="pressed = $event.target"
   (click)="backdrop($event)"
@@ -20,7 +21,7 @@
         <h2 class="modal__title" id="date-title">{{ event ? name(event) : a.dateTitle }}</h2>
         <p class="modal__eyebrow">{{ a.dateOf }}</p>
       </div>
-      <button type="button" class="modal__close" [attr.aria-label]="a.close" (click)="close()">
+      <button type="button" class="modal__close" [attr.aria-label]="a.close" (click)="discard()">
         <svg appIcon="x"></svg>
       </button>
     </header>
@@ -58,7 +59,7 @@
             type="date"
             required
             [value]="date()"
-            (input)="date.set($any($event.target).value)"
+            (input)="pick('date', $any($event.target).value)"
           />
         </div>
         <div class="field">
@@ -69,7 +70,7 @@
             type="time"
             required
             [value]="time()"
-            (input)="time.set($any($event.target).value)"
+            (input)="pick('time', $any($event.target).value)"
           />
         </div>
       </div>
@@ -121,7 +122,7 @@
         <svg appIcon="plus"></svg>{{ a.otherEvent }}
       </button>
       <div class="actions__main">
-        <button type="button" class="pill-btn pill-btn--quiet" (click)="close()">
+        <button type="button" class="pill-btn pill-btn--quiet" (click)="discard()">
           {{ a.cancel }}
         </button>
         @if (events().length) {

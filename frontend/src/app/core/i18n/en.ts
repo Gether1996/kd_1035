@@ -543,6 +543,7 @@ export const en: Dict = {
         cancel: 'Cancel',
         yes: 'Delete',
         errors: {
+          unsaved: 'Some places have unsaved changes – save them first.',
           label: 'Write a title for the archive.',
           categories: 'Choose at least one category with names.',
           failed: 'That did not work. Try again.',
@@ -1081,6 +1082,7 @@ export const en: Dict = {
     confirmDelete: 'Really delete',
     deleteHint: 'Also deletes the reminders players have set ({players}), the notes to the event and its past dates. This cannot be undone.',
     required: 'Required.',
+    moved: 'The date was changed elsewhere in the meantime, it is now {date}. To keep yours, save again.',
     outOfRange: 'The date must be in the future, at most a year ahead.',
     invalid: 'Invalid value.',
     failed: 'Could not save – fix the marked fields.',

@@ -260,6 +260,20 @@ def event_list(request):
     )
 
 
+def moved_elsewhere(event: KingdomEvent, data, start) -> Response | None:
+    """409 with the date as it is now, when the page set `start` over another one (`was`) than the event has – a tab left
+    open moved it back. The same date sent again after a lost answer is no conflict."""
+    try:
+        was = parse_datetime(str(data['was'])) if isinstance(data, dict) and data.get('was') else None
+    except ValueError:
+        was = None
+    if not was or not timezone.is_aware(was) or event.starts_at in (was, start):
+        return None
+    upcoming = planned(event, timezone.now())
+    body = {'detail': 'moved', 'starts_at': iso(event.starts_at), 'next_start': iso(upcoming) if upcoming else None}
+    return Response(body, status=status.HTTP_409_CONFLICT)
+
+
 @never_cache
 @api_view(['GET', 'PATCH', 'DELETE'])
 @permission_classes([IsSuperuser])
@@ -274,6 +288,9 @@ def event_detail(request, pk):
     if request.method == 'PATCH':
         editor = EventSerializer(event, data=request.data, partial=True)
         editor.is_valid(raise_exception=True)
+        start = editor.validated_data.get('starts_at')
+        if start and (refused := moved_elsewhere(event, request.data, start)):
+            return refused
         event = editor.save()
     return answer(event)
 
@@ -284,7 +301,8 @@ def event_detail(request, pk):
 @in_site_language
 @writes_in_turn
 def irregular_date(request, pk):
-    """PUT {start: ISO 8601}: the next date of an irregular event (it replaces the one set before);
+    """PUT {start: ISO 8601, was?: its starts_at the page shows}: the next date of an irregular event (it replaces the
+    one set before; 409 when that is another one by now);
     DELETE: no date (players keep their choice for the next one). Discord reminders are planned again."""
     event = get_object_or_404(managed_events().filter(is_active=True, irregular=True), pk=pk)
     now = timezone.now()
@@ -298,6 +316,8 @@ def irregular_date(request, pk):
             raise ValidationError({'start': ['Dátum a čas v ISO 8601 s časovým pásmom.']})
         if start <= now or start > now + timedelta(days=366):
             raise ValidationError({'start': ['Termín musí byť v budúcnosti, najviac o rok.']})
+        if refused := moved_elsewhere(event, data, start):
+            return refused
         event.starts_at = start.astimezone(UTC)
     elif planned(event, now):
         event.starts_at = unplanned(event)

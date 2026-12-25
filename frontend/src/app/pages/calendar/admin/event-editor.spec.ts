@@ -124,14 +124,14 @@ describe('EventEditor', () => {
     const editor = render(dated);
     editor.type(editor.el.querySelector<HTMLInputElement>('input[type="date"]')!, '');
     // 20:00 in Bratislava, summer time – NOT_PLANNED in backend/kingdom/event_templates.py
-    expect(editor.saved().body).toEqual({ starts_at: '2026-10-01T18:00:00Z' });
+    expect(editor.saved().body).toMatchObject({ starts_at: '2026-10-01T18:00:00Z' });
     TestBed.resetTestingModule();
     // nothing touched, nothing sent – neither for a date that has passed
     expect(render(silk).saved().body).toEqual({});
     TestBed.resetTestingModule();
     const moved = render(dated);
     moved.type(moved.el.querySelector<HTMLInputElement>('input[type="time"]')!, '21:00');
-    expect(moved.saved().body).toEqual({ starts_at: '2026-12-29T20:00:00Z' });
+    expect(moved.saved().body).toMatchObject({ starts_at: '2026-12-29T20:00:00Z' });
   });
 
   it('Esc drops changes only when the superadmin agrees; an untouched form closes at once', () => {

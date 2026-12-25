@@ -169,7 +169,7 @@ describe('Sieň legiend', () => {
     const patch = http.expectOne('/api/hall/archive/7/');
     expect([patch.request.method, patch.request.body]).toEqual([
       'PATCH',
-      { label: 'Pevnosti', week_from: '2026-10-26', week_to: '2026-11-01' },
+      { week_from: '2026-10-26', week_to: '2026-11-01' },
     ]);
     patch.flush({ archive: [{ ...forts, week_from: '2026-10-26', week_to: '2026-11-01' }] });
     await tick(fixture);

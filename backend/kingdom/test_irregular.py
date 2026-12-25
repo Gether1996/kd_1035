@@ -43,6 +43,23 @@ class IrregularDateTests(TestCase):
     def put(self, event, start):
         return self.client.put(date_url(event), {'start': start}, content_type='application/json')
 
+    def test_a_tab_left_open_does_not_move_the_date_back(self, _now):
+        was = '2026-10-01T18:00:00Z'
+        send = lambda url, body, how='put': getattr(self.client, how)(url, body, content_type='application/json')  # noqa: E731
+        self.assertEqual(send(date_url(self.silk), {'start': '2026-10-20T18:00:00Z', 'was': was}).status_code, 200)
+        # the answer got lost, the same again
+        self.assertEqual(send(date_url(self.silk), {'start': '2026-10-20T18:00:00Z', 'was': was}).status_code, 200)
+        stale = send(date_url(self.silk), {'start': '2026-10-10T19:00:00Z', 'was': was})
+        self.assertEqual((stale.status_code, stale.json()['next_start']), (409, '2026-10-20T18:00:00Z'))
+        detail = f'{LIST}{self.silk.pk}/'
+        self.assertEqual(send(detail, {'starts_at': '2026-10-10T19:00:00Z', 'was': was}, 'patch').status_code, 409)
+        self.silk.refresh_from_db()
+        self.assertEqual(self.silk.starts_at, utc(2026, 10, 20, 18))
+        now = stale.json()['starts_at']
+        self.assertEqual(send(detail, {'starts_at': '2026-10-10T19:00:00Z', 'was': now}, 'patch').status_code, 200)
+        # other fields do not care
+        self.assertEqual(send(detail, {'message': 'Ahoj', 'was': was}, 'patch').status_code, 200)
+
     def test_superusers_only(self, _now):
         self.client.logout()
         detail = f'{LIST}{self.silk.pk}/'

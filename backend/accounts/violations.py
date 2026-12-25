@@ -30,6 +30,8 @@ from rest_framework.decorators import api_view, permission_classes, throttle_cla
 from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
 
+from config.api import writes_in_turn
+
 from .models import MAX_VIOLATION_LEVELS, VIOLATION_DAYS_MAX, Player, Violation, ViolationSettings
 from .names import name_key
 from .reminder_views import WriteThrottle, iso
@@ -256,10 +258,16 @@ def violation(request, violation_id):
 @api_view(['PUT'])
 @permission_classes([IsSuperuser])
 @throttle_classes([WriteThrottle])
+@writes_in_turn
 def violation_settings(request):
+    """PUT the whole rules + seen: the rules the form was opened with – changed elsewhere since: 409 {rules}"""
     form = RulesSerializer(data=request.data)
     form.is_valid(raise_exception=True)
     rules = ViolationSettings.load()
+    seen, now = request.data.get('seen'), rules_data(rules)
+    # the same rules sent again after a lost answer are no conflict
+    if seen is not None and seen != now and rules_data(ViolationSettings(**form.validated_data)) != now:
+        return Response({'rules': now}, status=409)
     rules.reset_days = form.validated_data['reset_days']
     rules.keep_days = form.validated_data['keep_days']
     rules.description = form.validated_data['description']
