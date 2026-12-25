@@ -1,7 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { httpResource } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, PLATFORM_ID, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { dayMonthOf } from '../../core/i18n/dates';
 import { I18n } from '../../core/i18n/i18n';
+import { MarchCommander, MarchesApi, marchCommandersUrl } from '../../core/marches-api';
 import { CountField, CountFields, CountNote, countText } from '../../shared/count-field';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
@@ -13,6 +16,7 @@ import { ResultBar } from '../tools/result-bar';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
 import { MAX_LEVEL, RARITIES, Rarity, SKILLS, Skill, StepState, VIP_HEADS, afford, aim, daysFor, income, pairUp, parseLevels, plan, setLevel } from './model';
+import { MySkills, mySkills, takeOver } from './my-skills';
 import { HEAD_TEXTS } from './texts';
 
 /** two open skills to 5, the usual way to start a commander */
@@ -46,6 +50,7 @@ export class HeadsPage {
   readonly o = input<string>();
 
   protected readonly i18n = inject(I18n);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   protected readonly x = computed(() => HEAD_TEXTS[this.i18n.lang()]);
   protected readonly crumbs = toolPage('heads', this.x);
@@ -109,6 +114,23 @@ export class HeadsPage {
     return { heads, ready: worst.heads <= own, first: day(best.heads), last: day(worst.heads) };
   });
 
+  /** the own marches – only of who sees the tool; without an unfinished commander, or when the API fails, there is no row */
+  private readonly marches = inject(MarchesApi).list(() => this.open());
+  /** asked for together with the marches: the row pushes the form down only once and soon */
+  private readonly commanders = httpResource<MarchCommander[]>(() => (this.browser && this.open() ? marchCommandersUrl : undefined));
+  protected readonly mine = computed(() =>
+    this.marches.hasValue() && this.commanders.hasValue() ? mySkills(this.marches.value().marches, this.commanders.value()) : [],
+  );
+  private readonly taken = signal('');
+  /** the skills before the first tap on a commander: every next one gets these targets, not what the last one raised */
+  private readonly goal = this.address.linked<Skill[] | null>(() => {
+    this.n(); // another address = other targets
+    this.t();
+    return null;
+  });
+  /** a march knows only 1 – 5, a locked skill comes as 1 */
+  protected readonly unsure = computed(() => this.mine().some((c) => this.isTaken(c) && c.levels.slice(1).includes('1')));
+
   protected readonly plan = computed(() => plan(this.rarity(), this.skills()));
   protected readonly exact = computed(() => this.plan().best.heads === this.plan().worst.heads);
   protected readonly note = computed(() => {
@@ -135,6 +157,7 @@ export class HeadsPage {
   });
 
   protected readonly params = computed(() => {
+    this.goal(); // read with every address, not only at a tap: an old one would come back
     const skills = this.skills();
     const own = this.heads();
     return {
@@ -167,16 +190,32 @@ export class HeadsPage {
     this.save();
   }
 
+  /** the skills of a commander from the marches: they take gold heads, so the plan is a legendary one */
+  protected take({ name, levels }: MySkills): void {
+    this.opened.clear();
+    this.taken.set(name);
+    this.rarity.set('legendary');
+    if (!this.goal()) this.goal.set(this.skills());
+    this.setSkills(takeOver(levels, this.goal()!, this.presets));
+  }
+
+  protected isTaken({ name, levels }: MySkills): boolean {
+    return this.taken() === name && this.rarity() === 'legendary' && this.skills().map((s) => s.now).join('') === levels;
+  }
+
   protected setNow(index: number, level: number): void {
+    this.goal.set(null);
     this.opened.clear();
     this.setSkills(setLevel(this.skills(), index, level));
   }
 
   protected setTarget(index: number, level: number): void {
+    this.goal.set(null);
     this.setSkills(this.skills().map((s, i) => (i === index ? { ...s, target: level } : s)));
   }
 
   protected preset(target: string): void {
+    this.goal.set(null);
     // what the previous quick target opened is locked again: 5551 and back to 5511 costs what it did
     const before = this.skills().map((s, i) => (this.opened.has(i) ? { now: 0, target: 0 } : s));
     const after = aim(before, target);

@@ -31,17 +31,55 @@
   }
 }
 
-.preset {
-  flex: 0 1 72px;
+.mine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+
+  .field__label {
+    margin: 0;
+  }
+
+  a {
+    color: var(--gold-300);
+  }
+
+  b {
+    margin-left: 4px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+  }
+}
+
+.mine__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  // one row to swipe: with many commanders the skills would be a screen away
+  @media (max-width: 480px) {
+    flex-wrap: nowrap;
+    margin: -6px -16px;
+    padding: 6px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+
+.mine__item {
+  flex: none;
+}
+
+.preset,
+.mine__item {
   min-height: 44px;
-  padding: 0 10px;
+  padding: 0 12px;
   border: 1px solid var(--field-line);
   border-radius: var(--radius-sm);
   background: var(--field-bg);
   color: var(--text-dim);
   font: 600 1rem/1 var(--font-body);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.08em;
   cursor: pointer;
   transition: border-color 0.2s;
 
@@ -54,6 +92,13 @@
     border-color: var(--gold-400);
     color: var(--gold-300);
   }
+}
+
+.preset {
+  flex: 0 1 72px;
+  padding: 0 4px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
 }
 
 .skills {

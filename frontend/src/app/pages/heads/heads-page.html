@@ -19,6 +19,24 @@
         </div>
       </header>
 
+      @if (mine(); as commanders) {
+        @if (commanders.length) {
+          <div class="mine" role="group" aria-labelledby="heads-mine">
+            <p class="field__label" id="heads-mine">{{ t.form.mine }} <a [routerLink]="i18n.path('playersMarches')">{{ t.form.mineLink }}</a></p>
+            <div class="mine__items">
+              @for (commander of commanders; track commander.name) {
+                <button type="button" class="mine__item" [attr.aria-pressed]="isTaken(commander)" (click)="take(commander)">
+                  {{ commander.name }} <b>{{ commander.levels }}</b>
+                </button>
+              }
+            </div>
+            @if (unsure()) {
+              <p class="field__hint">{{ t.form.mineLocked }}</p>
+            }
+          </div>
+        }
+      }
+
       <div class="presets" role="group" [attr.aria-label]="t.form.preset">
         <span class="field__label" aria-hidden="true">{{ t.form.preset }}</span>
         @for (value of presets; track value) {

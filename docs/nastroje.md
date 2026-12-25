@@ -22,6 +22,8 @@ Cena patrí poradiu vylepšenia, nie skillu: legendárny spolu 690, epický 440 
 
 **Kedy ich budeš mať** (v1.88.0, po Sttuuovom videu z 8. 12. 2026): VIP 10 – 11 dáva 1, 12 – 13 dve, 14+ tri univerzálne zlaté hlavy denne (4 zdroje), More Than Gems z `pages/gems/data.ts`; ostatné zdroje si hráč píše sám, lebo sa na nich weby nezhodnú (Ark 3 – 10) alebo majú jeden zdroj (Karuak). Výsledok je rozpätie dátumov podľa najlepšieho a najhoršieho prípadu.
 
+**Z vlastných marchov** (v1.92.1, `my-skills.ts`): len nedokončení commanderi z výberu marchov (`pick`, ostatní sú epickí alebo sa nezlepšujú zlatými hlavami), pri rozdiele najvyšší súčet. Ťuknutie nechá zadané hlavy aj ciele, ktoré ešte nie sú splnené, inak zvolí ďalší rýchly cieľ. March nepozná zamknuté skilly, 1 berieme ako otvorený.
+
 ## Ktorý armament je lepší (`/tools/armaments`, `pages/armaments/`)
 Bonusy (útok, obrana, zdravie, all damage) prepočítané na % útoku podľa Davorovho **Stats Weighting** (codexhelper.com/tools/davor_toolkit, odčítané 24. 12. 2026): `PAIRS` v `model.ts` má pre každý pár jeho najdrahší a najlacnejší (Budget) set – poradie čísel `[zdravie, obrana, útok]` = koľko % sa vyrovná 1 % all damage. Pozor pri odčítaní: stránka po kliknutí na set chvíľu ukazuje predošlý, čakaj aspoň 0,7 s. Test stráži zhodu s `pages/skins/model.ts`. Zámerne bez inscriptions a bez tvrdenia „o X % silnejší“ (kritik), rozdiel pod 0,2 = nastejno; na celé hodnotenie odkazujeme na Davorov Score my Armaments (má vlastnú tabuľku váh, nemá všetky páry ani siege a pri tesnom rozdiele môže vyjsť opačne – píšeme to pod nástrojom). Kontrola 24. 12. 2026: všetkých 210 čísel sedí s jeho stránkou (`weightingData` v HTML). Adresa `?p=<pár>&a=2.5__1.8&b=…&s=budget`.
 

@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -5,6 +7,7 @@ import { Router, provideRouter, withComponentInputBinding } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { Auth } from '../../core/auth';
+import { MarchesApi, marchCommandersUrl } from '../../core/marches-api';
 import { Scroll } from '../../core/scroll';
 import { Seo } from '../../core/seo';
 import { ResultBar } from '../tools/result-bar';
@@ -12,19 +15,27 @@ import { SAVE_DELAY_MS } from '../tools/tool-address';
 import { HeadsPage } from './heads-page';
 
 describe('HeadsPage', () => {
-  async function render(url: string) {
+  async function render(url: string, marches: object[] | null = [], failing = false, approved = true) {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),
         { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } },
         { provide: Seo, useValue: { set: () => undefined } },
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: MarchesApi, useValue: { list: (when: () => boolean) => ({ hasValue: () => !!marches && when(), value: () => ({ marches }) }) } },
         // the tools are for approved players (tool-gate.ts)
-        { provide: Auth, useValue: { ready: () => true, failed: () => false, user: signal({ approved: true }) } },
+        { provide: Auth, useValue: { ready: () => true, failed: () => false, reload: () => undefined, user: signal({ approved }) } },
       ],
     });
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url, HeadsPage);
     const el = harness.routeNativeElement as HTMLElement;
+    harness.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+    if (!approved) http.expectNone(marchCommandersUrl);
+    else if (failing) http.expectOne(marchCommandersUrl).flush('down', { status: 500, statusText: 'Server Error' });
+    else http.expectOne(marchCommandersUrl).flush(['Edward', 'Attila'].map((name) => ({ name, icon: '', pick: true })));
     const settle = async () => {
       harness.detectChanges();
       await new Promise((done) => setTimeout(done, SAVE_DELAY_MS + 20));
@@ -45,6 +56,60 @@ describe('HeadsPage', () => {
   const text = (el: HTMLElement, css: string) => el.querySelector(css)!.textContent!.replace(/\s+/g, ' ').trim();
   const button = (el: HTMLElement, label: string) =>
     Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent!.trim() === label)!;
+
+  it('takes the skills over from the own marches, heads stay', async () => {
+    const { el, settle, router } = await render('/tools/heads?n=5110&t=5110&h=300&r=epic', [
+      { primary: 'Edward', primary_skills: '5511', secondary: 'Attila', secondary_skills: '5555' },
+    ]);
+    // the address wins until a tap
+    expect(router.url).toBe('/tools/heads?n=5110&t=5110&h=300&r=epic');
+    const items = el.querySelectorAll<HTMLButtonElement>('.mine__item');
+    expect(Array.from(items, (b) => b.textContent!.replace(/\s+/g, ' ').trim())).toEqual(['Edward 5511']);
+    expect(text(el, '#heads-mine')).toBe('Skilly podľa tvojich marchov');
+    items[0].click();
+    await settle();
+    expect(router.url).toBe('/tools/heads?n=5511&t=5551&h=300');
+    expect(items[0].getAttribute('aria-pressed')).toBe('true');
+    expect(text(el, '.mine .field__hint')).toContain('zamknuté skilly');
+    button(el, '5555').click();
+    await settle();
+    expect(items[0].getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('every commander gets the targets of the player, not what the one before raised', async () => {
+    const { el, settle, router } = await render('/tools/heads', [
+      { primary: 'Edward', primary_skills: '5111', secondary: 'Attila', secondary_skills: '5511' },
+    ]);
+    const [edward, attila] = el.querySelectorAll<HTMLButtonElement>('.mine__item');
+    const tap = async (item: HTMLButtonElement) => {
+      item.click();
+      await settle();
+      return router.url;
+    };
+    expect(await tap(edward)).toBe('/tools/heads?n=5111&t=5511');
+    expect(await tap(attila)).toBe('/tools/heads?n=5511&t=5551');
+    expect(await tap(edward)).toBe('/tools/heads?n=5111&t=5511');
+    // a target the player chooses stays for the next ones
+    button(el, '5555').click();
+    await settle();
+    expect(await tap(attila)).toBe('/tools/heads?n=5511&t=5555');
+    expect(await tap(edward)).toBe('/tools/heads?n=5111&t=5555');
+  });
+
+  it('reads no marches for who may not open the tool', async () => {
+    const { el } = await render('/tools/heads', [{ primary: 'Edward', primary_skills: '5111' }], false, false);
+    expect(el.querySelector('app-tool-gate')).not.toBeNull();
+    expect(el.querySelector('.mine')).toBeNull();
+  });
+
+  it('has no row of the marches when they do not load or the commanders fail', async () => {
+    const { el } = await render('/tools/heads', null);
+    expect(el.querySelector('.mine')).toBeNull();
+    TestBed.resetTestingModule();
+    const failed = await render('/tools/heads', [{ primary: 'Edward', primary_skills: '5511' }], true);
+    expect(failed.el.querySelector('.mine')).toBeNull();
+    expect(failed.el.querySelector('.result__number')).not.toBeNull();
+  });
 
   it('says when the gold heads will be enough', async () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 24, 12) });

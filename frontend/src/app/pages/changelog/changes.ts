@@ -26,8 +26,9 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-25',
-    version: '1.92.0',
+    version: '1.92.1',
     sk: [
+      'Hlavy na skilly vyplníš jedným ťuknutím podľa commandera zo svojich marchov.',
       'Nový nástroj Koľko liečiť naraz: najväčšia dávka zranených, ktorú doliečia pomoci z aliancie bez speedupov.',
       'Z návodov More Than Gems, Wheel of Fortune, farmenie fortov, reset commandera a pred migráciou vedie tlačidlo rovno na kalkulačku.',
       'Nástroje – Materiály: vidíš, na ktorý ďalší Iconic stupeň výbavy z tvojich marchov ti batoh už stačí.',
@@ -40,6 +41,7 @@ export const CHANGES: Change[] = [
       'Nástroje: číslo, ktorému web nerozumie, ostane v poli označené s vysvetlením. Crystal Tech ťa po „Ďalší krok“ vráti na začiatok kroku.',
     ],
     cs: [
+      'Hlavy na skilly vyplníš jedním ťuknutím podle commandera ze svých marchů.',
       'Nový nástroj Kolik léčit najednou: největší dávka zraněných, kterou doléčí pomoci z aliance bez speedupů.',
       'Z návodů More Than Gems, Wheel of Fortune, farmení fortů, reset commandera a před migrací vede tlačítko rovnou na kalkulačku.',
       'Nástroje – Materiály: vidíš, na který další Iconic stupeň výbavy z tvých marchů ti batoh už stačí.',
@@ -52,6 +54,7 @@ export const CHANGES: Change[] = [
       'Nástroje: číslo, kterému web nerozumí, zůstane v poli označené s vysvětlením. Crystal Tech tě po „Další krok“ vrátí na začátek kroku.',
     ],
     en: [
+      'Heads for skills fills in with one tap from a commander of your marches.',
       'New tool How many to heal at once: the biggest batch of wounded that alliance helps finish without speedups.',
       'The guides on More Than Gems, Wheel of Fortune, farming forts, the commander reset and migration have a button straight to the calculator.',
       'Tools – Materials: see which next Iconic tier of the equipment in your marches your bag is enough for.',
