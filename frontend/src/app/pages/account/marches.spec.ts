@@ -156,14 +156,14 @@ describe('Marches', () => {
     saveBuild().click();
     const build = http.expectOne((r) => r.method === 'PATCH' && r.url === '/api/me/marches/1/');
     expect(build.request.body).toEqual({
-      // a new gold item starts at iconic I (Gether 13. 10. 2026)
-      gear: { weapon: { item: 'sacred-dominion', crit: false, iconic: 1 } },
+      // a new gold item starts at iconic I (Gether 13. 10. 2026); only the slots changed here
+      gear_slots: { weapon: { item: 'sacred-dominion', crit: false, iconic: 1 } },
       attack: 12.5,
       defense: 8,
       health: 0,
       damage: 0,
     });
-    build.flush({ ...MARCH, kind: 'cavalry', primary: 'Attila', gold: 0, blue: 0, white: 0, ...build.request.body });
+    build.flush({ ...MARCH, kind: 'cavalry', primary: 'Attila', gold: 0, blue: 0, white: 0, ...build.request.body, gear: build.request.body.gear_slots });
     await settle(fixture);
     expect(el.querySelector('app-march-build .gear__icon')?.getAttribute('src')).toBe('/static/guides/gear/sacred-dominion.webp');
     // no headings (as little text as possible) – the columns are named for screen readers; the full "Cav ATK" in the title
@@ -369,12 +369,12 @@ describe('Marches', () => {
     const saved = http.expectOne((r) => r.method === 'PATCH' && r.url === '/api/me/marches/3/');
     expect(saved.request.method).toBe('PATCH');
     expect(saved.request.body).toEqual({
-      gear: { weapon: { item: 'sacred-dominion', crit: true, iconic: 3 } },
+      gear_slots: { weapon: { item: 'sacred-dominion', crit: true, iconic: 3 } },
       formation: 'pincer',
       inscriptions: ['u-instrument-patronage', 'pincer-scroll-toppler'],
       damage: 0,
     });
-    saved.flush({ ...BUILT, ...saved.request.body });
+    saved.flush({ ...BUILT, ...saved.request.body, gear: saved.request.body.gear_slots });
     await tick(fixture);
     await tick(fixture);
     // saved: closed without asking, the tab no longer asks before a reload
@@ -540,6 +540,40 @@ describe('Marches', () => {
     http.verify();
   });
 
+  it('sends only what was changed: the rest may be newer from another tab', async () => {
+    const http = setup();
+    const fixture = TestBed.createComponent(Marches);
+    fixture.detectChanges();
+    const march: March = { ...MARCH, kind: 'cavalry', primary: 'Attila', primary_skills: '5511' };
+    http.expectOne('/api/me/marches/').flush({ marches: [march], max: 10, public: false });
+    http.expectOne('/api/commanders/marches/').flush(COMMANDERS);
+    await tick(fixture);
+    http.expectOne('/api/armory/').flush(ARMORY);
+    await settle(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    const page = fixture.componentInstance;
+    const press = async (selector: string) => {
+      el.querySelector<HTMLButtonElement>(selector)!.click();
+      await tick(fixture);
+    };
+    const send = async () => {
+      await press('.march--editing .form__actions .pill-btn');
+      return http.expectOne((r) => r.method === 'PATCH');
+    };
+    await press('.march__edit');
+    page['update']({ ...page['draft']()!, secondary: 'Takeda Shingen' });
+    const lost = await send();
+    expect(Object.keys(lost.request.body)).toEqual(['secondary', 'secondary_skills']);
+    // no answer: the server may have it or not, so all of it goes
+    lost.error(new ProgressEvent('error'));
+    await settle(fixture);
+    const again = await send();
+    expect(Object.keys(again.request.body)).toHaveLength(5);
+    again.flush({ ...march, ...again.request.body });
+    await settle(fixture);
+    http.verify();
+  });
+
   describe('an answer that comes late', () => {
     const open = async () => {
       const http = setup();
@@ -593,6 +627,7 @@ describe('Marches', () => {
     it('does not close the form of another march', async () => {
       const { http, fixture, el, marches, click } = await open();
       await click('[data-march="1"] .march__edit');
+      fixture.componentInstance['update']({ ...fixture.componentInstance['draft']()!, secondary: 'Takeda Shingen' });
       await click('.march--editing .form__actions .pill-btn');
       const save = http.expectOne((r) => r.method === 'PATCH' && r.url === '/api/me/marches/1/');
       await click('.march--editing .form__actions .pill-btn--quiet');
@@ -626,6 +661,7 @@ describe('Marches', () => {
     it('a failed save says so in the form', async () => {
       const { http, fixture, el, click } = await open();
       await click('[data-march="1"] .march__edit');
+      fixture.componentInstance['update']({ ...fixture.componentInstance['draft']()!, secondary: 'Takeda Shingen' });
       await click('.march--editing .form__actions .pill-btn');
       http.expectOne((r) => r.method === 'PATCH').flush('x', { status: 500, statusText: 'Server Error' });
       await settle(fixture);
@@ -820,8 +856,9 @@ describe('Marches', () => {
     await click('.march__edit');
     await click('.march__remove');
     expect(el.querySelector('.march__remove')?.textContent).toContain('Naozaj');
+    // nothing changed: nothing to send, the form just closes
     await click('.march--editing .form__actions .pill-btn');
-    http.expectOne((r) => r.method === 'PATCH').flush(march);
+    http.expectNone((r) => r.method === 'PATCH');
     await settle(fixture);
     await tick(fixture);
     await click('.march__edit');
@@ -859,8 +896,28 @@ describe('Marches', () => {
     // at once, before the server answers
     expect(ids()).toEqual([2, 1, 3]);
     expect(document.activeElement).toBe(card(1).querySelector('.march__down'));
-    // one move at a time
-    expect(card(1).querySelector('.march__down')?.getAttribute('aria-disabled')).toBe('true');
+    // tapped again meanwhile: moved at once, sent after the first answer
+    card(1).querySelector<HTMLButtonElement>('.march__down')!.click();
+    await tick(fixture);
+    expect(ids()).toEqual([2, 3, 1]);
+    card(1).querySelector<HTMLButtonElement>('.march__up')!.click();
+    card(3).querySelector<HTMLButtonElement>('.march__down')!.click();
+    await tick(fixture);
+    expect(ids()).toEqual([2, 1, 3]);
+    card(3).querySelector<HTMLButtonElement>('.march__up')!.click();
+    card(3).querySelector<HTMLButtonElement>('.march__up')!.click();
+    await tick(fixture);
+    expect(ids()).toEqual([3, 2, 1]);
+    http.expectOne((r) => r.method === 'PUT').flush({ marches: [three[1], three[0], three[2]], max: 10, public: false, counting });
+    await tick(fixture);
+    expect(ids()).toEqual([3, 2, 1]);
+    const second = http.expectOne((r) => r.method === 'PUT');
+    expect(second.request.body).toEqual({ ids: [3, 2, 1] });
+    second.flush({ marches: three, max: 10, public: false, counting });
+    await settle(fixture);
+    card(1).querySelector<HTMLButtonElement>('.march__down')!.focus();
+    card(1).querySelector<HTMLButtonElement>('.march__down')!.click();
+    await tick(fixture);
     const req = http.expectOne((r) => r.method === 'PUT' && r.url === '/api/me/marches/order/');
     expect(req.request.body).toEqual({ ids: [2, 1, 3] });
     const moved = [three[1], three[0], three[2]].map((m, i) => ({ ...m, position: i + 1 }));

@@ -148,6 +148,7 @@ export class BuildEditor {
   private loaded = false;
   /** the fields of a save without an answer: the server may have them, so the next save sends them whatever they are */
   private unsure: string[] = [];
+  private unsureSlots: GearSlot[] = [];
   /** also for the leave guard of /kvk (kvk-form.ts); the one of /marches asks UnsavedWork */
   readonly unsaved = computed(() => this.isOpen() && this.dirty());
 
@@ -184,6 +185,7 @@ export class BuildEditor {
     this.draft.set(draftOf(march));
     this.initial.set(this.draft());
     this.unsure = [];
+    this.unsureSlots = [];
     // a failed save of the equipment that is gone from the screen now
     this.error.set(null);
   }
@@ -226,6 +228,7 @@ export class BuildEditor {
     this.loaded = false;
     this.unchecked.set(false);
     this.unsure = [];
+    this.unsureSlots = [];
     this.initial.set(this.draft());
     this.busy.set(false);
     this.opening++;
@@ -244,6 +247,9 @@ export class BuildEditor {
   load(source: March): void {
     this.draft.set(draftOf(source));
     this.loaded = true;
+    // the whole equipment goes now, a save without an answer has nothing to repeat
+    this.unsure = this.unsure.filter((field) => field !== 'gear_slots');
+    this.unsureSlots = [];
     this.error.set(null);
     this.unchecked.set(true);
   }
@@ -397,6 +403,20 @@ export class BuildEditor {
     this.slot.set(slot);
     this.search.set('');
     this.showBelow('.be__picker');
+  }
+
+  /** the next empty slot, in the order of the grid */
+  protected readonly nextSlot = computed(() => {
+    const from = GEAR_SLOTS.indexOf(this.slot());
+    const order = [...GEAR_SLOTS.slice(from + 1), ...GEAR_SLOTS.slice(0, from)];
+    return order.find((slot) => !this.draft().gear[slot]) ?? null;
+  });
+
+  /** on a phone the grid is above the list: on to the next slot without scrolling back to it */
+  protected goNext(slot: GearSlot): void {
+    this.pickSlot(slot);
+    // the button went with the item of the slot before
+    focusWhenLost(this.environment, () => [document.querySelector<HTMLElement>('.be__slots .gear__tile[aria-pressed="true"]')], { preventScroll: true });
   }
 
   protected setCrit(crit: boolean): void {
@@ -558,6 +578,8 @@ export class BuildEditor {
     if (!index) return;
     // the one already chosen: only on to its armaments – a second tap must not take its gold and blue inscriptions
     if (this.draft().formation !== id) this.changeFormation(index, id);
+    // the button went with the list of formations
+    focusWhenLost(this.environment, () => [document.querySelector<HTMLElement>('.be__slot[aria-pressed="true"]')], { preventScroll: true });
     // like the game: the formation first, then the first armament not full
     this.armPicked.set(this.armaments().find((a) => !a.full)?.piece ?? ARMAMENT_WHEEL[0]);
     this.error.set(null);
@@ -647,11 +669,19 @@ export class BuildEditor {
     // an empty All DMG is saved as 0
     const value = (stat: ArmamentStat) => draft.stats[stat] ?? (stat === 'damage' ? 0 : null);
     const changed = new Set<string>(this.unsure);
-    if (now.gear !== old?.gear) changed.add('gear');
+    if (now.gear !== old?.gear) changed.add(old ? 'gear_slots' : 'gear');
     if (now.armaments !== old?.armaments) changed.add('formation').add('inscriptions');
     for (const stat of ARMAMENT_STATS) if (value(stat) !== before?.stats[stat]) changed.add(stat);
-    const all = { ...this.known(draft), ...Object.fromEntries(ARMAMENT_STATS.map((stat) => [stat, value(stat)])) };
+    const build = this.known(draft);
+    const all = { ...build, gear_slots: this.changedSlots(build, before), ...Object.fromEntries(ARMAMENT_STATS.map((stat) => [stat, value(stat)])) };
     return Object.fromEntries(Object.entries(all).filter(([field]) => changed.has(field)));
+  }
+
+  private changedSlots(build: Build, before: Draft | null): NonNullable<MarchChange['gear_slots']> {
+    const old = before && this.known(before).gear;
+    const as = (piece: Build['gear'][GearSlot]) => (piece ? JSON.stringify([piece.item, !!piece.crit, piece.iconic ?? 0]) : '');
+    const slots = GEAR_SLOTS.filter((slot) => this.unsureSlots.includes(slot) || as(build.gear[slot]) !== as(old?.[slot]));
+    return Object.fromEntries(slots.map((slot) => [slot, build.gear[slot] ?? null]));
   }
 
   /** "stav k októbru 2026" */
@@ -686,10 +716,14 @@ export class BuildEditor {
       // saved: closing does not ask – unless something was changed since the click
       this.initial.set(sent);
       this.unsure = [];
+      this.unsureSlots = [];
       if (!this.dirty()) this.close();
     } catch (error) {
       const answered = error instanceof HttpErrorResponse && error.status >= 400 && error.status < 500;
-      if (!answered && this.opening === opening) this.unsure = Object.keys(change);
+      if (!answered && this.opening === opening) {
+        this.unsure = Object.keys(change);
+        this.unsureSlots = Object.keys(change.gear_slots ?? {}) as GearSlot[];
+      }
       if (error instanceof HttpErrorResponse && error.status === 404 && !this.saveWith()) {
         if (this.opening === opening && this.isOpen()) {
           this.initial.set(this.draft()); // nothing to ask about

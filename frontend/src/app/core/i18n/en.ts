@@ -816,6 +816,7 @@ export const en: Dict = {
       search: 'Search item',
       weaker: 'Weaker ones too (Elite, Advanced, Normal)',
       clearSlot: 'Clear',
+      next: 'Next',
       noMatch: 'No such item here.',
       save: 'Save',
       saving: 'Saving…',

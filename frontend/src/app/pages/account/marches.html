@@ -39,9 +39,9 @@
       <p class="march-hint march-order">{{ text }}</p>
     }
     <ol class="march-list">
-      @for (march of marches(); track march.id; let first = $first, last = $last) {
+      @for (march of marches(); track march.id; let first = $first, last = $last, i = $index) {
         @if (draft()?.id === march.id) {
-          <li class="march march--editing" appKeepFocus=".march__title" [focusBack]="['[data-march=\'' + march.id + '\'] .march__edit', '.add-march', '.march__edit']">
+          <li class="march march--editing" appKeepFocus=".march__title" [focusBack]="backTo(i)">
             <ng-container *ngTemplateOutlet="editor" />
           </li>
         } @else {
@@ -76,13 +76,17 @@
                 >
                   <svg appIcon="pencil"></svg>
                 </button>
+                <!-- the arrow missing on the first and the last card leaves its place: one tap more must not hit another button -->
+                @if (first && !last) {
+                  <span class="icon-btn march__gap" aria-hidden="true"></span>
+                }
                 @if (!first) {
                   <button
                     type="button"
                     class="icon-btn march__up"
                     [attr.aria-label]="m.order.upMarch.replace('{n}', '' + march.position)"
                     [title]="m.order.up"
-                    [attr.aria-disabled]="!!draft() || busy() || null"
+                    [attr.aria-disabled]="!!draft() || (busy() && !moving()) || null"
                     (click)="move(march, -1)"
                   >
                     <svg appIcon="chevron-up"></svg>
@@ -94,11 +98,13 @@
                     class="icon-btn march__down"
                     [attr.aria-label]="m.order.downMarch.replace('{n}', '' + march.position)"
                     [title]="m.order.down"
-                    [attr.aria-disabled]="!!draft() || busy() || null"
+                    [attr.aria-disabled]="!!draft() || (busy() && !moving()) || null"
                     (click)="move(march, 1)"
                   >
                     <svg appIcon="chevron-down"></svg>
                   </button>
+                } @else if (!first) {
+                  <span class="icon-btn march__gap" aria-hidden="true"></span>
                 }
               </span>
             </app-march-build>

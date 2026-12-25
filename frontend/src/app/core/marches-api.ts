@@ -2,13 +2,13 @@ import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { Observable, firstValueFrom } from 'rxjs';
-import { Build } from './armory';
+import { Build, GearSlot } from './armory';
 import { March, MarchKind, MarchStat } from './kvk-api';
 
 export type MarchChange = Partial<
   { kind: MarchKind | ''; primary: string; secondary: string; primary_skills: string; secondary_skills: string } &
     Record<MarchStat, number | null> &
-    Build
+    Build & { gear_slots: Partial<Record<GearSlot, Build['gear'][GearSlot] | null>> }
 >;
 
 /** /api/commanders/marches/ – every commander a march may name (backend/guides/roster.py) */

@@ -22,7 +22,7 @@ const TEXTS: Record<Lang, { title: string; both: string; skill: string; piece: s
     heads: { one: 'hlava', few: 'hlavy', many: 'hlavy', other: 'hláv' },
     materials: { one: 'zlatý materiál', few: 'zlaté materiály', many: 'zlatého materiálu', other: 'zlatých materiálov' },
     blueprint: 'blueprint',
-    locked: 'ak nemáš zamknutý skill',
+    locked: 'ak máš odomknuté všetky skilly',
   },
   cs: {
     title: 'Co dál',
@@ -33,7 +33,7 @@ const TEXTS: Record<Lang, { title: string; both: string; skill: string; piece: s
     heads: { one: 'hlava', few: 'hlavy', many: 'hlavy', other: 'hlav' },
     materials: { one: 'zlatý materiál', few: 'zlaté materiály', many: 'zlatého materiálu', other: 'zlatých materiálů' },
     blueprint: 'blueprint',
-    locked: 'pokud nemáš zamčený skill',
+    locked: 'pokud máš odemčené všechny skilly',
   },
   en: {
     title: 'What next',
@@ -44,7 +44,7 @@ const TEXTS: Record<Lang, { title: string; both: string; skill: string; piece: s
     heads: { one: 'head', few: 'heads', many: 'heads', other: 'heads' },
     materials: { one: 'gold material', few: 'gold materials', many: 'gold materials', other: 'gold materials' },
     blueprint: 'blueprint',
-    locked: 'if no skill is locked',
+    locked: 'if all skills are unlocked',
   },
 };
 

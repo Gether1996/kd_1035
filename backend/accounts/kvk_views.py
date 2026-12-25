@@ -189,7 +189,7 @@ def state(request):
 def signup(request):
     """PUT {ingame_name, role, slot?, kind, primary, secondary?, primary_skills?, secondary_skills?, note?, budget, online}:
     sign up as rally or garrison, or change that sign-up (the in-game name is saved on the player too). PATCH {role,
-    slot?, gear?, formation?, inscriptions?, attack?, defense?, health?, damage?}: the build of that sign-up (404 without
+    slot?, gear?, gear_slots?, formation?, inscriptions?, attack?, defense?, health?, damage?}: the build of that sign-up (404 without
     one); `id` in either names the sign-up shown (409 `moved` when another one has its place). DELETE ?role=<rally|garrison>&slot=<1|2>&id=<its id>: withdraw that sign-up (already gone = fine). Up to two per role (Gether 22. 10. 2026),
     slot 1 when left out; a second one only next to a first, and withdrawing the first makes the second the first."""
     player = request.user.player

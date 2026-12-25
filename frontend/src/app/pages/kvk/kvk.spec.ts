@@ -194,13 +194,13 @@ describe('KvkForm', () => {
       id: 9,
       role: 'rally',
       slot: 1,
-      gear: { weapon: { item: 'sacred-dominion', crit: false, iconic: 1 } },
+      gear_slots: { weapon: { item: 'sacred-dominion', crit: false, iconic: 1 } },
       attack: 12.5,
       defense: 8,
       health: 6,
       damage: 0,
     });
-    build.flush({ ...SIGNUP, secondary: '', note: 'večer online', online: ['first_zone', 'evenings'], ...build.request.body });
+    build.flush({ ...SIGNUP, secondary: '', note: 'večer online', online: ['first_zone', 'evenings'], ...build.request.body, gear: build.request.body.gear_slots });
     await flushAll(fixture);
     expect(el.querySelector('.kvk-card .gear__icon')?.getAttribute('src')).toBe('/static/guides/gear/sacred-dominion.webp');
     expect(el.querySelector('.kvk-card .march__build')?.textContent?.trim()).toBe('Upraviť výbavu');
@@ -682,6 +682,65 @@ describe('KvkForm', () => {
       expect(note().value).toBe('nová');
     });
 
+    it('a saved sign-up being changed waits under the other tabs with its changes', async () => {
+      const { fixture, el, form, click, note, write } = await open({ ...STATE, signups: [SIGNUP] });
+      await click('.kvk-card .icon-btn');
+      await write('večer');
+      await click('.slot-tabs button', 1);
+      expect(note().value).toBe('');
+      expect(form.dirty()).toBe(true);
+      await click('.slot-tabs button', 0);
+      expect(note().value).toBe('večer');
+      form['cancel']();
+      await flushAll(fixture);
+      expect(form.dirty()).toBe(false);
+      // an untouched one just closes
+      await click('.kvk-card .icon-btn');
+      await click('.slot-tabs button', 1);
+      await click('.slot-tabs button', 0);
+      expect(el.querySelector('.kvk-card')).not.toBeNull();
+    });
+
+    it('a changed form survives withdrawing the other sign-up, and typing while saving under another tab', async () => {
+      const second: KvkSignup = { ...SIGNUP, id: 11, slot: 2, note: 'druhá' };
+      const { fixture, el, form, click, withdraw, note, write } = await open({ ...STATE, signups: [SIGNUP, second, GARRISON] });
+      await click('.kvk-card .icon-btn');
+      await write('večer');
+      await click('.slot-tabs button', 1);
+      await withdraw();
+      expect(note().value).toBe('večer');
+      expect(form.dirty()).toBe(true);
+      const http = TestBed.inject(HttpTestingController);
+      void form['save'](new Event('submit'));
+      await write('večer aj ráno');
+      await click('.role-tabs button', 1);
+      http.expectOne((r) => r.method === 'PUT').flush({ ...SIGNUP, note: 'večer' });
+      await flushAll(fixture);
+      expect(form.dirty()).toBe(true);
+      await click('.role-tabs button', 0);
+      expect(note().value).toBe('večer aj ráno');
+      // only the name changed: asked about under another tab too
+      form['cancel']();
+      await flushAll(fixture);
+      await click('.kvk-card .icon-btn');
+      const name = el.querySelector<HTMLInputElement>('#kvk-name')!;
+      name.value = 'Nelly II';
+      name.dispatchEvent(new Event('input'));
+      await click('.role-tabs button', 1);
+      expect(form.dirty()).toBe(true);
+    });
+
+    it('the first form changed goes with its sign-up, the second one moves up with its changes', async () => {
+      const second: KvkSignup = { ...SIGNUP, id: 11, slot: 2, note: 'druhá' };
+      const { click, withdraw, note, write } = await open({ ...STATE, signups: [SIGNUP, second] });
+      await click('.slot-tabs button', 1);
+      await click('.kvk-card .icon-btn');
+      await write('druhá večer');
+      await click('.slot-tabs button', 0);
+      await withdraw();
+      expect(note().value).toBe('druhá večer');
+    });
+
     it('the open role stays open when the state is asked again', async () => {
       const { fixture, click, note, write } = await open({ ...STATE, signups: [] });
       await click('.role-tabs button', 0);
@@ -768,7 +827,7 @@ describe('KvkForm', () => {
       form['cancel']();
       put.flush({ ...SIGNUP, note: 'večer aj ráno' });
       await flushAll(fixture);
-      expect(form['editing']()).toBeNull();
+      expect(form['editing']()).toEqual([]);
       expect(form['ingameName']()).toBe('Nelly II');
       expect(form.dirty()).toBe(false);
       expect(el.querySelector('.kvk-note')?.textContent).toBe('večer aj ráno');
@@ -1406,7 +1465,7 @@ describe('KvkPage', () => {
     expect(note()).toBe('novšia');
     expect(form['signup']()?.formation).toBe('delta');
     // something being filled in: not asked at all
-    form['editing'].set('rally-1');
+    form['editing'].set(['rally-1']);
     now.mockReturnValue(new Date().getTime() + minutes++ * 60_000);
     document.dispatchEvent(new Event('visibilitychange'));
     http.expectNone('/api/kvk/');

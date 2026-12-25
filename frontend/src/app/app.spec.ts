@@ -135,6 +135,20 @@ describe('App preferred-language redirect', () => {
       const again = link();
       await vi.advanceTimersByTimeAsync(700);
       expect(document.activeElement).toBe(again);
+
+      // forward and back again, but the visitor scrolls before the list is there
+      const opened2 = router.navigateByUrl('/calendar');
+      await vi.advanceTimersByTimeAsync(0);
+      await opened2;
+      document.querySelectorAll('#main > a').forEach((a) => a.remove());
+      await vi.advanceTimersByTimeAsync(700);
+      TestBed.inject(Location).back();
+      await vi.advanceTimersByTimeAsync(700);
+      window.dispatchEvent(new Event('wheel'));
+      link();
+      link();
+      await vi.advanceTimersByTimeAsync(1300);
+      expect(document.activeElement?.id).toBe('main');
     } finally {
       vi.useRealTimers();
       app.nativeElement.remove();

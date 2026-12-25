@@ -152,8 +152,8 @@ export class KvkForm {
   /** the survey of each form: its own answers, else those of another sign-up (the same player, the same KvK) */
   protected readonly budgets = this.perForm((key, saved) => this.surveyStart(key, saved).budget);
   protected readonly onlines = this.perForm((key, saved) => this.surveyStart(key, saved).online);
-  /** the form of a sign-up is open (the pencil) */
-  protected readonly editing = signal<Key | null>(null);
+  /** the sign-ups whose form is open (the pencil) – one with changes stays open while another tab is shown */
+  protected readonly editing = signal<readonly Key[]>([]);
 
   /** the tab: rally, or garrison when the player signed up only for that */
   private readonly startRole = computed<KvkRole>(() =>
@@ -180,7 +180,7 @@ export class KvkForm {
   });
   protected readonly online = computed(() => this.onlines()[this.key()]);
   /** the form shows without a sign-up and while the pencil is on */
-  protected readonly formOpen = computed(() => !this.signup() || this.editing() === this.key());
+  protected readonly formOpen = computed(() => !this.signup() || this.editing().includes(this.key()));
   /** "Rally", "Garrison 2" – the heading of the form and the withdraw button */
   protected readonly label = computed(
     () => (this.role() === 'rally' ? 'Rally' : 'Garrison') + (this.slot() > 1 ? ` ${this.slot()}` : ''),
@@ -215,19 +215,32 @@ export class KvkForm {
   /**
    * Unsaved changes (3. 11. 2026): a form on screen differs from its saved sign-up (a new one from the empty form and
    * the survey it started with) – the route's leave guard and closing the tab ask first. A saved sign-up's form counts
-   * only while its pencil is on: switching the tabs closes it and its changes are not seen any more.
+   * while its pencil is on; with changes it stays so under the other tabs too (tester 25. 12. 2026: they were lost).
    */
   readonly dirty = computed(() =>
-    // the name is saved with the form, so it is on screen with it only
-    (this.formOpen() && !this.nameLocked() && this.ingameName().trim() !== this.savedName()) ||
-    KEYS.some((key) => {
-      const signup = this.signups()[key];
-      if (signup && this.editing() !== key) return false;
-      const start = this.surveyStart(key);
-      const now = sent(this.armies()[key], this.notes()[key], this.budgets()[key], this.onlines()[key]);
-      return now !== sent(armyDraft(signup), signup?.note ?? '', start.budget, start.online);
-    }),
+    // the name is saved with a form, here or under another tab
+    ((this.formOpen() || this.editing().length > 0) && this.nameChanged()) ||
+    KEYS.some((key) => (!this.signups()[key] || this.editing().includes(key)) && this.formChanged(key)),
   );
+
+  private nameChanged(): boolean {
+    return !this.nameLocked() && this.ingameName().trim() !== this.savedName();
+  }
+
+  private formChanged(key: Key): boolean {
+    const signup = this.signups()[key];
+    const start = this.surveyStart(key);
+    const now = sent(this.armies()[key], this.notes()[key], this.budgets()[key], this.onlines()[key]);
+    return now !== sent(armyDraft(signup), signup?.note ?? '', start.budget, start.online);
+  }
+
+  private openForm(key: Key): void {
+    this.editing.update((open) => (open.includes(key) ? open : [...open, key]));
+  }
+
+  private closeForm(key: Key): void {
+    this.editing.update((open) => open.filter((k) => k !== key));
+  }
 
   protected readonly asMarch = asMarch;
   protected readonly built = hasBuild;
@@ -274,7 +287,7 @@ export class KvkForm {
 
   /** nothing is being filled in or saved – the page may ask for the newest sign-ups */
   idle(): boolean {
-    return !this.dirty() && !this.editing() && !this.saving() && !this.withdrawing() && !this.buildEditor().isOpen();
+    return !this.dirty() && !this.editing().length && !this.saving() && !this.withdrawing() && !this.buildEditor().isOpen();
   }
 
   /** for the route's leave guard (through the page): nothing unsaved, or the player agrees to drop it */
@@ -294,13 +307,20 @@ export class KvkForm {
   }
 
   protected showRole(role: KvkRole): void {
+    this.leaveForm();
     this.role.set(role);
     this.showSlot(1);
   }
 
+  /** another tab: an untouched form closes, one with changes waits there */
+  private leaveForm(): void {
+    const key = this.key();
+    if (this.formOpen() && !this.formChanged(key) && !this.nameChanged() && !this.copies()[key]) this.closeForm(key);
+  }
+
   protected showSlot(slot: Slot): void {
+    this.leaveForm();
     this.slot.set(slot);
-    this.editing.set(null);
     this.formError.set(null);
     this.armyProblem.set(null);
     this.confirmWithdraw.set(null);
@@ -367,7 +387,7 @@ export class KvkForm {
   protected edit(): void {
     this.formError.set(null);
     this.withdrawFailed.set(false);
-    this.editing.set(this.key());
+    this.openForm(this.key());
   }
 
   /** "Zrušiť" in the form of a saved sign-up: back to its card, the changes dropped */
@@ -382,7 +402,7 @@ export class KvkForm {
     this.onlines.update((all) => ({ ...all, [key]: start.online }));
     this.copies.update((all) => ({ ...all, [key]: null }));
     this.confirmCopy.set(null);
-    this.editing.set(null);
+    this.closeForm(key);
     this.armyProblem.set(null);
     this.formError.set(null);
   }
@@ -440,7 +460,8 @@ export class KvkForm {
       // the saved sign-up fills its form again: what was typed meanwhile is put back and the form stays open
       const store = (saved: KvkSignup) => {
         const now = input();
-        const typed = open() && JSON.stringify(now) !== before;
+        // also under another tab by now, unless it was cancelled
+        const typed = (!this.signups()[key] || this.editing().includes(key)) && JSON.stringify(now) !== before;
         const march = this.copies()[key];
         this.store(saved);
         if (!typed) {
@@ -452,11 +473,11 @@ export class KvkForm {
         this.budgets.update((all) => ({ ...all, [key]: now.budget }));
         this.onlines.update((all) => ({ ...all, [key]: now.online }));
         this.copies.update((all) => ({ ...all, [key]: march }));
-        this.editing.set(key);
+        this.openForm(key);
         return true;
       };
       let typed = store(signup);
-      if (renamed) this.editing.set(key);
+      if (renamed) this.openForm(key);
       // "Vyplniť z marchu": the march's build and armaments, checked by the server like the build editor's
       // as the march is now: its equipment may have been changed on /marches meanwhile – unless it is another march by now
       const newest = this.marches().find((m) => m.id === copy?.id && m.kind === copy.kind && m.primary === copy.primary && m.secondary === copy.secondary);
@@ -472,15 +493,15 @@ export class KvkForm {
       }
       this.copies.update((all) => ({ ...all, [key]: all[key] === copy ? null : all[key] }));
       if (added) this.changed.emit();
-      if (open() && (typed || renamed || this.ingameName().trim() !== name)) {
-        this.editing.set(key);
+      if (typed || (open() && (renamed || this.ingameName().trim() !== name))) {
+        this.openForm(key);
         if (added) this.unbuilt.add(key);
         return;
       }
       const waiting = this.unbuilt.delete(key) && !hasBuild(signup);
       const first = added || waiting;
       // another sign-up's form opened meanwhile stays
-      if (this.editing() === key) this.editing.set(null);
+      this.closeForm(key);
       this.saved.set(true);
       setTimeout(() => this.saved.set(false), 3000);
       if ((first || copy) && !copied) {
@@ -559,10 +580,15 @@ export class KvkForm {
       } else {
         this.signups.update((all) => ({ ...all, [second]: null }));
       }
+      // a form open for the second sign-up goes up with it
+      const moves = slot === 1 && this.editing().includes(second);
+      // – and one open for the first stays when only the second goes
+      if (slot === 1) this.closeForm(first);
+      this.closeForm(second);
+      if (moves) this.openForm(first);
       // the forms follow the sign-ups (perForm); the other role opened meanwhile stays as it is
       if (this.role() === role) {
         this.slot.set(1);
-        this.editing.set(null);
       }
       this.changed.emit();
       focusWhenLost(this.environment, () => [document.getElementById('kvk-form-title')]);

@@ -55,7 +55,7 @@ class ArmySerializer(serializers.Serializer):
 COUNTED = ('gold', 'blue', 'white')
 # ATK, DEF and HP are required once the build is saved (0 counts); All DMG may stay empty = 0
 REQUIRED_STATS = ('attack', 'defense', 'health')
-BUILD_FIELDS = {'gear', 'formation', 'inscriptions'}
+BUILD_FIELDS = {'gear', 'gear_slots', 'formation', 'inscriptions'}
 
 
 class BuildSerializer(ArmySerializer):
@@ -67,6 +67,8 @@ class BuildSerializer(ArmySerializer):
     primary_skills = serializers.RegexField(r'^[1-5]{4}$', required=False)
     secondary_skills = serializers.RegexField(r'^[1-5]{4}$', required=False)
     gear = serializers.JSONField(required=False)
+    # only the slots changed, null = emptied: the others stay as another device saved them meanwhile
+    gear_slots = serializers.JSONField(required=False)
     formation = serializers.CharField(max_length=20, allow_blank=True, required=False)
     inscriptions = serializers.ListField(
         child=serializers.CharField(max_length=40), max_length=armory.MAX_INSCRIPTIONS, required=False
@@ -91,6 +93,15 @@ class BuildSerializer(ArmySerializer):
             if iconic and not item.get('iconic'):
                 raise serializers.ValidationError(slot)
             gear[slot] = {'item': item['id'], 'crit': crit, 'iconic': iconic}
+        if 'accessory1' in gear and gear['accessory1']['item'] == gear.get('accessory2', {}).get('item'):
+            raise serializers.ValidationError('accessory2')
+        return gear
+
+    def validate_gear_slots(self, value):
+        """{slot: piece | null} → the whole gear with these slots changed."""
+        changed = self.validate_gear(value)
+        saved = (self.context.get('current') or {}).get('gear') or {}
+        gear = {slot: piece for slot, piece in saved.items() if slot not in value} | changed
         if 'accessory1' in gear and gear['accessory1']['item'] == gear.get('accessory2', {}).get('item'):
             raise serializers.ValidationError('accessory2')
         return gear
@@ -130,6 +141,10 @@ class BuildSerializer(ArmySerializer):
             data.update(armory.counts(data['inscriptions']))
         # saving the build needs ATK, DEF and HP; a change may not clear one; All DMG may stay empty = 0
         building = bool(BUILD_FIELDS & data.keys())
+        if 'gear_slots' in data:
+            if 'gear' in data:
+                raise serializers.ValidationError({'gear': 'twice'})
+            data['gear'] = data.pop('gear_slots')
         for field in REQUIRED_STATS:
             if (field in data and data[field] is None) or (building and data.get(field, current.get(field)) is None):
                 raise serializers.ValidationError({field: 'required'})
@@ -142,5 +157,5 @@ def current_of(army) -> dict:
     """context['current'] of a saved march or sign-up"""
     if army is None:
         return {}
-    fields = ('primary', 'secondary', 'formation', 'inscriptions', *REQUIRED_STATS, 'damage')
+    fields = ('primary', 'secondary', 'gear', 'formation', 'inscriptions', *REQUIRED_STATS, 'damage')
     return {field: getattr(army, field) for field in fields}

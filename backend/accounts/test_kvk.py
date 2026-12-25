@@ -485,6 +485,24 @@ class MarchTests(KvkTestCase):
         # but he can not be put into another slot or march
         self.assertEqual(self.call('patch', url, {'secondary': 'Cao Cao'}).status_code, 400)
 
+    def test_only_the_changed_slots_of_the_equipment(self):
+        march = March.objects.create(
+            player=self.player, position=1, kind='cavalry', primary='Attila', attack=1, defense=1, health=1,
+            gear={'weapon': {'item': 'gone-from-catalog', 'crit': False, 'iconic': 0},
+                  'boots': {'item': 'also-gone', 'crit': False, 'iconic': 0}},
+        )
+        url = f'/api/me/marches/{march.pk}/'
+        # another device changed the weapon; this one only empties the boots and knows nothing of it
+        res = self.call('patch', url, {'gear_slots': {'weapon': {'item': 'sacred-dominion', 'crit': True}}})
+        self.assertEqual(res.status_code, 200, res.content)
+        gear = self.call('patch', url, {'gear_slots': {'boots': None}}).json()['gear']
+        self.assertEqual(gear, {'weapon': {'item': 'sacred-dominion', 'crit': True, 'iconic': 0}})
+        for bad in ({'tail': None}, [], {'boots': {'item': 'sacred-dominion'}}):
+            self.assertEqual(self.call('patch', url, {'gear_slots': bad}).status_code, 400, bad)
+        self.assertEqual(self.call('patch', url, {'gear': {}, 'gear_slots': {'boots': None}}).json(), {'gear': ['twice']})
+        march.refresh_from_db()
+        self.assertEqual(march.gear, gear)
+
     def test_armament_bonuses_are_whole_numbers_up_to_99_and_inscriptions_counted(self):
         # a new march comes with its type and commanders only – its bonuses are typed in the build editor right after
         march = self.call('post', '/api/me/marches/', {'kind': 'cavalry', 'primary': 'Attila', 'gold': 'x', 'white': 5})

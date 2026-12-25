@@ -776,6 +776,7 @@ export const cs: Dict = {
       search: 'Hledat předmět',
       weaker: 'I slabší (Elite, Advanced, Common)',
       clearSlot: 'Vyprázdnit',
+      next: 'Dál',
       noMatch: 'Takový předmět tu není.',
       save: 'Uložit',
       saving: 'Ukládám…',

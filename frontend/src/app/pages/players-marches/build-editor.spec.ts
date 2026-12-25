@@ -113,6 +113,19 @@ describe('BuildEditor: Uložiť', () => {
     expect(sent[0].inscriptions).toEqual(['delta-scroll-thrasher']);
   });
 
+  it('sends the changed slots only, an emptied one as null', async () => {
+    const { el, sent, save } = await open({
+      gear: { weapon: { item: 'sacred-dominion', crit: false, iconic: 1 }, boots: { item: 'gone-boots', crit: true, iconic: 1 } },
+    });
+    el.querySelector<HTMLButtonElement>('.be__tabs button')!.click();
+    await new Promise((resolve) => setTimeout(resolve));
+    el.querySelector<HTMLButtonElement>('.gear__tile')!.click();
+    await new Promise((resolve) => setTimeout(resolve));
+    el.querySelector<HTMLInputElement>('.be__crit input')!.click();
+    await save();
+    expect(sent).toEqual([{ gear_slots: { weapon: { item: 'sacred-dominion', crit: true, iconic: 1 } } }]);
+  });
+
   it('sends again what a save without an answer sent, also when it is the old value now', async () => {
     const { el, sent, save, fail } = await open({});
     el.querySelector<HTMLButtonElement>('.be__tabs button:last-child')!.click();

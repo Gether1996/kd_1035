@@ -72,14 +72,16 @@
         }
         <h2 class="result__role">{{ b.ready }} · {{ r.ready.length }}</h2>
         @for (group of readyGroups(); track group.guide?.slug) {
+          @if (group.guide || readyGroups().length > 1) {
           <h3 class="ready__guide">
             @if (group.guide; as guide) {
               <a [routerLink]="i18n.guidePath(guide.category, guide.slug)">{{ title(guide) }}</a>
             } @else {
-              {{ readyGroups().length > 1 ? b.others : b.pairs }}
+              {{ b.others }}
             }
             · {{ group.pairs.length }}
           </h3>
+          }
           <ul class="cards">
             @for (pair of group.pairs; track pair.key) {
               <li class="card">

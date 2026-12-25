@@ -233,11 +233,14 @@ export class Marches {
     this.error.set(null);
     this.notMoved.set(null);
     this.adding = draft.id === null;
+    this.unsure = false;
     this.editing++;
   }
 
   /** one more with every form opened – an answer to a save must not touch another form */
   private editing = 0;
+  /** a save of this form is on its way or got no answer */
+  private unsure = false;
   /** the form is of a new march – its equipment comes next, also when it was changed while being saved */
   private adding = false;
 
@@ -269,21 +272,45 @@ export class Marches {
     this.armed.set(null);
     const missing = armyError(draft);
     if (missing) return this.draftError.set(missing), showInvalid(this.injector, this.host.nativeElement);
-    const change = {
+    const whole = {
       kind: draft.kind,
       primary: draft.primary,
       secondary: draft.secondary,
       primary_skills: draft.skills.primary,
       secondary_skills: draft.skills.secondary,
     };
+    const before = JSON.parse(this.untouched) as ArmyDraft;
+    const same = <K extends 'primary' | 'secondary'>(key: K) => draft[key] === before[key] && draft.skills[key] === before.skills[key];
+    // only what was changed here: a form left open must not put back what another device saved meanwhile; the skills
+    // go with their commander. After a save without an answer all of it, the server may have either.
+    const change: MarchChange = {
+      ...((this.unsure || draft.kind !== before.kind) && { kind: whole.kind }),
+      ...((this.unsure || !same('primary')) && { primary: whole.primary, primary_skills: whole.primary_skills }),
+      ...((this.unsure || !same('secondary')) && { secondary: whole.secondary, secondary_skills: whole.secondary_skills }),
+    };
+    const known = Object.keys(change).length ? undefined : this.marches().find((m) => m.id === draft.id);
     const editing = this.editing;
+    const unsure = this.unsure;
+    this.unsure = true;
+    const send = () => (draft.id === null ? this.adds.add(whole, this.marches()) : this.api.update(draft.id, change));
     await this.run(async () => {
-      const march = draft.id === null ? await this.adds.add(change, this.marches()) : await this.api.update(draft.id, change);
+      const march =
+        known ??
+        (await send().catch((error: unknown) => {
+          // refused: nothing was saved, unlike with no answer
+          const refused = error instanceof HttpErrorResponse && error.status >= 400 && error.status < 500;
+          if (refused && this.editing === editing) this.unsure = unsure;
+          throw error;
+        }));
       this.store(march);
+      if (this.editing === editing) this.unsure = false;
       // cancelled meanwhile, perhaps another march is being filled in
       if (this.editing !== editing) return;
       // changed while saving: the form stays with it, now of the saved march
-      if (this.draft() !== draft) return this.draft.update((d) => d && { ...d, id: march.id });
+      if (this.draft() !== draft) {
+        this.untouched = JSON.stringify({ ...draft, id: null });
+        return this.draft.update((d) => d && { ...d, id: march.id });
+      }
       this.draft.set(null);
       if (!this.adding) return;
       // once the new card is there: its build button gets the focus back when the editor closes
@@ -321,7 +348,7 @@ export class Marches {
    * once and goes back when the server says no (a stale order from another tab: the list is loaded again).
    */
   protected async move(march: March, step: -1 | 1): Promise<void> {
-    if (this.draft() || this.busy()) return;
+    if (this.draft() || (this.busy() && !this.moving())) return;
     const before = this.marches();
     const from = before.findIndex((m) => m.id === march.id);
     const to = from + step;
@@ -331,30 +358,57 @@ export class Marches {
     this.notMoved.set(null);
     this.marches.set(order.map((m, i) => ({ ...m, position: i + 1 })));
     this.refocus(march.id, step);
+    // tapped again while the last move is being saved: that one sends the newest order once it is done
+    this.lastMoved = march.id;
+    if (this.moving()) return;
+    this.moving.set(true);
+    const ids = () => this.marches().map((m) => m.id);
+    let saved = before;
     await this.run(async () => {
       try {
-        this.marches.set((await this.api.reorder(order.map((m) => m.id))).marches);
+        for (let sent: number[] = []; sent.join() !== ids().join(); ) {
+          sent = ids();
+          saved = (await this.api.reorder(sent)).marches;
+        }
+        this.marches.set(saved);
       } catch (error) {
-        this.marches.set(before);
-        this.refocus(march.id, step);
-        this.notMoved.set(march.id);
+        this.marches.set(saved);
+        this.refocus(this.lastMoved, step);
+        this.notMoved.set(this.lastMoved);
         if (error instanceof HttpErrorResponse && error.status === 400) this.reload();
         throw error;
+      } finally {
+        this.moving.set(false);
       }
     });
   }
 
+  /** an order is being saved; more moves may follow */
+  protected readonly moving = signal(false);
+  private lastMoved = 0;
+
+  /** where the focus goes once the form of the march closes: its pencil, after a removal the one of its neighbour */
+  protected backTo(index: number): string[] {
+    const near = [index, index + 1, index - 1].map((i) => this.marches()[i]?.id).filter(Boolean);
+    return [...near.map((id) => `[data-march="${id}"] .march__edit`), '.add-march'];
+  }
+
   /**
    * The moved card is moved in the DOM too and its button loses the focus: the same arrow gets it back, or the other
-   * one when the card became the first or the last
+   * one when the card became the first or the last. The page moves along with the card, so the next tap on the same
+   * place hits the arrow again.
    */
   private refocus(id: number, step: -1 | 1): void {
+    const top = () => this.host.nativeElement.querySelector(`[data-march="${id}"] .march__tools`)?.getBoundingClientRect().top ?? 0;
+    const before = top();
     afterNextRender(
       () => {
         const card = this.host.nativeElement.querySelector(`[data-march="${id}"]`);
         const same = step < 0 ? '.march__up' : '.march__down';
         const other = step < 0 ? '.march__down' : '.march__up';
-        (card?.querySelector<HTMLElement>(same) ?? card?.querySelector<HTMLElement>(other))?.focus();
+        (card?.querySelector<HTMLElement>(same) ?? card?.querySelector<HTMLElement>(other))?.focus({ preventScroll: true });
+        const moved = top() - before;
+        if (moved) window.scrollBy({ top: moved, behavior: 'instant' });
       },
       { injector: this.injector },
     );

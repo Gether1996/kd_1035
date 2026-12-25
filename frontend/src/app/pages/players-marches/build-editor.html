@@ -93,6 +93,9 @@
                       </div>
                     </div>
                   }
+                  @if (nextSlot(); as next) {
+                    <button type="button" class="pill-btn be__next" (click)="goNext(next)">{{ b.next }}: {{ b.slots[next] }}<svg appIcon="arrow-right"></svg></button>
+                  }
                 </div>
               }
 

@@ -810,6 +810,7 @@ export const sk = {
       search: 'Hľadať predmet',
       weaker: 'Aj slabšie (Elite, Advanced, Common)',
       clearSlot: 'Vyprázdniť',
+      next: 'Ďalej',
       noMatch: 'Taký predmet tu nie je.',
       save: 'Uložiť',
       saving: 'Ukladám…',

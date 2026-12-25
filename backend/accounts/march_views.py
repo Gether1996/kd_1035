@@ -133,8 +133,8 @@ def march_order(request):
 @throttle_classes([WriteThrottle])
 @writes_in_turn
 def march(request, march_id):
-    """PATCH {kind?, primary?, secondary?, attack?, defense?, health?, damage?, white?, blue?, gold?, gear?, formation?,
-    inscriptions?}. DELETE: the march; the later ones move up."""
+    """PATCH {kind?, primary?, secondary?, attack?, defense?, health?, damage?, white?, blue?, gold?, gear?, gear_slots?,
+    formation?, inscriptions?}. DELETE: the march; the later ones move up."""
     player = request.user.player
     mine = get_object_or_404(marches_of(player), pk=march_id)
     if request.method == 'DELETE':

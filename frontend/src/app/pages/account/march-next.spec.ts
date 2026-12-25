@@ -50,7 +50,7 @@ describe('MarchNext', () => {
     const [heads, materials] = Array.from(el.querySelectorAll('a'));
     expect(heads.getAttribute('href')).toBe('/tools/heads?n=5511&t=5551');
     expect(text(heads)).toContain('Attila 5511 → 5551');
-    expect(text(heads)).toContain('ak nemáš zamknutý skill');
+    expect(text(heads)).toContain('ak máš odomknuté všetky skilly');
     expect(materials.getAttribute('href')).toBe('/tools/materials?g=hope-cloak~12');
     expect(text(materials)).toMatch(/\d+ zlatých materiálov \+ 1 blueprint/);
   });

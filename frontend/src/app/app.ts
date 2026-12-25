@@ -88,6 +88,7 @@ export class App {
     let restoring: AbortController | undefined;
     let announcing: ReturnType<typeof setTimeout> | undefined;
     let focusing: ReturnType<typeof setTimeout> | undefined;
+    let touched: AbortController | undefined;
     let left = ''; // the title of the page being left
     // Back/forward to a section link (/#alliance) returns to the section, not to the saved position: a visitor who left
     // before the next events loaded above it saved a position a whole section short. Per history entry: how far below
@@ -105,7 +106,6 @@ export class App {
         returning = e.restoredState?.navigationId ?? 0;
         restoring?.abort();
         clearTimeout(announcing);
-        clearTimeout(focusing);
         left = doc.title;
         // router.url and the page are still the ones being left
         const fragment = router.parseUrl(router.url).fragment;
@@ -125,6 +125,8 @@ export class App {
           this.kingdom.retry();
         }
         if (changed && e.id > 1) {
+          clearTimeout(focusing);
+          touched?.abort();
           // a guide has its title only once it is loaded: until then the old or a general one is there
           const announce = (tries: number) => {
             announcing = setTimeout(() => {
@@ -134,17 +136,22 @@ export class App {
           };
           announce(8);
           const back = popstate ? leftBy.get(returning) : undefined;
+          // whoever scrolls, taps or types is reading on already: a list that comes later must not pull them back
+          const busy = (touched = new AbortController());
+          for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) {
+            addEventListener(type, () => busy.abort(), { passive: true, signal: busy.signal });
+          }
           const focus = (tries: number) => {
             const main = doc.getElementById('main');
             const lost = !doc.activeElement || doc.activeElement === doc.body;
             // the visitor is somewhere else already
             if (!lost && doc.activeElement !== main) return;
             const link = back && links(back.href)[back.nth];
-            if (link?.checkVisibility?.()) return link.focus({ preventScroll: true });
+            if (link?.checkVisibility?.() && !busy.signal.aborted) return link.focus({ preventScroll: true });
             // the link that led here is gone (a list, the mobile menu): the keyboard goes on from the new content
             if (lost) main?.focus({ preventScroll: true });
             // its list may still come from the API
-            if (back && tries > 1) focusing = setTimeout(() => focus(tries - 1), ANNOUNCE_MS);
+            if (back && tries > 1 && !busy.signal.aborted) focusing = setTimeout(() => focus(tries - 1), ANNOUNCE_MS);
           };
           focusing = setTimeout(() => focus(8), ANNOUNCE_MS);
         }
