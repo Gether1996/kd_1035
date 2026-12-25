@@ -22,7 +22,7 @@ Nová verzia sa nasadzuje v **oboch** priečinkoch na serveri: `git pull && dock
 ## 3. Rozhodnutia, ktoré čakajú na teba
 
 - **Aktuálny acclaim po KvK (po 9. 1. 2027):** hodnoty z tohto KvK ostanú pri hráčoch, kým ich niekto neprepíše. Zmazať ich pred ďalším KvK jedným tlačidlom, alebo nechať?
-- **Yi To, alebo Yi Do?** Weby aj Davor píšu Yi To, Chadski už aj Yi Do. Ako sa volá v hre? Kým to nepotvrdíš, ostáva Yi To (premenovanie mení aj uložené marche hráčov).
+- **Yi To, alebo Yi Do?** Weby píšu Yi To, Davor aj Chadski už Yi Do. Ako sa volá v hre? Kým to nepotvrdíš, ostáva Yi To (premenovanie mení aj uložené marche hráčov).
 - **Heslo admina sa od v1.88.5 mení len v `.env`** (po `docker compose up -d` sa zapíše do databázy; zmenu len v admine ďalší štart prepíše). `.env.example` (riadky 23–24) a CLAUDE.md (Superadmin je len Gether) ešte hovoria meniť oboje – vety treba skrátiť (autopilot `.env*` ani pravidlá nemení).
 - **Pravidlo v CLAUDE.md o Ochrane údajov** hovorí len o `sk.ts` a `cs.ts`. Stránka je aj v `en.ts` a KD 2492 ukazuje iba tú – doplniť do pravidla aj `en.ts`? (Autopilot pravidlá nemení.)
 - **Ďalšie zastarané vety, ktoré autopilot meniť nesmie** (24. 12. 2026): `.env.example` riadok 70 (bez Discord kľúčov zmizne len tlačidlo Discordu, prihlásenie menom a heslom ostáva) a 77 (pripomienky sa vyberajú na `/reminders`, nie `/account`); CLAUDE.md, Náhľady odkazov (texty sú v `instances/<id>/site.json` → `seo`, konštanta `SITE_META` už nie je); `.claude/agents/kd-smoke-test.md` riadky 74 a 78 skúšajú staré adresy `/cz/o-nas` a `/navody/…`, preto by zdravý web vyhlásil za pokazený – patria tam `/cz/about` a `/guides/<kategória>/<slug>`.

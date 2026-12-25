@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
+import { MarchesApi } from '../../core/marches-api';
 import { CountField, CountFields, CountNote, countText } from '../../shared/count-field';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
@@ -12,6 +13,7 @@ import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
 import { ITEMS, Piece, ROMAN, SLOTS, Step, blueprints, parsePieces, pieceCost, stepsOf, tiersOf, writePieces } from './items';
 import { Bag, Cost, Counts, MaterialType, TIERS, TYPES, add, craft, goal, parseCounts, total, writeCounts } from './model';
+import { NextStep, nextSteps } from './my-gear';
 import { MATERIAL_TEXTS } from './texts';
 
 /** a row of the bag: a type, or the material choice chests */
@@ -118,6 +120,29 @@ export class MaterialsPage {
       chests,
     };
   });
+
+  /** the own marches – only of who sees the tool; without them there is no section */
+  private readonly marches = inject(MarchesApi).list(() => this.open());
+  protected readonly gear = computed(() => {
+    const { enough, closest } = nextSteps(this.marches.hasValue() ? this.marches.value().marches : [], this.counts() as Bag, this.counts().chest);
+    return enough.length + closest.length ? { groups: [{ key: 'enough' as const, steps: enough }, { key: 'closest' as const, steps: closest }].filter((g) => g.steps.length) } : null;
+  });
+
+  /** also inside a longer range (I → III has I → II in it) */
+  protected isPicked({ item, step }: Piece): boolean {
+    const [from, to] = tiersOf(step);
+    return this.picked().some((p) => {
+      const [start, end] = tiersOf(p.step);
+      return p.item === item && p.step !== 'craft' && start <= from && end >= to;
+    });
+  }
+
+  /** once: the second tap of a double tap adds nothing */
+  protected addStep(next: NextStep): void {
+    if (this.full() || this.isPicked(next)) return;
+    this.picked.update((picked) => [...picked, { item: next.item, step: next.step }]);
+    this.save();
+  }
 
   protected readonly params = computed(() => {
     const counts = this.counts();

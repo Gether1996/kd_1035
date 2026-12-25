@@ -79,6 +79,49 @@
     </section>
   </div>
 
+  @if (gear(); as mine) {
+    <section class="panel" aria-labelledby="mat-gear">
+      <header class="panel__head">
+        <h2 id="mat-gear">{{ t.gear.title }}</h2>
+      </header>
+      @if (empty()) {
+        <p class="panel__hint">{{ t.gear.empty }}</p>
+      } @else {
+        <p class="panel__hint">{{ t.gear.text }}</p>
+        @for (group of mine.groups; track group.key) {
+          <h3 class="gear__title">{{ t.gear[group.key] }}</h3>
+          <ul class="gear">
+            @for (next of group.steps; track next.item.id + next.step) {
+              <li>
+                <img [src]="'/static/guides/gear/' + next.item.id + '.webp'" alt="" width="40" height="40" loading="lazy" />
+                <span class="gear__body">
+                  <strong>{{ next.item.name }}</strong>
+                  <span>{{ stepName(next.step) }} · <span [class.is-plus]="!next.missing" [class.lack]="next.missing">{{ next.missing ? t.gear.lack.replace('{n}', number(next.missing)) : next.chests ? t.gear.chests : t.gear.ok }}</span></span>
+                  @if (next.marches.length) {
+                    <small>{{ next.marches.join(', ') }}</small>
+                  }
+                </span>
+                <button
+                  type="button"
+                  class="pill-btn pill-btn--quiet"
+                  [attr.aria-disabled]="full() || isPicked(next)"
+                  [attr.aria-label]="isPicked(next) ? t.gear.added + ': ' + next.item.name : t.gear.addLabel.replace('{name}', next.item.name + ' ' + stepName(next.step))"
+                  (click)="addStep(next)"
+                >
+                  {{ isPicked(next) ? t.gear.added : t.gear.add }}
+                </button>
+              </li>
+            }
+          </ul>
+        }
+        <!-- the goal form announces it -->
+        @if (full()) {
+          <p class="field__hint">{{ t.goal.full.replace('{n}', '' + maxItems) }}</p>
+        }
+      }
+    </section>
+  }
+
   <section class="panel" aria-labelledby="mat-goal">
     <header class="panel__head">
       <h2 id="mat-goal">{{ t.goal.title }}</h2>

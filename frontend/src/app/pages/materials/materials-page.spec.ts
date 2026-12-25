@@ -4,18 +4,20 @@ import { Router, provideRouter, withComponentInputBinding } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { Auth } from '../../core/auth';
+import { MarchesApi } from '../../core/marches-api';
 import { Scroll } from '../../core/scroll';
 import { Seo } from '../../core/seo';
 import { SAVE_DELAY_MS } from '../tools/tool-address';
 import { MaterialsPage } from './materials-page';
 
 describe('MaterialsPage', () => {
-  async function render(url: string) {
+  async function render(url: string, marches: object[] = []) {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),
         { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } },
         { provide: Seo, useValue: { set: () => undefined } },
+        { provide: MarchesApi, useValue: { list: () => ({ hasValue: () => true, value: () => ({ marches }) }) } },
         // the tools are for approved players (tool-gate.ts)
         { provide: Auth, useValue: { ready: () => true, failed: () => false, user: signal({ approved: true }) } },
       ],
@@ -152,6 +154,28 @@ describe('MaterialsPage', () => {
     const { el } = await render(url(16));
     expect(el.querySelectorAll('.picked li').length).toBe(16);
     expect(text(el, '.goal__form > [role=status]')).toBe('Naraz sa dá spočítať najviac 16 kusov.');
+  });
+
+  it('offers the next Iconic tier of the own equipment once and adds it to the goal', async () => {
+    const march = { primary: 'Attila', gear: { chest: { item: 'hope-cloak', crit: false, iconic: 1 } } };
+    const bagless = await render('/tools/materials', [march]);
+    expect(text(bagless.el, '[aria-labelledby=mat-gear]')).toContain('Zadaj materiály z batohu');
+    expect(bagless.el.querySelector('.gear')).toBeNull();
+    TestBed.resetTestingModule();
+    const { el, settle, router } = await render('/tools/materials?i=....15', [march]);
+    expect(Array.from(el.querySelector('.gear__body')!.children, (c) => c.textContent!.trim())).toEqual(['Hope Cloak', 'Iconic I → II · dosť', 'Attila']);
+    const add = el.querySelector<HTMLButtonElement>('.gear button')!;
+    add.click();
+    add.click();
+    await settle();
+    expect(router.url).toContain('g=hope-cloak~12');
+    expect(el.querySelectorAll('.picked li').length).toBe(1);
+    expect(text(el, '.gear button')).toBe('Pridané');
+    const step = el.querySelector<HTMLSelectElement>('.picked select')!;
+    step.value = '13';
+    step.dispatchEvent(new Event('change'));
+    await settle();
+    expect(text(el, '.gear button')).toBe('Pridané');
   });
 
   it('ignores nonsense in the address', async () => {

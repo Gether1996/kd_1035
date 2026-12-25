@@ -189,6 +189,7 @@ PUBLIC = {
     'api/guides/<slug:slug>/': 'content',
     'api/status/': 'content',
     'api/commanders/': 'content',
+    'api/commanders/lineups/': 'content',
     'api/commanders/marches/': 'content',
     'api/armory/': 'content',
     'api/link-preview/(?:(?P<segment>[a-z]{2})/)?calendar/?$': 'preview',

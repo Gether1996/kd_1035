@@ -162,14 +162,25 @@ export function lineUp(guides: FieldGuide[], mix: Mix, owned: ReadonlySet<string
     let wanted: CommanderRef | null = null;
     if (empty > 0) {
       const tried = new Set<string>();
+      // the marches there are and one more of this troop type – the others may change their pairs, not lose a place
+      const more = { ...filled, [p.guide.troop]: parts[i].length + 1 };
+      const fills = (c: CommanderRef) => solve(prepared, more, new Set([...owned, keyOf(c)])).flat().length > parts.flat().length;
       for (const march of p.marches) {
         const missing = [march.primary, march.secondary].filter((c) => !owned.has(keyOf(c)));
         if (missing.length !== 1 || tried.has(keyOf(missing[0]))) continue;
         tried.add(keyOf(missing[0]));
-        // the marches there are and one more of this troop type – the others may change their pairs, not lose a place
-        const more = { ...filled, [p.guide.troop]: parts[i].length + 1 };
-        if (solve(prepared, more, new Set([...owned, keyOf(missing[0])])).flat().length > parts.flat().length) {
+        if (fills(missing[0])) {
           wanted = missing[0];
+          break;
+        }
+      }
+      // or somebody of another troop type, who sets free the one this type needs
+      const others = prepared.filter((o) => o !== p).flatMap((o) => o.marches.flatMap((m) => [m.primary, m.secondary]));
+      for (const c of wanted ? [] : others) {
+        if (owned.has(keyOf(c)) || tried.has(keyOf(c))) continue;
+        tried.add(keyOf(c));
+        if (fills(c)) {
+          wanted = c;
           break;
         }
       }

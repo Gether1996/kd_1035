@@ -42,6 +42,14 @@ describe('ArmamentsPage', () => {
   }
   const text = (el: HTMLElement, css: string) => el.querySelector(css)?.textContent!.replace(/\s+/g, ' ').trim();
 
+  it('has no choice of equipment for a pair with one set of weights', async () => {
+    const { el } = await render('/tools/armaments?p=yi-to-liu-che&a=_1&b=__1');
+    expect(el.querySelector('.segmented')).toBeNull();
+    expect(el.textContent).toContain('len jedny váhy');
+    // 1% health is worth more than 1% defense there
+    expect(text(el, '.result__number')).toBe('Armament B');
+  });
+
   it('asks for a pair and both armaments before it says anything', async () => {
     const { el, type } = await render('/tools/armaments');
     expect(text(el, '.result__text')).toBe('Vyber pár a zadaj bonusy oboch armamentov.');

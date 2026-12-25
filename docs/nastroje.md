@@ -53,3 +53,5 @@ Podľa **City Skin Comparatora 1.1 od Davora** (offline HTML, buymeacoffee.com/d
 - Runy (Davorov „Rune Check“) zatiaľ nemáme – chýbajú overené hodnoty.
 
 **Zostava** (v1.90.0, sekcia v Čo môžem postaviť, `pages/builder/solve.ts`, `line-up.ts`): koľko marchov ktorých jednotiek volí hráč (0–3 z typu, spolu najviac 7; začína podľa jeho poľných marchov, pri menej než troch 2/2/1) – návody žiadny pomer neodporúčajú, tak ho neradíme ani my. Zostavy a poradie tabuliek číta z `/api/commanders/lineups/` (`build_lineups`), nikdy ich nekopíruj. Vyberá naraz cez všetky typy: najviac obsadených miest, potom zostava z návodu, potom poradie v tabuľke. Koho menujú zostavy poľných návodov, sa dá označiť, aj keď je inak skrytý (dnes Yi Seong-Gye) – výnimka z `core/hidden-commanders.ts`. Zmeny počtov sa neukladajú.
+
+**Na čo ti batoh stačí** (v1.91.0, `pages/materials/my-gear.ts`): z výbavy vlastných marchov len najbližší Iconic stupeň, každý kus sám na celý batoh; dosť = v poradí marchov (podľa ceny by vždy vyhrali rukavice), potom 3 najbližšie. Blueprint nepoznáme, preto píšeme „materiálov dosť“, nie „môžeš vylepšiť“. Kusy bez ceny v `items.ts` vynechá.

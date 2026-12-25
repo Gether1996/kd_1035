@@ -13,6 +13,7 @@ const sk = {
   form: {
     title: 'Bonusy armamentov',
     pair: 'Pár commanderov',
+    single: 'Pre tento pár máme len jedny váhy, bez rozdielu podľa výbavy.',
     choose: 'Vyber pár…',
     equipment: 'Výbava marchu',
     sets: { budget: 'Lacná', top: 'Najlepšia' },
@@ -58,6 +59,7 @@ const cs: ArmamentTexts = {
   form: {
     title: 'Bonusy armamentů',
     pair: 'Pár commanderů',
+    single: 'Pro tento pár máme jen jedny váhy, bez rozdílu podle výbavy.',
     choose: 'Vyber pár…',
     equipment: 'Výbava marchu',
     sets: { budget: 'Levná', top: 'Nejlepší' },
@@ -101,6 +103,7 @@ const en: ArmamentTexts = {
   form: {
     title: 'Armament bonuses',
     pair: 'Commander pair',
+    single: 'There is only one set of weights for this pair, whatever the equipment.',
     choose: 'Pick a pair…',
     equipment: 'March equipment',
     sets: { budget: 'Budget', top: 'Best' },

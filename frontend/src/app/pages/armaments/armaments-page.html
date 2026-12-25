@@ -25,6 +25,9 @@
         </select>
       </div>
 
+      @if (pair()?.single) {
+        <p class="field__hint">{{ t.form.single }}</p>
+      } @else {
       <div class="field">
         <span class="field__label" id="arm-equipment">{{ t.form.equipment }}</span>
         <div class="segmented" role="group" aria-labelledby="arm-equipment">
@@ -33,6 +36,7 @@
           }
         </div>
       </div>
+      }
 
       <div class="grid">
         <span></span>
@@ -115,7 +119,7 @@
       <p>{{ t.method.text }}</p>
       <p class="notes__sources">
         {{ t.method.source }}:
-        <a href="https://codexhelper.com/tools/davor_toolkit/" target="_blank" rel="noopener noreferrer">Davor – Stats Weighting (11/2026)</a>
+        <a href="https://codexhelper.com/tools/davor_toolkit/" target="_blank" rel="noopener noreferrer">Davor – Stats Weighting, Score my Armaments (11/2026)</a>
       </p>
       <p class="notes__sources">
         {{ t.method.whole }}

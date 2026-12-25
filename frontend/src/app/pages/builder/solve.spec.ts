@@ -63,6 +63,16 @@ describe('line-up', () => {
     expect([infantry.marches.length, infantry.empty, infantry.wanted?.name]).toEqual([1, 1, 'Sun Tzu Prime']);
   });
 
+  it('names also who sets a shared commander free in another troop type', () => {
+    const guides = [guide('cavalry', ['Achilles + Caesar'], []), guide('infantry', ['Bai Qi + Caesar', 'Bai Qi + Liu Che'], [])];
+    const plan = lineUp(guides, { cavalry: 1, infantry: 1, archer: 0 }, has('Achilles', 'Caesar', 'Bai Qi'));
+    const [part] = plan.filter((p) => p.empty);
+    expect([part.empty, part.wanted?.name]).toEqual([1, 'Liu Che']);
+    // the place of the cavalry is empty, an infantry commander helps
+    const other = lineUp([guides[1], guides[0]], { cavalry: 1, infantry: 1, archer: 0 }, has('Achilles', 'Caesar', 'Bai Qi'));
+    expect(other.filter((p) => p.empty).map((p) => p.wanted?.name)).toEqual(['Liu Che']);
+  });
+
   it('keeps the order of the line-up, not of the table', () => {
     const guides = [guide('infantry', ['Yi To + Liu Che', 'Sun Tzu Prime + Ivar'], [['Sun Tzu Prime + Ivar', 'Yi To + Liu Che']])];
     const plan = lineUp(guides, { cavalry: 0, infantry: 2, archer: 0 }, has('Yi To', 'Liu Che', 'Sun Tzu Prime', 'Ivar'));

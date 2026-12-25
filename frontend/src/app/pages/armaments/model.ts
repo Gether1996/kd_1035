@@ -24,6 +24,8 @@ export interface Pair {
   name: string;
   /** 1% of the stat = so many percent of attack, by the equipment the march wears */
   worth: Record<Equipment, Bonuses>;
+  /** the source has one set of weights for the pair, whatever the equipment */
+  single?: boolean;
 }
 
 function worth([health, defense, attack]: Weights): Bonuses {
@@ -39,6 +41,15 @@ function pair(troop: Troop, primary: string, secondary: string, top: Weights, bu
   };
 }
 
+/**
+ * Pairs with Yi To ("Yi Do" there) are only in Davor's Score my Armaments (read 25. 12. 2026): one set of weights, what
+ * 1% of the stat is worth in percent of attack.
+ */
+function single(troop: Troop, primary: string, secondary: string, defense: number, health: number, damage: number): Pair {
+  const weights = { attack: 1, defense, health, damage };
+  return { ...pair(troop, primary, secondary, [1, 1, 1], [1, 1, 1]), worth: { budget: weights, top: weights }, single: true };
+}
+
 export const PAIRS: readonly Pair[] = [
   pair('infantry', 'Bai Qi', 'Liu Che', [2, 2.7, 3.15], [2.2, 2.75, 2.7]),
   pair('infantry', 'Bai Qi', 'Vercingetorix', [2.25, 2.5, 3.15], [2.45, 2.6, 2.7]),
@@ -49,6 +60,9 @@ export const PAIRS: readonly Pair[] = [
   pair('infantry', 'Sun Tzu Prime', 'Bai Qi', [2.25, 2.7, 3.25], [2.45, 2.75, 2.8]),
   pair('infantry', 'Sun Tzu Prime', 'Ivar', [2.15, 2.7, 3.15], [2.35, 2.75, 2.7]),
   pair('infantry', 'Sun Tzu Prime', 'Liu Che', [2.15, 2.8, 2.95], [2.35, 2.95, 2.6]),
+  single('infantry', 'Sun Tzu Prime', 'Yi To', 0.96, 1.26, 2.94),
+  single('infantry', 'Yi To', 'Bai Qi', 1.05, 1.36, 3.03),
+  single('infantry', 'Yi To', 'Liu Che', 0.93, 1.33, 2.84),
   pair('cavalry', 'Achilles', 'Gang Gamchan', [2.05, 2.31, 2.47], [2.04, 2.4, 2.26]),
   pair('cavalry', 'Achilles', 'Ivan', [2.55, 2.75, 2.9], [2.55, 2.8, 2.7]),
   pair('cavalry', 'Alexander Nevsky', 'Joan of Arc Prime', [2.35, 2.3, 2.6], [2.3, 2.35, 2.35]),

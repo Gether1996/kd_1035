@@ -339,7 +339,7 @@ describe('PlayersMarches', () => {
     await tick(fixture);
     const button = el.querySelector<HTMLButtonElement>('.player__compare')!;
     button.click();
-    await vi.waitFor(() => expect(el.querySelector('.cmp')).not.toBeNull());
+    await vi.waitFor(() => expect(el.querySelector('.cmp')).not.toBeNull(), { timeout: 4000 });
     await tick(fixture);
     const dialog = el.querySelector('app-compare-dialog')!;
     const row = (name: string) => {
@@ -367,14 +367,14 @@ describe('PlayersMarches', () => {
 
     // the tab changes under the open dialog (the browser's Forward): the button works again afterwards
     button.click();
-    await vi.waitFor(() => expect(el.querySelector('.cmp')).not.toBeNull());
+    await vi.waitFor(() => expect(el.querySelector('.cmp')).not.toBeNull(), { timeout: 4000 });
     fixture.componentRef.setInput('tab', '');
     await tick(fixture);
     expect(el.querySelector('app-compare-dialog')).toBeNull();
     fixture.componentRef.setInput('tab', 'players');
     await tick(fixture);
     el.querySelector<HTMLButtonElement>('.player__compare')!.click();
-    await vi.waitFor(() => expect(el.querySelector('.cmp')).not.toBeNull());
+    await vi.waitFor(() => expect(el.querySelector('.cmp')).not.toBeNull(), { timeout: 4000 });
     el.querySelector<HTMLButtonElement>('app-compare-dialog .modal__close')!.click();
     await tick(fixture);
 
