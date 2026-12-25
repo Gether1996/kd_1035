@@ -70,6 +70,7 @@ export class ToolsPage {
         { key: 'finder', icon: 'swords', link: this.i18n.path('finder') },
         { key: 'builder', icon: 'users', link: this.i18n.path('builder'), isNew: true },
         { key: 'heads', icon: 'crown', link: this.i18n.path('heads') },
+        { key: 'level', icon: 'scroll-text', link: this.i18n.path('level'), isNew: true },
       ],
     },
     {

@@ -6,15 +6,6 @@
   gap: 20px;
 }
 
-// as wide as its options, on a phone the whole row (styles.scss)
-.segmented {
-  justify-self: start;
-
-  @media (max-width: 640px) {
-    justify-self: stretch;
-  }
-}
-
 .input {
   font-variant-numeric: tabular-nums;
 }

@@ -4,6 +4,7 @@ Udržiava ho workflow `kd-improve` (fáza Backlog). Stav k 19. 10. 2026 – v1.3
 
 ## Hotové
 
+- **25. 12. 2026 – v1.95.0 (autopilot):** nový nástroj Tomy na level commandera (`/tools/commander-level`, detail `docs/nastroje.md`).
 - **25. 12. 2026 – v1.94.0 (autopilot, `march-next-step` v menšom podľa kd-critic):** „Čo ďalej“ pod vlastným marchom (`pages/account/march-next.ts`) – zbalený riadok s najbližším skillom (najmenej hláv v najhoršom prípade) a Iconic stupňom (najmenej materiálov), odkazy otvoria kalkulačky vyplnené. Celá cena, lebo batoh nepoznáme; nikdy „najlepšie“. Ďalší kandidát: tomy na level commandera (`docs/nastroje.md` zatiaľ nič, dva zdroje sa zhodujú).
 - **25. 12. 2026 – v1.93.1 (autopilot):** v Materiáloch sa ťuknutý kus pridá hneď (z klávesnice stále tlačidlom), v Čo môžem postaviť je „Chýba ti jeden commander“ zbalené, hľadanie nájde pod „kalkulačka“ všetky kalkulačky.
 - **25. 12. 2026 – v1.93.0 (autopilot, dvaja testeri: prvé použitie na mobile, čeština + tablet + naležato):** skiny hneď z vlastných marchov a najlepší skin pri výsledku, pamätanie v prehliadači (`pages/tools/remembered.ts`, Ochrana údajov), kroky Crystal Tech v zozname a tlačidlá navrchu karty, preklepy v Nájdi pár, vlastné páry v armamentoch, lišta s výsledkom pri migrácii, prepínače 44 px, „lukostřelci“ vo všetkých nástrojoch (backend ešte miestami píše „lučištníci“). Zostáva: v Čo môžem postaviť dlhé opakované odkazy pod pármi.

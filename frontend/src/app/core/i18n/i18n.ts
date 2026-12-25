@@ -29,6 +29,7 @@ export type Page =
   | 'armaments'
   | 'ap'
   | 'healing'
+  | 'level'
   | 'crystal'
   | 'finder'
   | 'builder'
@@ -88,6 +89,7 @@ const FIXED_PATHS = {
   armaments: '/tools/armaments',
   ap: '/tools/action-points',
   healing: '/tools/healing',
+  level: '/tools/commander-level',
   crystal: '/tools/crystal-tech',
   finder: '/tools/pair-finder',
   builder: '/tools/what-can-i-build',

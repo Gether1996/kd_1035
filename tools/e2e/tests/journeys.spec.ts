@@ -511,6 +511,17 @@ test.describe('tools', () => {
     await expect(page.locator('.result__number')).toContainText(/3\s600/);
   });
 
+  test('commander level: the XP, how far the tomes go, the address keeps it @journey @player', async ({ page }) => {
+    await open(page, '/tools/commander-level');
+    await expect(page.locator('.result__number')).toContainText(/17\s040\s000/);
+    await page.locator('#lvl-tome-50000').fill('20');
+    await page.locator('#lvl-tome-50000').blur();
+    await expect(page.locator('.facts')).toContainText('41');
+    await expect(page).toHaveURL(/b=\.{6}20$/);
+    await page.reload();
+    await expect(page.locator('.facts')).toContainText('41');
+  });
+
   test('armaments: two armaments compared for a pair, the address keeps it @journey @player', async ({ page }) => {
     await open(page, '/tools/armaments');
     await page.locator('#arm-pair').selectOption('achilles-gang-gamchan');

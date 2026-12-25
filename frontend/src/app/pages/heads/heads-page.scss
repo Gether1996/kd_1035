@@ -225,16 +225,8 @@
   align-items: start;
   gap: 20px clamp(16px, 3vw, 32px);
 
-  .segmented {
-    justify-self: start;
-
-    @media (max-width: 640px) {
-      justify-self: stretch;
-    }
-
-    button {
-      white-space: nowrap;
-    }
+  .segmented button {
+    white-space: nowrap;
   }
 }
 

@@ -1,0 +1,123 @@
+@let t = x();
+
+<app-page-header [compact]="true" [crumbs]="crumbs()" [title]="t.title" [intro]="t.intro" />
+
+@if (!open()) {
+  <div class="container content"><app-tool-gate /></div>
+} @else {
+<div class="container content">
+  <div class="columns">
+    <section class="panel form" aria-labelledby="lvl-form">
+      <header class="panel__head">
+        <h2 id="lvl-form">{{ t.form.title }}</h2>
+      </header>
+
+      <div class="field">
+        <span class="field__label" id="lvl-rarity">{{ t.form.rarity }}</span>
+        <div class="segmented" role="group" aria-labelledby="lvl-rarity">
+          @for (option of rarities; track option) {
+            <button type="button" [attr.aria-pressed]="rarity() === option" (click)="setRarity(option)">{{ t.rarities[option] }}</button>
+          }
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="lvl-now">{{ t.form.level }}</label>
+        <select #now id="lvl-now" class="select" (change)="setLevel(now.value)">
+          @for (option of levels; track option) {
+            <option [value]="option" [selected]="option === level()">{{ option }}</option>
+          }
+        </select>
+      </div>
+
+      @if (targets().length) {
+        <div class="field">
+          <span class="field__label" id="lvl-target">{{ t.form.target }}</span>
+          <div class="segmented" role="group" aria-labelledby="lvl-target">
+            @for (option of targets(); track option) {
+              <button type="button" [attr.aria-pressed]="target() === option" (click)="setTarget(option)">{{ option }}</button>
+            }
+          </div>
+        </div>
+
+        <div class="field" role="group" aria-labelledby="lvl-tomes" aria-describedby="lvl-tomes-hint">
+          <span class="field__label" id="lvl-tomes">{{ t.form.tomes }}</span>
+          <p class="field__hint" id="lvl-tomes-hint">{{ t.form.tomesHint }}</p>
+          <div class="tomes">
+            @for (size of sizes; track size; let i = $index) {
+              <label class="tome">
+                <span aria-hidden="true">{{ format(size) }}</span>
+                <input
+                  appCount
+                  class="input"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="9"
+                  autocomplete="off"
+                  placeholder="0"
+                  [id]="'lvl-tome-' + size"
+                  [attr.aria-label]="t.form.tome.replace('{n}', format(size))"
+                  [count]="tomes()[i] || ''"
+                  [max]="maxTomes"
+                  (counted)="setTomes(i, $event)"
+                  (change)="save()"
+                />
+              </label>
+            }
+          </div>
+          <app-count-note />
+        </div>
+      }
+    </section>
+
+    <section class="panel" aria-labelledby="lvl-result">
+      <div role="status">
+        <h2 id="lvl-result" class="result__title">{{ title() }}</h2>
+        @if (result(); as r) {
+          <p class="result__number">{{ format(r.need) }} <small>XP</small></p>
+          <p class="result__text">{{ starsLine(r.target) }}</p>
+          @if (marked.anyUnread()) {
+            <p class="result__text">{{ t.result.unread }}</p>
+          } @else if (r.own) {
+            <dl class="facts">
+              <div>
+                <dt>{{ t.result.have }}</dt>
+                <dd>{{ xp(r.own) }}</dd>
+              </div>
+              <div>
+                <dt>{{ t.result.reach }}</dt>
+                <dd [class.is-plus]="!r.missing">{{ r.reach }}</dd>
+              </div>
+              <div>
+                <dt>{{ r.missing ? t.result.missing : t.result.left }}</dt>
+                <dd>{{ xp(r.missing || r.left) }}</dd>
+              </div>
+            </dl>
+          }
+        } @else {
+          <p class="result__text">{{ t.result.max }}</p>
+        }
+      </div>
+    </section>
+  </div>
+
+  <app-tool-share page="level" [params]="params()" [title]="t.title" />
+
+  <div class="notes">
+    <section>
+      <h2>{{ t.method.title }}</h2>
+      <p>{{ t.method.text }}</p>
+      <p class="notes__sources">
+        {{ t.method.sources }}:
+        <a href="https://codexhelper.com/tools/calculators/" target="_blank" rel="noopener noreferrer">Codex Helper</a>,
+        <a href="https://riseofkingdomsguides.com/rise-of-kingdoms-commander-experience-and-leveling-calculator/" target="_blank" rel="noopener noreferrer">Rise of Kingdoms Guides (1/2026)</a>,
+        <a href="https://theriagames.com/rise-of-kingdoms/calculators/commander-exp" target="_blank" rel="noopener noreferrer">Theria (12/2026)</a>,
+        <a href="https://riseofkingdoms.fandom.com/wiki/Commanders/Experience" target="_blank" rel="noopener noreferrer">Fandom (3/2023)</a>,
+        <a href="https://heaven-guardian.com/rise-of-kingdoms-level-up-commanders-fast-guide/" target="_blank" rel="noopener noreferrer">Heaven Guardian (12/2026)</a>.
+        {{ t.method.note }}
+      </p>
+    </section>
+  </div>
+</div>
+<app-result-bar for="lvl-result" [title]="title()" [value]="brief()" />
+}

@@ -54,6 +54,14 @@
   text-overflow: ellipsis;
 }
 
+// as wide as its choices, not as the form; on a phone it fills the row (styles.scss)
+@media (min-width: 421px) {
+  .field > .segmented {
+    justify-self: start;
+    max-width: 100%;
+  }
+}
+
 .notes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));

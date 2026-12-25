@@ -18,6 +18,7 @@ const sk = {
   items: {
     skins: { title: 'Porovnanie skinov mesta', text: 'Ktorý skin zo Zenithu ti pomôže najviac, podľa tvojich marchov.' },
     heads: { title: 'Hlavy na skilly', text: 'Koľko hláv treba na 5511, 5551 či 5555 a ako ich neminúť zbytočne.' },
+    level: { title: 'Tomy na level commandera', text: 'Koľko XP treba na level 50 či 60 a pokiaľ ti stačia tomy.' },
     gems: { title: 'Kam s gemami', text: 'V ktorých eventoch ich minúť a kde prestať, podľa toho, čo potrebuješ.' },
     materials: { title: 'Materiály na výbavu', text: 'Koľko zlatých spravíš z batohu a čo chýba na kus, ktorý chceš.' },
     armaments: { title: 'Ktorý armament je lepší', text: 'Bonusy dvoch armamentov prepočítané na útok pre tvoj pár commanderov.' },
@@ -52,6 +53,7 @@ const cs: ToolTexts = {
   items: {
     skins: { title: 'Porovnání skinů města', text: 'Který skin ze Zenithu ti pomůže nejvíc, podle tvých marchů.' },
     heads: { title: 'Hlavy na skilly', text: 'Kolik hlav je potřeba na 5511, 5551 či 5555 a jak je neutratit zbytečně.' },
+    level: { title: 'Tomy na level commandera', text: 'Kolik XP je potřeba na level 50 či 60 a kam až ti stačí tomy.' },
     gems: { title: 'Kam s gemy', text: 'Ve kterých eventech je utratit a kde přestat, podle toho, co potřebuješ.' },
     materials: { title: 'Materiály na výbavu', text: 'Kolik zlatých uděláš z batohu a co chybí na kus, který chceš.' },
     armaments: { title: 'Který armament je lepší', text: 'Bonusy dvou armamentů přepočítané na útok pro tvůj pár commanderů.' },
@@ -83,6 +85,7 @@ const en: ToolTexts = {
   items: {
     skins: { title: 'City skin comparison', text: 'Which Zenith skin helps you the most, based on your marches.' },
     heads: { title: 'Heads for skills', text: 'How many heads 5511, 5551 or 5555 takes and how not to waste them.' },
+    level: { title: 'Tomes for a commander level', text: 'How much XP level 50 or 60 takes and how far your tomes go.' },
     gems: { title: 'Where to spend gems', text: 'Which events to spend them in and where to stop, by what you need.' },
     materials: { title: 'Equipment materials', text: 'How many gold ones your bag makes and what a piece you want still needs.' },
     armaments: { title: 'Which armament is better', text: 'The bonuses of two armaments turned into attack for your commander pair.' },

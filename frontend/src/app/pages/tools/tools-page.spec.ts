@@ -18,7 +18,7 @@ describe('ToolsPage', () => {
   it('every tool has its own page under /tools (Gether 24. 12. 2026)', async () => {
     const harness = await RouterTestingHarness.create('/tools');
     const links = Array.from(harness.routeNativeElement!.querySelectorAll('a.tool'), (a) => a.getAttribute('href')!);
-    expect(links.length).toBe(11);
+    expect(links.length).toBe(12);
     for (const link of links) {
       expect(link).toMatch(/^\/tools\/[a-z-]+$/);
       await harness.navigateByUrl(link);

@@ -26,8 +26,9 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-25',
-    version: '1.94.0',
+    version: '1.95.0',
     sk: [
+      'Nový nástroj Tomy na level commandera: koľko XP treba na level 50 či 60 a pokiaľ ti stačia tomy.',
       'Pri tvojich marchoch je „Čo ďalej“: najbližší skill a kus výbavy aj s cenou, ťuknutím otvoríš kalkulačku.',
       'V Materiáloch na výbavu sa kus pridá hneď, ako ho vyberieš.',
       'Porovnanie skinov hneď počíta tvoje marche a pri výsledku povie, ktorý skin je pre ne najlepší.',
@@ -46,6 +47,7 @@ export const CHANGES: Change[] = [
       'Nástroje: číslo, ktorému web nerozumie, ostane v poli označené s vysvetlením. Crystal Tech ťa po „Ďalší krok“ vráti na začiatok kroku.',
     ],
     cs: [
+      'Nový nástroj Tomy na level commandera: kolik XP je potřeba na level 50 či 60 a kam až ti stačí tomy.',
       'U tvých marchů je „Co dál“: nejbližší skill a kus výbavy i s cenou, ťuknutím otevřeš kalkulačku.',
       'V Materiálech na výbavu se kus přidá hned, jak ho vybereš.',
       'Porovnání skinů hned počítá tvoje marche a u výsledku řekne, který skin je pro ně nejlepší.',
@@ -64,6 +66,7 @@ export const CHANGES: Change[] = [
       'Nástroje: číslo, kterému web nerozumí, zůstane v poli označené s vysvětlením. Crystal Tech tě po „Další krok“ vrátí na začátek kroku.',
     ],
     en: [
+      'New tool Tomes for a commander level: how much XP level 50 or 60 takes and how far your tomes go.',
       'Your marches have “What next”: the closest skill and piece of equipment with the cost, a tap opens the calculator.',
       'In Equipment materials a piece is added as soon as you pick it.',
       'The skin comparison counts your marches right away and says next to the result which skin is best for them.',
