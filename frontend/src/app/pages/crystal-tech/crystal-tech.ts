@@ -53,6 +53,7 @@ export class CrystalTechTree {
   private readonly box = viewChild<ElementRef<HTMLElement>>('box');
   private readonly strip = viewChild<ElementRef<HTMLElement>>('strip');
   private readonly slot = viewChild<ElementRef<HTMLElement>>('slot');
+  private readonly card = viewChild<ElementRef<HTMLElement>>('card');
 
   readonly t = input<string>();
   readonly s = input<string>();
@@ -164,6 +165,12 @@ export class CrystalTechTree {
     return new Intl.NumberFormat(this.i18n.locale()).format(n);
   }
 
+  /** the simulator's "+65.0%" as the language writes it */
+  protected bonus(text: string): string {
+    const number = text.replace(/\d+\.\d+/, (n) => new Intl.NumberFormat(this.i18n.locale()).format(Number(n)));
+    return this.i18n.lang() === 'en' ? number : number.replace(/(\d)%/, '$1\u00a0%');
+  }
+
   protected levelText(level: number, max: number): string {
     return this.x().level.replace('{level}', String(level)).replace('{max}', String(max));
   }
@@ -182,6 +189,7 @@ export class CrystalTechTree {
     this.step.set(Math.max(0, Math.min(this.steps().length - 1, index)));
     this.address.save();
     this.reveal();
+    this.showCard();
   }
 
   /** the detail is under the tree, from a tech of the step on a phone more than a screen away: it comes into sight */
@@ -202,6 +210,15 @@ export class CrystalTechTree {
     this.selected.set(null);
     if (this.opener?.isConnected) this.opener.focus();
     else document.getElementById(`ct-${id}`)?.focus();
+  }
+
+  /** "next step" is under a long card: on a phone the name of the new step would be above the screen */
+  private showCard(): void {
+    requestAnimationFrame(() => {
+      const card = this.card()?.nativeElement;
+      if (!card || card.getBoundingClientRect().top >= parseFloat(getComputedStyle(card).scrollMarginTop || '0')) return;
+      card.scrollIntoView({ block: 'start', behavior: this.behavior() });
+    });
   }
 
   private inSight(): boolean {

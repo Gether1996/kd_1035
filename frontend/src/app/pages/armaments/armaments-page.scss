@@ -71,3 +71,8 @@
   border-top: 1px solid var(--line);
   font-size: 1rem;
 }
+
+// takes no place, but is there for screen readers to notice the sentence
+#arm-unread:empty {
+  position: absolute;
+}

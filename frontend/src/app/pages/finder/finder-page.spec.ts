@@ -165,12 +165,37 @@ describe('FinderPage', () => {
     expect(input!.value).toBe('');
   });
 
+  it('says that a commander is left out on purpose; the choice before it leaves the address, the name stays', async () => {
+    const { fixture, el, input } = await render('attila');
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    // left while the page is still being opened: waits for it
+    let opening = true;
+    vi.spyOn(TestBed.inject(Router), 'currentNavigation').mockImplementation((() => (opening ? {} : null)) as never);
+    input!.value = 'cao cao';
+    input!.dispatchEvent(new Event('input'));
+    input!.dispatchEvent(new Event('blur'));
+    await new Promise((done) => setTimeout(done, 350));
+    expect(navigate).not.toHaveBeenCalled();
+    opening = false;
+    await new Promise((done) => setTimeout(done, 350));
+    expect(navigate).toHaveBeenLastCalledWith([], expect.objectContaining({ queryParams: { commander: null } }));
+    fixture.componentRef.setInput('commander', undefined);
+    await fixture.whenStable();
+    expect(input!.value).toBe('cao cao');
+    expect(el.querySelector('.finder__empty')?.textContent).toContain('Cao Cao nepatrí medzi meta commanderov');
+  });
+
+  it('says so when a link brings a commander who is not here', async () => {
+    const { el } = await render('nobody-here');
+    expect(el.querySelector('.finder__empty')?.textContent).toContain('Takého commandera tu nemáme');
+  });
+
   it('lists the pairs of the chosen commander by role, one card per pair with a link to each guide', async () => {
     const { el, input } = await render('attila');
     expect(input!.value).toBe('Attila');
     expect(Array.from(el.querySelectorAll('.result__role'), (h) => h.textContent?.trim())).toEqual([
-      'Ako primárny',
-      'Ako sekundárny',
+      'Attila ako primárny',
+      'Attila ako sekundárny',
     ]);
     const cards = Array.from(el.querySelectorAll('.card'));
     expect(cards.map((c) => c.querySelector('.card__name')?.textContent?.trim())).toEqual([

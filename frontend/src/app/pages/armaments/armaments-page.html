@@ -59,7 +59,7 @@
                 [attr.aria-label]="t.sides[side] + ', ' + t.stats[stat] + ' (%)'"
                 [value]="shown(side, stat)"
                 (input)="setBonus(side, stat, field.value)"
-                (change)="save()"
+                (change)="leave(side, stat); save()"
                 (blur)="leave(side, stat)"
                 [attr.aria-invalid]="isUnread(side, stat) || null"
                 [attr.aria-describedby]="isUnread(side, stat) ? 'arm-unread' : null"

@@ -65,15 +65,15 @@
         </ul>
       </div>
 
-      @if (noMatch()) {
-        <p class="finder__empty" role="status">{{ f.noMatch }}</p>
+      @if (noMatch() || unknown()) {
+        <p class="finder__empty" role="status">{{ missing() }}</p>
       }
 
       @if (!noMatch() && selected(); as c) {
         <div class="result">
           <p class="sr-only" role="status">{{ c.name }}: {{ count() }}</p>
           @for (group of groups(); track group.role) {
-            <h2 class="result__role">{{ f.roles[group.role] }}</h2>
+            <h2 class="result__role">{{ f.roles[group.role].replace('{name}', c.name) }}</h2>
             <ul class="cards">
               @for (card of group.cards; track card.key) {
                 <li class="card">

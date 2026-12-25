@@ -3,6 +3,12 @@ import { Lang } from '../core/i18n/langs';
 import { I18n } from '../core/i18n/i18n';
 import { parseGameNumber } from './game-number';
 
+const TOO_MUCH: Record<Lang, string> = {
+  sk: 'Označené číslo je priveľké, najviac {max}.',
+  cs: 'Označené číslo je příliš velké, nejvíc {max}.',
+  en: 'The marked number is too big, {max} at most.',
+};
+
 const TEXTS: Record<Lang, string> = {
   sk: 'Označenému číslu nerozumiem. Napíš ho napríklad 12500, na počítači aj 20K alebo 1,5M.',
   cs: 'Označenému číslu nerozumím. Napiš ho třeba 12500, na počítači i 20K nebo 1,5M.',
@@ -28,9 +34,13 @@ export function countText(text: unknown, max: number): string {
 export class CountFields {
   private readonly left = signal<readonly CountField[]>([]);
 
-  unread(note: string): boolean {
-    return this.left().some((field) => field.note() === note && field.invalid());
+  /** the first marked field of a note */
+  unread(note: string): CountField | undefined {
+    return this.left().find((field) => field.note() === note && field.invalid());
   }
+
+  /** a result would be without the marked number and still look right */
+  readonly anyUnread = computed(() => this.left().some((field) => field.invalid()));
 
   mark(field: CountField, unread: boolean): void {
     this.left.update((fields) => [...fields.filter((f) => f !== field), ...(unread ? [field] : [])]);
@@ -81,6 +91,8 @@ export class CountField {
   protected readonly shown = computed(() => (this.mine() ? this.typed()! : this.value()));
   readonly invalid = computed(() => this.gone() && this.mine() && this.read() === undefined);
 
+  readonly tooMuch = computed(() => (parseGameNumber(this.typed() ?? '') ?? 0) > this.max());
+
   private readonly hint = inject(new HostAttributeToken('aria-describedby'), { optional: true });
   protected readonly described = computed(() => [this.hint, this.invalid() && this.note()].filter(Boolean).join(' ') || null);
 
@@ -110,7 +122,7 @@ export class CountField {
 /** one sentence for the fields around it */
 @Component({
   selector: 'app-count-note',
-  template: `<p class="field__error" role="status" [id]="name()">{{ fields.unread(name()) ? text() : '' }}</p>`,
+  template: `<p class="field__error" role="status" [id]="name()">{{ text() }}</p>`,
   styles: `
     /* takes no place, but is there for screen readers to notice the sentence */
     :host:has(p:empty) {
@@ -121,7 +133,12 @@ export class CountField {
 })
 export class CountNote {
   readonly name = input('count-note');
-  protected readonly fields = inject(CountFields);
+  private readonly fields = inject(CountFields);
   private readonly i18n = inject(I18n);
-  protected readonly text = computed(() => TEXTS[this.i18n.lang()]);
+  protected readonly text = computed(() => {
+    const field = this.fields.unread(this.name());
+    if (!field) return '';
+    if (!field.tooMuch()) return TEXTS[this.i18n.lang()];
+    return TOO_MUCH[this.i18n.lang()].replace('{max}', new Intl.NumberFormat(this.i18n.locale()).format(field.max()));
+  });
 }

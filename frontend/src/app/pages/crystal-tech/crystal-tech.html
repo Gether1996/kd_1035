@@ -29,7 +29,7 @@
       }
     </ol>
 
-    <article class="ct__card" aria-live="polite">
+    <article #card class="ct__card" aria-live="polite">
       <p class="ct__eyebrow">{{ stepLabel(step() + 1) }}</p>
       <h3 class="ct__card-title">{{ s.title }}</h3>
       <p class="ct__text">{{ s.text }}</p>
@@ -116,11 +116,11 @@
           <dl class="ct__sums ct__sums--detail">
             <div>
               <dt>{{ t.detail.now }}</dt>
-              <dd>{{ d.now }}</dd>
+              <dd>{{ bonus(d.now) }}</dd>
             </div>
             <div>
               <dt>{{ t.detail.max }}</dt>
-              <dd>{{ d.max }}</dd>
+              <dd>{{ bonus(d.max) }}</dd>
             </div>
             <div>
               <dt>{{ t.detail.cost }}</dt>

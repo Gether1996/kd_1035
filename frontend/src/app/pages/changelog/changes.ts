@@ -26,7 +26,7 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-25',
-    version: '1.91.2',
+    version: '1.91.3',
     sk: [
       'Nástroje – Materiály: vidíš, na ktorý ďalší Iconic stupeň výbavy z tvojich marchov ti batoh už stačí.',
       'Nástroje – Armamenty: pribudli tri páry s Yi To.',
@@ -35,6 +35,7 @@ export const CHANGES: Change[] = [
       'Zoznam nástrojov je rozdelený na commanderov, skiny s výbavou a míňanie gemov, kryštálov či AP.',
       'Crystal Tech: krok aj jednotky ostanú po obnovení stránky a dajú sa poslať odkazom, detail výskumu sa ukáže hneď po ťuknutí.',
       'Čo môžem postaviť: omylom zrušený výber commanderov sa dá vrátiť a jedným ťuknutím pridáš commanderov zo svojich marchov.',
+      'Nástroje: číslo, ktorému web nerozumie, ostane v poli označené s vysvetlením. Crystal Tech ťa po „Ďalší krok“ vráti na začiatok kroku.',
     ],
     cs: [
       'Nástroje – Materiály: vidíš, na který další Iconic stupeň výbavy z tvých marchů ti batoh už stačí.',
@@ -44,6 +45,7 @@ export const CHANGES: Change[] = [
       'Seznam nástrojů je rozdělený na commandery, skiny s výbavou a utrácení gemů, krystalů či AP.',
       'Crystal Tech: krok i jednotky zůstanou po obnovení stránky a dají se poslat odkazem, detail výzkumu se ukáže hned po klepnutí.',
       'Co můžu postavit: omylem zrušený výběr commanderů jde vrátit a jedním klepnutím přidáš commandery ze svých marchů.',
+      'Nástroje: číslo, kterému web nerozumí, zůstane v poli označené s vysvětlením. Crystal Tech tě po „Další krok“ vrátí na začátek kroku.',
     ],
     en: [
       'Tools – Materials: see which next Iconic tier of the equipment in your marches your bag is enough for.',
@@ -53,6 +55,7 @@ export const CHANGES: Change[] = [
       'The list of tools is sorted into commanders, skins and gear, and what to spend gems, crystals or AP on.',
       'Crystal Tech: the step and the troops survive a reload and can be sent as a link, the detail of a technology shows right after the tap.',
       'What can I build: a selection cleared by mistake can be brought back, and one tap adds the commanders of your marches.',
+      'Tools: a number the site cannot read stays marked in its field with a reason. Crystal Tech takes you to the start of the next step.',
     ],
   },
   {

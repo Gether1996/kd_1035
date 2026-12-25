@@ -30,6 +30,7 @@
       autocomplete="off"
       placeholder="0"
       [id]="fieldId(field)"
+      [note]="field === 'fort' || field === 'target' ? 'count-note' : 'own-note'"
       [count]="shown(field)"
       [max]="max"
       (counted)="set(field, $event)"
@@ -60,6 +61,7 @@
             </div>
           }
         </div>
+        <app-count-note name="own-note" />
       </div>
 
       <div class="pair">
@@ -116,7 +118,7 @@
             </p>
           }
         } @else {
-          <p class="result__text">{{ noFort() ? t.result.noFort : t.result.empty }}</p>
+          <p class="result__text">{{ marked.anyUnread() ? t.result.unread : noFort() ? t.result.noFort : t.result.empty }}</p>
         }
       </div>
       @if (result(); as r) {

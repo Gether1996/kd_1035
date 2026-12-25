@@ -97,9 +97,11 @@
 .notes__sources {
   font-size: 0.9375rem;
 
-  // a bigger place to tap, the line stays as tall
+  // a bigger place to tap; the lines are apart enough for the links not to cover each other
+  line-height: 2.2;
+
   a {
-    padding-block: 8px;
+    padding-block: 7px;
   }
 }
 

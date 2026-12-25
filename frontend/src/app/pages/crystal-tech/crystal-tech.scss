@@ -162,6 +162,7 @@
 }
 
 .ct__card {
+  scroll-margin-top: calc(var(--header-h) + 12px);
   min-width: 0;
   padding: clamp(14px, 2.4vw, 22px);
   border: 1px solid var(--line);
@@ -424,7 +425,7 @@
 // ---------------------------------------------------------------- detail
 
 app-tool-share {
-  margin-top: 18px;
+  margin: 18px 0;
 }
 
 .ct__detail-slot {

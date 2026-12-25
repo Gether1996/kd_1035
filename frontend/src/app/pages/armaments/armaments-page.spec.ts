@@ -53,6 +53,11 @@ describe('ArmamentsPage', () => {
     expect([field.value, field.getAttribute('aria-invalid'), text(el, '#arm-unread')]).toEqual(['2,5', null, '']);
   });
 
+  it('marks it on Enter too, with the cursor still in the field', async () => {
+    const { type } = await render('/tools/armaments?p=yi-to-bai-qi&b=2');
+    expect((await type('arm-a-attack', '99', 'focus', 'input', 'change')).getAttribute('aria-invalid')).toBe('true');
+  });
+
   it('says the difference of the numbers it shows', async () => {
     const { el } = await render('/tools/armaments?p=yi-to-bai-qi&a=2.5___1.8&b=_2.75_3.2');
     expect(Array.from(el.querySelectorAll('.facts dd'), (d) => d.textContent!.trim()).slice(0, 2).join(' ')).toMatch(/8 %.*7,2 %/);

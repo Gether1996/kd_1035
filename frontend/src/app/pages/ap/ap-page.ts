@@ -45,6 +45,7 @@ export class ApPage {
   readonly t = input<string>();
 
   protected readonly i18n = inject(I18n);
+  protected readonly marked = inject(CountFields);
   protected readonly x = computed(() => AP_TEXTS[this.i18n.lang()]);
   protected readonly crumbs = toolPage('ap', this.x);
   protected readonly open = toolsOpen();
@@ -73,6 +74,7 @@ export class ApPage {
   protected readonly noFort = computed(() => !number(this.fields().fort));
   protected readonly days = computed(() => number(this.fields().days));
   protected readonly result = computed(() => {
+    if (this.marked.anyUnread()) return null;
     const { now, p0, p1, p2, p3, bonus, fort, target } = this.fields();
     const potions = [p0, p1, p2, p3].map(number);
     const plan = { now: number(now), potions, days: this.days(), bonus: number(bonus), fort: number(fort), target: number(target) };

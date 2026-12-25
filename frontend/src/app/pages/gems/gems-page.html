@@ -135,12 +135,17 @@
                 <span class="plan__what">{{ fill(t.revealRuns, { n: '2' }) }}</span>
               </li>
             }
+            @if (gems(r.left) !== '0') {
             <li class="plan__left">
               <strong>{{ t.result.left }}</strong>
               <span class="plan__cost">≈ {{ gems(r.left) }}</span>
               <span class="plan__what">{{ t.result.leftHint }}</span>
             </li>
+            }
           </ul>
+          @if (r.picks.length + (r.tierCost ? 1 : 0) + (r.revealCost ? 1 : 0) > 1) {
+            <p class="sum sum--plan">{{ t.result.plan }}: <strong>≈ {{ format(r.budget - r.left) }}</strong></p>
+          }
           @if (gainsText(r.gains, r.gold, r.armaments); as text) {
             <p class="sum">{{ t.result.sum }}: <strong>{{ text }}</strong></p>
           }

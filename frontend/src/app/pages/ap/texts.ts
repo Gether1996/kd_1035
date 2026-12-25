@@ -22,6 +22,7 @@ const sk = {
   result: {
     title: 'AP vystačia na',
     unit: { one: 'fort', few: 'forty', many: 'fortu', other: 'fortov' },
+    unread: 'Najprv oprav označené číslo.',
     empty: 'Zadaj svoje AP a hneď uvidíš výsledok.',
     noFort: 'Zadaj, koľko AP stojí jeden fort.',
     aDay: 'To je asi {n} denne.',
@@ -71,6 +72,7 @@ const cs: ApTexts = {
   result: {
     title: 'AP vystačí na',
     unit: { one: 'fort', few: 'forty', many: 'fortu', other: 'fortů' },
+    unread: 'Nejdřív oprav označené číslo.',
     empty: 'Zadej svoje AP a hned uvidíš výsledek.',
     noFort: 'Zadej, kolik AP stojí jeden fort.',
     aDay: 'To je asi {n} denně.',
@@ -118,6 +120,7 @@ const en: ApTexts = {
   result: {
     title: 'Your AP covers',
     unit: { one: 'fort', few: 'forts', many: 'forts', other: 'forts' },
+    unread: 'Fix the marked number first.',
     empty: 'Enter your AP to see the result.',
     noFort: 'Enter how much AP one fort costs.',
     aDay: 'That’s about {n} a day.',

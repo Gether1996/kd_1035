@@ -55,7 +55,7 @@ const sk = {
     },
     {
       title: 'Cutting Corners II na 10',
-      text: 'Ďalších −10 %. S Research Center na 25 to bude spolu −20 % – za celé KvK zhruba 17 mil. kryštálov ušetrených.',
+      text: 'Ďalších −10 %. S Research Center na 25 to bude spolu −20 %.',
     },
     {
       title: 'Cultural Exchange na 15',
@@ -165,7 +165,7 @@ const cs: CrystalTechTexts = {
     },
     {
       title: 'Cutting Corners II na 10',
-      text: 'Dalších −10 %. S Research Center na 25 to bude celkem −20 % – za celé KvK zhruba 17 mil. krystalů ušetřených.',
+      text: 'Dalších −10 %. S Research Center na 25 to bude celkem −20 %.',
     },
     {
       title: 'Cultural Exchange na 15',
@@ -272,7 +272,7 @@ const en: CrystalTechTexts = {
     },
     {
       title: 'Cutting Corners II to 10',
-      text: 'Another 10% off. With Research Center at 25 it will be 20% off in total – roughly 17M crystals saved over the whole KvK.',
+      text: 'Another 10% off. With Research Center at 25 it will be 20% off in total.',
     },
     {
       title: 'Cultural Exchange to 15',

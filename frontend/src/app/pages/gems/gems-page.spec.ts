@@ -61,7 +61,7 @@ describe('GemsPage', () => {
       'Dhalruk’s Puzzle Box | ≈ 2 300 | 1 poschodie',
       'Zostane | ≈ 2 900 | Zvyšok nechaj na ďalšie týždne alebo na VIP obchod.',
     ]);
-    expect(text(el.querySelector('.sum'))).toBe('V priemere z toho máš: hlavy 9,7 · zlaté materiály 4 · kúsky blueprintov 14 · speedupy 10 d');
+    expect(text(el.querySelector('.sum:not(.sum--plan)'))).toBe('V priemere z toho máš: hlavy 9,7 · zlaté materiály 4 · kúsky blueprintov 14 · speedupy 10 d');
     expect(el.querySelectorAll('.is-planned').length).toBe(3);
     await type('gems-now', '40 000');
     await press('0', '[aria-labelledby=gems-wheels]');
@@ -78,7 +78,7 @@ describe('GemsPage', () => {
     const rows = plan(el);
     expect(rows).toContain('More Than Gems | 28 000 | 4× 7 000 gemov');
     expect(rows).toContain('Armament, Reveal Thyself | 8 000 | 2× 80 lístkov');
-    expect(text(el.querySelector('.sum'))).toContain('legendárne armamenty 2 · zlaté hlavy 20');
+    expect(text(el.querySelector('.sum:not(.sum--plan)'))).toContain('legendárne armamenty 2 · zlaté hlavy 20');
     // the gems set aside are not left over: every row together is the whole budget
     const amounts = rows.map((row) => Number(row.split(' | ')[1].replace(/\D/g, '')));
     expect(amounts.reduce((sum, n) => sum + n, 0)).toBe(78_400);

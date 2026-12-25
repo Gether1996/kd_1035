@@ -61,6 +61,17 @@ describe('ApPage', () => {
     expect(router.url).toBe('/tools/action-points?n=1000&p=.2&d=2.5&f=300');
   });
 
+  it('gives no result without a number it cannot read', async () => {
+    const { el, type } = await render('/tools/action-points?p=.12');
+    expect(el.querySelector('.result__number')).not.toBeNull();
+    await type('ap-now', '1,5M', 'input', 'change', 'blur');
+    expect(el.querySelector('.result__number')).toBeNull();
+    expect(text(el, '[role=status] .result__text')).toBe('Najprv oprav označené číslo.');
+    expect(text(el, '#own-note')).toContain('najviac 999');
+    await type('ap-now', '1500', 'input', 'change', 'blur');
+    expect([!!el.querySelector('.result__number'), text(el, '#own-note')]).toEqual([true, '']);
+  });
+
   it('says how much it is a day only for more days', async () => {
     const { el, type } = await render('/tools/action-points?n=1000&d=1');
     expect(el.textContent).not.toContain('denne.');

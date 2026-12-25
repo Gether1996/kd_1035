@@ -58,6 +58,7 @@ describe('CountField – a count typed as the game writes it', () => {
     await fixture.whenStable();
     expect(field.getAttribute('aria-invalid')).toBe('true');
     expect(await type('9999M')).toEqual(['', '9999M']);
+    expect(note()).toContain('priveľké, najviac 99');
     // a button of the page writes its own number
     fixture.componentInstance.value.set('300');
     await fixture.whenStable();

@@ -3,6 +3,7 @@ import { httpResource } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   PLATFORM_ID,
   afterRenderEffect,
@@ -21,9 +22,10 @@ import { PageHeader } from '../../shared/page-header';
 import { fold } from '../../shared/search';
 import { typedEarly } from '../../shared/typed-early';
 import { CommanderEntry, CommanderRef, IndexedCommander, commanderKey } from '../../core/commander-index';
-import { shownCommander } from '../../core/hidden-commanders';
+import { HIDDEN_COMMANDERS, shownCommander } from '../../core/hidden-commanders';
 import { pick } from '../../core/i18n/pick';
 import { TOOL_TEXTS } from '../tools/texts';
+import { SAVE_DELAY_MS } from '../tools/tool-address';
 import { ToolGate, toolsOpen } from '../tools/tool-gate';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
@@ -76,10 +78,13 @@ export class FinderPage {
     return (key && this.all().find((c) => commanderKey(c.name) === key)) || null;
   });
   private readonly early = typedEarly('finder-input');
+  /** a name that is not here, left in the field: it stays there while the choice before it leaves the address */
+  private readonly missed = signal('');
+  private leaving: ReturnType<typeof setTimeout> | undefined;
   /** the text in the field; a choice (also one from the address) writes its name there */
   protected readonly query = linkedSignal(() => {
     const name = this.selected()?.name ?? '';
-    return this.early() || name;
+    return this.early() || name || untracked(this.missed);
   });
   protected readonly open = signal(false);
   /** index of the highlighted option (aria-activedescendant): the chosen commander in the whole list, the first one in a filtered one */
@@ -98,6 +103,15 @@ export class FinderPage {
   });
   /** the name typed is not here: the pairs of the previous commander would answer another question */
   protected readonly noMatch = computed(() => !!this.query() && !this.options().length && this.data.hasValue());
+  /** a link with a commander who is not here */
+  protected readonly unknown = computed(() => !!this.commander() && this.data.hasValue() && !this.selected() && !this.query());
+  /** what to say about it: a typo, or a commander left out on purpose */
+  protected readonly missing = computed(() => {
+    const t = this.t();
+    const [typed, key] = [fold(this.query()), this.commander()];
+    const hidden = [...HIDDEN_COMMANDERS].find((name) => (typed ? typed.length > 2 && fold(name).startsWith(typed) : commanderKey(name) === key));
+    return hidden ? t.hidden.replace('{name}', hidden) : t.noMatch;
+  });
   protected readonly activeId = computed(() =>
     this.open() && this.options().length ? `finder-option-${this.active()}` : null,
   );
@@ -135,6 +149,7 @@ export class FinderPage {
   private readonly list = viewChild<ElementRef<HTMLUListElement>>('list');
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.leaving));
     // the chosen commander may be far down the list: in sight when it opens
     afterRenderEffect(() => {
       if (!this.open()) return;
@@ -145,6 +160,8 @@ export class FinderPage {
   }
 
   protected type(value: string): void {
+    clearTimeout(this.leaving);
+    this.missed.set('');
     this.query.set(value);
     this.open.set(true);
   }
@@ -154,7 +171,13 @@ export class FinderPage {
    * coming back would push the links below away from under the mouse */
   protected leave(): void {
     this.open.set(false);
-    if (this.noMatch()) return;
+    if (this.noMatch()) {
+      if (!this.commander()) return;
+      this.missed.set(this.query());
+      clearTimeout(this.leaving);
+      this.leaving = setTimeout(() => this.forget(), SAVE_DELAY_MS);
+      return;
+    }
     const text = fold(this.query());
     const selected = this.selected();
     const typed = text && this.all().find((c) => fold(c.name) === text);
@@ -198,15 +221,23 @@ export class FinderPage {
   }
 
   protected choose(commander: IndexedCommander): void {
+    this.missed.set('');
     this.query.set(commander.name);
     this.open.set(false);
     this.remember(commanderKey(commander.name));
   }
 
   protected clear(): void {
+    this.missed.set('');
     this.query.set('');
     this.remember(null);
     this.input()?.nativeElement.focus();
+  }
+
+  /** a moment after leaving the field, and not during another navigation: the tap may have been on a link (tool-address.ts) */
+  private forget(): void {
+    if (this.router.currentNavigation()) this.leaving = setTimeout(() => this.forget(), SAVE_DELAY_MS);
+    else if (this.noMatch()) this.remember(null);
   }
 
   /** the choice in the address, so a link with ?commander= opens the same answer */

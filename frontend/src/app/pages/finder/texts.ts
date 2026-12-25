@@ -13,9 +13,11 @@ const sk = {
   placeholder: 'Napr. Attila',
   clear: 'Vymazať',
   noMatch: 'Takého commandera tu nemáme. Skontroluj meno – ponúkame len meta commanderov.',
+  // known, but left out on purpose (core/hidden-commanders.ts)
+  hidden: '{name} nepatrí medzi meta commanderov, z ktorých sa tu vyberá. Páry s týmto commanderom hľadaj v návodoch.',
   roles: {
-    primary: 'Ako primárny',
-    secondary: 'Ako sekundárny',
+    primary: '{name} ako primárny',
+    secondary: '{name} ako sekundárny',
     solo: 'Na koho sa sústrediť',
   },
   anyone: 'ktokoľvek',
@@ -38,9 +40,11 @@ const cs: FinderTexts = {
   placeholder: 'Např. Attila',
   clear: 'Vymazat',
   noMatch: 'Takového commandera tu nemáme. Zkontroluj jméno – nabízíme jen meta commandery.',
+  // known, but left out on purpose (core/hidden-commanders.ts)
+  hidden: '{name} nepatří mezi meta commandery, ze kterých se tu vybírá. Páry s tímto commanderem hledej v návodech.',
   roles: {
-    primary: 'Jako primární',
-    secondary: 'Jako sekundární',
+    primary: '{name} jako primární',
+    secondary: '{name} jako sekundární',
     solo: 'Na koho se soustředit',
   },
   anyone: 'kdokoli',
@@ -61,9 +65,11 @@ const en: FinderTexts = {
   placeholder: 'E.g. Attila',
   clear: 'Clear',
   noMatch: 'No such commander here. Check the name – only the meta ones are offered.',
+  // known, but left out on purpose (core/hidden-commanders.ts)
+  hidden: '{name} is not one of the meta commanders offered here. Look for pairs with this commander in the guides.',
   roles: {
-    primary: 'As primary',
-    secondary: 'As secondary',
+    primary: '{name} as primary',
+    secondary: '{name} as secondary',
     solo: 'Who to focus on',
   },
   anyone: 'anyone',

@@ -1,18 +1,20 @@
 import { isPlatformBrowser } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DOCUMENT, PLATFORM_ID, afterRenderEffect, inject, input, signal } from '@angular/core';
 import { Scroll } from '../../core/scroll';
+import { CountFields } from '../../shared/count-field';
 import { Icon } from '../../shared/icon';
 
 /**
  * On a phone the result of a tool is below its form – changing a field would show nothing. While the result is still
  * below the screen, this bar at the bottom says it in one line; a tap goes down to the whole of it. Wider screens have
- * the result next to the form. Without a `value` (nothing to count yet) there is no bar.
+ * the result next to the form. Without a `value` (nothing to count yet) there is no bar, nor while a field is marked as
+ * unread – the result would be without it.
  */
 @Component({
   selector: 'app-result-bar',
   imports: [Icon],
   template: `
-    @if (below() && value(); as text) {
+    @if (below() && !fields?.anyUnread() && value(); as text) {
       <button type="button" class="result-bar" (click)="show()">
         <span class="result-bar__title">{{ title() }}</span>
         <strong class="result-bar__value">{{ text }}</strong>
@@ -31,6 +33,7 @@ export class ResultBar {
 
   private readonly doc = inject(DOCUMENT);
   private readonly scroll = inject(Scroll);
+  protected readonly fields = inject(CountFields, { optional: true });
   protected readonly below = signal(false);
 
   constructor() {
