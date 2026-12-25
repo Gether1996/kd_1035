@@ -7,6 +7,7 @@ urlpatterns = [
     path('status/', views.SiteStatus.as_view()),
     # not under guides/: guides/<slug:slug>/ would take it
     path('commanders/', views.CommanderIndex.as_view()),
+    path('commanders/lineups/', views.FieldLineups.as_view()),
     path('commanders/marches/', views.MarchCommanders.as_view()),
     path('armory/', views.Armory.as_view()),
     path('guides/<slug:slug>/', views.GuideDetail.as_view()),

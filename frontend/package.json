@@ -1,6 +1,6 @@
 {
   "name": "kd1035-frontend",
-  "version": "1.89.2",
+  "version": "1.90.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",

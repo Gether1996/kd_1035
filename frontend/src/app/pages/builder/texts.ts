@@ -23,6 +23,28 @@ const sk = {
   missing: 'Chýba ti jeden commander',
   missingIntro: 'S týmito commandermi by si mal najviac nových párov.',
   unlocks: { one: 'pridá {n} pár', few: 'pridá {n} páry', other: 'pridá {n} párov' },
+  lineup: {
+    title: 'Zostava',
+    summary: '{n} z {all}',
+    intro: 'Marche do poľa, v ktorých sa žiadny commander neopakuje.',
+    mix: 'Počet marchov podľa jednotiek',
+    less: 'Menej marchov',
+    more: 'Viac marchov',
+    troops: {
+      cavalry: 'Jazda',
+      infantry: 'Pechota',
+      archer: 'Lukostrelci'
+    },
+    own: 'tvoj march',
+    empty: {
+      one: '{n} voľné miesto',
+      few: '{n} voľné miesta',
+      other: '{n} voľných miest'
+    },
+    wanted: 'Na jedno ti chýba {name}.',
+    nothing: 'Jeden nový commander nestačí.',
+    source: 'Podľa návodov:'
+  },
 };
 
 export type BuilderTexts = typeof sk;
@@ -51,6 +73,28 @@ const cs: BuilderTexts = {
   missing: 'Chybí ti jeden commander',
   missingIntro: 'S těmito commandery bys měl nejvíc nových párů.',
   unlocks: { one: 'přidá {n} pár', few: 'přidá {n} páry', other: 'přidá {n} párů' },
+  lineup: {
+    title: 'Sestava',
+    summary: '{n} z {all}',
+    intro: 'Marche do pole, ve kterých se žádný commander neopakuje.',
+    mix: 'Počet marchů podle jednotek',
+    less: 'Méně marchů',
+    more: 'Více marchů',
+    troops: {
+      cavalry: 'Jízda',
+      infantry: 'Pěchota',
+      archer: 'Lučištníci'
+    },
+    own: 'tvůj march',
+    empty: {
+      one: '{n} volné místo',
+      few: '{n} volná místa',
+      other: '{n} volných míst'
+    },
+    wanted: 'Na jedno ti chybí {name}.',
+    nothing: 'Jeden nový commander nestačí.',
+    source: 'Podle návodů:'
+  },
 };
 
 const en: BuilderTexts = {
@@ -77,6 +121,28 @@ const en: BuilderTexts = {
   missing: 'You are one commander short',
   missingIntro: 'These commanders would give you the most new pairs.',
   unlocks: { one: 'adds {n} pair', few: 'adds {n} pairs', other: 'adds {n} pairs' },
+  lineup: {
+    title: 'Line-up',
+    summary: '{n} of {all}',
+    intro: 'Field marches with no commander used twice.',
+    mix: 'Number of marches by troops',
+    less: 'Fewer marches',
+    more: 'More marches',
+    troops: {
+      cavalry: 'Cavalry',
+      infantry: 'Infantry',
+      archer: 'Archers'
+    },
+    own: 'your march',
+    empty: {
+      one: '{n} empty place',
+      few: '{n} empty places',
+      other: '{n} empty places'
+    },
+    wanted: '{name} would fill one.',
+    nothing: 'One new commander is not enough.',
+    source: 'By our guides:'
+  },
 };
 
 export const BUILDER_TEXTS = { sk, cs, en };

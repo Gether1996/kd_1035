@@ -18,7 +18,7 @@ from rest_framework.views import APIView
 from config import site
 
 from . import armory, meta
-from .commander_index import commander_index
+from .commander_index import commander_index, field_lineups
 from .models import Guide, category_segment
 from .roster import march_commanders
 from .serializers import GuideDetailSerializer, GuideListSerializer
@@ -125,6 +125,15 @@ class CommanderIndex(APIView):
     def get(self, request):
         response = Response(commander_index())
         # changes with the monthly meta update or when a guide is hidden in the admin – an hour late is fine
+        response['Cache-Control'] = 'public, max-age=3600'
+        return response
+
+
+class FieldLineups(APIView):
+    """The pair tables and line-ups of the field guides – the line-up on /tools/what-can-i-build."""
+
+    def get(self, request):
+        response = Response(field_lineups())
         response['Cache-Control'] = 'public, max-age=3600'
         return response
 

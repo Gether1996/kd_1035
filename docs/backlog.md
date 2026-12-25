@@ -4,6 +4,7 @@ Udržiava ho workflow `kd-improve` (fáza Backlog). Stav k 19. 10. 2026 – v1.3
 
 ## Hotové
 
+- **25. 12. 2026 – v1.90.0 (autopilot):** Zostava v Čo môžem postaviť – marche do poľa bez opakovania commanderov podľa zostáv z našich návodov (`docs/nastroje.md`). Ďalej schválené kritikom: v Materiáloch „na čo ti batoh stačí“ (ďalší stupeň Iconic výbavy z vlastných marchov), potom tri páry s Yi To v Armamentoch (Davor ich má len v „Score my Armaments“, jedna sada váh). Zamietnuté: „minúť teraz alebo počkať“ podľa dní MGE – zdroje sa nezhodujú v dĺžke fáz.
 - **25. 12. 2026 – v1.89.2 (autopilot):** Čo môžem postaviť – tlačidlo Pridať z mojich marchov (iba dopĺňa), väčšie odkazy na návody v kartách párov.
 - **25. 12. 2026 – v1.89.1 (autopilot, tester na mobile ako nový hráč):** Crystal Tech – detail výskumu a aktuálny krok sú vždy vidno, miesto v pláne je v adrese (`?t=cavalry&s=7`) s Kopírovať odkaz; Nájdi pár pri preklepe nehlási cudzí výsledok; Čo môžem postaviť – Vrátiť výber; lišta pri Hlavách hovorí, čo chýba; migrácia odmietne viac jednotiek, než dovolí sila. Čaká: porovnanie skinov po ťuknutí v rebríčku je mimo obrazovky (percento ukazuje aj rebríček).
 - **25. 12. 2026 – v1.89.0 (autopilot, zameranie na vzhľad a ovládanie nástrojov):** na mobile lišta s výsledkom, kým je výsledok pod obrazovkou (`pages/tools/result-bar.ts`: Gemy, Hlavy, Materiály, Armamenty, AP), zoznam nástrojov v troch skupinách, ceny fortov čitateľne (`Level 1–10: 150`), hodnoty pri Gemoch zbalené.

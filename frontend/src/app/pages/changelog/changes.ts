@@ -26,20 +26,23 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-25',
-    version: '1.89.2',
+    version: '1.90.0',
     sk: [
+      'Nástroje – Čo môžem postaviť: Zostava ti z tvojich commanderov poskladá 1 až 7 marchov do poľa tak, aby sa nikto neopakoval.',
       'Nástroje na mobile: kým je výsledok pod formulárom, vidíš ho v lište dole na obrazovke. Ťuknutím sa k nemu dostaneš.',
       'Zoznam nástrojov je rozdelený na commanderov, skiny s výbavou a míňanie gemov, kryštálov či AP.',
       'Crystal Tech: krok aj jednotky ostanú po obnovení stránky a dajú sa poslať odkazom, detail výskumu sa ukáže hneď po ťuknutí.',
       'Čo môžem postaviť: omylom zrušený výber commanderov sa dá vrátiť a jedným ťuknutím pridáš commanderov zo svojich marchov.',
     ],
     cs: [
+      'Nástroje – Co můžu postavit: Sestava ti z tvých commanderů poskládá 1 až 7 marchů do pole tak, aby se nikdo neopakoval.',
       'Nástroje na mobilu: dokud je výsledek pod formulářem, vidíš ho v liště dole na obrazovce. Klepnutím se k němu dostaneš.',
       'Seznam nástrojů je rozdělený na commandery, skiny s výbavou a utrácení gemů, krystalů či AP.',
       'Crystal Tech: krok i jednotky zůstanou po obnovení stránky a dají se poslat odkazem, detail výzkumu se ukáže hned po klepnutí.',
       'Co můžu postavit: omylem zrušený výběr commanderů jde vrátit a jedním klepnutím přidáš commandery ze svých marchů.',
     ],
     en: [
+      'Tools – What can I build: Line-up makes 1 to 7 field marches from your commanders with nobody used twice.',
       'Tools on a phone: while the result is below the form, a bar at the bottom of the screen shows it. Tap it to go there.',
       'The list of tools is sorted into commanders, skins and gear, and what to spend gems, crystals or AP on.',
       'Crystal Tech: the step and the troops survive a reload and can be sent as a link, the detail of a technology shows right after the tap.',

@@ -68,7 +68,7 @@ export class ToolsPage {
       key: 'commanders',
       tools: [
         { key: 'finder', icon: 'swords', link: this.i18n.path('finder') },
-        { key: 'builder', icon: 'users', link: this.i18n.path('builder') },
+        { key: 'builder', icon: 'users', link: this.i18n.path('builder'), isNew: true },
         { key: 'heads', icon: 'crown', link: this.i18n.path('heads') },
       ],
     },

@@ -13,7 +13,7 @@ from .meta import commanders
 from .meta.render import PerKingdom, find_icons, slug, text
 from .models import Guide
 
-# (meta.LAST_UPDATE, published slugs) → index; rebuilt only when one of them changes
+# (meta.LAST_UPDATE, published slugs) → {builder: its list}; rebuilt only when one of them changes
 _cache: dict = {}
 
 
@@ -95,6 +95,42 @@ def build_index(guides=commanders.GUIDES, published=None) -> list[dict]:
     return sorted(by_icon.values(), key=lambda item: item['name'].casefold())
 
 
+# the guides of marches in the open field: slug → troop type
+FIELD_GUIDES = {'cavalry-pairs': 'cavalry', 'infantry-pairs': 'infantry', 'archer-pairs': 'archer'}
+
+
+def build_lineups(guides=commanders.GUIDES, published=None) -> list[dict]:
+    """Per field guide its pair table in the guide's order and its line-ups, for the line-up on /tools/what-can-i-build.
+    A cell with alternatives gives more names; a row naming nobody on one side is no pair."""
+
+    def pair(primary, secondary):
+        return {'primary': _names(primary), 'secondary': _names(secondary)}
+
+    found = []
+    for guide in guides:
+        if guide['slug'] not in FIELD_GUIDES or (published is not None and guide['slug'] not in published):
+            continue
+        rows, lineups = [], []
+        for block in guide['blocks']:
+            if block[0] == 'pairs':
+                rows += [pair(row['primary'], row['secondary']) for row in block[2]]
+            elif block[0] == 'lineups':
+                lineups += [[pair(*army) for army in armies if len(army) == 2] for _, armies in block[1]]
+        found.append(
+            {
+                'troop': FIELD_GUIDES[guide['slug']],
+                'slug': guide['slug'],
+                'category': commanders.CATEGORY,
+                'title_sk': guide['title']['sk'],
+                'title_cs': guide['title']['cs'],
+                'title_en': text(guide['title'], 'en'),
+                'pairs': [row for row in rows if row['primary'] and row['secondary']],
+                'lineups': lineups,
+            }
+        )
+    return found
+
+
 def _texts(value):
     """Every string of a block – both languages of t(), cells of rows and line-ups."""
     if isinstance(value, str):
@@ -130,8 +166,8 @@ def mentioned_commanders(guides=None) -> dict[str, set[str]]:
     return found
 
 
-def commander_index() -> list[dict]:
-    """The index of the published auto-updated commander guides, cached in the process (one query per call)."""
+def _cached(build) -> list[dict]:
+    """What `build` makes of the published auto-updated commander guides, cached in the process (one query per call)."""
     slugs = frozenset(
         Guide.objects.filter(is_published=True, auto_update=True, category=commanders.CATEGORY).values_list(
             'slug', flat=True
@@ -140,5 +176,16 @@ def commander_index() -> list[dict]:
     key = (meta.LAST_UPDATE, slugs)
     if key not in _cache:
         _cache.clear()
-        _cache[key] = build_index(published=slugs)
-    return _cache[key]
+        _cache[key] = {}
+    made = _cache[key]
+    if build not in made:
+        made[build] = build(published=slugs)
+    return made[build]
+
+
+def commander_index() -> list[dict]:
+    return _cached(build_index)
+
+
+def field_lineups() -> list[dict]:
+    return _cached(build_lineups)

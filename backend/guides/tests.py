@@ -638,6 +638,22 @@ class CommanderIndexTests(TestCase):
         self.assertEqual(slugs() & {'rally-pairs', 'infantry-pairs'}, set())
         self.assertNotIn('Nebuchadnezzar II', [item['name'] for item in commander_index.commander_index()])
 
+    def test_api_gives_the_line_ups_of_the_field_guides_in_their_order(self):
+        response = self.client.get('/api/commanders/lineups/')
+        self.assertEqual(response['Cache-Control'], 'public, max-age=3600')
+        guides = {g['troop']: g for g in response.json()}
+        self.assertEqual(set(guides), {'cavalry', 'infantry', 'archer'})
+        for guide in guides.values():
+            self.assertTrue(guide['pairs'] and guide['lineups'], guide['slug'])
+            for pair in guide['pairs'] + [p for lineup in guide['lineups'] for p in lineup]:
+                self.assertTrue(pair['primary'] and pair['secondary'], guide['slug'])
+        first = guides['cavalry']['lineups'][0]
+        self.assertEqual(first[0]['primary'][0]['name'], 'Arthur Pendragon')
+        self.assertIn(['Attila', 'Gang Gamchan'], [[c['name'] for c in p['primary']] for p in guides['cavalry']['pairs']])
+        Guide.objects.filter(slug='cavalry-pairs').update(is_published=False)
+        Guide.objects.filter(slug='archer-pairs').update(auto_update=False)
+        self.assertEqual([g['troop'] for g in self.client.get('/api/commanders/lineups/').json()], ['infantry'])
+
     def test_a_pair_row_without_both_commanders_fails_loudly(self):
         # the monthly meta update may change the columns of a pair table – the finder must not silently lose pairs
         row = {'primary': 'Attila', 'why': '…'}

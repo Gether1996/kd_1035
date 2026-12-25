@@ -25,6 +25,8 @@ import { pick } from '../../core/i18n/pick';
 import { TOOL_TEXTS } from '../tools/texts';
 import { ToolGate, toolsOpen } from '../tools/tool-gate';
 import { toolPage } from '../tools/tool-page';
+import { LineUp } from './line-up';
+import { FieldGuide, Mix } from './solve';
 import { BUILDER_TEXTS } from './texts';
 
 /** The owned commanders (their keys) – only in this browser, never sent anywhere (privacy page). */
@@ -67,7 +69,7 @@ export function plan(pairs: Pair[], owned: ReadonlySet<string>): { ready: Pair[]
  */
 @Component({
   selector: 'app-builder-page',
-  imports: [RouterLink, Icon, PageHeader, ToolGate],
+  imports: [RouterLink, Icon, PageHeader, ToolGate, LineUp],
   templateUrl: './builder-page.html',
   styleUrls: ['../finder/finder-page.scss', './builder-page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -81,13 +83,23 @@ export class BuilderPage {
   protected readonly finder = computed(() => TOOL_TEXTS[this.i18n.lang()].items.finder.title);
 
   protected readonly data = httpResource<IndexedCommander[]>(() => (this.isBrowser ? '/api/commanders/' : undefined));
+  /** the pair tables and line-ups of the field guides; without them the page works, only without the line-up */
+  private readonly lineups = httpResource<FieldGuide[]>(() => (this.isBrowser ? '/api/commanders/lineups/' : undefined));
+  protected readonly guides = computed(() => (this.lineups.hasValue() ? this.lineups.value() : []));
+  /** who the field guides' line-ups name can be ticked even if hidden elsewhere (Yi Seong-Gye behind Qin Shi Huang) */
+  private readonly inLineups = computed(
+    () => new Set(this.guides().flatMap((g) => g.lineups.flat().flatMap((p) => [...p.primary, ...p.secondary])).map((c) => commanderKey(c.name))),
+  );
+  private offered(name: string): boolean {
+    return shownCommander(name) || this.inLineups().has(commanderKey(name));
+  }
   /** without the gatherers and the KvK1 / KvK2 commanders (core/hidden-commanders.ts) */
   protected readonly commanders = computed(() =>
-    this.data.hasValue() ? this.data.value().filter((c) => shownCommander(c.name)) : [],
+    this.data.hasValue() ? this.data.value().filter((c) => this.offered(c.name)) : [],
   );
   /** pairs of the shown commanders only – a hidden one could never be ticked */
   private readonly pairs = computed(() =>
-    pairsOf(this.commanders()).filter((p) => !p.secondary || shownCommander(p.secondary.name)),
+    pairsOf(this.commanders()).filter((p) => !p.secondary || this.offered(p.secondary.name)),
   );
 
   protected readonly owned = signal<ReadonlySet<string>>(new Set());
@@ -102,15 +114,18 @@ export class BuilderPage {
     return query ? this.commanders().filter((c) => fold(c.name).includes(query)) : this.commanders();
   });
   /** only commanders the guides know count – a key kept from an older list does not */
-  protected readonly ownedCount = computed(
-    () => this.commanders().filter((c) => this.owned().has(commanderKey(c.name))).length,
+  protected readonly usable = computed(
+    () => new Set(this.commanders().map((c) => commanderKey(c.name)).filter((key) => this.owned().has(key))),
   );
+  protected readonly ownedCount = computed(() => this.usable().size);
+  /** the numbers of marches the player set in the line-up */
+  protected readonly mix = signal<Mix | null>(null);
   /** the own marches – only of who sees the tool (the API gives them to approved players) */
   private readonly marches = inject(MarchesApi).list(() => this.open());
+  protected readonly ownMarches = computed(() => (this.marches.hasValue() ? this.marches.value().marches : []));
   /** commanders of the player's marches that are not ticked yet */
   protected readonly fromMarches = computed(() => {
-    const marches = this.marches.hasValue() ? this.marches.value().marches : [];
-    const used = new Set(marches.flatMap((m) => [m.primary, m.secondary]).filter(Boolean).map((name) => commanderKey(name)));
+    const used = new Set(this.ownMarches().flatMap((m) => [m.primary, m.secondary]).filter(Boolean).map((name) => commanderKey(name)));
     return this.commanders()
       .map((c) => commanderKey(c.name))
       .filter((key) => used.has(key) && !this.owned().has(key));
@@ -174,6 +189,7 @@ export class BuilderPage {
   protected undo(): void {
     if (this.secondTap()) return;
     this.save(new Set(this.cleared()));
+    this.changedAt = performance.now();
     document.getElementById('builder-count')?.focus();
   }
 

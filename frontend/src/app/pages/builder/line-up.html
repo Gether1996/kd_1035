@@ -1,0 +1,52 @@
+@let x = t();
+<section class="lineup" aria-labelledby="line-up">
+  <h2 class="lineup__title" id="line-up">{{ x.title }} · <span aria-live="polite">{{ summary() }}</span></h2>
+  <p class="lineup__intro">{{ x.intro }}</p>
+
+  <ul class="mix" [attr.aria-label]="x.mix">
+    @for (troop of troops(); track troop) {
+      <li class="mix__row">
+        <img class="mix__icon" [src]="icon(troop)" alt="" width="24" height="24" />
+        <span class="mix__name">{{ x.troops[troop] }}</span>
+        <button type="button" class="mix__btn" [attr.aria-disabled]="!canRemove(troop)" [attr.aria-label]="x.less + ': ' + x.troops[troop]" (click)="change(troop, -1)">−</button>
+        <span class="mix__count">{{ mix()[troop] }}</span>
+        <button type="button" class="mix__btn" [attr.aria-disabled]="!canAdd(troop)" [attr.aria-label]="x.more + ': ' + x.troops[troop]" (click)="change(troop, 1)">+</button>
+      </li>
+    }
+  </ul>
+
+  <ol class="rows">
+    @for (part of plan(); track part.guide.slug) {
+      @for (march of part.marches; track march.key) {
+        <li class="row">
+          <span class="row__n" aria-hidden="true">{{ march.n }}</span>
+          <span class="row__pics">
+            <img [src]="march.primary.icon" alt="" width="96" height="96" />
+            <img [src]="march.secondary.icon" alt="" width="96" height="96" />
+          </span>
+          <span class="row__body">
+            <strong class="row__name">{{ march.primary.name }} + {{ march.secondary.name }}</strong>
+            <span class="row__troop"><img [src]="icon(part.guide.troop)" alt="" width="18" height="18" /> {{ x.troops[part.guide.troop] }}@if (march.own) {<span> · {{ x.own }}</span>}</span>
+          </span>
+        </li>
+      }
+      @if (part.empty > 0) {
+        <li class="row row--empty">
+          <img class="mix__icon" [src]="icon(part.guide.troop)" alt="" width="24" height="24" />
+          <span class="row__body">
+            <strong>{{ x.troops[part.guide.troop] }}: {{ emptyText(part.empty) }}</strong>
+            <span>{{ part.wanted ? x.wanted.replace('{name}', part.wanted.name) : x.nothing }}</span>
+          </span>
+        </li>
+      }
+    }
+  </ol>
+
+  <p class="lineup__guides">
+    {{ x.source }}
+    @for (guide of guides(); track guide.slug; let last = $last) {
+      <a [routerLink]="i18n.guidePath(guide.category, guide.slug)">{{ title(guide) }}</a>{{ last ? '' : ', ' }}
+    }
+  </p>
+</section>
+<app-result-bar for="line-up" [title]="x.title" [value]="summary()" />

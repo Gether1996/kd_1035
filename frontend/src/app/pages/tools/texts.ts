@@ -24,7 +24,7 @@ const sk = {
     ap: { title: 'Na koľko fortov máš AP', text: 'AP, flašky a dopĺňanie do konca týždňa prerátané na barbarské forty.' },
     crystal: { title: 'Crystal Tech krok za krokom', text: 'Klikací strom výskumu na KvK s cenami v kryštáloch.' },
     finder: { title: 'Nájdi pár pre commandera', text: 'S kým spárovať commandera, ktorého máš.' },
-    builder: { title: 'Čo môžem postaviť', text: 'Označ svojich commanderov a uvidíš páry, ktoré z nich vieš postaviť.' },
+    builder: { title: 'Čo môžem postaviť', text: 'Označ svojich commanderov a uvidíš páry aj celú zostavu marchov, v ktorej sa nikto neopakuje.' },
     passports: { title: 'Kalkulačka migrácie', text: 'Koľko pasov potrebuješ na prestup podľa svojej sily.' },
   },
 };
@@ -57,7 +57,7 @@ const cs: ToolTexts = {
     ap: { title: 'Na kolik fortů máš AP', text: 'AP, flašky a doplňování do konce týdne přepočítané na barbarské forty.' },
     crystal: { title: 'Crystal Tech krok za krokem', text: 'Klikací strom výzkumu na KvK s cenami v krystalech.' },
     finder: { title: 'Najdi pár pro commandera', text: 'S kým spárovat commandera, kterého máš.' },
-    builder: { title: 'Co můžu postavit', text: 'Označ své commandery a uvidíš páry, které z nich umíš postavit.' },
+    builder: { title: 'Co můžu postavit', text: 'Označ své commandery a uvidíš páry i celou sestavu marchů, ve které se nikdo neopakuje.' },
     passports: { title: 'Kalkulačka migrace', text: 'Kolik pasů potřebuješ na přestup podle své síly.' },
   },
 };
@@ -87,7 +87,7 @@ const en: ToolTexts = {
     ap: { title: 'How many forts your AP covers', text: 'AP, potions and the refill until the week ends, turned into barbarian forts.' },
     crystal: { title: 'Crystal Tech step by step', text: 'A clickable KvK research tree with crystal costs.' },
     finder: { title: 'Find a pair for a commander', text: 'Who to pair with a commander you have.' },
-    builder: { title: 'What can I build', text: 'Mark your commanders and see the pairs you can build from them.' },
+    builder: { title: 'What can I build', text: 'Mark your commanders and see the pairs and a whole line-up of marches with nobody used twice.' },
     passports: { title: 'Migration calculator', text: 'How many passports you need to migrate at your power.' },
   },
 };

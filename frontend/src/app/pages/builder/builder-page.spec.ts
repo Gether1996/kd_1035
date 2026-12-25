@@ -66,18 +66,28 @@ describe('pairs of the guides', () => {
 });
 
 describe('BuilderPage', () => {
+  // the guard of a double tap: the clock stands unless a test moves it, a busy machine changes nothing
+  let now = 0;
+  const later = () => (now += 1000);
+  afterEach(() => vi.restoreAllMocks());
+
   beforeEach(() => {
+    now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
     localStorage.clear();
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), { provide: Scroll, useValue: { scrolled: signal(false), reducedMotion: true } }, { provide: Auth, useValue: { ready: () => true, failed: () => false, user: signal({ approved: true }) } }, { provide: Seo, useValue: { set: () => undefined } }],
     });
   });
 
-  async function render(marches: { primary: string; secondary: string }[] = []) {
+  async function render(marches: { primary: string; secondary: string }[] = [], lineups: object[] | null = []) {
     const fixture = TestBed.createComponent(BuilderPage);
     fixture.detectChanges();
     TestBed.inject(HttpTestingController).expectOne('/api/commanders/').flush(INDEX);
     TestBed.inject(HttpTestingController).expectOne('/api/me/marches/').flush({ marches });
+    const field = TestBed.inject(HttpTestingController).expectOne('/api/commanders/lineups/');
+    if (lineups) field.flush(lineups);
+    else field.flush('', { status: 500, statusText: 'Server Error' });
     await fixture.whenStable();
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
@@ -99,10 +109,42 @@ describe('BuilderPage', () => {
     clear.click();
     await fixture.whenStable();
     expect(JSON.parse(localStorage.getItem(OWNED_KEY)!)).toHaveLength(3);
-    await new Promise((done) => setTimeout(done, 420));
+    later();
     tile(el, 'Attila').click();
     await fixture.whenStable();
     expect(own()).toBeDefined();
+  });
+
+  it('offers who the line-ups name even if hidden elsewhere; the numbers set survive clear and undo', async () => {
+    localStorage.setItem(OWNED_KEY, '["achilles","attila"]');
+    const pair = { primary: [pic('Attila')], secondary: [pic('Achilles')] };
+    const hidden = { primary: [pic('Sun Tzu')], secondary: [pic('Subutai')] };
+    const guide = { troop: 'cavalry', slug: 'cavalry-pairs', category: 'commanderi', title_sk: 'Jazda', title_cs: 'Jízda', pairs: [pair], lineups: [[pair, hidden]] };
+    const { fixture, el } = await render([], [guide]);
+    const count = () => el.querySelector('.mix__count')?.textContent;
+    const bar = async () => {
+      later();
+      el.querySelector<HTMLButtonElement>('.picker__bar button')!.click();
+      await fixture.whenStable();
+    };
+    expect(tile(el, 'Sun Tzu')).toBeTruthy();
+    expect([count(), el.querySelector('.row__name')?.textContent]).toEqual(['2', 'Attila + Achilles']);
+    el.querySelectorAll<HTMLButtonElement>('.mix__btn')[1].click();
+    await fixture.whenStable();
+    await bar();
+    expect(el.querySelector('app-line-up')).toBeNull();
+    await bar();
+    // the second tap of a double tap on 'undo' lands on 'clear'
+    el.querySelector<HTMLButtonElement>('.picker__bar button')!.click();
+    await fixture.whenStable();
+    expect(count()).toBe('3');
+  });
+
+  it('works without the line-ups when their API fails', async () => {
+    localStorage.setItem(OWNED_KEY, '["achilles","attila"]');
+    const { el } = await render([], null);
+    expect(el.querySelector('app-line-up')).toBeNull();
+    expect(el.querySelector('.cards')).not.toBeNull();
   });
 
   it('ticked in another tab meanwhile: a choice here goes on from it', async () => {
@@ -147,7 +189,7 @@ describe('BuilderPage', () => {
     undo.click();
     await fixture.whenStable();
     expect(localStorage.getItem(OWNED_KEY)).toBeNull();
-    await new Promise((done) => setTimeout(done, 420));
+    later();
     undo.click();
     await fixture.whenStable();
     expect(JSON.parse(localStorage.getItem(OWNED_KEY)!)).toEqual(['achilles', 'attila']);
