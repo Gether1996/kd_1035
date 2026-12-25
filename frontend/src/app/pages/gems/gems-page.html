@@ -108,11 +108,13 @@
             <p class="result__text">{{ t.result.nothing }}</p>
           }
         } @else {
-          <p class="result__text">{{ t.result.empty }}</p>
+          <p class="result__text">{{ unread() ? t.result.unread : t.result.empty }}</p>
         }
       </div>
       @if (result(); as r) {
         @if (!r.missing) {
+          @let parts = r.picks.length + (r.tierCost ? 1 : 0) + (r.revealCost ? 1 : 0);
+          @if (parts || gems(r.left) !== '0') {
           <ul class="plan">
             @for (pick of r.picks; track pick.event.id) {
               <li>
@@ -136,14 +138,15 @@
               </li>
             }
             @if (gems(r.left) !== '0') {
-            <li class="plan__left">
-              <strong>{{ t.result.left }}</strong>
-              <span class="plan__cost">≈ {{ gems(r.left) }}</span>
-              <span class="plan__what">{{ t.result.leftHint }}</span>
-            </li>
+              <li class="plan__left">
+                <strong>{{ t.result.left }}</strong>
+                <span class="plan__cost">≈ {{ gems(r.left) }}</span>
+                <span class="plan__what">{{ t.result.leftHint }}</span>
+              </li>
             }
           </ul>
-          @if (r.picks.length + (r.tierCost ? 1 : 0) + (r.revealCost ? 1 : 0) > 1) {
+          }
+          @if (parts > 1) {
             <p class="sum sum--plan">{{ t.result.plan }}: <strong>≈ {{ format(r.budget - r.left) }}</strong></p>
           }
           @if (gainsText(r.gains, r.gold, r.armaments); as text) {

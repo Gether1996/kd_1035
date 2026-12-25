@@ -57,7 +57,9 @@
         <p class="result__number">
           {{ number(total()) }} <small>{{ plural(t.result.unit, total()) }}</small>
         </p>
-        @if (empty()) {
+        @if (fields.anyUnread()) {
+          <p class="result__text">{{ t.result.unread }}</p>
+        } @else if (empty()) {
           <p class="result__text">{{ t.result.empty }}</p>
         } @else if (extra()) {
           <p class="result__text">{{ plural(t.result.extra, extra()) }}</p>

@@ -183,7 +183,7 @@ export class FinderPage {
     const typed = text && this.all().find((c) => fold(c.name) === text);
     if (typed && typed !== selected) this.choose(typed);
     else if (selected && text) this.query.set(selected.name);
-    else if (selected) this.remember(null);
+    else if (!text && this.commander()) this.remember(null);
   }
 
   protected key(event: KeyboardEvent): void {

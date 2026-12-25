@@ -186,8 +186,12 @@ describe('FinderPage', () => {
   });
 
   it('says so when a link brings a commander who is not here', async () => {
-    const { el } = await render('nobody-here');
+    const { el, input } = await render('nobody-here');
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     expect(el.querySelector('.finder__empty')?.textContent).toContain('Takého commandera tu nemáme');
+    // the empty field left: the link is forgotten
+    input!.dispatchEvent(new Event('blur'));
+    expect(navigate).toHaveBeenLastCalledWith([], expect.objectContaining({ queryParams: { commander: null } }));
   });
 
   it('lists the pairs of the chosen commander by role, one card per pair with a link to each guide', async () => {

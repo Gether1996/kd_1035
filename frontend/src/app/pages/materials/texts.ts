@@ -17,6 +17,7 @@ const sk = {
     makes: 'Zlaté',
   },
   result: {
+    unread: 'Označené číslo v tom nie je, oprav ho.',
     title: 'Spolu spravíš',
     unit: { one: 'zlatý materiál', few: 'zlaté materiály', many: 'zlatého materiálu', other: 'zlatých materiálov' },
     empty: 'Zadaj počty a hneď uvidíš výsledok.',
@@ -100,6 +101,7 @@ const cs: MaterialTexts = {
     makes: 'Zlaté',
   },
   result: {
+    unread: 'Označené číslo v tom není, oprav ho.',
     title: 'Celkem uděláš',
     unit: { one: 'zlatý materiál', few: 'zlaté materiály', many: 'zlatého materiálu', other: 'zlatých materiálů' },
     empty: 'Zadej počty a hned uvidíš výsledek.',
@@ -181,6 +183,7 @@ const en: MaterialTexts = {
     makes: 'Gold',
   },
   result: {
+    unread: 'The marked number is left out, fix it.',
     title: 'Altogether you make',
     unit: { one: 'gold material', few: 'gold materials', many: 'gold materials', other: 'gold materials' },
     empty: 'Enter your counts to see the result.',

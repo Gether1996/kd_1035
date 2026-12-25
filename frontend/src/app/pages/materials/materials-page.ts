@@ -59,7 +59,7 @@ export class MaterialsPage {
   protected readonly stepsOf = stepsOf;
   protected readonly slots = SLOTS.map((slot) => ({ slot, items: ITEMS.filter((item) => item.slot === slot) }));
 
-  private readonly fields = inject(CountFields);
+  protected readonly fields = inject(CountFields);
   private readonly doc = inject(DOCUMENT);
   private readonly scroll = inject(Scroll);
   private readonly firstCount = viewChild<ElementRef<HTMLInputElement>>('count');

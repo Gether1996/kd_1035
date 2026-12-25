@@ -75,7 +75,11 @@ export class GemsPage {
 
   private readonly each = computed(() => Object.fromEntries(GAINS.map((gain) => [gain, Number(this.fields()[gain])])) as unknown as Gains);
 
+  private readonly marked = inject(CountFields);
+  /** a plan without a marked number would still look right */
+  protected readonly unread = computed(() => this.marked.anyUnread());
   protected readonly result = computed(() => {
+    if (this.unread()) return null;
     const budget = Number(this.fields().now) + Number(this.fields().day) * WEEKS * 7;
     if (!budget) return null;
     const tier = this.tier();
