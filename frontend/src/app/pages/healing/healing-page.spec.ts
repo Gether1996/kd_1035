@@ -51,7 +51,7 @@ describe('HealingPage', () => {
     expect(text(el, '.no-speed')).toContain('bez bonusu');
     await type('heal-speed', '100', 'input', 'change');
     expect(text(el, '.result__number')).toBe('2 700 T5');
-    expect(text(el, '[role=status] .result__text')).toBe('S Together We Rise 5 môže nemocnica ukázať najviac 1 h 30 min.');
+    expect(text(el, '[aria-labelledby=heal-result] .result__text')).toBe('S Together We Rise 5 môže nemocnica ukázať najviac 1 h 30 min.');
     expect(el.querySelector('.no-speed')).toBeNull();
     expect(Array.from(el.querySelectorAll('.facts dt'), (dt) => dt.textContent)).toEqual(['Jedlo', 'Drevo', 'Zlato']);
     el.querySelectorAll<HTMLButtonElement>('[aria-labelledby=heal-tier] button')[1].click();
@@ -88,15 +88,15 @@ describe('HealingPage', () => {
 
   it('gives no batch without helps or with a number it cannot read', async () => {
     const { el, type, router } = await render('/tools/healing?s=100&h=x&r=9&u=nobody');
-    expect(text(el, '[role=status] .result__text')).toBe('Zadaj, koľko pomocí dostaneš.');
+    expect(text(el, '[aria-labelledby=heal-result] .result__text')).toBe('Zadaj, koľko pomocí dostaneš.');
     await type('heal-helps', '300', 'input', 'change', 'blur');
-    expect(text(el, '[role=status] .result__text')).toBe('Najprv oprav označené číslo.');
+    expect(text(el, '[aria-labelledby=heal-result] .result__text')).toBe('Najprv oprav označené číslo.');
     expect(text(el, '#count-note')).toContain('najviac 100');
     // a reload or a shared link must not turn it into the default 30
     expect(router.url).toContain('h=0');
     await type('heal-helps', '', 'input', 'change', 'blur');
     expect(router.url).toContain('h=0');
-    expect(text(el, '[role=status] .result__text')).toBe('Zadaj, koľko pomocí dostaneš.');
+    expect(text(el, '[aria-labelledby=heal-result] .result__text')).toBe('Zadaj, koľko pomocí dostaneš.');
     await type('heal-helps', '20', 'input', 'change', 'blur');
     expect(text(el, '.result__number')).toBe('1 800 T5');
   });

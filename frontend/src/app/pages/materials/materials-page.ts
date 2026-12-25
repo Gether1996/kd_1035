@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
 import { MarchesApi } from '../../core/marches-api';
 import { Scroll } from '../../core/scroll';
+import { Announce } from '../../shared/announce';
 import { CountField, CountFields, CountNote, countText } from '../../shared/count-field';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
@@ -33,7 +34,7 @@ const MAX_ITEMS = 16;
  */
 @Component({
   selector: 'app-materials-page',
-  imports: [RouterLink, Icon, PageHeader, ToolShare, ToolGate, ResultBar, CountField, CountNote],
+  imports: [Announce, RouterLink, Icon, PageHeader, ToolShare, ToolGate, ResultBar, CountField, CountNote],
   providers: [CountFields],
   templateUrl: './materials-page.html',
   styleUrl: './materials-page.scss',
@@ -187,6 +188,14 @@ export class MaterialsPage {
     const [first, second] = this.picked();
     const value = goal.missing ? t.gear.lack.replace('{n}', this.number(goal.missing)) : goal.chests ? t.gear.chests : t.gear.ok;
     return { title: first && !second && this.own().every((n) => !n) ? first.item.name : t.goal.title, value };
+  });
+
+  /** the result for screen readers */
+  protected readonly spoken = computed(() => {
+    if (this.fields.anyUnread()) return '';
+    const t = this.texts();
+    const goal = this.goalBrief();
+    return goal ? `${goal.title}: ${goal.value}` : `${t.result.title}: ${this.number(this.total())} ${this.plural(t.result.unit, this.total())}`;
   });
 
   /** opened with somebody else's bag in the address: the own one stays saved, playing with theirs must not replace it */

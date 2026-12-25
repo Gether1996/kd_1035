@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -92,6 +93,48 @@ describe('App preferred-language redirect', () => {
       app.detectChanges();
       expect(status.textContent).toBe('Ark of Osiris');
       expect(document.activeElement?.id).toBe('main');
+    } finally {
+      vi.useRealTimers();
+      app.nativeElement.remove();
+    }
+  });
+
+  it('puts the keyboard back on the link the page was left through', async () => {
+    const router = TestBed.inject(Router);
+    router.setUpLocationChangeListener();
+    await router.navigateByUrl('/');
+    const app = TestBed.createComponent(App);
+    document.body.append(app.nativeElement);
+    const link = () => {
+      const a = document.createElement('a');
+      a.setAttribute('href', '/calendar');
+      a.checkVisibility = () => true;
+      document.getElementById('main')!.append(a);
+      return a;
+    };
+    vi.useFakeTimers();
+    try {
+      app.detectChanges();
+      const start = router.navigateByUrl('/guides');
+      await vi.advanceTimersByTimeAsync(0);
+      await start;
+      link();
+      const second = link();
+      second.focus();
+      const opened = router.navigateByUrl('/calendar');
+      await vi.advanceTimersByTimeAsync(0);
+      await opened;
+      document.querySelectorAll('#main > a').forEach((a) => a.remove());
+      await vi.advanceTimersByTimeAsync(700);
+      expect(document.activeElement?.id).toBe('main');
+      TestBed.inject(Location).back();
+      await vi.advanceTimersByTimeAsync(700);
+      expect(document.activeElement?.id).toBe('main');
+      // the list comes from the API a moment later
+      link();
+      const again = link();
+      await vi.advanceTimersByTimeAsync(700);
+      expect(document.activeElement).toBe(again);
     } finally {
       vi.useRealTimers();
       app.nativeElement.remove();

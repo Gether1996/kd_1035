@@ -157,3 +157,19 @@
     transform: rotate(45deg);
   }
 }
+
+// the guide the pairs below come from, a link once instead of on every card
+.ready__guide {
+  margin: 18px 0 8px;
+  font: 600 1rem/1.4 var(--font-body);
+  color: var(--text-dim);
+
+  a {
+    display: inline-block;
+    padding-block: 5px;
+    color: var(--gold-300);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+  }
+}

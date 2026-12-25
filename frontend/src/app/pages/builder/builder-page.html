@@ -71,9 +71,17 @@
           <app-line-up [guides]="guides()" [owned]="usable()" [chosen]="mix()" (chosenChange)="setMix($event)" [marches]="ownMarches()" />
         }
         <h2 class="result__role">{{ b.ready }} · {{ r.ready.length }}</h2>
-        @if (r.ready.length) {
+        @for (group of readyGroups(); track group.guide?.slug) {
+          <h3 class="ready__guide">
+            @if (group.guide; as guide) {
+              <a [routerLink]="i18n.guidePath(guide.category, guide.slug)">{{ title(guide) }}</a>
+            } @else {
+              {{ readyGroups().length > 1 ? b.others : b.pairs }}
+            }
+            · {{ group.pairs.length }}
+          </h3>
           <ul class="cards">
-            @for (pair of r.ready; track pair.key) {
+            @for (pair of group.pairs; track pair.key) {
               <li class="card">
                 <span class="card__pics">
                   <img class="portrait" [src]="pair.primary.icon" alt="" width="96" height="96" loading="lazy" />
@@ -86,18 +94,22 @@
                 <span class="card__body">
                   <strong class="card__name">{{ pair.primary.name }} + {{ pair.secondary?.name ?? b.anyone }}</strong>
                   @for (g of pair.guides; track g.slug + g.context_sk) {
-                    <span class="card__guide">
-                      <a [routerLink]="i18n.guidePath(g.category, g.slug)">{{ title(g) }}</a>
-                      @if (context(g)) {
-                        <span class="card__context">· {{ context(g) }}</span>
-                      }
-                    </span>
+                    @if (g.slug !== group.guide?.slug) {
+                      <span class="card__guide">
+                        <a [routerLink]="i18n.guidePath(g.category, g.slug)">{{ title(g) }}</a>
+                        @if (context(g)) {
+                          <span class="card__context">· {{ context(g) }}</span>
+                        }
+                      </span>
+                    } @else if (context(g)) {
+                      <span class="card__guide">{{ context(g) }}</span>
+                    }
                   }
                 </span>
               </li>
             }
           </ul>
-        } @else {
+        } @empty {
           <p class="builder__hint">{{ b.none }}</p>
         }
 

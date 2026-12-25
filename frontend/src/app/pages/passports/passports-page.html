@@ -42,7 +42,7 @@
     </section>
 
     <section class="panel" aria-labelledby="passports-result">
-      <div class="result" role="status">
+      <div class="result">
         <h2 id="passports-result" class="result__title">{{ p.result }}</h2>
         @if (result(); as r) {
           <p class="result__number">{{ pages(r.pages) }}</p>
@@ -58,12 +58,8 @@
             <p class="kvk__number">{{ pages(r.kvkPages) }}</p>
             <p class="result__text result__note">{{ kvkText(r) }}</p>
           </div>
-        } @else if (tooMany()) {
-          <p class="result__text is-error">{{ p.troopsTooMany }}</p>
-        } @else if (power()) {
-          <p class="result__text is-error">{{ p.troopsInvalid }}</p>
-        } @else if (text()) {
-          <p class="result__text is-error">{{ p.invalid }}</p>
+        } @else if (problem()) {
+          <p class="result__text is-error">{{ problem() }}</p>
         } @else {
           <p class="result__text">{{ p.empty }}</p>
         }
@@ -129,4 +125,4 @@
     </div>
   </div>
 </div>
-<app-result-bar for="passports-result" [title]="p.result" [value]="brief()" />
+<app-result-bar for="passports-result" [announce]="brief() ? p.result + ': ' + brief() : problem()" [title]="p.result" [value]="brief()" />

@@ -178,6 +178,9 @@ describe('BuilderPage', () => {
     expect(tile(el, 'Attila').getAttribute('aria-pressed')).toBe('true');
     expect(el.textContent).toContain('2 označení commanderi');
     expect(el.querySelector('.cards .card__name')?.textContent?.trim()).toBe('Attila + Achilles');
+    // the guide is a link once, over its pairs
+    const guide = el.querySelector<HTMLAnchorElement>('.ready__guide a')!;
+    expect(el.querySelectorAll('.ready__guide + .cards a[href="' + guide.getAttribute('href') + '"]').length).toBe(0);
     expect(el.textContent).toContain('pridá 1 pár');
     expect(JSON.parse(localStorage.getItem(OWNED_KEY)!)).toEqual(['achilles', 'attila']);
 

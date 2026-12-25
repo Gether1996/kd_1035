@@ -52,7 +52,7 @@
     </section>
 
     <section class="panel" aria-labelledby="mat-result">
-      <div role="status">
+      <div>
         <h2 id="mat-result" class="result__title">{{ t.result.title }}</h2>
         <p class="result__number">
           {{ number(total()) }} <small>{{ plural(t.result.unit, total()) }}</small>
@@ -218,7 +218,7 @@
 
       @if (goal(); as g) {
         <div class="goal__result" data-result>
-          <p id="mat-verdict" class="verdict" [class.is-plus]="!g.missing" role="status">
+          <p id="mat-verdict" class="verdict" [class.is-plus]="!g.missing">
             @if (g.missing) {
               {{ plural(t.goal.missing, g.missing) }}
             } @else {
@@ -283,6 +283,7 @@
     </section>
   </div>
 </div>
+<app-announce [text]="spoken()" />
 @if (goalBrief(); as g) {
   <app-result-bar for="mat-verdict" [title]="g.title" [value]="g.value" />
 } @else {

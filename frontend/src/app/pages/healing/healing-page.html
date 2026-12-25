@@ -86,7 +86,7 @@
     </section>
 
     <section class="panel" aria-labelledby="heal-result">
-      <div role="status">
+      <div>
         <h2 id="heal-result" class="result__title">{{ t.result.title }}</h2>
         @if (result(); as r) {
           <p class="result__number">{{ format(r.troops) }} <small>T{{ tier() }}</small></p>
@@ -135,5 +135,5 @@
     </section>
   </div>
 </div>
-<app-result-bar for="heal-result" [title]="t.result.title" [value]="brief()" />
+<app-result-bar for="heal-result" [announce]="t.result.title + ': ' + (brief() ?? t.result.noHelps)" [title]="t.result.title" [value]="brief()" />
 }

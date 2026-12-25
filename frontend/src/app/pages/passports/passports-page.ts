@@ -141,6 +141,12 @@ export class PassportsPage {
     return result && this.pages(result.pages);
   });
   protected readonly tooMany = computed(() => !!this.power() && this.t4() !== null && this.t5() !== null && !this.result());
+  /** why there is no result, '' while nothing is typed */
+  protected readonly problem = computed(() => {
+    const p = this.t();
+    if (this.result()) return '';
+    return this.tooMany() ? p.troopsTooMany : this.power() ? p.troopsInvalid : this.text() ? p.invalid : '';
+  });
   /** the row below: how many pages a little less power would cost */
   protected readonly lower = computed(() => {
     const result = this.result();

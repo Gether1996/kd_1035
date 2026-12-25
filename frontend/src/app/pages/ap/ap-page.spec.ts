@@ -66,7 +66,7 @@ describe('ApPage', () => {
     expect(el.querySelector('.result__number')).not.toBeNull();
     await type('ap-now', '1,5M', 'input', 'change', 'blur');
     expect(el.querySelector('.result__number')).toBeNull();
-    expect(text(el, '[role=status] .result__text')).toBe('Najprv oprav označené číslo.');
+    expect(text(el, '[aria-labelledby=ap-result] .result__text')).toBe('Najprv oprav označené číslo.');
     expect(text(el, '#own-note')).toContain('najviac 999');
     await type('ap-now', '1500', 'input', 'change', 'blur');
     expect([!!el.querySelector('.result__number'), text(el, '#own-note')]).toEqual([true, '']);

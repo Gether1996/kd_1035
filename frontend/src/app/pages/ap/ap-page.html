@@ -98,7 +98,7 @@
     </section>
 
     <section class="panel" aria-labelledby="ap-result">
-      <div role="status">
+      <div>
         <h2 id="ap-result" class="result__title">{{ t.result.title }}</h2>
         @if (result(); as r) {
           <p class="result__number">
@@ -172,5 +172,5 @@
     </section>
   </div>
 </div>
-<app-result-bar for="ap-result" [title]="briefTitle()" [value]="brief()" />
+<app-result-bar for="ap-result" [announce]="brief() ? briefTitle() + ': ' + brief() : noFort() ? t.result.noFort : t.result.empty" [title]="briefTitle()" [value]="brief()" />
 }

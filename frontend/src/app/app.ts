@@ -87,12 +87,16 @@ export class App {
     let popstate = false;
     let restoring: AbortController | undefined;
     let announcing: ReturnType<typeof setTimeout> | undefined;
+    let focusing: ReturnType<typeof setTimeout> | undefined;
     let left = ''; // the title of the page being left
     // Back/forward to a section link (/#alliance) returns to the section, not to the saved position: a visitor who left
     // before the next events loaded above it saved a position a whole section short. Per history entry: how far below
     // the section's landing spot the visitor was when they left. The router writes the id of every navigation, back
     // and forward included, into the entry it lands on (history.state.navigationId), like it keys its own positions.
     const belowSection = new Map<number, number>();
+    // per history entry the link in the page the visitor left through: back puts the keyboard on it again
+    const leftBy = new Map<number, { href: string; nth: number }>();
+    const links = (href: string) => Array.from(doc.querySelectorAll<HTMLElement>('main a[href]')).filter((a) => a.getAttribute('href') === href);
     let current = 0; // the id of the navigation the visitor is on = the navigationId of its history entry
     let returning = 0; // the navigationId of the entry back/forward goes to
     router.events.subscribe((e) => {
@@ -101,10 +105,15 @@ export class App {
         returning = e.restoredState?.navigationId ?? 0;
         restoring?.abort();
         clearTimeout(announcing);
+        clearTimeout(focusing);
         left = doc.title;
         // router.url and the page are still the ones being left
         const fragment = router.parseUrl(router.url).fragment;
         const section = fragment ? doc.getElementById(fragment) : null;
+        const link = doc.activeElement?.closest<HTMLElement>('main a[href]');
+        const href = link?.getAttribute('href');
+        if (link && href) leftBy.set(current, { href, nth: links(href).indexOf(link) });
+        else if (!popstate) leftBy.delete(current);
         if (section) belowSection.set(current, Math.round(header() - section.getBoundingClientRect().top));
       } else if (e instanceof NavigationEnd) {
         current = e.id;
@@ -124,10 +133,20 @@ export class App {
             }, ANNOUNCE_MS);
           };
           announce(8);
-          setTimeout(() => {
+          const back = popstate ? leftBy.get(returning) : undefined;
+          const focus = (tries: number) => {
+            const main = doc.getElementById('main');
+            const lost = !doc.activeElement || doc.activeElement === doc.body;
+            // the visitor is somewhere else already
+            if (!lost && doc.activeElement !== main) return;
+            const link = back && links(back.href)[back.nth];
+            if (link?.checkVisibility?.()) return link.focus({ preventScroll: true });
             // the link that led here is gone (a list, the mobile menu): the keyboard goes on from the new content
-            if (!doc.activeElement || doc.activeElement === doc.body) doc.getElementById('main')?.focus({ preventScroll: true });
-          }, ANNOUNCE_MS);
+            if (lost) main?.focus({ preventScroll: true });
+            // its list may still come from the API
+            if (back && tries > 1) focusing = setTimeout(() => focus(tries - 1), ANNOUNCE_MS);
+          };
+          focusing = setTimeout(() => focus(8), ANNOUNCE_MS);
         }
         const anchor = e.urlAfterRedirects.includes('#');
         // the first navigation is the prerendered page itself – a visitor may have scrolled before the app started

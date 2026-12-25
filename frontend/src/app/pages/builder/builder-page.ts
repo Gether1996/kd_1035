@@ -220,6 +220,29 @@ export class BuilderPage {
     document.getElementById('builder-count')?.focus();
   }
 
+  /** the pairs that can be built under the guide they come from, its name once – not on every card */
+  protected readonly readyGroups = computed(() => {
+    const ready = this.result().ready;
+    const times = new Map<string, number>();
+    for (const pair of ready) for (const slug of new Set(pair.guides.map((g) => g.slug))) times.set(slug, (times.get(slug) ?? 0) + 1);
+    const lineups = new Set(this.guides().map((g) => g.slug));
+    // a guide of one troop type says more than a general one
+    const weight = (slug: string) => (lineups.has(slug) ? 1000 : 0) + times.get(slug)!;
+    const groups = new Map<string, { guide: Pair['guides'][number] | null; pairs: Pair[] }>();
+    for (const pair of ready) {
+      const guide = pair.guides.reduce((best, g) => (weight(g.slug) > weight(best.slug) ? g : best));
+      const group = groups.get(guide.slug) ?? { guide, pairs: [] };
+      group.pairs.push(pair);
+      groups.set(guide.slug, group);
+    }
+    const all = [...groups.values()];
+    // guides with a single pair share one heading, or every card would have its own
+    const single = all.filter((group) => group.pairs.length === 1);
+    if (single.length < 2) return all.sort((a, b) => b.pairs.length - a.pairs.length);
+    const more = all.filter((group) => group.pairs.length > 1).sort((a, b) => b.pairs.length - a.pairs.length);
+    return [...more, { guide: null, pairs: single.flatMap((group) => group.pairs) }];
+  });
+
   protected title(g: Pair['guides'][number]): string {
     return pick(g, 'title', this.i18n.lang());
   }
