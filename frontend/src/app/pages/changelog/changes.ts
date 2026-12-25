@@ -26,7 +26,7 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-25',
-    version: '1.91.1',
+    version: '1.91.2',
     sk: [
       'Nástroje – Materiály: vidíš, na ktorý ďalší Iconic stupeň výbavy z tvojich marchov ti batoh už stačí.',
       'Nástroje – Armamenty: pribudli tri páry s Yi To.',

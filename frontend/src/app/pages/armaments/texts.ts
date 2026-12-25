@@ -17,6 +17,7 @@ const sk = {
     choose: 'Vyber pár…',
     equipment: 'Výbava marchu',
     sets: { budget: 'Lacná', top: 'Najlepšia' },
+    unread: 'Označenému číslu nerozumiem. Napíš bonus od 0 do 30, napríklad 2,5.',
     hint: 'Zadaj len bonusy pre typ jednotiek svojho páru, bonusy pre iný typ mu nepomôžu.',
   },
   result: {
@@ -63,6 +64,7 @@ const cs: ArmamentTexts = {
     choose: 'Vyber pár…',
     equipment: 'Výbava marchu',
     sets: { budget: 'Levná', top: 'Nejlepší' },
+    unread: 'Označenému číslu nerozumím. Napiš bonus od 0 do 30, třeba 2,5.',
     hint: 'Zadej jen bonusy pro typ jednotek svého páru, bonusy pro jiný typ mu nepomůžou.',
   },
   result: {
@@ -107,6 +109,7 @@ const en: ArmamentTexts = {
     choose: 'Pick a pair…',
     equipment: 'March equipment',
     sets: { budget: 'Budget', top: 'Best' },
+    unread: 'The marked number is not clear. Write a bonus from 0 to 30, like 2.5.',
     hint: 'Only enter bonuses for your pair’s troop type – bonuses for another type don’t help it.',
   },
   result: {

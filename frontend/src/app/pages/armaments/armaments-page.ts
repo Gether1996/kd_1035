@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject, input, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { I18n } from '../../core/i18n/i18n';
 import { PageHeader } from '../../shared/page-header';
 import { typedEarly } from '../../shared/typed-early';
@@ -7,7 +7,7 @@ import { ToolGate, toolsOpen } from '../tools/tool-gate';
 import { ResultBar } from '../tools/result-bar';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
-import { Bonuses, EQUIPMENT, Equipment, PAIRS, STATS, Stat, TROOPS, compare, pairOf, parseBonuses, parsePercent, writeBonuses } from './model';
+import { Bonuses, EQUIPMENT, Equipment, PAIRS, STATS, Stat, TROOPS, compare, pairOf, parseBonuses, readPercent, writeBonuses } from './model';
 import { ARMAMENT_TEXTS } from './texts';
 
 type Side = 'a' | 'b';
@@ -70,6 +70,10 @@ export class ArmamentsPage {
     return field?.id && this.fieldIds.includes(field.id) ? { id: field.id, text: field.value } : null;
   });
 
+  /** what was left in a field and is no bonus: stays there, marked, and counts as 0 */
+  private readonly unread = signal<Record<string, string>>({});
+  protected readonly anyUnread = computed(() => SIDES.some((side) => STATS.some((stat) => this.isUnread(side, stat))));
+
   protected readonly filled = computed(() => SIDES.every((side) => STATS.some((stat) => this.bonuses[side]()[stat])));
   protected readonly result = computed(() => {
     const weights = this.weights();
@@ -109,8 +113,22 @@ export class ArmamentsPage {
 
   protected setBonus(side: Side, stat: Stat, text: string): void {
     this.typing.set({ id: this.fieldId(side, stat), text });
-    this.bonuses[side].update((bonuses) => ({ ...bonuses, [stat]: parsePercent(text) }));
+    this.bonuses[side].update((bonuses) => ({ ...bonuses, [stat]: readPercent(text) ?? 0 }));
     this.address.typed();
+  }
+
+  protected leave(side: Side, stat: Stat): void {
+    const typing = this.typing();
+    this.typing.set(null);
+    const id = this.fieldId(side, stat);
+    if (typing?.id !== id) return;
+    this.unread.update(({ [id]: _, ...rest }) => (readPercent(typing.text) === undefined ? { ...rest, [id]: typing.text } : rest));
+  }
+
+  /** not while it is being corrected; a value from another address replaces it */
+  protected isUnread(side: Side, stat: Stat): boolean {
+    const id = this.fieldId(side, stat);
+    return id in this.unread() && this.typing()?.id !== id && !this.bonuses[side]()[stat];
   }
 
   protected save(): void {
@@ -129,12 +147,13 @@ export class ArmamentsPage {
   protected shown(side: Side, stat: Stat): string {
     const typing = this.typing();
     if (typing?.id === this.fieldId(side, stat)) return typing.text;
+    if (this.isUnread(side, stat)) return this.unread()[this.fieldId(side, stat)];
     const value = this.bonuses[side]()[stat];
     return value ? this.number(value, 2) : '';
   }
 
   private earlyFields(side: Side): (shared: Bonuses) => Bonuses {
     const fields = STATS.map((stat) => ({ stat, read: typedEarly(this.fieldId(side, stat)) }));
-    return (shared) => fields.reduce((all, { stat, read }) => ({ ...all, [stat]: parsePercent(read()) || shared[stat] }), shared);
+    return (shared) => fields.reduce((all, { stat, read }) => ({ ...all, [stat]: readPercent(read()) || shared[stat] }), shared);
   }
 }

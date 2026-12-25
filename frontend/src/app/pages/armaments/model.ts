@@ -111,7 +111,15 @@ export function compare(weights: Bonuses, a: Bonuses, b: Bonuses): { a: number; 
   return { a: scoreA, b: scoreB, better: by < EVEN ? null : scoreB > scoreA ? 'b' : 'a', by };
 }
 
-/** "2,5" or "2.5" → 2.5; anything else 0 */
+/** a bonus as the player types it: "2,5", "2.5 %"; empty = 0, undefined = not a number or more than an armament can have */
+export function readPercent(text: string): number | undefined {
+  const plain = text.replace(/[\s%+]/g, '').replace(',', '.');
+  if (!plain) return 0;
+  if (!/^(\d+\.?\d*|\.\d+)$/.test(plain) || Number(plain) > MAX_BONUS) return undefined;
+  return Math.round(Number(plain) * 100) / 100;
+}
+
+/** a bonus from an address: "2.5" → 2.5; anything else 0 */
 export function parsePercent(text: string): number {
   const value = Number(text.replace(',', '.').replace(/[^\d.]/g, ''));
   return Number.isFinite(value) ? Math.min(Math.round(value * 100) / 100, MAX_BONUS) : 0;

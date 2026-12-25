@@ -60,13 +60,16 @@
                 [value]="shown(side, stat)"
                 (input)="setBonus(side, stat, field.value)"
                 (change)="save()"
-                (blur)="typing.set(null)"
+                (blur)="leave(side, stat)"
+                [attr.aria-invalid]="isUnread(side, stat) || null"
+                [attr.aria-describedby]="isUnread(side, stat) ? 'arm-unread' : null"
               />
               <span aria-hidden="true">%</span>
             </span>
           }
         }
       </div>
+      <p id="arm-unread" class="field__error" role="status">{{ anyUnread() ? t.form.unread : '' }}</p>
       <p class="field__hint">{{ t.form.hint }}</p>
     </section>
 

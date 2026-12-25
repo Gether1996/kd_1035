@@ -96,6 +96,11 @@
 
 .notes__sources {
   font-size: 0.9375rem;
+
+  // a bigger place to tap, the line stays as tall
+  a {
+    padding-block: 8px;
+  }
 }
 
 // ------------------------------------------------------------- the big number and the facts under it

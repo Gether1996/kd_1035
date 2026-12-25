@@ -42,6 +42,17 @@ describe('ArmamentsPage', () => {
   }
   const text = (el: HTMLElement, css: string) => el.querySelector(css)?.textContent!.replace(/\s+/g, ' ').trim();
 
+  it('keeps a number it cannot read, marks it and says so', async () => {
+    const { el, type } = await render('/tools/armaments?p=yi-to-bai-qi&b=2');
+    for (const wrong of ['99', '1.2.3']) {
+      const field = await type('arm-a-attack', wrong, 'focus', 'input', 'change', 'blur');
+      expect([field.value, field.getAttribute('aria-invalid')]).toEqual([wrong, 'true']);
+      expect(text(el, '#arm-unread')).toContain('od 0 do 30');
+    }
+    const field = await type('arm-a-attack', '2,5', 'focus', 'input', 'change', 'blur');
+    expect([field.value, field.getAttribute('aria-invalid'), text(el, '#arm-unread')]).toEqual(['2,5', null, '']);
+  });
+
   it('says the difference of the numbers it shows', async () => {
     const { el } = await render('/tools/armaments?p=yi-to-bai-qi&a=2.5___1.8&b=_2.75_3.2');
     expect(Array.from(el.querySelectorAll('.facts dd'), (d) => d.textContent!.trim()).slice(0, 2).join(' ')).toMatch(/8 %.*7,2 %/);
@@ -83,7 +94,7 @@ describe('ArmamentsPage', () => {
     expect((await type('arm-a-attack', '2,', 'input')).value).toBe('2,');
     await type('arm-a-attack', '2,5', 'input');
     expect((await type('arm-a-attack', '2,', 'input')).value).toBe('2,'); // a digit deleted
-    expect((await type('arm-a-attack', '2,5x', 'input', 'change', 'blur')).value).toBe('2,5');
+    expect((await type('arm-a-attack', '2,50', 'input', 'change', 'blur')).value).toBe('2,5');
   });
 
   it('ignores nonsense in the address', async () => {
