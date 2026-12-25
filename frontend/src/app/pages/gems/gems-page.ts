@@ -8,6 +8,7 @@ import { PageHeader } from '../../shared/page-header';
 import { typedEarly } from '../../shared/typed-early';
 import { toolAddress } from '../tools/tool-address';
 import { ToolGate, toolsOpen } from '../tools/tool-gate';
+import { ResultBar } from '../tools/result-bar';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
 import { EVENTS, GAINS, Gain, Gains, GemEvent, MORE_THAN_GEMS, PER_DAY, REVEAL, Stop, Tier, WEEKS, WORTH } from './data';
@@ -29,7 +30,7 @@ const DEFAULT_WHEELS = 1;
  */
 @Component({
   selector: 'app-gems-page',
-  imports: [NgTemplateOutlet, RouterLink, Icon, PageHeader, ToolShare, ToolGate, CountField, CountNote],
+  imports: [NgTemplateOutlet, RouterLink, Icon, PageHeader, ToolShare, ToolGate, ResultBar, CountField, CountNote],
   providers: [CountFields],
   templateUrl: './gems-page.html',
   styleUrl: './gems-page.scss',
@@ -65,6 +66,9 @@ export class GemsPage {
     const shared: Record<Field, string | undefined> = { now: this.g(), day: this.d(), heads: this.h(), materials: this.m(), fragments: this.f(), hours: this.s() };
     return Object.fromEntries(FIELDS.map((field) => [field, countText(this.early[field]() || (shared[field] ?? DEFAULTS[field]), MAX_FIELD)])) as Record<Field, string>;
   });
+  /** the worth of the things starts folded, unless the address the player opened brings its own */
+  protected readonly ownWorth = this.address.linked<boolean>(() => !!(this.h() || this.m() || this.f() || this.s()));
+  protected readonly worthChanged = computed(() => GAINS.some((gain) => this.fields()[gain] !== DEFAULTS[gain]));
   protected readonly wheels = this.address.linked<number>(() => WHEELS.find((n) => String(n) === this.w()) ?? DEFAULT_WHEELS);
   protected readonly tier = this.address.linked<Tier | null>(() => TIERS.find((n) => String(n) === this.t()) ?? null);
   protected readonly reveal = this.address.linked<boolean>(() => this.r() === '1');
@@ -133,6 +137,18 @@ export class GemsPage {
     this.fields.update((fields) => ({ ...fields, [field]: value }));
     this.address.typed();
   }
+
+  /** the result in one line for the bar on phones: where the gems go, or what is missing */
+  protected readonly brief = computed(() => {
+    const r = this.result();
+    const t = this.x();
+    if (!r) return { title: t.result.title, value: null };
+    if (r.missing) return { title: this.fill(t.result.over, { what: r.wanted, n: this.format(r.missing) }), value: `−${this.format(r.missing)}` };
+    const plan = [...r.picks.map((pick) => t.events[pick.event.id]), ...(r.tierCost ? [t.events.tier] : []), ...(r.revealCost ? [t.events.reveal] : [])];
+    if (!plan.length) return { title: t.result.nothing, value: `${this.format(r.budget)} ${t.result.unit}` };
+    // what the plan costs, not the whole budget: next to the events the number reads as their price
+    return { title: plan.join(' · '), value: `≈ ${this.format(r.budget - r.left)} ${t.result.unit}` };
+  });
 
   protected setDay(gems: number): void {
     this.set('day', String(gems));

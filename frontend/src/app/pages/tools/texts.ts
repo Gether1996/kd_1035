@@ -1,6 +1,5 @@
 /** The texts of /tools – with the page, not in sk.ts/cs.ts/en.ts (the initial bundle, like the glossary) */
 const sk = {
-  eyebrow: 'Rise of Kingdoms',
   title: 'Nástroje',
   intro: 'Kalkulačky a pomôcky, ktoré ti ušetria speedupy, kryštály aj hlavy.',
   seo: {
@@ -15,6 +14,7 @@ const sk = {
   },
   isNew: 'Nové',
   open: 'Otvoriť',
+  groups: { commanders: 'Commanderi', strength: 'Skiny a výbava', spending: 'Gemy, kryštály, AP a pasy' },
   items: {
     skins: { title: 'Porovnanie skinov mesta', text: 'Ktorý skin zo Zenithu ti pomôže najviac, podľa tvojich marchov.' },
     heads: { title: 'Hlavy na skilly', text: 'Koľko hláv treba na 5511, 5551 či 5555 a ako ich neminúť zbytočne.' },
@@ -33,7 +33,6 @@ export type ToolTexts = typeof sk;
 export type ToolKey = keyof ToolTexts['items'];
 
 const cs: ToolTexts = {
-  eyebrow: 'Rise of Kingdoms',
   title: 'Nástroje',
   intro: 'Kalkulačky a pomůcky, které ti ušetří speedupy, krystaly i hlavy.',
   seo: {
@@ -48,6 +47,7 @@ const cs: ToolTexts = {
   },
   isNew: 'Nové',
   open: 'Otevřít',
+  groups: { commanders: 'Commandeři', strength: 'Skiny a výbava', spending: 'Gemy, krystaly, AP a pasy' },
   items: {
     skins: { title: 'Porovnání skinů města', text: 'Který skin ze Zenithu ti pomůže nejvíc, podle tvých marchů.' },
     heads: { title: 'Hlavy na skilly', text: 'Kolik hlav je potřeba na 5511, 5551 či 5555 a jak je neutratit zbytečně.' },
@@ -63,7 +63,6 @@ const cs: ToolTexts = {
 };
 
 const en: ToolTexts = {
-  eyebrow: 'Rise of Kingdoms',
   title: 'Tools',
   intro: 'Calculators and helpers that save you speedups, crystals and heads.',
   seo: {
@@ -78,6 +77,7 @@ const en: ToolTexts = {
   },
   isNew: 'New',
   open: 'Open',
+  groups: { commanders: 'Commanders', strength: 'Skins and gear', spending: 'Gems, crystals, AP and passports' },
   items: {
     skins: { title: 'City skin comparison', text: 'Which Zenith skin helps you the most, based on your marches.' },
     heads: { title: 'Heads for skills', text: 'How many heads 5511, 5551 or 5555 takes and how not to waste them.' },

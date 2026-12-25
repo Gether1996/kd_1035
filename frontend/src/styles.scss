@@ -1413,3 +1413,8 @@ button.insc {
   background: var(--bg-raised);
   color: var(--red-300);
 }
+
+// the result of a tool (pages/tools/result-bar.ts) stays readable above the bar about a new version or a lost sign-in
+body:has(.update-bar) .result-bar {
+  bottom: 100px;
+}

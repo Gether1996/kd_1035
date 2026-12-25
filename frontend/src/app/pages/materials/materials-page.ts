@@ -7,6 +7,7 @@ import { PageHeader } from '../../shared/page-header';
 import { typedEarly } from '../../shared/typed-early';
 import { toolAddress } from '../tools/tool-address';
 import { ToolGate, toolsOpen } from '../tools/tool-gate';
+import { ResultBar } from '../tools/result-bar';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
 import { ITEMS, Piece, ROMAN, SLOTS, Step, blueprints, parsePieces, pieceCost, stepsOf, tiersOf, writePieces } from './items';
@@ -28,7 +29,7 @@ const MAX_ITEMS = 16;
  */
 @Component({
   selector: 'app-materials-page',
-  imports: [RouterLink, Icon, PageHeader, ToolShare, ToolGate, CountField, CountNote],
+  imports: [RouterLink, Icon, PageHeader, ToolShare, ToolGate, ResultBar, CountField, CountNote],
   providers: [CountFields],
   templateUrl: './materials-page.html',
   styleUrl: './materials-page.scss',
@@ -139,6 +140,9 @@ export class MaterialsPage {
   protected ownId(type: MaterialType): string {
     return `cost-${type}`;
   }
+
+  /** the result in one line for the bar on phones */
+  protected readonly brief = computed(() => (this.total() ? `${this.number(this.total())} ${this.plural(this.texts().result.unit, this.total())}` : null));
 
   protected setCount(row: Row, tier: number, text: string): void {
     this.counts.update((counts) => ({ ...counts, [row]: counts[row].map((n, i) => (i === tier ? digits(text) : n)) }));

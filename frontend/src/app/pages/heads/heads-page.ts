@@ -9,6 +9,7 @@ import { typedEarly } from '../../shared/typed-early';
 import { MORE_THAN_GEMS, Tier } from '../gems/data';
 import { toolAddress } from '../tools/tool-address';
 import { ToolGate, toolsOpen } from '../tools/tool-gate';
+import { ResultBar } from '../tools/result-bar';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
 import { MAX_LEVEL, RARITIES, Rarity, SKILLS, Skill, StepState, VIP_HEADS, afford, aim, daysFor, income, pairUp, parseLevels, plan, setLevel } from './model';
@@ -28,7 +29,7 @@ const TIERS: readonly Tier[] = [7, 25];
  */
 @Component({
   selector: 'app-heads-page',
-  imports: [RouterLink, Icon, PageHeader, ToolShare, ToolGate, CountField, CountNote],
+  imports: [RouterLink, Icon, PageHeader, ToolShare, ToolGate, ResultBar, CountField, CountNote],
   providers: [CountFields],
   templateUrl: './heads-page.html',
   styleUrl: './heads-page.scss',
@@ -145,6 +146,12 @@ export class HeadsPage {
       ...(this.tier() ? { m: String(this.tier()) } : {}),
       ...(this.other() ? { o: String(this.other()) } : {}),
     } as Record<string, string>;
+  });
+
+  /** the result in one line for the bar on phones */
+  protected readonly brief = computed(() => {
+    const { best, worst } = this.plan();
+    return worst.heads ? `${this.span(best.heads, worst.heads)} ${this.plural(this.x().result.heads, worst.heads)}` : null;
   });
 
   protected setRarity(rarity: Rarity): void {

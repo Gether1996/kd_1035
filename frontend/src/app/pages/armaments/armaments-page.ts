@@ -4,6 +4,7 @@ import { PageHeader } from '../../shared/page-header';
 import { typedEarly } from '../../shared/typed-early';
 import { toolAddress } from '../tools/tool-address';
 import { ToolGate, toolsOpen } from '../tools/tool-gate';
+import { ResultBar } from '../tools/result-bar';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
 import { Bonuses, EQUIPMENT, Equipment, PAIRS, STATS, Stat, TROOPS, compare, pairOf, parseBonuses, parsePercent, writeBonuses } from './model';
@@ -19,7 +20,7 @@ const SIDES: readonly Side[] = ['a', 'b'];
  */
 @Component({
   selector: 'app-armaments-page',
-  imports: [PageHeader, ToolShare, ToolGate],
+  imports: [PageHeader, ToolShare, ToolGate, ResultBar],
   templateUrl: './armaments-page.html',
   styleUrl: './armaments-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -83,6 +84,12 @@ export class ArmamentsPage {
   protected readonly params = computed(() => {
     const params = { p: this.pair()?.id, a: writeBonuses(this.bonuses.a()), b: writeBonuses(this.bonuses.b()), s: this.equipment() === 'budget' ? 'budget' : undefined };
     return Object.fromEntries(Object.entries(params).filter(([, value]) => value)) as Record<string, string>;
+  });
+
+  /** the result in one line for the bar on phones */
+  protected readonly brief = computed(() => {
+    const r = this.result();
+    return r && (r.better ? this.x().sides[r.better] : this.x().result.even);
   });
 
   protected setPair(id: string): void {

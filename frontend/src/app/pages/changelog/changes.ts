@@ -25,6 +25,22 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 
 export const CHANGES: Change[] = [
   {
+    date: '2026-12-25',
+    version: '1.89.0',
+    sk: [
+      'Nástroje na mobile: kým je výsledok pod formulárom, vidíš ho v lište dole na obrazovke. Ťuknutím sa k nemu dostaneš.',
+      'Zoznam nástrojov je rozdelený na commanderov, skiny s výbavou a míňanie gemov, kryštálov či AP.',
+    ],
+    cs: [
+      'Nástroje na mobilu: dokud je výsledek pod formulářem, vidíš ho v liště dole na obrazovce. Klepnutím se k němu dostaneš.',
+      'Seznam nástrojů je rozdělený na commandery, skiny s výbavou a utrácení gemů, krystalů či AP.',
+    ],
+    en: [
+      'Tools on a phone: while the result is below the form, a bar at the bottom of the screen shows it. Tap it to go there.',
+      'The list of tools is sorted into commanders, skins and gear, and what to spend gems, crystals or AP on.',
+    ],
+  },
+  {
     date: '2026-12-24',
     version: '1.88.16',
     sk: [

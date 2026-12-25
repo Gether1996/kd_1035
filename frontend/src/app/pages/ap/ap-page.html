@@ -80,7 +80,7 @@
           <div class="segmented" role="group" [attr.aria-label]="t.form.fort">
             @for (place of places; track place) {
               <button type="button" [attr.aria-pressed]="fields().fort === '' + prices[place]" (click)="setFort(prices[place])">
-                {{ t.form.forts[place] }} {{ prices[place] }}
+                {{ t.form.forts[place] }}: {{ prices[place] }}
               </button>
             }
           </div>
@@ -170,4 +170,5 @@
     </section>
   </div>
 </div>
+<app-result-bar for="ap-result" [title]="briefTitle()" [value]="brief()" />
 }

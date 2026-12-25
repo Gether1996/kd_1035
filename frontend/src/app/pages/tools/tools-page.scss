@@ -6,10 +6,19 @@
   padding-block: clamp(28px, 4vw, 48px) clamp(64px, 9vw, 112px);
 }
 
+.group + .group {
+  margin-top: clamp(24px, 3vw, 36px);
+}
+
+.group__title {
+  margin-bottom: 12px;
+  font-size: 1.125rem;
+}
+
 .tools {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: clamp(8px, 1vw, 12px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -24,7 +33,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: clamp(14px, 2vw, 20px);
-  padding: clamp(16px, 2.2vw, 24px);
+  padding: clamp(12px, 1.8vw, 20px) clamp(14px, 1.8vw, 20px);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--card-bg);
@@ -44,8 +53,8 @@
 .tool__icon {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   color: var(--gold-300);

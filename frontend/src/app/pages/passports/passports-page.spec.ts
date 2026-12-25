@@ -122,7 +122,7 @@ describe('passports', () => {
     const page = other.nativeElement as HTMLElement;
     expect(page.querySelector<HTMLInputElement>('#passports-power')!.value).toBe('42,5');
     expect(page.querySelector<HTMLInputElement>('#passports-t5')!.value).toBe('300k');
-    expect(page.querySelector('.hospital')!.hasAttribute('open')).toBe(true);
+    expect(page.querySelector('.fold')!.hasAttribute('open')).toBe(true);
     expect(page.querySelector('.result__number')!.textContent).toContain('12 pasov');
   });
 

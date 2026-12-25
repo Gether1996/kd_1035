@@ -8,6 +8,7 @@ import { PageHeader } from '../../shared/page-header';
 import { typedEarly } from '../../shared/typed-early';
 import { toolAddress } from '../tools/tool-address';
 import { ToolGate, toolsOpen } from '../tools/tool-gate';
+import { ResultBar } from '../tools/result-bar';
 import { toolPage } from '../tools/tool-page';
 import { ToolShare } from '../tools/tool-share';
 import { MAX_FIELD, FORTS, POTIONS, clean, forts, number } from './model';
@@ -29,7 +30,7 @@ const DEFAULT_FORT = String(FORTS.home);
  */
 @Component({
   selector: 'app-ap-page',
-  imports: [NgTemplateOutlet, RouterLink, Icon, PageHeader, ToolShare, ToolGate, CountField, CountNote],
+  imports: [NgTemplateOutlet, RouterLink, Icon, PageHeader, ToolShare, ToolGate, ResultBar, CountField, CountNote],
   providers: [CountFields],
   templateUrl: './ap-page.html',
   styleUrl: './ap-page.scss',
@@ -104,6 +105,18 @@ export class ApPage {
     this.address.typed();
     return value;
   }
+
+  /** with a goal that is out of reach the bar says what is missing */
+  protected readonly briefTitle = computed(() => {
+    const missing = this.result()?.missing;
+    const t = this.x().result;
+    return missing ? t.missing.replace('{n}', this.format(missing)) : t.title;
+  });
+  /** the result in one line for the bar on phones */
+  protected readonly brief = computed(() => {
+    const r = this.result();
+    return r && `${this.format(r.forts)} ${this.plural(r.forts, this.x().result.unit)}`;
+  });
 
   protected setFort(price: number): void {
     this.set('fort', String(price));

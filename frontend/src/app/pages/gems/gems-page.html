@@ -78,8 +78,13 @@
         <input #on type="checkbox" class="switch" id="gems-reveal" aria-describedby="gems-reveal-hint" [checked]="reveal()" (change)="setReveal(on.checked)" />
       </div>
 
-      <fieldset class="worth">
-        <legend class="field__label">{{ t.worth.title }}</legend>
+      <details class="fold" [open]="ownWorth()">
+        <summary>
+          {{ t.worth.title }}
+          @if (worthChanged()) {
+            <small>{{ t.worth.changed }}</small>
+          }
+        </summary>
         <p class="field__hint">{{ t.worth.hint }}</p>
         <div class="worth__fields">
           @for (gain of gains; track gain) {
@@ -89,7 +94,7 @@
             </div>
           }
         </div>
-      </fieldset>
+      </details>
     </section>
 
     <section class="panel" aria-labelledby="gems-result">
@@ -200,4 +205,5 @@
     </section>
   </div>
 </div>
+<app-result-bar for="gems-result" [title]="brief().title" [value]="brief().value" />
 }

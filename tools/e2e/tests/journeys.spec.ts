@@ -454,6 +454,24 @@ test.describe('tools', () => {
     await expect(page).toHaveURL(/v=3/);
   });
 
+  test('on a phone the result below the form is said in a bar, a tap goes to it @journey @player', async ({ page }) => {
+    await open(page, '/tools/gems?g=50000&d=1400');
+    await expect(page.locator('#gems-now')).toHaveValue('50000');
+    const bar = page.locator('.result-bar');
+    if (page.viewportSize()!.width > 960) return expect(bar).toBeHidden();
+    await expect(bar).toContainText(/Wheel of Fortune.*≈ \d/s);
+    const before = await bar.innerText();
+    await page.getByRole('button', { name: /^2.100$/ }).click();
+    await expect(bar).not.toHaveText(before);
+    await bar.click();
+    await expect(page.locator('#gems-result')).toBeInViewport();
+    // not under the fixed header
+    await expect
+      .poll(() => page.evaluate(() => document.getElementById('gems-result')!.getBoundingClientRect().top - document.querySelector('app-header .bar')!.getBoundingClientRect().bottom))
+      .toBeGreaterThanOrEqual(0);
+    await expect(bar).toHaveCount(0);
+  });
+
   test('gems: a plan for the gems, the address keeps it @journey @player', async ({ page }) => {
     await open(page, '/tools/gems');
     await page.locator('#gems-now').fill('5000');
@@ -473,7 +491,7 @@ test.describe('tools', () => {
     await page.locator('#ap-p3').fill('2');
     await page.locator('#ap-days').fill('5');
     // straight from the field to the button: the tap must not get lost
-    await page.getByRole('button', { name: 'Level 11+ 300' }).click();
+    await page.getByRole('button', { name: 'Level 11+: 300' }).click();
     await expect(page.locator('.result__number')).toContainText('42');
     await expect(page).toHaveURL(/n=1000&p=\.\.\.2&d=5&f=300/);
     await page.reload();

@@ -17,6 +17,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--card-bg);
+  scroll-margin-top: calc(var(--header-h) + 12px); // the result bar scrolls here, under the fixed header
 }
 
 .panel__head {
@@ -156,5 +157,51 @@
 
   .is-plus {
     color: var(--green-300);
+  }
+}
+
+// ------------------------------------------------------------- a part of the form most players leave as it is
+
+.fold {
+  small {
+    color: var(--text-dim);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--gold-300);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      rotate: -45deg;
+      transition: rotate 0.2s var(--ease-out);
+    }
+  }
+
+  &[open] summary::before {
+    rotate: 45deg;
+  }
+}
+
+// the bar with the result at the bottom of a phone (result-bar.ts) must not cover the field in focus
+@media (max-width: 960px) {
+  .panel :is(input, select, button, summary, a) {
+    scroll-margin-bottom: 96px;
   }
 }

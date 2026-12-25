@@ -94,6 +94,6 @@ describe('the tools are for signed-in, approved players', () => {
     const player = await render('/cz/tools', ToolsPage, { approved: true });
 
     expect(player.el.querySelectorAll('.tools a').length).toBeGreaterThan(5);
-    expect(player.el.querySelector('.tools a')?.getAttribute('href')).toBe('/cz/tools/skins');
+    expect(player.el.querySelector('.tools a')?.getAttribute('href')).toBe('/cz/tools/pair-finder');
   });
 });

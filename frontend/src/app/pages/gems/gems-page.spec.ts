@@ -1,11 +1,13 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { Auth } from '../../core/auth';
 import { Scroll } from '../../core/scroll';
 import { Seo } from '../../core/seo';
+import { ResultBar } from '../tools/result-bar';
 import { SAVE_DELAY_MS } from '../tools/tool-address';
 import { GemsPage } from './gems-page';
 
@@ -41,7 +43,8 @@ describe('GemsPage', () => {
       await settle();
     };
     await settle();
-    return { el, settle, type, press, router: TestBed.inject(Router) };
+    const bar = () => harness.fixture.debugElement.query(By.directive(ResultBar)).componentInstance as ResultBar;
+    return { el, settle, type, press, bar, router: TestBed.inject(Router) };
   }
   const text = (node: Element | null | undefined) => node?.textContent!.replace(/\s+/g, ' ').trim();
   const plan = (el: HTMLElement) => Array.from(el.querySelectorAll('.plan li'), (li) => Array.from(li.children, text).join(' | '));
@@ -92,6 +95,33 @@ describe('GemsPage', () => {
     await type('gems-heads', '');
     expect(router.url).toBe('/tools/gems?g=20000&h=0&m=0&f=0');
     expect(text(el.querySelector('.result__text'))).toContain('Na žiadnu zastávku');
+  });
+
+  it('keeps the values folded, says when they are changed and never opens them by itself', async () => {
+    const { el, type, router } = await render('/tools/gems?g=20000');
+    const fold = el.querySelector<HTMLDetailsElement>('details.fold')!;
+    expect(fold.open).toBe(false);
+    expect(fold.querySelector('summary small')).toBeNull();
+    await type('gems-heads', '500');
+    expect(router.url).toBe('/tools/gems?g=20000&h=500');
+    expect(fold.open).toBe(false);
+    expect(text(fold.querySelector('summary small'))).toBe('upravené');
+  });
+
+  it('says in the bar what the plan costs', async () => {
+    const { el, bar, press } = await render('/tools/gems?g=50000&d=1400');
+    const costs = plan(el)
+      .filter((row) => !row.startsWith('Zostane'))
+      .map((row) => Number(row.split(' | ')[1].replace(/\D/g, '')));
+    expect(bar().title()).toContain('Wheel of Fortune');
+    expect(Number(bar().value()!.replace(/\D/g, ''))).toBe(costs.reduce((sum, n) => sum + n, 0));
+    await press('25 000', '[aria-labelledby=gems-tier]');
+    expect(bar().title()).toContain('More Than Gems');
+  });
+
+  it('opens the values a shared address brings', async () => {
+    const { el } = await render('/tools/gems?g=20000&h=500');
+    expect(el.querySelector<HTMLDetailsElement>('details.fold')!.open).toBe(true);
   });
 
   it('survives a nonsense address', async () => {

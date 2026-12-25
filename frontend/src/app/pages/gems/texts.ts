@@ -21,6 +21,7 @@ const sk = {
     revealHint: '4 000 gemov za event, dvakrát. Istý legendárny armament s tromi atribútmi.',
   },
   worth: {
+    changed: 'upravené',
     title: 'Čo má pre teba cenu',
     hint: 'Koľko gemov by si za to dal. Čo nechceš, tomu daj 0. Predvyplnené sú ceny z VIP obchodu, hlava za polovicu.',
     heads: 'Hlava commandera',
@@ -96,6 +97,7 @@ const cs: GemsTexts = {
     revealHint: '4 000 gemů za event, dvakrát. Jistý legendární armament se třemi atributy.',
   },
   worth: {
+    changed: 'upravené',
     title: 'Co má pro tebe cenu',
     hint: 'Kolik gemů bys za to dal. Co nechceš, tomu dej 0. Předvyplněné jsou ceny z VIP obchodu, hlava za polovinu.',
     heads: 'Hlava commandera',
@@ -168,6 +170,7 @@ const en: GemsTexts = {
     revealHint: '4,000 gems per event, twice. A guaranteed legendary armament with three stats.',
   },
   worth: {
+    changed: 'changed',
     title: 'What it’s worth to you',
     hint: 'How many gems you’d pay for one. Put 0 for what you don’t want. Prefilled are the VIP shop prices, a head at half of it.',
     heads: 'Commander head',

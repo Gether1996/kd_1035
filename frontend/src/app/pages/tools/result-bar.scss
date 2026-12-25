@@ -1,0 +1,54 @@
+.result-bar {
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 90; // under the header with its menu and the bar about a new version
+  display: none;
+  align-items: center;
+  gap: 4px 12px;
+  width: min(100vw - 24px, 520px);
+  min-height: 52px;
+  padding: 8px 16px;
+  border: 1px solid color-mix(in srgb, var(--gold-400) 45%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  translate: -50% 0;
+  cursor: pointer;
+
+  // the two columns of the tools become one here (_tool.scss)
+  @media (max-width: 960px) {
+    display: flex;
+  }
+
+  .icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--gold-300);
+  }
+}
+
+.result-bar__title {
+  display: -webkit-box; // two lines at most, the bar must not grow over the form
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  flex: 1 1 0;
+  min-width: 0;
+  color: var(--text-dim);
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+.result-bar__value {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--gold-300);
+  font-size: 1.125rem;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
