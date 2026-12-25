@@ -198,6 +198,16 @@ export function startMix(kinds: string[]): Mix {
   return mix;
 }
 
+/** "3.2.1" ↔ cavalry, infantry, archers; anything the buttons could not set = nothing */
+export function parseMix(text: string | undefined): Mix | null {
+  if (!text || !/^[0-3]\.[0-3]\.[0-3]$/.test(text)) return null;
+  const [cavalry, infantry, archer] = text.split('.').map(Number);
+  const mix = { cavalry, infantry, archer };
+  return sum(mix) >= 1 && sum(mix) <= MOST_MARCHES ? mix : null;
+}
+
+export const writeMix = (mix: Mix | null) => (mix ? FIELD_TROOPS.map((troop) => mix[troop]).join('.') : undefined);
+
 /** the game's most marches at once */
 export const MOST_MARCHES = 7;
 export const sum = (mix: Mix) => mix.cavalry + mix.infantry + mix.archer;

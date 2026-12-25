@@ -92,6 +92,11 @@ export class ArmamentsPage {
     return r && (r.better ? this.x().sides[r.better] : this.x().result.even);
   });
 
+  /** the difference of the two numbers on the screen – 8 and 7.2 are 0.8 apart, not 0.7 */
+  protected ahead(r: { a: number; b: number }): number {
+    return Math.abs(Math.round(r.a * 10) - Math.round(r.b * 10)) / 10;
+  }
+
   protected setPair(id: string): void {
     this.pair.set(pairOf(id) ?? null);
     this.save();

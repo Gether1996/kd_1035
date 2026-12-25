@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, ElementRef, computed, inject, input, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
 import { MarchesApi } from '../../core/marches-api';
+import { Scroll } from '../../core/scroll';
 import { CountField, CountFields, CountNote, countText } from '../../shared/count-field';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
@@ -59,6 +60,8 @@ export class MaterialsPage {
   protected readonly slots = SLOTS.map((slot) => ({ slot, items: ITEMS.filter((item) => item.slot === slot) }));
 
   private readonly fields = inject(CountFields);
+  private readonly doc = inject(DOCUMENT);
+  private readonly scroll = inject(Scroll);
   private readonly firstCount = viewChild<ElementRef<HTMLInputElement>>('count');
 
   private readonly early = byRow((row) => TIERS.map((_, tier) => typedEarly(this.inputId(row, tier))));
@@ -179,9 +182,19 @@ export class MaterialsPage {
     this.address.typed();
   }
 
-  protected pick(id: string): void {
-    const [piece] = parsePieces(id);
-    if (!piece || this.full()) return;
+  /** down to the whole of the calculation */
+  protected toGoal(): void {
+    const heading = this.doc.getElementById('mat-goal');
+    heading?.focus({ preventScroll: true });
+    heading?.closest('section')?.scrollIntoView({ block: 'start', behavior: this.scroll.reducedMotion ? 'auto' : 'smooth' });
+  }
+
+  protected pick(select: HTMLSelectElement): void {
+    if (this.full()) return; // the piece stays chosen, the hint under it says why
+    const [piece] = parsePieces(select.value);
+    select.value = '';
+    select.focus();
+    if (!piece) return;
     this.picked.update((picked) => [...picked, piece]);
     this.save();
   }

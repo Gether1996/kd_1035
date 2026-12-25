@@ -36,7 +36,7 @@ const sk = {
   },
   method: {
     title: 'Ako to počítame',
-    text: 'Každý bonus prepočítame na útok podľa toho, koľko pomáha danému páru. Pomery sú iné pri lacnej a pri najlepšej výbave, preto si ju vyber. Ak máš niečo medzi, skús obe – výsledok je potom len približný.',
+    text: 'Každý bonus prepočítame na útok podľa toho, koľko pomáha danému páru. Pomery sú iné pri lacnej a pri najlepšej výbave, preto si ju vyber (pri pároch s Yi To majú zdroje len jedny). Ak máš niečo medzi, skús obe – výsledok je potom len približný.',
     source: 'Zdroj hodnôt',
     whole: 'Aj s inscriptions ti armamenty pre väčšinu párov ohodnotí Davorov nástroj',
     differs: 'Ráta s inými číslami, preto pri malom rozdiele môže vyjsť opačne.',
@@ -82,7 +82,7 @@ const cs: ArmamentTexts = {
   },
   method: {
     title: 'Jak to počítáme',
-    text: 'Každý bonus přepočítáme na útok podle toho, kolik pomáhá danému páru. Poměry jsou jiné u levné a u nejlepší výbavy, proto si ji vyber. Pokud máš něco mezi, zkus obě – výsledek je pak jen přibližný.',
+    text: 'Každý bonus přepočítáme na útok podle toho, kolik pomáhá danému páru. Poměry jsou jiné u levné a u nejlepší výbavy, proto si ji vyber (u párů s Yi To mají zdroje jen jedny). Pokud máš něco mezi, zkus obě – výsledek je pak jen přibližný.',
     source: 'Zdroj hodnot',
     whole: 'I s inscriptions ti armamenty pro většinu párů ohodnotí Davorův nástroj',
     differs: 'Počítá s jinými čísly, proto při malém rozdílu může vyjít opačně.',
@@ -126,7 +126,7 @@ const en: ArmamentTexts = {
   },
   method: {
     title: 'How we count',
-    text: 'Each bonus is turned into attack by how much it helps the pair. The ratios differ between budget and best gear, so pick yours. If you’re in between, try both – the result is then only approximate.',
+    text: 'Each bonus is turned into attack by how much it helps the pair. The ratios differ between budget and best gear, so pick yours (for pairs with Yi To there is only one set). If you’re in between, try both – the result is then only approximate.',
     source: 'Source of the values',
     whole: 'For most pairs you can score armaments with their inscriptions in Davor’s',
     differs: 'It uses different numbers, so a close result can come out the other way.',

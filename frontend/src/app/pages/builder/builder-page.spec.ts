@@ -2,7 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
+import { SAVE_DELAY_MS } from '../tools/tool-address';
 import { CommanderEntry, IndexedCommander, commanderKey, pairsOf } from '../../core/commander-index';
 import { BuilderPage, OWNED_KEY, plan } from './builder-page';
 import { Auth } from '../../core/auth';
@@ -138,6 +139,12 @@ describe('BuilderPage', () => {
     el.querySelector<HTMLButtonElement>('.picker__bar button')!.click();
     await fixture.whenStable();
     expect(count()).toBe('3');
+    // the address keeps them for a reload and for the way back from a guide
+    await new Promise((done) => setTimeout(done, SAVE_DELAY_MS + 50));
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toContain('m=3.0.0'), { timeout: 4000 });
+    fixture.componentRef.setInput('m', '1.0.0');
+    await fixture.whenStable();
+    expect(count()).toBe('1');
   });
 
   it('works without the line-ups when their API fails', async () => {

@@ -154,6 +154,11 @@ describe('MaterialsPage', () => {
     const { el } = await render(url(16));
     expect(el.querySelectorAll('.picked li').length).toBe(16);
     expect(text(el, '.goal__form > [role=status]')).toBe('Naraz sa dá spočítať najviac 16 kusov.');
+    // the piece chosen now stays chosen
+    const select = el.querySelector<HTMLSelectElement>('#mat-item')!;
+    select.value = 'hope-cloak';
+    el.querySelector<HTMLButtonElement>('.pick button')!.click();
+    expect([select.value, el.querySelectorAll('.picked li').length]).toEqual(['hope-cloak', 16]);
   });
 
   it('offers the next Iconic tier of the own equipment once and adds it to the goal', async () => {
@@ -171,6 +176,7 @@ describe('MaterialsPage', () => {
     expect(router.url).toContain('g=hope-cloak~12');
     expect(el.querySelectorAll('.picked li').length).toBe(1);
     expect(text(el, '.gear button')).toBe('Pridané');
+    expect(text(el, '.gear__goal strong')).toBe(text(el, '.verdict'));
     const step = el.querySelector<HTMLSelectElement>('.picked select')!;
     step.value = '13';
     step.dispatchEvent(new Event('change'));

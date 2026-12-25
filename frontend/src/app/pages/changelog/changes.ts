@@ -26,11 +26,11 @@ export function changesFor(lang: 'sk' | 'cs' | 'en', launched: string, changes: 
 export const CHANGES: Change[] = [
   {
     date: '2026-12-25',
-    version: '1.91.0',
+    version: '1.91.1',
     sk: [
       'Nástroje – Materiály: vidíš, na ktorý ďalší Iconic stupeň výbavy z tvojich marchov ti batoh už stačí.',
       'Nástroje – Armamenty: pribudli tri páry s Yi To.',
-      'Nástroje – Čo môžem postaviť: Zostava ti z tvojich commanderov poskladá 1 až 7 marchov do poľa tak, aby sa nikto neopakoval.',
+      'Nástroje – Čo môžem postaviť: Zostava ti z tvojich commanderov poskladá 1 až 7 marchov do poľa tak, aby sa nikto neopakoval. Nastavené počty ostanú aj po návrate z návodu.',
       'Nástroje na mobile: kým je výsledok pod formulárom, vidíš ho v lište dole na obrazovke. Ťuknutím sa k nemu dostaneš.',
       'Zoznam nástrojov je rozdelený na commanderov, skiny s výbavou a míňanie gemov, kryštálov či AP.',
       'Crystal Tech: krok aj jednotky ostanú po obnovení stránky a dajú sa poslať odkazom, detail výskumu sa ukáže hneď po ťuknutí.',
@@ -39,7 +39,7 @@ export const CHANGES: Change[] = [
     cs: [
       'Nástroje – Materiály: vidíš, na který další Iconic stupeň výbavy z tvých marchů ti batoh už stačí.',
       'Nástroje – Armamenty: přibyly tři páry s Yi To.',
-      'Nástroje – Co můžu postavit: Sestava ti z tvých commanderů poskládá 1 až 7 marchů do pole tak, aby se nikdo neopakoval.',
+      'Nástroje – Co můžu postavit: Sestava ti z tvých commanderů poskládá 1 až 7 marchů do pole tak, aby se nikdo neopakoval. Nastavené počty zůstanou i po návratu z návodu.',
       'Nástroje na mobilu: dokud je výsledek pod formulářem, vidíš ho v liště dole na obrazovce. Klepnutím se k němu dostaneš.',
       'Seznam nástrojů je rozdělený na commandery, skiny s výbavou a utrácení gemů, krystalů či AP.',
       'Crystal Tech: krok i jednotky zůstanou po obnovení stránky a dají se poslat odkazem, detail výzkumu se ukáže hned po klepnutí.',
@@ -48,7 +48,7 @@ export const CHANGES: Change[] = [
     en: [
       'Tools – Materials: see which next Iconic tier of the equipment in your marches your bag is enough for.',
       'Tools – Armaments: three pairs with Yi To added.',
-      'Tools – What can I build: Line-up makes 1 to 7 field marches from your commanders with nobody used twice.',
+      'Tools – What can I build: Line-up makes 1 to 7 field marches from your commanders with nobody used twice. The numbers you set stay when you come back from a guide.',
       'Tools on a phone: while the result is below the form, a bar at the bottom of the screen shows it. Tap it to go there.',
       'The list of tools is sorted into commanders, skins and gear, and what to spend gems, crystals or AP on.',
       'Crystal Tech: the step and the troops survive a reload and can be sent as a link, the detail of a technology shows right after the tap.',

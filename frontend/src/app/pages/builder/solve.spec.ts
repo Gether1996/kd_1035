@@ -1,5 +1,5 @@
 import { commanderKey } from '../../core/commander-index';
-import { FieldGuide, FieldTroop, lineUp, startMix } from './solve';
+import { FieldGuide, FieldTroop, lineUp, parseMix, startMix, writeMix } from './solve';
 
 const names = (cell: string) => cell.split(' / ').map((name) => ({ name, icon: `/${commanderKey(name)}.webp` }));
 const pair = (text: string) => ({ primary: names(text.split(' + ')[0]), secondary: names(text.split(' + ')[1]) });
@@ -77,6 +77,12 @@ describe('line-up', () => {
     const guides = [guide('infantry', ['Yi To + Liu Che', 'Sun Tzu Prime + Ivar'], [['Sun Tzu Prime + Ivar', 'Yi To + Liu Che']])];
     const plan = lineUp(guides, { cavalry: 0, infantry: 2, archer: 0 }, has('Yi To', 'Liu Che', 'Sun Tzu Prime', 'Ivar'));
     expect(keys(plan)[0]).toEqual(['sun-tzu-prime+ivar', 'yi-to+liu-che']);
+  });
+
+  it('reads the numbers of the address only as the buttons could set them', () => {
+    expect(parseMix('3.0.1')).toEqual({ cavalry: 3, infantry: 0, archer: 1 });
+    expect(writeMix(parseMix('3.0.1'))).toBe('3.0.1');
+    for (const bad of [undefined, '', '0.0.0', '3.3.3', '4.1.1', '1.1', 'x']) expect(parseMix(bad), bad).toBeNull();
   });
 
   it('starts from the own field marches, else from two, two and one', () => {

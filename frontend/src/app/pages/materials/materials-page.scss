@@ -286,6 +286,39 @@
   }
 }
 
+.gear__goal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: rgba(var(--gold-rgb), 0.08);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.9375rem;
+  text-align: left;
+  cursor: pointer;
+
+  strong {
+    color: var(--gold-300);
+
+    &.is-plus {
+      color: var(--green-300);
+    }
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+    grid-area: 1 / 2 / span 2;
+  }
+}
+
 .gear__body {
   display: grid;
   gap: 2px;

@@ -33,6 +33,7 @@
   background: rgba(var(--ink-rgb), 0.35);
 
   @media (min-width: 1024px) {
+    grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); // Nebuchadnezzar on one line
     max-height: 400px;
   }
 }

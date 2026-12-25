@@ -28,6 +28,7 @@ const sk = {
     summary: '{n} z {all}',
     intro: 'Marche do poľa, v ktorých sa žiadny commander neopakuje.',
     mix: 'Počet marchov podľa jednotiek',
+    limit: 'Najviac 3 marche jedného typu a 7 spolu.',
     less: 'Menej marchov',
     more: 'Viac marchov',
     troops: {
@@ -78,6 +79,7 @@ const cs: BuilderTexts = {
     summary: '{n} z {all}',
     intro: 'Marche do pole, ve kterých se žádný commander neopakuje.',
     mix: 'Počet marchů podle jednotek',
+    limit: 'Nejvíc 3 marche jednoho typu a 7 celkem.',
     less: 'Méně marchů',
     more: 'Více marchů',
     troops: {
@@ -126,6 +128,7 @@ const en: BuilderTexts = {
     summary: '{n} of {all}',
     intro: 'Field marches with no commander used twice.',
     mix: 'Number of marches by troops',
+    limit: 'At most 3 marches of one type and 7 in all.',
     less: 'Fewer marches',
     more: 'More marches',
     troops: {

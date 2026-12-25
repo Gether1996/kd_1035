@@ -8,6 +8,7 @@ import {
   afterNextRender,
   computed,
   inject,
+  input,
   linkedSignal,
   signal,
 } from '@angular/core';
@@ -23,10 +24,11 @@ import { CommanderRef, IndexedCommander, Pair, commanderKey, pairsOf } from '../
 import { shownCommander } from '../../core/hidden-commanders';
 import { pick } from '../../core/i18n/pick';
 import { TOOL_TEXTS } from '../tools/texts';
+import { toolAddress } from '../tools/tool-address';
 import { ToolGate, toolsOpen } from '../tools/tool-gate';
 import { toolPage } from '../tools/tool-page';
 import { LineUp } from './line-up';
-import { FieldGuide, Mix } from './solve';
+import { FieldGuide, Mix, parseMix, writeMix } from './solve';
 import { BUILDER_TEXTS } from './texts';
 
 /** The owned commanders (their keys) – only in this browser, never sent anywhere (privacy page). */
@@ -65,7 +67,7 @@ export function plan(pairs: Pair[], owned: ReadonlySet<string>): { ready: Pair[]
 /**
  * /tools/what-can-i-build (until 24. 12. 2026 on /guides) – the player ticks the commanders they own and sees the pairs of our guides they can
  * field right away, plus the commanders that would open the most new pairs. No advice of our own: only the guides'
- * pairs. The choice stays in this browser (localStorage), so the page has no address of it to share.
+ * pairs. The choice stays in this browser (localStorage); the address has only the numbers of marches: ?m=3.2.1.
  */
 @Component({
   selector: 'app-builder-page',
@@ -75,6 +77,8 @@ export function plan(pairs: Pair[], owned: ReadonlySet<string>): { ready: Pair[]
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BuilderPage {
+  /** marches of cavalry, infantry and archers in the line-up */
+  readonly m = input<string>();
   protected readonly i18n = inject(I18n);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   protected readonly t = computed(() => BUILDER_TEXTS[this.i18n.lang()]);
@@ -118,8 +122,12 @@ export class BuilderPage {
     () => new Set(this.commanders().map((c) => commanderKey(c.name)).filter((key) => this.owned().has(key))),
   );
   protected readonly ownedCount = computed(() => this.usable().size);
-  /** the numbers of marches the player set in the line-up */
-  protected readonly mix = signal<Mix | null>(null);
+  private readonly address = toolAddress(
+    () => ({ m: this.m() }),
+    () => ({ m: writeMix(this.mix()) }),
+  );
+  /** the numbers of marches the player set in the line-up – back from a guide and after a reload they are still there */
+  protected readonly mix = this.address.linked<Mix | null>(() => parseMix(this.m()));
   /** the own marches – only of who sees the tool (the API gives them to approved players) */
   private readonly marches = inject(MarchesApi).list(() => this.open());
   protected readonly ownMarches = computed(() => (this.marches.hasValue() ? this.marches.value().marches : []));
@@ -151,6 +159,11 @@ export class BuilderPage {
       addEventListener('storage', other);
       destroyRef.onDestroy(() => removeEventListener('storage', other));
     });
+  }
+
+  protected setMix(mix: Mix | null): void {
+    this.mix.set(mix);
+    this.address.save();
   }
 
   protected isOwned(c: CommanderRef): boolean {

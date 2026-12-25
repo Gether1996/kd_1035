@@ -50,6 +50,8 @@ export class LineUp {
     this.t().summary.replace('{n}', String(this.filled())).replace('{all}', String(this.total())),
   );
 
+  protected readonly atLimit = computed(() => this.troops().some((troop) => !this.canAdd(troop)));
+
   protected canAdd(troop: FieldTroop): boolean {
     return this.mix()[troop] < MOST_OF_ONE && this.total() < MOST_MARCHES;
   }

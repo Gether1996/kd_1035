@@ -114,6 +114,13 @@
             }
           </ul>
         }
+        @if (goal(); as g) {
+          <button type="button" class="gear__goal" (click)="toGoal()">
+            <span>{{ t.gear.together }}</span>
+            <strong [class.is-plus]="!g.missing">{{ g.missing ? plural(t.goal.missing, g.missing) : g.chests ? t.goal.enoughChests : t.goal.enough }}</strong>
+            <svg appIcon="chevron-down"></svg>
+          </button>
+        }
         <!-- the goal form announces it -->
         @if (full()) {
           <p class="field__hint">{{ t.goal.full.replace('{n}', '' + maxItems) }}</p>
@@ -124,7 +131,7 @@
 
   <section class="panel" aria-labelledby="mat-goal">
     <header class="panel__head">
-      <h2 id="mat-goal">{{ t.goal.title }}</h2>
+      <h2 id="mat-goal" tabindex="-1">{{ t.goal.title }}</h2>
     </header>
     <div class="goal">
       <div class="goal__form">
@@ -141,7 +148,7 @@
                 </optgroup>
               }
             </select>
-            <button type="button" class="pill-btn" (click)="pick(item.value); item.value = ''; item.focus()">
+            <button type="button" class="pill-btn" [attr.aria-disabled]="full()" (click)="pick(item)">
               <svg appIcon="plus"></svg> {{ t.goal.addButton }}
             </button>
           </div>

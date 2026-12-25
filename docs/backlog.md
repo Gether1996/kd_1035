@@ -4,6 +4,7 @@ Udržiava ho workflow `kd-improve` (fáza Backlog). Stav k 19. 10. 2026 – v1.3
 
 ## Hotové
 
+- **25. 12. 2026 – v1.91.1 (autopilot, nálezy testera):** počty marchov Zostavy v adrese (`?m=3.2.1`), v Materiáloch súčet pridaných kusov hneď pod „Na čo ti batoh stačí“, dôvod sivého +, plný zoznam 16 kusov nezmaže výber, rozdiel armamentov sedí so zobrazenými číslami. Čaká: poznámka pri neplatnom bonuse armamentu (99 → 30, 1.2.3 → prázdne).
 - **25. 12. 2026 – v1.91.0 (autopilot):** Materiály – „Na čo ti batoh stačí“: ďalší Iconic stupeň výbavy z vlastných marchov (`pages/materials/my-gear.ts`), tým je hotová aj Iconic časť `march-next-step`. Armamenty – tri páry s Yi To (Davor, Score my Armaments: jedna sada váh, prepínač výbavy sa pri nich skryje).
 - **25. 12. 2026 – v1.90.0 (autopilot):** Zostava v Čo môžem postaviť – marche do poľa bez opakovania commanderov podľa zostáv z našich návodov (`docs/nastroje.md`). Ďalej schválené kritikom: v Materiáloch „na čo ti batoh stačí“ (ďalší stupeň Iconic výbavy z vlastných marchov), potom tri páry s Yi To v Armamentoch (Davor ich má len v „Score my Armaments“, jedna sada váh). Zamietnuté: „minúť teraz alebo počkať“ podľa dní MGE – zdroje sa nezhodujú v dĺžke fáz.
 - **25. 12. 2026 – v1.89.2 (autopilot):** Čo môžem postaviť – tlačidlo Pridať z mojich marchov (iba dopĺňa), väčšie odkazy na návody v kartách párov.

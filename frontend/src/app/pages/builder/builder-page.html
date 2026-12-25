@@ -67,7 +67,7 @@
       } @else {
         @let r = result();
         @if (guides().length) {
-          <app-line-up [guides]="guides()" [owned]="usable()" [(chosen)]="mix" [marches]="ownMarches()" />
+          <app-line-up [guides]="guides()" [owned]="usable()" [chosen]="mix()" (chosenChange)="setMix($event)" [marches]="ownMarches()" />
         }
         <h2 class="result__role">{{ b.ready }} · {{ r.ready.length }}</h2>
         @if (r.ready.length) {

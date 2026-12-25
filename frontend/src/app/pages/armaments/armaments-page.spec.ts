@@ -42,6 +42,12 @@ describe('ArmamentsPage', () => {
   }
   const text = (el: HTMLElement, css: string) => el.querySelector(css)?.textContent!.replace(/\s+/g, ' ').trim();
 
+  it('says the difference of the numbers it shows', async () => {
+    const { el } = await render('/tools/armaments?p=yi-to-bai-qi&a=2.5___1.8&b=_2.75_3.2');
+    expect(Array.from(el.querySelectorAll('.facts dd'), (d) => d.textContent!.trim()).slice(0, 2).join(' ')).toMatch(/8 %.*7,2 %/);
+    expect(text(el, '.result__text')).toContain('0,8');
+  });
+
   it('has no choice of equipment for a pair with one set of weights', async () => {
     const { el } = await render('/tools/armaments?p=yi-to-liu-che&a=_1&b=__1');
     expect(el.querySelector('.segmented')).toBeNull();
